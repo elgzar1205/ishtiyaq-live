@@ -41,11 +41,14 @@ jobs:
             "generatorApp": "bubblewrap-cli"
           }
           MANIFEST
-      - name: Bubblewrap config
+      - name: Bubblewrap config and SDK prep
         run: |
           mkdir -p ~/.bubblewrap
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
           cat ~/.bubblewrap/config.json
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36" > /dev/null
+          ls "$ANDROID_HOME/build-tools"
       - name: Install bubblewrap
         run: npm i -g @bubblewrap/cli
       - name: Build APK and AAB
