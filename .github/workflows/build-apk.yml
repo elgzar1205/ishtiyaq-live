@@ -1,0 +1,65 @@
+name: build-apk
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare twa dir, keystore, manifest
+        run: |
+          mkdir -p twa
+          echo "${{ secrets.TWA_KEYSTORE_B64 }}" | base64 -d > twa/android.keystore
+          cat > twa/twa-manifest.json << 'MANIFEST'
+          {
+            "packageId": "io.github.elgzar1205.twa",
+            "host": "elgzar1205.github.io",
+            "name": "اشتياق لايف",
+            "launcherName": "اشتياق",
+            "display": "standalone",
+            "orientation": "default",
+            "themeColor": "#251f21",
+            "navigationColor": "#251f21",
+            "backgroundColor": "#f4efec",
+            "startUrl": "/ishtiyaq-live/",
+            "iconUrl": "https://elgzar1205.github.io/ishtiyaq-live/icon-512.png",
+            "maskableIconUrl": "https://elgzar1205.github.io/ishtiyaq-live/icon-maskable-512.png",
+            "webManifestUrl": "https://elgzar1205.github.io/ishtiyaq-live/manifest.webmanifest",
+            "appVersion": "1.0.0",
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "signingKey": { "path": "./android.keystore", "alias": "android" },
+            "fallbackType": "customtabs",
+            "features": {},
+            "isMetaQuest": false,
+            "fingerprints": [],
+            "minSdkVersion": 23,
+            "generatorApp": "bubblewrap-cli"
+          }
+          MANIFEST
+      - name: Bubblewrap config
+        run: |
+          mkdir -p ~/.bubblewrap
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+      - name: Install bubblewrap
+        run: npm i -g @bubblewrap/cli
+      - name: Build APK and AAB
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.TWA_KEY_PASSWORD }}
+        run: |
+          cd twa
+          yes | bubblewrap update
+          yes | bubblewrap build --skipPwaValidation
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ishtiyaq-live-android
+          path: |
+            twa/app-release-signed.apk
+            twa/app-release-bundle.aab
