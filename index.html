@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#251f21">
+<title>اشتياق لايف</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --ink:#251f21; --ink2:#6e6567; --teal:#73a89a; --line:#eae9ea; }
+  * { box-sizing: border-box; margin: 0; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; }
+  body { background:#f4efec; color:var(--ink); min-height:100vh; display:flex; flex-direction:column; }
+  .page { width:100%; max-width:480px; margin:0 auto; padding:20px; display:flex; flex-direction:column; flex:1; }
+  h1 { font-size:26px; text-align:center; margin:28px 0 6px; }
+  .sub { text-align:center; color:var(--ink2); font-size:14px; margin-bottom:28px; }
+  input[type=text] { width:100%; padding:14px; font-size:16px; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; background:#fff; color:var(--ink); }
+  button { font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-size:16px; font-weight:600; padding:14px 20px; }
+  .primary { background:var(--teal); color:#fff; width:100%; }
+  .primary:disabled { opacity:.5; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .topbar h2 { font-size:19px; }
+  .leave { background:none; color:var(--ink2); font-size:14px; padding:8px 12px; border:1px solid var(--line); }
+  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 6px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 8px; }
+  .seat { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .avatar { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#251f21; border:3px solid transparent; transition:border-color .3s; }
+  .seat.speaking .avatar { border-color:var(--teal); box-shadow:0 0 0 4px rgba(115,168,154,.25); }
+  .sname { font-size:11px; color:var(--ink2); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .controls { display:flex; gap:10px; margin:14px 0; }
+  .controls button { flex:1; background:#fff; border:1px solid var(--line); color:var(--ink); }
+  .controls button.off { background:#fdecec; }
+  .chat { flex:1; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; min-height:180px; }
+  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:38vh; }
+  .msg { font-size:14px; line-height:1.5; }
+  .msg b { color:var(--teal); }
+  .msg.sys { color:var(--ink2); font-size:12px; text-align:center; }
+  .composer { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+  .composer input { flex:1; margin:0; }
+  .composer button { background:var(--teal); color:#fff; padding:10px 16px; font-size:14px; }
+  .status { text-align:center; color:var(--ink2); font-size:13px; margin:10px 0; min-height:18px; }
+</style>
+</head>
+<body>
+<div class="page" id="joinPage">
+  <h1>اشتياق لايف 🎙️</h1>
+  <p class="sub">غرفة صوتية تجريبية لك ولأصحابك</p>
+  <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
+  <button class="primary" id="joinBtn">ادخل الغرفة</button>
+  <p class="status" id="joinStatus"></p>
+</div>
+
+<div class="page" id="roomPage" hidden>
+  <div class="topbar">
+    <h2>غرفة اشتياق لايف</h2>
+    <button class="leave" id="leaveBtn">خروج</button>
+  </div>
+  <div class="seats" id="seats"></div>
+  <div class="controls">
+    <button id="micBtn">🎙️ كتم المايك</button>
+  </div>
+  <div class="chat">
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <input type="text" id="chatInput" maxlength="200" placeholder="اكتب رسالة…" autocomplete="off">
+      <button id="sendBtn">إرسال</button>
+    </div>
+  </div>
+  <p class="status" id="roomStatus"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
+<script>
+const APP_ID = "__AGORA_APP_ID__";
+const CHANNEL = "ishtiyaq-live";
+const MAX_SEATS = 8;
+
+const $ = (id) => document.getElementById(id);
+const joinPage = $("joinPage"), roomPage = $("roomPage");
+const nameInput = $("nameInput"), joinBtn = $("joinBtn"), joinStatus = $("joinStatus");
+const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
+const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
+
+let client = null, micTrack = null, myUid = null, myName = "", muted = false;
+const members = new Map(); // uid -> {name, muted}
+
+function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 82%)`; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function addMsg(html, sys) {
+  const div = document.createElement('div');
+  div.className = 'msg' + (sys ? ' sys' : '');
+  div.innerHTML = html;
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function renderSeats(speakingUids) {
+  const entries = [...members.entries()];
+  let html = '';
+  for (let i = 0; i < MAX_SEATS; i++) {
+    const e = entries[i];
+    if (e) {
+      const [uid, m] = e;
+      const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
+      html += `<div class="seat${speaking ? ' speaking' : ''}">
+        <div class="avatar" style="background:${color(m.name)}">${esc(m.name[0] || '؟')}</div>
+        <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
+    } else {
+      html += `<div class="seat"><div class="avatar" style="background:#f4efec;color:#a99">·</div><div class="sname">فاضي</div></div>`;
+    }
+  }
+  seatsEl.innerHTML = html;
+}
+
+async function broadcast(obj) {
+  try { await client.sendStreamMessage(JSON.stringify(obj)); } catch (e) { console.warn(e); }
+}
+
+async function join() {
+  myName = nameInput.value.trim();
+  if (!myName) { joinStatus.textContent = 'اكتب اسمك الأول 🙏'; return; }
+  joinBtn.disabled = true;
+  joinStatus.textContent = 'جاري الدخول…';
+  try {
+    client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+
+    client.on('user-joined', (user) => {
+      members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false });
+      renderSeats();
+    });
+    client.on('user-left', (user) => {
+      members.delete(user.uid);
+      addMsg('خرج أحدهم من الغرفة', true);
+      renderSeats();
+    });
+    client.on('user-published', async (user, mediaType) => {
+      await client.subscribe(user, mediaType);
+      if (mediaType === 'audio') user.audioTrack.play();
+    });
+    client.on('stream-message', (uid, payload) => {
+      try {
+        const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
+        const m = members.get(uid);
+        if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
+        if (data.k === 'hello') { if (m) { m.name = data.n; renderSeats(); } }
+        if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
+      } catch (e) { console.warn(e);
+      }
+    });
+    client.on('volume-indicator', (vols) => {
+      const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
+      renderSeats(speaking);
+    });
+
+    myUid = await client.join(APP_ID, CHANNEL, null, null);
+    members.set(myUid, { name: myName, muted: false });
+    micTrack = await AgoraRTC.createMicrophoneAudioTrack();
+    await client.publish([micTrack]);
+    client.enableAudioVolumeIndicator();
+
+    joinPage.hidden = true;
+    roomPage.hidden = false;
+    renderSeats();
+    addMsg('دخلت الغرفة، أهلاً بك 👋', true);
+    await broadcast({ k: 'hello', n: myName });
+  } catch (e) {
+    console.error(e);
+    joinStatus.textContent = 'حصل خطأ: ' + (e.message || e) + ' — جرب تاني';
+    joinBtn.disabled = false;
+  }
+}
+
+async function toggleMic() {
+  if (!micTrack) return;
+  muted = !muted;
+  await micTrack.setMuted(muted);
+  const m = members.get(myUid);
+  if (m) { m.muted = muted; }
+  micBtn.textContent = muted ? '🔇 شغّل المايك' : '🎙️ كتم المايك';
+  micBtn.classList.toggle('off', muted);
+  renderSeats();
+  broadcast({ k: 'mute', m: muted });
+}
+
+async function sendChat() {
+  const t = chatInput.value.trim();
+  if (!t) return;
+  chatInput.value = '';
+  addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`);
+  await broadcast({ k: 'chat', t });
+}
+
+async function leave() {
+  try {
+    if (micTrack) { micTrack.stop(); micTrack.close(); }
+    if (client) await client.leave();
+  } catch (e) { console.warn(e); }
+  members.clear();
+  roomPage.hidden = true;
+  joinPage.hidden = false;
+  joinBtn.disabled = false;
+  joinStatus.textContent = '';
+  msgsEl.innerHTML = '';
+}
+
+joinBtn.addEventListener('click', join);
+micBtn.addEventListener('click', toggleMic);
+sendBtn.addEventListener('click', sendChat);
+chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+leaveBtn.addEventListener('click', leave);
+window.addEventListener('beforeunload', leave);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
