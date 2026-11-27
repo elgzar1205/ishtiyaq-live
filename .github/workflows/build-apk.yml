@@ -20,6 +20,7 @@ jobs:
             "name": "اشتياق لايف",
             "launcherName": "اشتياق",
             "display": "standalone",
+            "enableNotifications": false,
             "orientation": "default",
             "themeColor": "#251f21",
             "navigationColor": "#251f21",
