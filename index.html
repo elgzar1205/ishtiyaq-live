@@ -83,7 +83,11 @@
   .card2 button { width:100%; }
 
   /* ===== room ===== */
-  .roompage { background:linear-gradient(180deg,#1a2536 0%,#1c1216 55%); border-radius:22px; border:1px solid var(--line); padding:14px 10px; position:relative; }
+  .roompage { background:linear-gradient(180deg,#0a2e2a 0%,#0d3f38 45%,#123031 70%,#1c1216 100%); border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; }
+  .lanterns { display:flex; justify-content:space-around; margin:-4px 0 2px; height:36px; pointer-events:none; }
+  .lantern { position:relative; width:16px; }
+  .lantern::before { content:''; display:block; width:2px; height:10px; background:rgba(212,175,55,.55); margin:0 auto; }
+  .lantern::after { content:''; display:block; width:15px; height:19px; margin:0 auto; border-radius:45% 45% 50% 50%; background:radial-gradient(circle at 50% 35%, #ffedb0, #d4af37 60%, #8a6a1a); box-shadow:0 0 14px rgba(240,217,140,.75); }
   .rtop { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; padding:0 4px; }
   .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
@@ -93,7 +97,9 @@
   .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 4px; padding:16px 4px 8px; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
-  .seat.empty .avatar { border-color:rgba(212,175,55,.25); color:rgba(212,175,55,.5); font-size:24px; }
+  .seat.empty .avatar { border-color:rgba(212,175,55,.55); color:rgba(240,217,140,.8); font-size:24px; background:rgba(6,40,36,.7); }
+  .seat .avatar { border-color:rgba(212,175,55,.7); background:rgba(6,40,36,.7); }
+  .snum { font-size:9px; color:rgba(240,217,140,.75); font-weight:700; letter-spacing:.5px; }
   .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 5px rgba(212,175,55,.3), 0 0 18px rgba(212,175,55,.5); }
   .sname { font-size:10px; color:var(--ink2); max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .snum { font-size:9px; color:rgba(212,175,55,.6); }
@@ -101,7 +107,8 @@
   .msgs { flex:1; overflow-y:auto; padding:8px 6px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
   .msg { font-size:13px; line-height:1.5; background:rgba(0,0,0,.3); border-radius:12px; padding:7px 11px; align-self:flex-start; max-width:92%; }
   .msg b { color:var(--gold2); }
-  .msg.sys { color:var(--ink2); font-size:11px; text-align:center; background:none; align-self:center; }
+  .msg.sys { color:var(--gold2); font-size:11px; text-align:center; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; align-self:center; }
+  .ann { border:1px solid rgba(212,175,55,.5); border-radius:999px; padding:6px 12px; font-size:11px; color:var(--gold2); background:rgba(0,0,0,.35); margin:4px 2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .msg.gift { background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.4); }
   .composer { display:flex; gap:8px; padding:6px 2px 0; }
   .composer input { flex:1; }
@@ -187,7 +194,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.8</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.0</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -297,6 +304,7 @@
       <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
+    <div class="lanterns"><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
     <div class="chat">
@@ -414,7 +422,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.5.8)';
+    p.textContent = '⚠️ ' + msg + ' (v1.6.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -739,7 +747,7 @@ function renderSeats(speakingUids) {
         <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div></div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
     } else {
-      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">🪑</div><div class="snum">رقم ${i + 1}</div></div>`;
+      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">🪑</div><div class="snum">No.${i + 1}</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -1186,6 +1194,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.8</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.0</div>
 </body>
 </html>
