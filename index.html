@@ -737,7 +737,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.21 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.22 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -776,7 +776,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.21)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.22)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1454,7 +1454,7 @@ async function broadcast(obj) {
 function joinFlow(roomId, roomName, ownerUid) {
   myName = store.name || (fbUser && fbUser.displayName) || '';
   if (!myName) { showTab('profile'); obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
-  contribs = new Map(); rocketFill = 0; coupleA = null; coupleB = null;
+  contribs = new Map(); try { rocketFill = parseInt(localStorage.getItem('il_rocket_' + (roomId || CHANNEL)) || '0', 10) || 0; } catch (e) { rocketFill = 0; } coupleA = null; coupleB = null;
   try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data().couple; if (c && c.a && c.b) { coupleA = c.a; coupleB = c.b; renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
@@ -1496,6 +1496,7 @@ function roomCoinEvent(name, cost) {
     renderCup();
     rocketFill += Math.max(1, Math.round(cost / 1000));
     if (rocketFill >= 100) { rocketFill = 0; rocketBoom(); }
+    try { localStorage.setItem('il_rocket_' + CHANNEL, String(rocketFill)); } catch (e) {}
     updateRocketUI();
   } catch (e) {}
 }
@@ -1531,8 +1532,11 @@ function showWinBanner(w) {
   } catch (e) {}
 }
 let jackpotEl = null;
+let lastJackpotAt = 0;
 function showJackpot() {
   try {
+    if (Date.now() - lastJackpotAt < 45000) return;
+    lastJackpotAt = Date.now();
     if (!jackpotEl) {
       jackpotEl = document.createElement('div');
       jackpotEl.className = 'jackpotfx';
@@ -1859,6 +1863,8 @@ function armCombo(g) {
   tick();
 }
 async function doSendGift(g, qty, targetSeat) {
+  const occ = seatOccupants();
+  const ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
   const cost = g.p * qty;
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
@@ -1875,7 +1881,7 @@ async function doSendGift(g, qty, targetSeat) {
     resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
     if (capped) resultTxt += ' (حد الفوز 🪙500)';
   }
-  if (win >= MAX_WIN && g.lucky) { showJackpot(); announceBigWin(myName, win, 'هدية الحظ 🎁'); }
+  if (win >= MAX_WIN && g.lucky) { announceBigWin(myName, win, 'هدية الحظ 🎁'); if (!(ts >= 0 && occ.get(ts) && String(occ.get(ts)[0]) === String(myUid))) showJackpot(); }
   if (g.couple && ts >= 0) {
     const [tuid, tm] = occ.get(ts);
     if (String(tuid) !== String(myUid)) {
@@ -1891,8 +1897,6 @@ async function doSendGift(g, qty, targetSeat) {
   showGiftBanner(myName, g, qty);
   armCombo(g);
   showGiftFx(g, comboState.n);
-  const occ = seatOccupants();
-  const ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
   if (ts >= 0) { seatHearts[ts] = (seatHearts[ts] || 0) + qty; renderSeats(); }
   if (ts < 0 || occ.get(ts)[0] === myUid) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); }
   pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}`, 'gift');
@@ -2282,7 +2286,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
     const dy = e.changedTouches[0].clientY - sy, dx = Math.abs(e.changedTouches[0].clientX - sx), dt = Date.now() - st;
     sy = null;
     const tg = (e.target && e.target.closest) ? e.target : null;
-    if (tg && tg.closest('input, textarea, button, a, select, .gsheet, .seat, .ractions, .composer, .roomtabs, .lchip, .sidewidgets')) return;
+    if (tg && tg.closest('input, textarea, button, a, select, .gsheet, .ractions, .composer, .roomtabs, .lchip, .sidewidgets')) return;
     if (dy < -60 && dx < Math.abs(dy) * 0.7 && dt < 900) { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) {} }
     else if (dy > 60 && dx < dy * 0.7 && dt < 900) { closeSheets(); closeSheet('seatSheet'); }
   }, { passive: true });
@@ -2422,6 +2426,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.21</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.22</div>
 </body>
 </html>
