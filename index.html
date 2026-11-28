@@ -187,6 +187,7 @@
 </style>
 </head>
 <body>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.6</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -404,6 +405,21 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+function showErr(msg) {
+  try {
+    let p = document.getElementById('errPanel');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'errPanel';
+      p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
+      document.body.appendChild(p);
+    }
+    p.textContent = '⚠️ ' + msg + ' (v1.5.6)';
+    p.style.display = 'block';
+  } catch (x) {}
+}
+window.addEventListener('error', (e) => showErr((e.message || 'خطأ') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')));
+window.addEventListener('unhandledrejection', (e) => showErr('async: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
 const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
 const CHANNEL = "ishtiyaq-live";
@@ -602,6 +618,7 @@ async function cloudLoad() {
       if ((d.spent || 0) > store.spent) store.spent = d.spent;
       if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
       if (d.name && !store.name) store.name = d.name;
+      if (d.photo && !store.photo) store.photo = d.photo;
       refreshProfileUI();
     }
   } catch (e) { console.warn('cloud load', e); }
@@ -826,8 +843,17 @@ async function join(roomId, roomName, ownerUid) {
     else addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
   } catch (e) {
     console.error(e);
-    joined = false;
-    roomStatus.textContent = 'حصل خطأ: ' + (e.message || e) + ' — جرب تاني';
+    showErr('join: ' + (e.message || e));
+    clearTimeout(voiceTimeout);
+    if (!joined) {
+      joined = true;
+      voiceOk = false;
+      myUid = myUid || ('local_' + Date.now());
+      members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
+      renderSeats();
+      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
+      addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
+    }
   }
 }
 
@@ -1156,6 +1182,7 @@ window.addEventListener('beforeunload', () => { if (joined) leave(); });
 
 refreshProfileUI();
 renderSeats();
+{ const bn = document.getElementById('bootNote'); if (bn) bn.style.display = 'none'; }
 setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden && vipPage.hidden) showTab('home'); }, 3000);
 showCheckinIfNeeded();
 loadRooms();
@@ -1166,6 +1193,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.5</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.6</div>
 </body>
 </html>
