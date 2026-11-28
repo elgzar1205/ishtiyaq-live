@@ -872,7 +872,7 @@ function giftCombo(id) {
 function showGiftFx(g, combo) {
   const el = document.createElement('div');
   el.className = 'giftfx';
-  el.innerHTML = `<div class="fxwrap"><img class="fximg" src="giftfx.webp" alt=""><div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div></div>`;
+  el.innerHTML = `<div class="fxwrap"><img class="fximg" src="giftfx2.webp" alt=""><div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div></div>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2700);
 }

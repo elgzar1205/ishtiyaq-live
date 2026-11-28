@@ -1,5 +1,5 @@
-const CACHE = 'ishtiyaq-v32';
-const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './bg-mosque.webp', './throne.webp', './lantern.webp', './mic.webp', './frame.webp', './giftfx.webp'];
+const CACHE = 'ishtiyaq-v33';
+const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './bg-mosque.webp', './throne.webp', './lantern.webp', './mic.webp', './frame.webp', './giftfx2.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => clients.claim()));
