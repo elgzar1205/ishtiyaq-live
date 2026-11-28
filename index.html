@@ -314,7 +314,10 @@
   .entrybanner.ebn-night { background:linear-gradient(90deg,rgba(30,20,80,.96),rgba(90,60,180,.9)); border:1.5px solid #c9a8ff; box-shadow:0 0 26px rgba(170,130,255,.65); }
   .entrybanner.ebn-rose { background:linear-gradient(90deg,rgba(90,15,45,.96),rgba(200,60,120,.9)); border:1.5px solid #ffa8cc; box-shadow:0 0 26px rgba(255,140,190,.6); }
   .entrybanner.ebn-fire { background:linear-gradient(90deg,rgba(90,25,5,.96),rgba(220,90,20,.9)); border:1.5px solid #ffb37a; box-shadow:0 0 26px rgba(255,150,60,.65); }
-  .entrybanner .ebv { position:absolute; top:-46px; right:-30px; width:120px; height:74px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)); animation:ebdrive 4.5s ease forwards; pointer-events:none; }
+  .entrybanner .ebv { position:fixed; top:132px; right:-170px; width:160px; height:98px; object-fit:contain; filter:drop-shadow(0 0 20px rgba(255,215,106,.85)) drop-shadow(0 4px 10px rgba(0,0,0,.6)); animation:ebdrive 4.2s ease-in-out forwards; pointer-events:none; z-index:95; }
+  @keyframes ebdrive { 0% { transform:translateX(0) translateY(0); opacity:0; } 7% { opacity:1; } 75% { opacity:1; transform:translateX(calc(-100vw - 160px)) translateY(-26px); } 100% { transform:translateX(calc(-100vw - 240px)) translateY(-30px); opacity:0; } }
+  @keyframes gbm { 0% { transform:translateX(46px); opacity:0; } 10% { transform:translateX(0); opacity:1; } 82% { opacity:1; } 100% { opacity:0; } }
+  .entrybanner { animation:gbm 4.5s ease forwards; }
   @keyframes ebdrive { 0% { transform:translateX(120px) scale(.7); opacity:0; } 12% { transform:translateX(0) scale(1); opacity:1; } 80% { transform:translateX(0) scale(1); opacity:1; } 100% { transform:translateX(-40px) scale(.9); opacity:0; } }
   .bd-iddiamond { background:linear-gradient(135deg,rgba(120,220,255,.4),rgba(60,140,220,.15)); border:1px solid #7ad4ff; border-radius:999px; padding:1px 10px; color:#cfeeff !important; text-shadow:0 0 8px rgba(120,210,255,.8); }
   .bd-idvip { background:linear-gradient(135deg,rgba(255,60,120,.4),rgba(160,10,60,.2)); border:1px solid #ff5c8a; border-radius:999px; padding:1px 10px; color:#ffd0de !important; text-shadow:0 0 8px rgba(255,90,140,.8); }
@@ -747,7 +750,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.27 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.29 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -786,7 +789,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.27)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.29)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1334,6 +1337,7 @@ function renderShop() {
   $('storeCoins').textContent = store.coins;
   $('storeSide').innerHTML = SHOP_CATS.map(c => `<button class="sidecat${shopCat === c.k ? ' on' : ''}" data-cat="${c.k}"><span class="sic">${c.ic}</span><span class="slb">${c.n}</span></button>`).join('');
   const kind = shopCat;
+  if (!SHOP[kind]) return;
   $('storeMain').innerHTML = SHOP[kind].map(it => {
     const has = o[kind].includes(it.id);
     const eqd = e[SHOP_KEY[kind]] === it.id;
@@ -1349,7 +1353,7 @@ function renderShop() {
   }).join('');
   document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.buy.split(':'); shopBuy(p[0], p[1]); }));
   document.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.eq.split(':'); shopEquip(p[0], p[1]); }));
-  document.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { shopCat = b.dataset.cat; renderShop(); }));
+  document.querySelectorAll('#storeSide [data-cat]').forEach(b => b.addEventListener('click', () => { shopCat = b.dataset.cat; renderShop(); }));
   document.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => {
     const [k, id] = b.dataset.pv.split(':');
     const card = document.querySelector(`[data-item="${k}:${id}"]`);
@@ -1481,11 +1485,10 @@ function joinFlow(roomId, roomName, ownerUid) {
 function showEntryBanner(name, photo, fx, banner) {
   const el = document.createElement('div');
   el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '') + (banner && banner !== 'none' ? ' ebn-' + banner : '');
-  el.style.animation = 'gbm 4.5s ease forwards';
   const icon = fx === 'royal' ? '👑 ' : fx === 'comet' ? '☄️ ' : fx === 'drum' ? '🥁 ' : '';
   const av = photo ? `<span class="eav"><img src="${photo}" alt=""></span>` : `<span class="eav">${esc((name || '؟').slice(0, 1))}</span>`;
   const veh = (SHOP.enters.find(x => x.id === fx) || {}).img;
-  el.innerHTML = `${av}<span>${icon}${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>${veh ? `<img class="ebv" src="${veh}" alt="">` : ''}`;
+  el.innerHTML = `${av}<span>${icon}${esc(name)} دخل الغرفة 🎉</span><span class="ecn">🪙</span>${veh ? `<img class="ebv" src="${veh}" alt="">` : ''}`;
   document.querySelector('.roompage').appendChild(el);
   if (fx && fx !== 'none') fxSound(['royal', 'comet', 'drum'].includes(fx) ? fx : 'comet');
   setTimeout(() => el.remove(), 4500);
@@ -2293,36 +2296,48 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
 function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
-// swipe gestures: swipe up anywhere on the room background opens gifts; drag sheets down to close
+// swipe gestures: swipe up anywhere in the room (except chat input / sheets / scrollable lists) opens gifts
 (function () {
-  let sy = null, sx = 0, st = 0, tEl = null;
-  const SKIP = 'input, textarea, button, a, select, .gsheet, .ractions, .composer, .roomtabs, .lchip, .sidewidgets';
+  let sy = null, sx = 0, st = 0, tEl = null, pid = null;
+  const NOSWIPE = 'input, textarea, select, .composer, .gsheet, .modal, .roomtabs';
   const SCROLLERS = '#msgs, .msgs, .adlist, .shopgrid, .page:not(.roompage)';
-  document.addEventListener('touchstart', (e) => {
-    if (!roomPage || roomPage.hidden) { sy = null; return; }
-    sy = e.touches[0].clientY; sx = e.touches[0].clientX; st = Date.now(); tEl = e.target;
-  }, { passive: true });
-  document.addEventListener('touchmove', (e) => {
-    if (sy === null || !e.cancelable) return;
-    const dy = e.touches[0].clientY - sy;
-    if (dy < -36) {
-      const tg = (tEl && tEl.closest) ? tEl : null;
-      if (tg && tg.closest(SCROLLERS)) return;
-      e.preventDefault();
-    }
-  }, { passive: false });
-  function swipeEnd(e) {
-    if (sy === null) return;
-    const t = e.changedTouches && e.changedTouches[0];
-    const dy = t ? t.clientY - sy : 0, dx = t ? Math.abs(t.clientX - sx) : 999, dt = Date.now() - st;
-    sy = null;
-    const tg = (tEl && tEl.closest) ? tEl : null; tEl = null;
-    if (tg && tg.closest(SKIP)) return;
-    if (dy < -60 && dx < Math.abs(dy) * 0.7 && dt < 900) { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) {} }
-    else if (dy > 60 && dx < dy * 0.7 && dt < 900) { closeSheets(); closeSheet('seatSheet'); }
+  function openGifts() {
+    try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) {}
   }
-  document.addEventListener('touchend', swipeEnd, { passive: true });
-  document.addEventListener('touchcancel', swipeEnd, { passive: true });
+  function suppressClick() {
+    const h = (ev) => { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', h, true); };
+    document.addEventListener('click', h, true);
+    setTimeout(() => document.removeEventListener('click', h, true), 450);
+  }
+  function start(y, x, target, id) {
+    if (!roomPage || roomPage.hidden) { sy = null; return; }
+    sy = y; sx = x; st = Date.now(); tEl = target; pid = id;
+  }
+  function move(y, e) {
+    if (sy === null || (e && !e.cancelable)) return;
+    const tg = (tEl && tEl.closest) ? tEl : null;
+    if (tg && tg.closest(SCROLLERS)) return;
+    if (y - sy < -30 && e) e.preventDefault();
+  }
+  function end(y) {
+    if (sy === null) return;
+    const dy = y - sy, dx0 = sx, dt = Date.now() - st;
+    const tg = (tEl && tEl.closest) ? tEl : null;
+    sy = null; tEl = null; pid = null;
+    if (tg && (tg.closest(NOSWIPE) || tg.closest(SCROLLERS))) return;
+    const dx = Math.abs((end._x || dx0) - dx0);
+    if (dy < -45 && dt < 1500) { openGifts(); suppressClick(); }
+    else if (dy > 60 && dt < 1200) { closeSheets(); closeSheet('seatSheet'); suppressClick(); }
+  }
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; start(t.clientY, t.clientX, e.target, t.identifier); }, { passive: true });
+  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) { end._x = t.clientX; move(t.clientY, e); } }, { passive: false });
+  document.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; end(t ? t.clientY : -9999); }, { passive: true });
+  document.addEventListener('touchcancel', (e) => { const t = e.changedTouches[0]; end(t ? t.clientY : -9999); }, { passive: true });
+  if (window.PointerEvent) {
+    document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') start(e.clientY, e.clientX, e.target, e.pointerId); }, { passive: true });
+    document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') end(e.clientY); }, { passive: true });
+    document.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'mouse') end(e.clientY); }, { passive: true });
+  }
   ['giftSheet', 'gameSheet'].forEach(id => {
     const sh = $(id); if (!sh) return;
     let y = null;
@@ -2459,6 +2474,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.27</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.29</div>
 </body>
 </html>
