@@ -154,6 +154,15 @@
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
   .giftfx { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:300; }
+  .jackpotfx { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; pointer-events:none; z-index:400; opacity:0; background:radial-gradient(circle at 50% 45%, rgba(212,175,55,.35), rgba(20,5,35,.88) 70%); }
+  .jackpotfx.on { animation:jkbg 3.6s ease forwards; }
+  .jackpotfx .jkb { font-size:88px; animation:jkbounce .7s ease infinite alternate; filter:drop-shadow(0 0 30px rgba(255,215,106,.9)); }
+  .jackpotfx .jkt { font-size:44px; font-weight:900; color:#ffe9a8; text-shadow:0 0 24px rgba(255,190,60,.95), 0 0 60px rgba(212,175,55,.6); animation:jkscale .6s ease infinite alternate; }
+  .jackpotfx .jkw { font-size:30px; font-weight:900; color:#ffd76a; text-shadow:0 0 18px rgba(255,190,60,.9); }
+  .jackpotfx .jkc { font-size:30px; letter-spacing:8px; animation:jkbounce .9s ease infinite alternate; }
+  @keyframes jkbg { 0% { opacity:0; } 8% { opacity:1; } 82% { opacity:1; } 100% { opacity:0; } }
+  @keyframes jkbounce { 0% { transform:translateY(0) scale(1); } 100% { transform:translateY(-14px) scale(1.08); } }
+  @keyframes jkscale { 0% { transform:scale(1); } 100% { transform:scale(1.07); } }
   .giftfx .fxwrap { position:relative; animation:fxpop 2.6s ease forwards; }
   .giftfx .fximg { width:min(64vw,260px); height:min(64vw,260px); object-fit:cover; }
   .giftfx .fx { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:72px; filter:drop-shadow(0 0 26px rgba(240,217,140,.9)) drop-shadow(0 0 60px rgba(212,175,55,.5)); }
@@ -655,7 +664,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.7 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.8 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -694,7 +703,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.7)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.8)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -762,7 +771,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 450, MAX_WIN = 450;
+const MAX_BET = 450, MAX_WIN = 500;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -877,7 +886,7 @@ function refreshProfileUI() {
   $('vipCard').textContent = 'VIP ' + vip;
   $('gBal').textContent = store.coins;
   const bb = $('betBal'); if (bb) bb.textContent = store.coins;
-  $('pUid').textContent = fbUser ? (isOwner ? '1' : numericId(fbUser.uid)) : '—';
+  $('pUid').textContent = fbUser ? numericId(fbUser.uid) : '—';
   const gb = $('googleBtn');
   if (gb) {
     gb.style.display = '';
@@ -908,11 +917,18 @@ try {
     fbUser = u;
     if (u) {
       wasAuthed = true;
-      if (!store.name) store.name = u.displayName || '';
-      if (u.photoURL && !store.photo) store.photo = u.photoURL;
-      refreshProfileUI();
       await cloudLoad();
-      if (u.email === 'elgzar1205@gmail.com' && store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
+      if (!store.name) store.name = u.displayName || '';
+      if (!store.photo && u.photoURL) store.photo = u.photoURL;
+      if (u.email === 'elgzar1205@gmail.com') {
+        if (store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
+        try {
+          const fixSnap = await db.collection('users').doc(u.uid).get();
+          const fd = fixSnap.exists ? fixSnap.data() : {};
+          if (!fd.diamondsFix) { store.diamonds = Math.max(store.diamonds || 0, 1716600); store.name = 'حمو'; await db.collection('users').doc(u.uid).set({ diamonds: store.diamonds, diamondsFix: true, name: 'حمو' }, { merge: true }); }
+        } catch (e) {}
+      }
+      refreshProfileUI();
       cloudSave();
       if (!$('onboardModal').hidden) {
         if (store.name) { $('onboardModal').hidden = true; try { showCheckinIfNeeded(); } catch (e) {} toast('أهلاً بيك تاني يا ' + store.name + ' 🎉'); }
@@ -944,6 +960,7 @@ async function cloudSave() {
       streak: Math.max(store.streak, d.streak || 0),
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
+      diamonds: Math.max(store.diamonds || 0, d.diamonds || 0),
       lastCheckin: (store.lastCheckin || '') > (d.lastCheckin || '') ? store.lastCheckin : (d.lastCheckin || ''),
       shop: (() => { const s = {}; const o = shopGet(); SHOP_KINDS.forEach(k => { s[k] = [...new Set([...((d.shop && d.shop[k]) || []), ...o[k]])]; }); return s; })(),
       shopexp: (() => { const m = { ...((d.shopexp) || {}) }; const b = shopexpGet(); for (const k in b) { if (!m[k] || b[k] > m[k]) m[k] = b[k]; } return m; })(),
@@ -970,6 +987,7 @@ async function cloudLoad() {
       if ((d.streak || 0) > store.streak) store.streak = d.streak;
       if ((d.earned || 0) > store.earned) store.earned = d.earned;
       if ((d.spent || 0) > store.spent) store.spent = d.spent;
+      if ((d.diamonds || 0) > (store.diamonds || 0)) store.diamonds = d.diamonds;
       if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
       if (d.name && !store.name) store.name = d.name;
       if (d.photo && !store.photo) store.photo = d.photo;
@@ -1352,6 +1370,22 @@ function showEntryBanner(name, photo, fx, banner) {
   if (fx && fx !== 'none') fxSound(['royal', 'comet', 'drum'].includes(fx) ? fx : 'comet');
   setTimeout(() => el.remove(), 4500);
 }
+let jackpotEl = null;
+function showJackpot() {
+  try {
+    if (!jackpotEl) {
+      jackpotEl = document.createElement('div');
+      jackpotEl.className = 'jackpotfx';
+      document.body.appendChild(jackpotEl);
+    }
+    jackpotEl.innerHTML = '<div class="jkb">🎊</div><div class="jkt">جاكبوت!</div><div class="jkw">+🪙' + MAX_WIN + '</div><div class="jkc">🎉 💰 👑 💎 ⭐</div>';
+    jackpotEl.classList.remove('on'); void jackpotEl.offsetWidth; jackpotEl.classList.add('on');
+    addMsg('🎊 <b>جاكبوت!</b> ضربة الحظ الكاملة — كسب 🪙' + MAX_WIN + ' 👑', 'sys');
+    try { fxCtx = fxCtx || new (window.AudioContext || window.webkitAudioContext)(); if (fxCtx.state === 'suspended') fxCtx.resume(); [523, 659, 784, 1047, 1319].forEach((f, i) => fxNote(f, i * 0.12, 0.35, 'triangle', 0.22)); fxNote(1568, 0.65, 0.5, 'sine', 0.2); } catch (e) {}
+    clearTimeout(jackpotEl._t);
+    jackpotEl._t = setTimeout(() => jackpotEl.classList.remove('on'), 3600);
+  } catch (e) {}
+}
 let lastGift = { id: null, t: 0, combo: 0 };
 function giftCombo(id) {
   const now = Date.now();
@@ -1641,8 +1675,9 @@ async function doSendGift(g, qty, targetSeat) {
     store.coins = store.coins + win;
     store.earned = store.earned + win;
     resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
-    if (capped) resultTxt += ' (حد الفوز 🪙450)';
+    if (capped) resultTxt += ' (حد الفوز 🪙500)';
   }
+  if (win >= MAX_WIN && g.lucky) showJackpot();
   refreshProfileUI();
   cloudSave();
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''}${resultTxt}`, 'gift');
@@ -1767,7 +1802,7 @@ $('gameBtn').addEventListener('click', () => openGames(curGame));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').value = betVal; });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, betVal + 5); $('betVal').value = betVal; });
 function gameSettle(res, win) {
-  if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙450)'; }
+  if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙500)'; }
   store.coins = store.coins - betVal + win;
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
@@ -2047,6 +2082,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.7</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.8</div>
 </body>
 </html>
