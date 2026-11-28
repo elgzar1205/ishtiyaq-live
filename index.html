@@ -194,7 +194,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.1</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.2</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -422,7 +422,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.6.1)';
+    p.textContent = '⚠️ ' + msg + ' (v1.6.2)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -790,7 +790,7 @@ async function join(roomId, roomName, ownerUid) {
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
     addMsg('دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
-  setTimeout(() => { tryVoice().catch(e => { console.warn(e); showErr('voice: ' + (e.message || e)); roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }); }, 600);
+  setTimeout(() => { tryVoice().catch(e => { console.warn(e); roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }); }, 600);
 }
 async function tryVoice() {
   if (typeof AgoraRTC === 'undefined') { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; return; }
@@ -836,7 +836,6 @@ async function tryVoice() {
     joinRes = await Promise.race([client.join(APP_ID, curRoom, curRoom === CHANNEL ? TOKEN : null, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
   } catch (je) {
     console.warn('voice join failed', je);
-    showErr('voice-join: ' + (je.message || je));
     roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
     return;
   }
@@ -1192,6 +1191,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.1</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.2</div>
 </body>
 </html>
