@@ -2481,8 +2481,8 @@ function renderStage() {
   const hideBet = (curGame === 'roulette' || curGame === 'delicious');
   $('rollBtn').style.display = hideBet ? 'none' : '';
   const qrow = $('betMinus') && $('betMinus').parentElement; if (qrow) qrow.style.display = hideBet ? 'none' : '';
-  const cf = $('chipFoot'); if (hideBet) { cf.style.display = ''; cf.innerHTML = chipRowHTML(); bindChips(cf); } else { cf.style.display = 'none'; cf.innerHTML = ''; }
-  const qb = $('qbets'); if (hideBet) { qb.style.display = 'none'; } else { qb.style.display = ''; renderQBets(); }
+  const cf = $('chipFoot'); if (hideBet) { cf.innerHTML = chipRowHTML(); cf.hidden = false; bindChips(cf); } else { cf.hidden = true; cf.innerHTML = ''; }
+  const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini');
 }
 const CHIPS = [100, 1000, 10000, 100000, 1000000, 5000000, 10000000, 50000000];
@@ -3175,7 +3175,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.67';
+const APP_VERSION = 'v1.13.68';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
