@@ -774,7 +774,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.35 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.36 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -813,7 +813,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.35)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.36)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1729,7 +1729,7 @@ async function tryVoice() {
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
-        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id)); roomCoinEvent(from, g.p * (data.q || 1));
+        if (g && String(uid) !== String(myUid)) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id)); roomCoinEvent(from, g.p * (data.q || 1));
           const ts2 = (typeof data.s === 'number') ? data.s : 0;
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
           const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState(); }
@@ -2551,6 +2551,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.35</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.36</div>
 </body>
 </html>
