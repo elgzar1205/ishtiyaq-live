@@ -242,6 +242,49 @@
   @keyframes ultrahalo { from { transform:scale(.85); opacity:.65; } to { transform:scale(1.3); opacity:1; } }
   @keyframes ultrashadow { 0%,100% { transform:translateX(-50%) scaleX(.8); opacity:.8; } 50% { transform:translateX(-50%) scaleX(1.35); opacity:.35; } }
   .emofly { position:absolute; z-index:130; pointer-events:none; animation:emofly 2.8s ease-out forwards; filter:drop-shadow(0 0 10px rgba(255,215,106,.6)); }
+  .emostick { position:fixed; z-index:220; pointer-events:none; transform:translate(-50%,-100%); display:flex; align-items:center; justify-content:center; transition:opacity .5s ease; }
+  .emostick.out { opacity:0; }
+  .ese { display:inline-block; animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards; filter:drop-shadow(0 0 14px rgba(255,215,106,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  .emostick .ese { font-size:52px; }
+  .exbtn2 { padding:8px 12px; }
+  .exbtn2 .ese { font-size:26px; }
+  .emostick i { position:absolute; font-style:normal; pointer-events:none; }
+  @keyframes esPop { 0% { transform:scale(0) rotate(-20deg); opacity:0; } 60% { transform:scale(1.25) rotate(8deg); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+  .e-laugh { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esLaugh .5s .5s ease-in-out infinite; }
+  @keyframes esLaugh { 0%,100% { transform:rotate(-14deg) translateY(0); } 50% { transform:rotate(14deg) translateY(-8px); } }
+  .e-cry { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esBob 1s .5s ease-in-out infinite; }
+  @keyframes esBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  .e-clap { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esClap .32s .5s ease-in-out infinite; }
+  @keyframes esClap { 0%,100% { transform:scale(1) rotate(-6deg); } 50% { transform:scale(1.22) rotate(6deg); } }
+  .e-love { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esBeat 1s .5s ease-in-out infinite; }
+  @keyframes esBeat { 0%,100% { transform:scale(1); } 25% { transform:scale(1.28); } 45% { transform:scale(1.05); } 60% { transform:scale(1.22); } }
+  .e-inlove { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esSway 1.4s .5s ease-in-out infinite; }
+  @keyframes esSway { 0%,100% { transform:rotate(-10deg); } 50% { transform:rotate(10deg) translateY(-5px); } }
+  .e-fire { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esFlick .38s .5s linear infinite; }
+  @keyframes esFlick { 0%,100% { transform:scale(1) skewX(0); opacity:1; } 30% { transform:scale(1.08,1.14) skewX(-4deg); opacity:.92; } 60% { transform:scale(.96,1.05) skewX(5deg); } }
+  .e-party { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esParty 1s .5s ease-in-out infinite; }
+  @keyframes esParty { 0%,100% { transform:rotate(-16deg) scale(1); } 50% { transform:rotate(16deg) scale(1.15); } }
+  .e-rofl { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esRofl .8s .5s ease-in-out infinite; }
+  @keyframes esRofl { 0%,100% { transform:rotate(-24deg) translateX(-6px); } 50% { transform:rotate(24deg) translateX(6px); } }
+  .e-wow { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esWow 1.2s .5s ease-in-out infinite; }
+  @keyframes esWow { 0%,100% { transform:scale(1); } 50% { transform:scale(1.35); } }
+  .e-like { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esLike .9s .5s ease-in-out infinite; }
+  @keyframes esLike { 0%,100% { transform:translateY(0) scale(1); } 40% { transform:translateY(-12px) scale(1.15); } }
+  .e-crown { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esFloat 1.6s .5s ease-in-out infinite; }
+  @keyframes esFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  .e-rose { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esSway 1.6s .5s ease-in-out infinite; }
+  .ptear { font-size:20px; top:8px; animation:ptear .9s ease-in infinite; animation-delay:calc(var(--d) * .4s); }
+  @keyframes ptear { 0% { transform:translate(0,0) scale(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translate(calc((var(--d) - .5) * 70px), 30px) scale(1); opacity:0; } }
+  .pcry { font-size:18px; top:60%; animation:pcry 1s ease-in infinite; animation-delay:calc(var(--d) * .33s); }
+  @keyframes pcry { 0% { transform:translate(calc((var(--d) - 1) * 16px), 0); opacity:0; } 20% { opacity:1; } 100% { transform:translate(calc((var(--d) - 1) * 20px), 56px); opacity:0; } }
+  .pclap { font-size:16px; animation:pflash .6s ease-out infinite; animation-delay:calc(var(--d) * .22s); }
+  @keyframes pflash { 0% { transform:translate(0,0) scale(.3); opacity:0; } 40% { opacity:1; } 100% { transform:translate(calc((var(--d) - 1.5) * 26px), -34px) scale(1.1); opacity:0; } }
+  .plove { font-size:18px; animation:praise 1.4s ease-out infinite; animation-delay:calc(var(--d) * .5s); }
+  @keyframes praise { 0% { transform:translate(calc((var(--d) - 1) * 18px), 0) scale(.5); opacity:0; } 30% { opacity:1; } 100% { transform:translate(calc((var(--d) - 1) * 26px), -60px) scale(1.2); opacity:0; } }
+  .pconf { font-size:18px; animation:praise 1.6s ease-out infinite; animation-delay:calc(var(--d) * .6s); }
+  .pember { font-size:14px; animation:praise 1s ease-out infinite; animation-delay:calc(var(--d) * .4s); }
+  .ppetal { font-size:16px; animation:pcry 1.6s ease-in infinite; animation-delay:calc(var(--d) * .7s); }
+  .pwow { font-size:22px; animation:pflash 1s ease-out infinite; }
   @keyframes emofly { 0% { transform:translateY(0) rotate(-8deg) scale(.6); opacity:0; } 10% { opacity:1; } 100% { transform:translateY(-70vh) rotate(10deg) scale(1.4); opacity:0; } }
   #mp3List .menuitem { padding:10px 12px; }
   @keyframes fxpop { 0% { transform:scale(.2); opacity:0; } 15% { transform:scale(1.15); opacity:1; } 30% { transform:scale(1); } 75% { transform:scale(1) translateY(-8px); opacity:1; } 100% { transform:scale(.9) translateY(-90px); opacity:0; } }
@@ -2436,7 +2479,7 @@ async function tryVoice() {
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'emo') { emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
+      if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
@@ -3684,7 +3727,7 @@ $('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); re
 $('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
 $('mProfileBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); });
 $('mClearBtn').addEventListener('click', () => {
-  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
+  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx,.emostick').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
   closeSheets(); toast('اتمسحت الشاشة 🧹');
 });
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
@@ -3767,8 +3810,42 @@ mp3db.open().then(() => mp3db.all()).then(rows => {
   if (rows && rows.length) { mp3Tracks = rows.map(r => ({ id: r.id, name: r.name, file: r.blob })); mp3Render(); }
 });
 // --- animated emojis ---
-const EMO_PICKS = ['😂', '❤️', '🔥', '👏', '🎉', '💜', '😍', '🤣', '👑', '🌹'];
-$('emoRow').innerHTML = EMO_PICKS.map(e => `<button class="btn-gold exbtn" style="font-size:24px; padding:8px 12px" data-e="${e}">${e}</button>`).join('');
+const EMO_ANIMS = [
+  { e:'😂', a:'laugh' }, { e:'😭', a:'cry' }, { e:'👏', a:'clap' }, { e:'❤️', a:'love' },
+  { e:'🔥', a:'fire' }, { e:'😍', a:'inlove' }, { e:'🎉', a:'party' }, { e:'🤣', a:'rofl' },
+  { e:'😮', a:'wow' }, { e:'👍', a:'like' }, { e:'👑', a:'crown' }, { e:'🌹', a:'rose' }
+];
+$('emoRow').innerHTML = EMO_ANIMS.map(x => `<button class="btn-gold exbtn2" data-e="${x.e}" data-a="${x.a}"><span class="ese e-${x.a}">${x.e}</span></button>`).join('');
+function emoParticles(a) {
+  const mk = (cls, ch, n) => { let s = ''; for (let i = 0; i < n; i++) s += `<i class="${cls}" style="--d:${i}">${ch}</i>`; return s; };
+  if (a === 'laugh') return mk('ptear', '💧', 2);
+  if (a === 'cry') return mk('pcry', '💧', 3);
+  if (a === 'clap') return mk('pclap', '✨', 4);
+  if (a === 'love' || a === 'inlove') return mk('plove', '💕', 3);
+  if (a === 'party') return mk('pconf', '🎊', 2) + mk('pclap', '✨', 3);
+  if (a === 'fire') return mk('pember', '🔥', 2);
+  if (a === 'crown') return mk('pclap', '✨', 3);
+  if (a === 'rose') return mk('ppetal', '🌸', 2);
+  if (a === 'wow') return '<i class="pwow" style="--d:0">💥</i>';
+  return '';
+}
+function emoStickShow(e, a, seat) {
+  try {
+    const room = document.querySelector('.roompage'); if (!room) return;
+    let target = null;
+    if (typeof seat === 'number' && seat >= 0) target = room.querySelector('.seat[data-seat="' + seat + '"]');
+    if (!target) { emoFlyShow(e, seat); return; }
+    const r = target.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'emostick';
+    el.style.left = (r.left + r.width / 2) + 'px';
+    el.style.top = (r.top - 8) + 'px';
+    el.innerHTML = '<span class="ese e-' + (a || 'wow') + '">' + e + '</span>' + emoParticles(a);
+    document.body.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); }, 4000);
+    setTimeout(() => { try { el.remove(); } catch (e2) {} }, 4700);
+  } catch (e) {}
+}
 function emoFlyShow(e, seat) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
@@ -3796,11 +3873,11 @@ function emoFlyShow(e, seat) {
   } catch (e) {}
 }
 document.querySelectorAll('#emoRow button').forEach(b => b.addEventListener('click', () => {
-  const e = b.dataset.e;
+  const e = b.dataset.e, a = b.dataset.a;
   const me = members.get(myUid);
   const mySeat = (me && me.seat >= 0) ? me.seat : -1;
-  emoFlyShow(e, mySeat);
-  try { broadcast({ k: 'emo', e, s: mySeat }); } catch (e2) {}
+  emoStickShow(e, a, mySeat);
+  try { broadcast({ k: 'emo', e, a, s: mySeat }); } catch (e2) {}
   closeSheets();
 }));
 $('bellBtn').addEventListener('click', () => navTo('notif'));
@@ -3864,7 +3941,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.04';
+const APP_VERSION = 'v1.14.05';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
