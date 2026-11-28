@@ -85,7 +85,7 @@
   .card2 button { width:100%; }
 
   /* ===== room ===== */
-  .roompage { background:linear-gradient(180deg,rgba(8,22,26,.30) 0%,rgba(8,26,30,.52) 38%,rgba(10,20,24,.86) 74%,rgba(12,14,18,.95) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #0a2e2a; border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; overflow:hidden; }
+  .roompage { background:linear-gradient(180deg,rgba(8,22,26,.22) 0%,rgba(8,26,30,.42) 38%,rgba(10,20,24,.78) 74%,rgba(12,14,18,.90) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #0a2e2a; border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; overflow:hidden; }
   .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
   .lantern { position:relative; width:36px; }
   .lantern::before { content:''; display:block; width:2px; height:7px; background:rgba(212,175,55,.55); margin:0 auto; }
@@ -970,15 +970,17 @@ async function takeMic(i) {
   if (mySeat >= 0) { toast('أنت على المايك بالفعل 🎙️'); return; }
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
   if (seated.has(i)) return;
+  let micOkNow = false;
   if (voiceOk) {
     try {
       if (!micTrack) micTrack = await AgoraRTC.createMicrophoneAudioTrack();
       await client.publish([micTrack]);
-    } catch (e) { roomStatus.textContent = 'محتاج إذن المايك 🎙️'; return; }
+      micOkNow = true;
+    } catch (e) { roomStatus.textContent = 'جلست من غير مايك 🔇'; }
   }
-  mySeat = i; muted = false;
-  const m = members.get(myUid); if (m) m.seat = i;
-  micBtn.textContent = '🎙️ كتم المايك';
+  mySeat = i; muted = !micOkNow;
+  const m = members.get(myUid); if (m) { m.seat = i; m.muted = muted; }
+  micBtn.textContent = muted ? '🎙️ فتح المايك' : '🎙️ كتم المايك';
   renderSeats();
   broadcast({ k: 'seat', s: i });
 }
