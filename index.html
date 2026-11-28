@@ -85,18 +85,25 @@
   .card2 button { width:100%; }
 
   /* ===== room ===== */
-  .roompage { background:linear-gradient(180deg,#0a2e2a 0%,#0d3f38 45%,#123031 70%,#1c1216 100%); border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; }
-  .lanterns { display:flex; justify-content:space-around; margin:-4px 0 2px; height:36px; pointer-events:none; }
-  .lantern { position:relative; width:16px; }
-  .lantern::before { content:''; display:block; width:2px; height:10px; background:rgba(212,175,55,.55); margin:0 auto; }
-  .lantern::after { content:''; display:block; width:15px; height:19px; margin:0 auto; border-radius:45% 45% 50% 50%; background:radial-gradient(circle at 50% 35%, #ffedb0, #d4af37 60%, #8a6a1a); box-shadow:0 0 14px rgba(240,217,140,.75); }
+  .roompage { background:linear-gradient(180deg,rgba(8,22,26,.30) 0%,rgba(8,26,30,.52) 38%,rgba(10,20,24,.86) 74%,rgba(12,14,18,.95) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #0a2e2a; border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; overflow:hidden; }
+  .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
+  .lantern { position:relative; width:36px; }
+  .lantern::before { content:''; display:block; width:2px; height:7px; background:rgba(212,175,55,.55); margin:0 auto; }
+  .lantern img { width:100%; filter:drop-shadow(0 0 12px rgba(255,196,90,.6)); animation:sway 5.5s ease-in-out infinite; transform-origin:top center; }
+  .lantern:nth-child(2) img { animation-delay:-1.4s; }
+  .lantern:nth-child(3) img { animation-delay:-2.8s; }
+  .lantern:nth-child(4) img { animation-delay:-0.9s; }
+  .lantern:nth-child(5) img { animation-delay:-2.1s; }
+  @keyframes sway { 0%,100% { transform:rotate(4deg); } 50% { transform:rotate(-4deg); } }
   .rtop { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; padding:0 4px; }
   .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
   .giftfx { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:300; }
-  .giftfx .fx { font-size:110px; animation:fxpop 2.6s ease forwards; filter:drop-shadow(0 0 26px rgba(240,217,140,.9)) drop-shadow(0 0 60px rgba(212,175,55,.5)); position:relative; }
-  .giftfx .fxcombo { position:absolute; top:-14px; right:-34px; font-size:22px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:3px 12px; border:2px solid #f0d98c; }
+  .giftfx .fxwrap { position:relative; animation:fxpop 2.6s ease forwards; }
+  .giftfx .fximg { width:min(64vw,260px); height:min(64vw,260px); object-fit:cover; mix-blend-mode:screen; }
+  .giftfx .fx { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:72px; filter:drop-shadow(0 0 26px rgba(240,217,140,.9)) drop-shadow(0 0 60px rgba(212,175,55,.5)); }
+  .giftfx .fxcombo { position:absolute; top:-6px; right:-24px; font-size:22px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:3px 12px; border:2px solid #f0d98c; }
   @keyframes fxpop { 0% { transform:scale(.2); opacity:0; } 15% { transform:scale(1.15); opacity:1; } 30% { transform:scale(1); } 75% { transform:scale(1) translateY(-8px); opacity:1; } 100% { transform:scale(.9) translateY(-90px); opacity:0; } }
   .entrybanner { position:absolute; top:96px; right:8px; background:rgba(0,0,0,.6); border:1px solid rgba(212,175,55,.5); color:#f3e9d2; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; z-index:40; }
   .entrybanner .eav { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#d4af37,#8a6a1c); font-size:11px; overflow:hidden; border:1px solid #e8c96a; vertical-align:-4px; margin-left:4px; }
@@ -104,6 +111,23 @@
   .entrybanner .ecn { color:#e8c96a; font-size:10px; margin-right:6px; }
   .giftbanner { position:absolute; top:52px; right:8px; left:8px; background:linear-gradient(90deg,rgba(212,175,55,.95),rgba(180,130,30,.95)); color:#241a10; font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; z-index:20; animation:gb 3.5s ease forwards; box-shadow:0 4px 16px rgba(212,175,55,.4); }
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
+  .diapop { position:fixed; top:26%; right:0; left:0; margin:0 auto; width:max-content; font-size:30px; font-weight:900; color:#7ef0ff; text-shadow:0 0 18px rgba(60,200,255,.9),0 2px 6px rgba(0,0,0,.7); z-index:310; pointer-events:none; animation:diapop 2.2s ease forwards; }
+  @keyframes diapop { 0% { transform:scale(.4) translateY(20px); opacity:0; } 18% { transform:scale(1.2) translateY(0); opacity:1; } 30% { transform:scale(1); } 80% { opacity:1; } 100% { transform:translateY(-70px); opacity:0; } }
+  #comboBtn { position:fixed; bottom:150px; left:14px; width:82px; height:82px; z-index:290; cursor:pointer; filter:drop-shadow(0 6px 18px rgba(212,175,55,.55)); animation:comboIn .3s ease; }
+  @keyframes comboIn { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
+  #comboBtn .cring { position:absolute; inset:0; transform:rotate(-90deg); }
+  #comboBtn .cringbg { fill:rgba(20,12,16,.82); stroke:rgba(212,175,55,.3); stroke-width:3; }
+  #comboBtn .cringfg { fill:none; stroke:#f0d98c; stroke-width:4; stroke-linecap:round; stroke-dasharray:163.4; }
+  #comboBtn .cinner { position:absolute; inset:8px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f5d876,#d4af37 55%,#8a6a1a); display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid #f0d98c; }
+  #comboBtn .cinner small { font-size:20px; line-height:1; }
+  #comboBtn .cinner b { font-size:17px; font-weight:900; color:#241a10; line-height:1.1; }
+  .rcpRow { display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
+  .rcpRow::-webkit-scrollbar { display:none; }
+  .rcpchip { flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 8px; border-radius:14px; border:2px solid var(--line); background:rgba(0,0,0,.3); cursor:pointer; }
+  .rcpchip.sel { border-color:var(--gold); background:rgba(212,175,55,.16); box-shadow:0 0 10px rgba(212,175,55,.35); }
+  .rcpchip .rav { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#241a10; overflow:hidden; }
+  .rcpchip .rav img { width:100%; height:100%; object-fit:cover; }
+  .rcpchip small { font-size:9px; color:var(--ink2); max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 4px; padding:12px 4px 6px; }
   .shearts { font-size:10px; color:#ff8fa3; font-weight:700; }
   .throne { width:34px; height:34px; }
@@ -118,7 +142,10 @@
   .swid small { font-size:9px; color:var(--gold2); font-weight:800; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
-  .seat.empty .avatar { border-color:rgba(212,175,55,.55); color:rgba(240,217,140,.8); font-size:24px; background:rgba(6,40,36,.7); }
+  .seat .avwrap .aframe { position:absolute; left:-10px; top:-10px; width:calc(100% + 20px); height:calc(100% + 20px); pointer-events:none; z-index:3; filter:drop-shadow(0 2px 6px rgba(0,0,0,.65)); }
+  .avatar { position:relative; z-index:1; }
+  .seatimg { width:56px; height:56px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,0,0,.65)); }
+  .seat.empty .avatar { border:none; background:transparent; box-shadow:none; }
   .seat .avatar { border-color:rgba(212,175,55,.7); background:rgba(6,40,36,.7); }
   .snum { font-size:9px; color:rgba(240,217,140,.75); font-weight:700; letter-spacing:.5px; }
   .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 5px rgba(212,175,55,.3), 0 0 18px rgba(212,175,55,.5); }
@@ -151,7 +178,6 @@
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
   .roompage { background:linear-gradient(180deg,#0d1f2d 0%,#12283a 45%,#1a1420 100%); min-height:calc(100dvh - 150px); }
-  .mosque { position:absolute; bottom:0; left:0; right:0; height:220px; pointer-events:none; opacity:.5; z-index:0; }
   .roompage > * { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
@@ -218,7 +244,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.3</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.9.0</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -321,21 +347,11 @@
 
 <div class="page" id="roomPage" hidden>
   <div class="roompage">
-    <svg class="mosque" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice">
-      <g fill="#0a141c">
-        <rect x="0" y="80" width="400" height="40"/>
-        <path d="M60 80 Q80 40 100 80 Z"/><rect x="96" y="30" width="8" height="50"/>
-        <path d="M180 80 Q215 20 250 80 Z"/><rect x="246" y="15" width="8" height="65"/>
-        <path d="M300 80 Q320 45 340 80 Z"/><rect x="336" y="35" width="8" height="45"/>
-      </g>
-      <g fill="#e8c96a" opacity=".8"><circle cx="40" cy="20" r="1.5"/><circle cx="150" cy="12" r="1.5"/><circle cx="260" cy="8" r="1.5"/><circle cx="350" cy="18" r="1.5"/><circle cx="310" cy="30" r="1"/><circle cx="90" cy="34" r="1.2"/><circle cx="200" cy="40" r="1"/><circle cx="330" cy="10" r="1.3"/></g>
-      <path d="M355 38 a16 16 0 1 1 -12 -26 a12.5 12.5 0 1 0 12 26 Z" fill="#f0d98c" opacity=".9"/>
-    </svg>
     <div class="rtop">
       <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
-    <div class="lanterns"><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span><span class="lantern"></span></div>
+    <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
     <div class="chat">
@@ -374,6 +390,7 @@
     <button data-t="lucky">🍀 هدايا الحظ</button>
     <button data-t="vip">👑 VIP</button>
   </div>
+  <div class="rcpRow" id="rcpRow"></div>
   <div class="gifts" id="giftsGrid"></div>
   <div class="qtyrow"><button id="qtyMinus">−</button><b>x<span id="qtyVal">1</span></b><button id="qtyPlus">+</button></div>
   <button class="btn-gold" id="sendGiftBtn" style="width:100%">تقديم 🎁</button>
@@ -461,7 +478,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.8.3)';
+    p.textContent = '⚠️ ' + msg + ' (v1.9.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -804,12 +821,12 @@ function renderSeats(speakingUids) {
       const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}" data-seat="${i}">
-        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div></div>
+        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div><img class="aframe" src="frame.webp" alt=""></div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     } else {
       const ico = i === 0
-        ? '<svg class="hostmic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#e8c96a" stroke="#8a6a1a"/><path d="M6 11a6 6 0 0 0 12 0" fill="none" stroke="#e8c96a" stroke-width="2"/><rect x="11" y="17" width="2" height="4" fill="#e8c96a"/><rect x="7" y="21" width="10" height="2" rx="1" fill="#e8c96a"/></svg>'
-        : '<svg class="throne" viewBox="0 0 24 24"><path d="M5 21 L5 6 L8 9 L12 4 L16 9 L19 6 L19 21 Z" fill="#d4af37" stroke="#8a6a1a" stroke-width="1"/><rect x="4" y="17" width="16" height="4" rx="1.5" fill="#b8912a"/><circle cx="5" cy="5" r="1.6" fill="#f0d98c"/><circle cx="12" cy="3.2" r="1.6" fill="#f0d98c"/><circle cx="19" cy="5" r="1.6" fill="#f0d98c"/></svg>';
+        ? '<img class="seatimg" src="mic.webp" alt="">'
+        : '<img class="seatimg" src="throne.webp" alt="">';
       const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
       html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     }
@@ -851,7 +868,7 @@ function giftCombo(id) {
 function showGiftFx(g, combo) {
   const el = document.createElement('div');
   el.className = 'giftfx';
-  el.innerHTML = `<div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div>`;
+  el.innerHTML = `<div class="fxwrap"><img class="fximg" src="giftfx.webp" alt=""><div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div></div>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2700);
 }
@@ -910,8 +927,9 @@ async function tryVoice() {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
         if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id));
+          const ts2 = (typeof data.s === 'number') ? data.s : 0;
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
-          if (seated2.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * (data.q || 1); refreshProfileUI(); } }
+          if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); } }
       }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
@@ -1042,7 +1060,76 @@ async function leave() {
 }
 
 // ---------- gifts ----------
-let selGift = null, giftTab = 'normal', giftQty = 1;
+let selGift = null, giftTab = 'normal', giftQty = 1, rcpSeat = -1;
+const COMBO_MS = 4000;
+const comboState = { giftId: null, n: 0, deadline: 0, raf: 0 };
+function seatOccupants() { const m = new Map(); members.forEach((mm, uid) => { if (mm.seat >= 0) m.set(mm.seat, [uid, mm]); }); return m; }
+function renderRcps() {
+  const row = $('rcpRow'); if (!row) return;
+  const occ = seatOccupants();
+  if (!occ.size) { row.innerHTML = ''; rcpSeat = -1; return; }
+  const me = members.get(myUid);
+  if (rcpSeat < 0 || !occ.has(rcpSeat)) rcpSeat = (me && me.seat >= 0 && occ.has(me.seat)) ? me.seat : (occ.has(0) ? 0 : [...occ.keys()][0]);
+  row.innerHTML = '<span style="flex:none;font-size:11px;color:var(--ink2);align-self:center">إلى:</span>' + [...occ.entries()].sort((a, b) => a[0] - b[0]).map(([s, e2]) => {
+    const [uid, m] = e2;
+    const av = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0] || '؟');
+    return `<div class="rcpchip${s === rcpSeat ? ' sel' : ''}" data-seat="${s}"><span class="rav" style="background:${color(m.name)}">${av}</span><small>${esc(m.name)}${uid === myUid ? ' (أنا)' : ''}</small></div>`;
+  }).join('');
+  row.querySelectorAll('.rcpchip').forEach(c => c.addEventListener('click', () => { rcpSeat = +c.dataset.seat; renderRcps(); }));
+}
+function showDiamondPop(n) {
+  const el = document.createElement('div');
+  el.className = 'diapop';
+  el.textContent = '💎 +' + n;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+}
+function armCombo(g) {
+  const now = Date.now();
+  if (comboState.giftId === g.id && now < comboState.deadline) comboState.n++;
+  else comboState.n = 1;
+  comboState.giftId = g.id;
+  comboState.deadline = now + COMBO_MS;
+  const btn = $('comboBtn');
+  btn.hidden = false;
+  $('comboEmoji').textContent = g.e;
+  $('comboN').textContent = 'x' + comboState.n;
+  cancelAnimationFrame(comboState.raf);
+  const fg = $('cringFg');
+  const tick = () => {
+    const left = comboState.deadline - Date.now();
+    if (left <= 0) { btn.hidden = true; return; }
+    fg.style.strokeDashoffset = (163.4 * (1 - left / COMBO_MS)).toFixed(1);
+    comboState.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+async function doSendGift(g, qty, targetSeat) {
+  const cost = g.p * qty;
+  if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
+  store.coins = store.coins - cost;
+  store.spent = store.spent + cost;
+  let resultTxt = '';
+  if (g.lucky) {
+    const mult = [0, 0, 1, 2, 3][Math.floor(Math.random() * 5)];
+    const win = g.p * qty * mult;
+    store.coins = store.coins + win;
+    store.earned = store.earned + win;
+    resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
+  }
+  refreshProfileUI();
+  cloudSave();
+  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''}${resultTxt}`, 'gift');
+  showGiftBanner(myName, g, qty);
+  armCombo(g);
+  showGiftFx(g, comboState.n);
+  const occ = seatOccupants();
+  const ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
+  if (ts >= 0) { seatHearts[ts] = (seatHearts[ts] || 0) + qty; renderSeats(); }
+  if (ts >= 0 && occ.get(ts)[0] === myUid) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); }
+  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts });
+  return true;
+}
 function renderGifts() {
   $('gBal').textContent = store.coins;
   document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === giftTab));
@@ -1074,6 +1161,7 @@ $('giftBtn').addEventListener('click', () => {
   try {
     try { history.pushState({ t: 'gift' }, ''); } catch (e) {}
     renderGifts();
+    renderRcps();
     openSheet('giftSheet');
     closeSheet('gameSheet');
   } catch (e) { showErr('gifts: ' + (e.message || e)); }
@@ -1081,29 +1169,14 @@ $('giftBtn').addEventListener('click', () => {
 $('sendGiftBtn').addEventListener('click', async () => {
   const g = ALL_GIFTS.find(x => x.id === selGift);
   if (!g) { toast('اختار هدية الأول 🎁'); return; }
-  const cost = g.p * giftQty;
-  if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return; }
-  store.coins = store.coins - cost;
-  store.spent = store.spent + cost;
-  let resultTxt = '';
-  if (g.lucky) {
-    const mult = [0, 0, 1, 2, 3][Math.floor(Math.random() * 5)];
-    const win = g.p * giftQty * mult;
-    store.coins = store.coins + win;
-    store.earned = store.earned + win;
-    resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
-  }
-  refreshProfileUI();
-  cloudSave();
-  $('giftSheet').hidden = true;
-  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${giftQty > 1 ? ' x' + giftQty : ''}${resultTxt}`, 'gift');
-  showGiftBanner(myName, g, giftQty);
-  showGiftFx(g, giftCombo(g.id));
-  { const me = members.get(myUid); if (me && me.seat >= 0) { seatHearts[me.seat] = (seatHearts[me.seat] || 0) + giftQty; renderSeats(); } }
-  { const seatedH = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seatedH.set(m.seat, uid); });
-    if (seatedH.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * giftQty; refreshProfileUI(); } }
-  await broadcast({ k: 'gift', g: g.id, q: giftQty });
-  giftQty = 1; $('qtyVal').textContent = 1;
+  const ok = await doSendGift(g, giftQty, rcpSeat);
+  if (ok) { $('giftSheet').hidden = true; giftQty = 1; $('qtyVal').textContent = 1; }
+});
+$('comboBtn').addEventListener('click', async () => {
+  const g = ALL_GIFTS.find(x => x.id === comboState.giftId);
+  if (!g) { $('comboBtn').hidden = true; return; }
+  if (store.coins < g.p) { toast('نقاطك مش كفاية 🪙'); $('comboBtn').hidden = true; return; }
+  await doSendGift(g, 1, rcpSeat);
 });
 
 // ---------- lucky games ----------
@@ -1256,7 +1329,7 @@ document.querySelectorAll('.exbtn').forEach(b => b.addEventListener('click', () 
 $('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
 $('bellBtn').addEventListener('click', () => toast('مفيش إشعارات جديدة 🔔'));
 $('swRocket').addEventListener('click', () => navTo('profile'));
-$('swFount').addEventListener('click', () => { try { renderGifts(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (e) { showErr('gifts: ' + (e.message || e)); } });
+$('swFount').addEventListener('click', () => { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (e) { showErr('gifts: ' + (e.message || e)); } });
 $('chatBtn').addEventListener('click', () => chatInput.focus());
 $('myRoomBtn').addEventListener('click', async () => { try {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
@@ -1314,6 +1387,10 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.3</div>
+<div id="comboBtn" hidden>
+  <svg class="cring" viewBox="0 0 60 60"><circle class="cringbg" cx="30" cy="30" r="26"/><circle class="cringfg" id="cringFg" cx="30" cy="30" r="26"/></svg>
+  <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
+</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.9.0</div>
 </body>
 </html>
