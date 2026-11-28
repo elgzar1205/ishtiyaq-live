@@ -220,6 +220,36 @@
   .rbadge { position:absolute; top:-4px; left:-4px; min-width:17px; height:17px; border-radius:999px; background:#e0245e; color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; border:1.5px solid #14061f; z-index:2; }
   .status { text-align:center; color:var(--ink2); font-size:13px; margin:8px 0; min-height:18px; }
 
+  /* shop */
+  .storebal { text-align:center; font-size:13px; color:var(--ink2); margin:6px 0 2px; }
+  .storebal b { color:var(--gold2); font-size:15px; }
+  .storesec { font-size:14px; font-weight:800; color:var(--gold2); margin:16px 2px 8px; }
+  .storegrid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .shopitem { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 8px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .shopitem.eqd { border-color:var(--gold); box-shadow:0 0 10px rgba(212,175,55,.25); }
+  .shopitem .spv { height:48px; display:flex; align-items:center; justify-content:center; font-size:34px; }
+  .shopitem .spv img { width:48px; height:48px; object-fit:contain; }
+  .shopitem .snm { font-size:12px; font-weight:700; }
+  .shopitem .spr { font-size:11px; color:var(--gold2); font-weight:800; }
+  .shopitem button { font-size:12px; padding:6px 18px; border-radius:999px; }
+  .shopitem .buybtn { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; border:none; font-weight:800; }
+  .shopitem .eqbtn { background:rgba(212,175,55,.15); color:var(--gold2); border:1px solid var(--gold); }
+  .shopitem .onbtn { background:transparent; color:#7ee2a8; border:1px solid rgba(126,226,168,.5); cursor:default; }
+  .aframecss { border-radius:50%; }
+  .fr-glow { border:3px solid rgba(157,78,221,.9); box-shadow:0 0 12px rgba(157,78,221,.8), inset 0 0 8px rgba(157,78,221,.5); animation:frglow 1.6s ease-in-out infinite; }
+  @keyframes frglow { 0%,100% { box-shadow:0 0 8px rgba(157,78,221,.55), inset 0 0 6px rgba(157,78,221,.35); } 50% { box-shadow:0 0 20px rgba(192,132,252,.95), inset 0 0 12px rgba(192,132,252,.6); } }
+  .fr-fire { border:3px solid rgba(255,140,46,.95); box-shadow:0 0 14px rgba(255,110,20,.75), inset 0 0 8px rgba(255,160,60,.5); animation:frfire .9s ease-in-out infinite; }
+  @keyframes frfire { 0%,100% { box-shadow:0 0 10px rgba(255,110,20,.5), inset 0 0 5px rgba(255,160,60,.3); } 50% { box-shadow:0 0 22px rgba(255,150,40,.95), inset 0 0 12px rgba(255,180,80,.65); } }
+  .bd-gold { background:linear-gradient(135deg,rgba(212,175,55,.35),rgba(212,175,55,.12)); border:1px solid var(--gold); border-radius:999px; padding:1px 10px; color:#ffe9a8 !important; text-shadow:0 0 8px rgba(212,175,55,.6); }
+  .bd-royal { background:linear-gradient(135deg,rgba(157,78,221,.45),rgba(157,78,221,.15)); border:1px solid #b577f2; border-radius:999px; padding:1px 10px; color:#e3c2ff !important; text-shadow:0 0 8px rgba(157,78,221,.7); }
+  .bd-fire { background:linear-gradient(135deg,rgba(255,110,20,.4),rgba(255,60,0,.15)); border:1px solid #ff8c2e; border-radius:999px; padding:1px 10px; color:#ffc49a !important; text-shadow:0 0 8px rgba(255,110,20,.7); }
+  .entrybanner.eb-royal { background:linear-gradient(90deg,rgba(90,60,8,.94),rgba(150,105,20,.94)); border:1.5px solid #ffd76a; box-shadow:0 0 24px rgba(255,215,106,.6); }
+  .entrybanner.eb-comet { background:linear-gradient(90deg,rgba(20,30,70,.94),rgba(60,90,160,.94)); border:1.5px solid #9ec6ff; box-shadow:0 0 24px rgba(120,170,255,.6); }
+  .entrybanner.eb-drum { background:linear-gradient(90deg,rgba(70,15,40,.94),rgba(130,30,70,.94)); border:1.5px solid #ff7ba8; box-shadow:0 0 24px rgba(255,120,170,.55); }
+  .pavatar { position:relative; }
+  .pavframe { position:absolute; left:-9px; top:-9px; width:calc(100% + 18px); height:calc(100% + 18px); pointer-events:none; z-index:3; border-radius:50%; }
+  .pavframe img { width:100%; height:100%; object-fit:contain; }
+
   /* gift sheet */
   .gsheet { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:16px 14px 22px; max-width:480px; margin:0 auto; }
   .gsheet .gt { font-size:15px; font-weight:800; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
@@ -408,7 +438,7 @@
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
     <div class="menuitem" data-soon="1"><span>🏅 ميداليات الشرف</span><span>قريباً</span></div>
-    <div class="menuitem" data-soon="1"><span>🛍️ المتجر</span><span>قريباً</span></div>
+    <div class="menuitem" id="menuStore"><span>🛍️ المتجر</span><span>‹</span></div>
     <div class="menuitem" data-soon="1"><span>👨‍👩‍👧 عائلة</span><span>قريباً</span></div>
     <div class="menuitem" data-soon="1"><span>🎨 مركز التخصيص</span><span>قريباً</span></div>
   </div>
@@ -573,7 +603,19 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.7 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.0 💜</div>
+</div>
+
+<div class="page" id="storePage" hidden>
+  <button class="backbtn" id="storeBack">‹ رجوع</button>
+  <div class="sectitle" style="font-size:18px">المتجر 🛍️</div>
+  <div class="storebal">رصيدك: <b id="storeCoins">0</b> 🪙</div>
+  <div class="storesec">🖼️ إطارات الصورة</div>
+  <div class="storegrid" id="shopFrames"></div>
+  <div class="storesec">🪪 شارات UID</div>
+  <div class="storegrid" id="shopBadges"></div>
+  <div class="storesec">✨ تأثيرات الدخول</div>
+  <div class="storegrid" id="shopEnters"></div>
 </div>
 
 <nav class="bottomnav">
@@ -602,7 +644,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.12.7)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -756,7 +798,15 @@ function refreshProfileUI() {
   const isOwner = fbUser && fbUser.email === 'elgzar1205@gmail.com';
   $('pName').innerHTML = (isOwner ? '<span class="ownerbadge">👑 المالك</span>' : '') + esc(n || 'ضيف');
   const av = ph ? `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<img src="logo.webp" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
-  $('pAvatar').innerHTML = av;
+  let frOv = '';
+  try {
+    const q = eqGet();
+    const fr = SHOP.frames.find(x => x.id === q.f);
+    if (fr && fr.id !== 'none') frOv = fr.img ? `<div class="pavframe"><img src="${fr.img}" alt=""></div>` : `<div class="pavframe aframecss ${fr.css}"></div>`;
+    const bd = SHOP.badges.find(x => x.id === q.b);
+    $('pUid').className = bd && bd.cls ? bd.cls : '';
+  } catch (e) {}
+  $('pAvatar').innerHTML = av + frOv;
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
@@ -943,6 +993,7 @@ function showTab(tab) {
   vipPage.hidden = tab !== 'vip';
   $('notifPage').hidden = tab !== 'notif';
   $('settingsPage').hidden = tab !== 'settings';
+  $('storePage').hidden = tab !== 'store';
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -956,9 +1007,134 @@ window.addEventListener('popstate', () => {
   const gs = $('giftSheet'), gm = $('gameSheet'), im = $('inviteModal');
   if (!gs.hidden || !gm.hidden || !im.hidden) { gs.hidden = true; gm.hidden = true; im.hidden = true; return; }
   if (!vipPage.hidden) { showTab('profile'); return; }
+  if (!$('storePage').hidden) { showTab('profile'); return; }
   if (!roomPage.hidden) { leave(); return; }
   showTab('home');
 });
+
+// ---------- shop ----------
+const SHOP = {
+  frames: [
+    { id: 'none', n: 'بدون إطار', p: 0, pv: '🚫' },
+    { id: 'gold', n: 'الإطار الذهبي', p: 500, img: 'frame2.webp' },
+    { id: 'royal', n: 'إطار الملوك', p: 2500, img: 'frame.webp' },
+    { id: 'glow', n: 'التوهج البنفسجي', p: 5000, css: 'fr-glow', pv: '🟣' },
+    { id: 'fire', n: 'اللهب الذهبي', p: 9000, css: 'fr-fire', pv: '🔥' }
+  ],
+  badges: [
+    { id: 'none', n: 'افتراضي', p: 0, pv: '🪪' },
+    { id: 'gold', n: 'الشارة الذهبية', p: 800, cls: 'bd-gold', pv: '🪙' },
+    { id: 'royal', n: 'الشارة الملكية', p: 2000, cls: 'bd-royal', pv: '💜' },
+    { id: 'fire', n: 'شارة اللهب', p: 4000, cls: 'bd-fire', pv: '🔥' }
+  ],
+  enters: [
+    { id: 'none', n: 'دخول عادي', p: 0, pv: '🚶' },
+    { id: 'royal', n: 'الوصول الملكي', p: 1500, pv: '👑' },
+    { id: 'comet', n: 'النيزك الذهبي', p: 3500, pv: '☄️' },
+    { id: 'drum', n: 'طبول الاحتفال', p: 6000, pv: '🥁' }
+  ]
+};
+const SHOP_KEY = { frames: 'f', badges: 'b', enters: 'x' };
+function shopGet() {
+  try {
+    const o = JSON.parse(localStorage.getItem('il_shop') || '{}');
+    if (!o.frames) o.frames = ['none', 'gold'];
+    if (!o.badges) o.badges = ['none'];
+    if (!o.enters) o.enters = ['none'];
+    return o;
+  } catch (e) { return { frames: ['none', 'gold'], badges: ['none'], enters: ['none'] }; }
+}
+function eqGet() {
+  try {
+    const e = JSON.parse(localStorage.getItem('il_eq') || '{}');
+    return { f: e.f || 'gold', b: e.b || 'none', x: e.x || 'none' };
+  } catch (e) { return { f: 'gold', b: 'none', x: 'none' }; }
+}
+function shopBroadcast() {
+  try { if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x }); renderSeats(); } } catch (e) {}
+}
+function shopBuy(kind, id) {
+  const it = SHOP[kind].find(x => x.id === id); if (!it) return;
+  if (store.coins < it.p) { toast('رصيدك لا يكفي 🪙 العب واكسب كوينز'); return; }
+  store.coins = store.coins - it.p;
+  store.spent = (store.spent || 0) + it.p;
+  const o = shopGet(); o[kind].push(id);
+  const e = eqGet(); e[SHOP_KEY[kind]] = id;
+  localStorage.setItem('il_shop', JSON.stringify(o));
+  localStorage.setItem('il_eq', JSON.stringify(e));
+  try { cloudSave(); } catch (er) {}
+  refreshProfileUI(); renderShop(); shopBroadcast();
+  toast(`اشتريت ${it.n} ✅`);
+}
+function shopEquip(kind, id) {
+  const e = eqGet(); e[SHOP_KEY[kind]] = id;
+  localStorage.setItem('il_eq', JSON.stringify(e));
+  refreshProfileUI(); renderShop(); shopBroadcast();
+  toast('تم التجهيز ✅');
+}
+function renderShop() {
+  const o = shopGet(), e = eqGet();
+  $('storeCoins').textContent = store.coins;
+  const mk = (kind) => SHOP[kind].map(it => {
+    const has = o[kind].includes(it.id);
+    const eqd = e[SHOP_KEY[kind]] === it.id;
+    const pv = it.img ? `<img src="${it.img}" alt="">` : it.pv;
+    const btn = eqd ? '<button class="onbtn">مُجهَّز ✅</button>'
+      : has ? `<button class="eqbtn" data-eq="${kind}:${it.id}">تجهيز</button>`
+      : `<button class="buybtn" data-buy="${kind}:${it.id}">شراء ${it.p} 🪙</button>`;
+    return `<div class="shopitem${eqd ? ' eqd' : ''}"><div class="spv">${pv}</div><div class="snm">${it.n}</div><div class="spr">${has ? 'تملكه ✅' : it.p + ' 🪙'}</div>${btn}</div>`;
+  }).join('');
+  $('shopFrames').innerHTML = mk('frames');
+  $('shopBadges').innerHTML = mk('badges');
+  $('shopEnters').innerHTML = mk('enters');
+  document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.buy.split(':'); shopBuy(p[0], p[1]); }));
+  document.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.eq.split(':'); shopEquip(p[0], p[1]); }));
+}
+$('menuStore').addEventListener('click', () => { renderShop(); navTo('store'); });
+$('storeBack').addEventListener('click', () => navTo('profile'));
+function seatFrameHtml(fid) {
+  const fr = SHOP.frames.find(x => x.id === (fid || 'gold'));
+  if (!fr || fr.id === 'none') return '';
+  if (fr.img) return `<img class="aframe" src="${fr.img}" alt="">`;
+  return `<div class="aframe aframecss ${fr.css}"></div>`;
+}
+function badgeClass(bid) {
+  const b = SHOP.badges.find(x => x.id === bid);
+  return b && b.cls ? b.cls : '';
+}
+let fxCtx = null;
+function fxNote(f, d, dur, type, vol) {
+  const o = fxCtx.createOscillator(), g = fxCtx.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  const t = fxCtx.currentTime + d;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(fxCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function fxSound(kind) {
+  try {
+    fxCtx = fxCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (fxCtx.state === 'suspended') fxCtx.resume();
+    if (kind === 'royal') { fxNote(660, 0, 0.18); fxNote(880, 0.15, 0.2); fxNote(1320, 0.32, 0.32); }
+    else if (kind === 'comet') { [1200, 1500, 1900, 2400].forEach((f, i) => fxNote(f, i * 0.07, 0.13, 'triangle', 0.16)); }
+    else if (kind === 'drum') {
+      for (let i = 0; i < 5; i++) {
+        const o = fxCtx.createOscillator(), g = fxCtx.createGain();
+        const t = fxCtx.currentTime + i * 0.13;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(170, t);
+        o.frequency.exponentialRampToValueAtTime(52, t + 0.1);
+        g.gain.setValueAtTime(0.34, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        o.connect(g); g.connect(fxCtx.destination);
+        o.start(t); o.stop(t + 0.16);
+      }
+      fxNote(980, 0.7, 0.3, 'triangle', 0.14);
+    }
+  } catch (e) {}
+}
 
 // ---------- agora room ----------
 let client = null, micTrack = null, myUid = null, myName = "", muted = false;
@@ -977,6 +1153,7 @@ const seatHearts = {};
 function renderSeats(speakingUids) {
   const seated = new Map();
   const listeners = [];
+  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.frame = q.f; me.badge = q.b; } } catch (e) {}
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push(m); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
@@ -989,8 +1166,8 @@ function renderSeats(speakingUids) {
       const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}" data-seat="${i}">
-        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div><img class="aframe" src="frame2.webp" alt=""></div>
-        <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
+        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}</div>
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     } else {
       const ico = i === 0
         ? '<img class="seatimg" src="mic.webp" alt="">'
@@ -1016,13 +1193,15 @@ function joinFlow(roomId, roomName, ownerUid) {
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
-function showEntryBanner(name, photo) {
+function showEntryBanner(name, photo, fx) {
   const el = document.createElement('div');
-  el.className = 'entrybanner';
+  el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '');
   el.style.animation = 'gbm 4.5s ease forwards';
+  const icon = fx === 'royal' ? '👑 ' : fx === 'comet' ? '☄️ ' : fx === 'drum' ? '🥁 ' : '';
   const av = photo ? `<span class="eav"><img src="${photo}" alt=""></span>` : `<span class="eav">${esc((name || '؟').slice(0, 1))}</span>`;
-  el.innerHTML = `${av}<span>${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>`;
+  el.innerHTML = `${av}<span>${icon}${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>`;
   document.querySelector('.roompage').appendChild(el);
+  if (fx && fx !== 'none') fxSound(fx);
   setTimeout(() => el.remove(), 4500);
 }
 let lastGift = { id: null, t: 0, combo: 0 };
@@ -1088,7 +1267,7 @@ async function tryVoice() {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || ''); } renderSeats(); } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none'); } renderSeats(); } }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -1126,7 +1305,7 @@ async function tryVoice() {
   try { client.enableAudioVolumeIndicator(); } catch (e) {}
   roomStatus.textContent = '';
   renderSeats();
-  broadcast({ k: 'hello', n: myName, p: store.photo });
+  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x }); }
   if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
   addMsg('الصوت متصل الآن 🎙️', 'sys');
 }
@@ -1698,6 +1877,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.7</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.0</div>
 </body>
 </html>
