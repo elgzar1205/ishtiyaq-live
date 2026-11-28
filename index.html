@@ -1887,6 +1887,7 @@ function renderSeats(speakingUids) {
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
   try { updateRocketUI(); } catch (e) {}
+  try { healCouple(); } catch (e) {}
   const cseats = new Set();
   if (coupleA !== null && coupleB !== null) {
     let sa = -1, sb = -1;
@@ -2016,6 +2017,28 @@ function showEntryBanner(name, photo, fx, banner) {
 // ---------- room cup + rocket ----------
 let contribs = new Map(), rocketFill = 0;
 let coupleA = null, coupleB = null, coupleAN = '', coupleBN = '';
+let cpHealAt = 0;
+function healCouple() {
+  if (coupleA === null || coupleB === null) return;
+  let a = String(coupleA), b = String(coupleB), changed = false;
+  if (!members.has(a) && coupleAN) {
+    let f = null; members.forEach((m, uid) => { if (f === null && m.name === coupleAN) f = String(uid); });
+    if (f !== null && f !== a) { a = f; changed = true; }
+  }
+  if (!members.has(b) && coupleBN) {
+    let f = null; members.forEach((m, uid) => { if (f === null && m.name === coupleBN) f = String(uid); });
+    if (f !== null && f !== b) { b = f; changed = true; }
+  }
+  if (!changed) return;
+  coupleA = a; coupleB = b;
+  try { localStorage.setItem('il_couple_' + CHANNEL, JSON.stringify({ a: a, b: b, an: coupleAN, bn: coupleBN })); } catch (e) {}
+  const now = Date.now();
+  if (now - cpHealAt > 15000) {
+    cpHealAt = now;
+    try { db.collection('rooms').doc(CHANNEL).set({ couple: { a: a, b: b, an: coupleAN, bn: coupleBN, cts: now } }, { merge: true }); } catch (e) {}
+    broadcast({ k: 'couple', a: a, b: b, an: coupleAN, bn: coupleBN, sync: 1 });
+  }
+}
 function setCouple(a, b, an, bn, silent) {
   const isNew = String(coupleA) !== String(a) || String(coupleB) !== String(b);
   coupleA = a; coupleB = b; coupleAN = an || ''; coupleBN = bn || '';
@@ -3673,7 +3696,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.95';
+const APP_VERSION = 'v1.13.96';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
