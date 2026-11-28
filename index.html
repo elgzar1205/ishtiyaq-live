@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c1216">
 <title>اشتياق لايف</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,6 +10,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --bg:#0d1b24; --bg2:#122834; --card:#17303d; --line:#234352; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5eef0; --ink2:#b3a3ab; }
+  html, body { overscroll-behavior:none; touch-action:pan-x pan-y; }
+  body { -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+  input, textarea, [contenteditable] { -webkit-user-select:text; user-select:text; }
+  .msgs, .msgs * { -webkit-user-select:text; user-select:text; }
   * { box-sizing:border-box; margin:0; font-family:system-ui,'Segoe UI',Tahoma,sans-serif; }
   html, body { overflow-x:hidden; }
   body { background:var(--bg); color:var(--ink); min-height:100vh; }
@@ -771,6 +775,8 @@ document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()
 }));
 $('searchInput').addEventListener('input', filterRooms);
 $('trophyBtn').addEventListener('click', () => toast('الترتيب قريباً 🏆'));
+
+document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))) e.preventDefault(); });
 
 // ---------- tabs ----------
 let joined = false;
