@@ -664,7 +664,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.8 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.9 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -703,7 +703,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.8)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.9)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1583,8 +1583,9 @@ async function toggleMic() {
 }
 function takeMicFirstFree() {
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
-  for (let i = 0; i < MAX_SEATS; i++) if (!seated.has(i)) { takeMic(i); return; }
-  toast('المقاعد كلها مشغولة 😅');
+  for (let i = 0; i < MAX_SEATS; i++) if (!seated.has(i)) { takeMic(i); toast('أخدت المايك 🎙️ اتكلم!'); return; }
+  toast('المقاعد كلها مشغولة 😅 هنرفع إيدك');
+  toggleHand();
 }
 
 async function sendChat() {
@@ -1956,6 +1957,26 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
 function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
+// swipe gestures: swipe up anywhere on the room background opens gifts; drag sheets down to close
+(function () {
+  let sy = null, sx = null;
+  roomPage.addEventListener('touchstart', (e) => { sy = e.touches[0].clientY; sx = e.touches[0].clientX; }, { passive: true });
+  roomPage.addEventListener('touchend', (e) => {
+    if (sy === null) return;
+    const dy = e.changedTouches[0].clientY - sy, dx = Math.abs(e.changedTouches[0].clientX - sx);
+    sy = null;
+    if (dx > 60) return;
+    if (e.target.closest('.msgs, .ractions, .composer, .gsheet, .seat, input, button, a, .roomtabs')) return;
+    if (dy < -60) { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (er) {} }
+    else if (dy > 60) { closeSheets(); }
+  }, { passive: true });
+  ['giftSheet', 'gameSheet'].forEach(id => {
+    const sh = $(id); if (!sh) return;
+    let y = null;
+    sh.addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
+    sh.addEventListener('touchend', (e) => { if (y !== null && e.changedTouches[0].clientY - y > 60) closeSheet(id); y = null; }, { passive: true });
+  });
+})();
 document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', closeSheets));
 $('gearBtn').addEventListener('click', () => navTo('settings'));
 $('settingsMenuBtn').addEventListener('click', () => navTo('settings'));
@@ -2082,6 +2103,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.8</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.9</div>
 </body>
 </html>
