@@ -155,6 +155,8 @@
   .linklike { background:none; border:none; color:var(--ink2); font-size:13px; text-decoration:underline; margin-top:10px; cursor:pointer; display:block; width:100%; }
   .modal label { display:block; font-size:13px; color:var(--ink2); margin:10px 0 6px; }
   .modal input[type=text] { width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px; color:var(--ink); font-size:14px; margin-bottom:12px; }
+  .ownerframe { border:3px solid var(--gold) !important; box-shadow:0 0 0 4px rgba(212,175,55,.3), 0 0 24px rgba(212,175,55,.55) !important; }
+  .ownerbadge { display:inline-block; background:linear-gradient(135deg,#e8c96a,#b8912a); color:#241a10; font-size:11px; font-weight:800; border-radius:999px; padding:2px 10px; margin-right:6px; }
 </style>
 </head>
 <body>
@@ -428,9 +430,11 @@ function toast(t) {
 
 function refreshProfileUI() {
   const n = store.name, ph = store.photo;
-  $('pName').textContent = n || 'ضيف';
+  const isOwner = fbUser && fbUser.email === 'elgzar1205@gmail.com';
+  $('pName').innerHTML = (isOwner ? '<span class="ownerbadge">👑 المالك</span>' : '') + esc(n || 'ضيف');
   const av = ph ? `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : (n ? esc(n[0]) : '؟');
   $('pAvatar').innerHTML = av;
+  $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
   const ni = $('nameInput'); if (ni) ni.value = n;
   const lvl = Math.floor(store.earned / 100) + 1;
@@ -445,7 +449,7 @@ function refreshProfileUI() {
   $('vipCard').textContent = 'VIP ' + vip;
   $('gBal').textContent = store.coins;
   const bb = $('betBal'); if (bb) bb.textContent = store.coins;
-  $('pUid').textContent = fbUser ? numericId(fbUser.uid) : '—';
+  $('pUid').textContent = fbUser ? (isOwner ? '1' : numericId(fbUser.uid)) : '—';
   const gb = $('googleBtn');
   if (gb) {
     gb.style.display = fbUser ? '' : 'none';
@@ -479,6 +483,7 @@ try {
       if (u.photoURL && !store.photo) store.photo = u.photoURL;
       refreshProfileUI();
       await cloudLoad();
+      if (u.email === 'elgzar1205@gmail.com' && store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
       cloudSave();
       if (!$('onboardModal').hidden && !$('obStep1').hidden) { $('obName').value = store.name; obShow(2); }
     }
@@ -960,7 +965,7 @@ $('inviteBtn').addEventListener('click', () => {
 document.querySelectorAll('.menuitem[data-soon]').forEach(el => el.addEventListener('click', () => toast('قريباً ✨')));
 $('copyUidBtn').addEventListener('click', () => {
   if (!fbUser) return;
-  navigator.clipboard && navigator.clipboard.writeText(numericId(fbUser.uid));
+  navigator.clipboard && navigator.clipboard.writeText(fbUser.email === 'elgzar1205@gmail.com' ? '1' : numericId(fbUser.uid));
   toast('تم نسخ الـ UID 📋');
 });
 async function loadRooms() {
@@ -991,6 +996,6 @@ loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.2</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.3</div>
 </body>
 </html>
