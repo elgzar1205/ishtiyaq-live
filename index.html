@@ -2016,6 +2016,7 @@ async function join(roomId, roomName, ownerUid) {
     } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
     joined = true;
+    try { localStorage.setItem('il_room_last', JSON.stringify({ room: curRoom, name: curRoomName, owner: curRoomOwner, ts: Date.now() })); } catch (e) {}
     voiceOk = false;
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
@@ -2120,6 +2121,17 @@ async function rejoinVoice() {
   rejoining = false;
 }
 
+setTimeout(() => {
+  try {
+    const last = JSON.parse(localStorage.getItem('il_room_last') || 'null');
+    if (last && !joined && Date.now() - (last.ts || 0) < 30 * 60 * 1000) {
+      joinFlow(last.room, last.name, last.owner);
+      const seat = parseInt(localStorage.getItem('il_room_seat') || '-1', 10);
+      if (seat >= 0) setTimeout(() => { try { if (joined && mySeat < 0) takeMic(seat); } catch (e) {} }, 3000);
+    }
+  } catch (e) {}
+}, 2000);
+
 async function takeMic(i) {
   if (mySeat >= 0) { toast('أنت على المايك بالفعل 🎙️'); return; }
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
@@ -2133,6 +2145,7 @@ async function takeMic(i) {
     } catch (e) { roomStatus.textContent = 'جلست من غير مايك 🔇'; }
   }
   mySeat = i; muted = !micOkNow; handRaised = false;
+  try { localStorage.setItem('il_room_seat', String(i)); } catch (e) {}
   const m = members.get(myUid); if (m) { m.seat = i; m.muted = muted; }
   micBtn.textContent = muted ? '🔇' : '🎙️'; micBtn.classList.toggle('on', micOkNow && !muted); micBtn.classList.toggle('off', !micOkNow);
   renderSeats();
@@ -2255,6 +2268,7 @@ async function sendChat() {
 }
 
 async function leave() {
+  try { localStorage.removeItem('il_room_last'); localStorage.removeItem('il_room_seat'); } catch (e) {}
   try { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } } catch (e) {}
   try {
     if (micTrack) { micTrack.stop(); micTrack.close(); micTrack = null; }
@@ -3201,7 +3215,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.73';
+const APP_VERSION = 'v1.13.74';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
