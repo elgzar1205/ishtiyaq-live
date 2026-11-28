@@ -976,7 +976,7 @@ const VIP_GRANTS = {
 const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
-function currentVip() { return isOwnerUser() ? 5 : vipLevel(store.spent); }
+function currentVip() { return isOwnerUser() ? 9 : vipLevel(store.spent); }
 function grantVipPerks() {
   const vip = currentVip();
   if (!vip) return;
@@ -1030,7 +1030,7 @@ function refreshProfileUI() {
 
   const lvl = Math.min(999, Math.floor(store.earned / 100) + 1);
   const sp = store.spent;
-  const vip = isOwner ? 5 : vipLevel(sp);
+  const vip = isOwner ? 9 : vipLevel(sp);
   $('coinsVal2').textContent = store.coins;
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = store.earned;
