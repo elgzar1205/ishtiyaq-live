@@ -378,7 +378,7 @@
   #gameSplash { position:fixed; inset:0; z-index:130; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; background-size:cover; background-position:center top; }
   #gameSplash .spbar { width:72%; height:10px; border-radius:999px; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.4); margin-bottom:70px; overflow:hidden; }
   #gameSplash .spbar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7ee8fa,#38f); }
-  .rplay { position:absolute; inset:0; display:flex; flex-direction:column; }
+  .rplay { position:relative; flex:1; display:flex; flex-direction:column; min-height:0; }
   .rfelt { flex:1; margin:4px 0 10px; border-radius:20px 20px 14px 14px; background:radial-gradient(ellipse at 50% 0%,#2e8b57 0%,#14512e 60%,#0b3420 100%); border:3px solid #6b4a1f; box-shadow:inset 0 0 40px rgba(0,0,0,.55); display:flex; flex-direction:column; align-items:center; padding:8px 10px; overflow:hidden; }
   .rwheelwrap { position:relative; width:190px; height:190px; margin-top:2px; flex:none; }
   .rptr { position:absolute; top:-7px; left:50%; transform:translateX(-50%); z-index:3; color:#ffd54f; font-size:18px; text-shadow:0 2px 4px #000; }
@@ -407,7 +407,7 @@
   .dfood { background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.35); border-radius:10px; padding:5px 1px; text-align:center; color:#fff; font-size:18px; position:relative; min-height:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .dfood small { font-size:9px; font-weight:900; color:#ffe6a3; }
   .dfood .pool { position:absolute; top:-8px; inset-inline-start:-4px; background:#ffd54f; color:#4a2408; font-size:9px; font-weight:900; border-radius:999px; padding:1px 6px; }
-  .splay { position:absolute; inset:0; display:flex; flex-direction:column; }
+  .splay { position:relative; flex:1; display:flex; flex-direction:column; min-height:0; }
   .sfelt { flex:1; margin:4px 0 10px; border-radius:20px 20px 14px 14px; background-image:url(splash-temple.webp); background-size:cover; background-position:center top; border:3px solid #d4af37; box-shadow:inset 0 -60px 60px rgba(0,0,0,.55); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:10px; overflow:hidden; position:relative; }
   .fw-overlay { position:absolute; top:6px; left:0; right:0; display:flex; justify-content:center; transition:transform .7s ease; transform:translateY(-115%); z-index:5; }
   .fw-overlay.on { transform:translateY(0); }
@@ -869,7 +869,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.47 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.48 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -908,7 +908,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.47)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.48)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -2814,7 +2814,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.47';
+const APP_VERSION = 'v1.13.48';
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     if (t.trim() && t.trim() !== APP_VERSION) location.reload();
@@ -2826,6 +2826,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.47</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.48</div>
 </body>
 </html>
