@@ -2537,7 +2537,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
-    const LUCKY_MULTS = [[0, 37.44], [1, 28], [2, 13], [3, 8], [5, 6], [10, 4], [25, 2], [50, 1], [100, 0.4], [250, 0.1], [500, 0.04], [1000, 0.01]];
+    const LUCKY_MULTS = [[0, 90], [1, 8], [2, 1.9], [3, 0.1]];
     let r = Math.random() * 100, mult = 0;
     for (const [m, w] of LUCKY_MULTS) { r -= w; if (r <= 0) { mult = m; break; } }
     win = g.p * qty * mult;
@@ -2584,7 +2584,7 @@ async function doSendGiftAll(g, qty) {
   store.giftSpent = (store.giftSpent || 0) + cost;
   let win = 0, resultTxt = '';
   if (g.lucky) {
-    const LUCKY_MULTS = [[0, 37.44], [1, 28], [2, 13], [3, 8], [5, 6], [10, 4], [25, 2], [50, 1], [100, 0.4], [250, 0.1], [500, 0.04], [1000, 0.01]];
+    const LUCKY_MULTS = [[0, 90], [1, 8], [2, 1.9], [3, 0.1]];
     let best = 0;
     for (let i = 0; i < recips.length; i++) { let r = Math.random() * 100, mult = 0; for (const [m2, w2] of LUCKY_MULTS) { r -= w2; if (r <= 0) { mult = m2; break; } } win += g.p * qty * mult; if (mult > best) best = mult; }
     let capped = false;
@@ -2807,7 +2807,13 @@ document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('cli
 $('gameBtn').addEventListener('click', () => openGames(curGame));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
+const GAME_PROFIT_SCALE = 0.1;
 function gameSettle(res, win) {
+  if (win > betVal) {
+    const scaled = betVal + Math.max(1, Math.floor((win - betVal) * GAME_PROFIT_SCALE));
+    res = res.split('🪙' + kFmt(win)).join('🪙' + kFmt(scaled)).split('🪙' + win).join('🪙' + kFmt(scaled));
+    win = scaled;
+  }
   if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙' + kFmt(MAX_WIN) + ')'; }
   store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
   store.spent = store.spent + betVal;
@@ -3528,7 +3534,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.87';
+const APP_VERSION = 'v1.13.88';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
