@@ -415,6 +415,24 @@
   .fbtn { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:700; padding:12px; border-radius:14px; }
   .fbtn.sel { border-color:var(--gold); background:rgba(212,175,55,.2); color:var(--gold2); }
   .viphero { margin:16px 14px; background:linear-gradient(135deg,#3a2c10,#1c0b2e); border:1px solid var(--gold); border-radius:20px; padding:20px; text-align:center; }
+  .viptabs { display:flex; gap:6px; overflow-x:auto; padding:12px 10px 4px; scrollbar-width:none; direction:ltr; justify-content:flex-start; }
+  .viptabs::-webkit-scrollbar { display:none; }
+  .vtab { flex:none; background:none; border:none; border-bottom:2px solid transparent; color:var(--ink2); font-size:14px; font-weight:900; padding:4px 8px 6px; }
+  .vtab.on { color:#f6d878; border-bottom-color:#f6d878; text-shadow:0 0 10px rgba(246,216,120,.7); }
+  .vcrest { font-size:88px; line-height:1; margin-bottom:6px; filter:drop-shadow(0 0 22px rgba(246,216,120,.65)); animation:vcrestglow 2.4s ease-in-out infinite alternate; }
+  @keyframes vcrestglow { from { transform:scale(1); filter:drop-shadow(0 0 14px rgba(246,216,120,.4)); } to { transform:scale(1.06); filter:drop-shadow(0 0 30px rgba(246,216,120,.85)); } }
+  .vg1 { filter:drop-shadow(0 0 22px rgba(205,127,50,.8)); } .vg2 { filter:drop-shadow(0 0 22px rgba(192,192,192,.8)); }
+  .vg3 { filter:drop-shadow(0 0 22px rgba(201,162,39,.8)); } .vg4 { filter:drop-shadow(0 0 22px rgba(255,180,60,.85)); }
+  .vg5 { filter:drop-shadow(0 0 22px rgba(190,120,255,.85)); } .vg6 { filter:drop-shadow(0 0 22px rgba(255,120,40,.85)); }
+  .vg7 { filter:drop-shadow(0 0 22px rgba(255,140,220,.85)); } .vg8 { filter:drop-shadow(0 0 22px rgba(255,60,40,.9)); }
+  .vg9 { filter:drop-shadow(0 0 26px rgba(255,190,40,.95)); }
+  .vprivs { display:inline-block; background:linear-gradient(90deg,rgba(120,84,10,.9),rgba(212,175,55,.8)); border:1px solid #ffe9a8; border-radius:999px; padding:3px 16px; font-size:12px; font-weight:800; color:#fff3c4; margin-bottom:8px; }
+  .vnoble { margin-top:10px; font-size:12px; font-weight:800; color:#e8c96a; }
+  .vperks { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:4px 14px 12px; }
+  .vperk { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 6px 10px; text-align:center; }
+  .vperk .vpic { font-size:26px; margin-bottom:6px; }
+  .vperk .vpn { font-size:10px; color:var(--ink); font-weight:700; line-height:1.5; }
+  .vperk.locked { opacity:.45; filter:grayscale(.7); }
   .vbig { font-size:26px; font-weight:900; color:var(--gold2); margin-bottom:6px; }
   .viphero p { font-size:12px; color:var(--ink2); margin-bottom:12px; }
   .vprog { height:10px; background:var(--card); border-radius:999px; overflow:hidden; }
@@ -542,14 +560,18 @@
 <!-- ROOM -->
 <!-- VIP -->
 <div class="page" id="vipPage" hidden>
+  <div class="viptabs" id="vipTabs"></div>
   <div class="viphero">
+    <div class="vcrest" id="vipCrest">👑</div>
     <div class="vbig" id="vipBig">VIP 0</div>
-    <p>اجمع نقاط من الصرف والهدايا والألعاب عشان تطلع مستويات أعلى ✨</p>
+    <div class="vprivs" id="vipPrivs">👑 Privileges 0</div>
+    <p>اجمع نقاط من الهدايا والألعاب عشان تطلع مستويات أعلى — كل الـ VIP بالعملات المجانية 🪙</p>
     <div class="vprog"><div class="vbar" id="vipBar" style="width:0%"></div></div>
     <div class="vprogtext" id="vipProgText"></div>
+    <div class="vnoble" id="vipNoble"></div>
   </div>
-  <div id="vipTiers"></div>
-  <div style="padding:0 14px"><button class="btn-gold" id="vipBack" style="width:100%">رجوع</button></div>
+  <div class="vperks" id="vipPerks"></div>
+  <div style="padding:0 14px 14px"><button class="btn-gold" id="vipBack" style="width:100%">رجوع</button></div>
 </div>
 
 <div class="page" id="roomPage" hidden>
@@ -750,7 +772,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.33 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.34 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -789,7 +811,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.33)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.34)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -924,26 +946,66 @@ function toast(t) {
   toast._t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
-const VIP_TIERS = [0, 500, 2000, 5000, 15000, 50000];
-const VIP_NAMES = ['VIP 0', 'VIP 1 🥉', 'VIP 2 🥈', 'VIP 3 🥇', 'VIP 4 💎', 'VIP 5 👑'];
+const VIP_TIERS = [0, 500, 2000, 6000, 15000, 40000, 100000, 300000, 800000, 2000000];
+const VIP_NAMES = ['VIP 0', 'VIP 1', 'VIP 2', 'VIP 3', 'VIP 4', 'VIP 5', 'VIP 6', 'VIP 7', 'VIP 8', 'VIP 9'];
+const VIP_CREST = ['🌙', '🐂', '🐺', '🦅', '🦁', '👑', '🐯', '🦄', '🐉', '🔥'];
+const VIP_PRIVS = [0, 9, 11, 13, 15, 17, 20, 24, 28, 32];
 const VIP_PERKS = [
-  ['لسه في البداية', 'اصرف نقاطك عشان توصل VIP 1'],
-  ['إطار برونزي', 'مكافأة يومية إضافية 🪙50'],
-  ['إطار فضي', 'مكافأة يومية إضافية 🪙100'],
-  ['إطار ذهبي', 'شارة VIP مميزة + مكافأة يومية 🪙150'],
-  ['إطار ماسي', 'هيبة في كل الغرف + مكافأة يومية 🪙200'],
-  ['الإطار الملكي', 'لقب الملك + مكافأة يومية 🪙250'],
+  [],
+  [['🏷️', 'لقب VIP', 1], ['🪙', 'مكافأة دخول ذهبية', 1], ['🏠', 'أولوية ظهور الغرفة', 0]],
+  [['🫧', 'فقاعة دردشة ذهبية', 1], ['😊', 'تعبيرات من المايك', 0], ['🏷️', 'لقب VIP', 1], ['🪙', 'مكافأة دخول ذهبية', 1]],
+  [['🖼️', 'إطار الصورة الذهبي', 1], ['🫧', 'فقاعة دردشة ذهبية', 1], ['🎂', 'هدية عيد ميلاد VIP', 0], ['🏷️', 'لقب VIP', 1]],
+  [['🎏', 'ركوبة الذهب', 1], ['🖼️', 'إطار الصورة الذهبي', 1], ['🖼️', 'إرسال صور بالدردشة', 0], ['🛡️', 'مضاد للحظر', 0]],
+  [['💜', 'الشارة الملكية', 1], ['👑', 'دخولية ملكية', 1], ['🎏', 'ركوبة الذهب', 1], ['🖼️', 'إطار الصورة الذهبي', 1], ['🎭', 'صورة GIF رمزية', 0]],
+  [['🟣', 'توهج بنفسجي', 1], ['🫧', 'فقاعة نيون', 1], ['💜', 'الشارة الملكية', 1], ['🕵️', 'خلسة غامضة', 0]],
+  [['💍', 'خاتم اللهب', 1], ['🔥', 'ركوبة النار', 1], ['🟣', 'توهج بنفسجي', 1], ['📢', 'بوق الحصرية', 0]],
+  [['🔥', 'إطار اللهب', 1], ['🌊', 'دخولية الجيت سكي', 1], ['💍', 'خاتم اللهب', 1], ['🎨', 'اسم ملون بالغرفة', 1]],
+  [['👑', 'ايدي VIP', 1], ['🐉', 'إطار التنين', 1], ['✈️', 'دخولية الطائرة الذهبية', 1], ['🎨', 'اسم ملون بالغرفة', 1], ['📣', 'إعلان ترقية للجميع', 0], ['🏰', 'إنشاء عائلة مجاناً', 0]]
 ];
+const VIP_GRANTS = {
+  1: [['badges', 'gold']],
+  2: [['bubbles', 'gold']],
+  3: [['frames', 'gold']],
+  4: [['banners', 'gold']],
+  5: [['badges', 'royal'], ['enters', 'royal']],
+  6: [['frames', 'glow'], ['bubbles', 'neon']],
+  7: [['rings', 'flame'], ['banners', 'fire']],
+  8: [['frames', 'fire'], ['enters', 'vjetski']],
+  9: [['badges', 'idvip'], ['frames', 'dragon'], ['enters', 'vjet']]
+};
+const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
 function currentVip() { return isOwnerUser() ? 5 : vipLevel(store.spent); }
+function grantVipPerks() {
+  const vip = currentVip();
+  if (!vip) return;
+  const o = shopGet();
+  for (let l = 1; l <= vip; l++) (VIP_GRANTS[l] || []).forEach(([kind, id]) => {
+    o[kind] = o[kind] || [];
+    if (!o[kind].includes(id)) { o[kind].push(id); }
+  });
+  localStorage.setItem('il_shop', JSON.stringify(o));
+}
+let vipSel = null;
 function renderVip() {
   const vip = currentVip();
-  $('vipBig').textContent = isOwnerUser() ? 'VIP 5 👑 المالك' : VIP_NAMES[vip];
+  if (vipSel === null) vipSel = Math.max(1, vip);
+  grantVipPerks();
+  $('vipBig').textContent = isOwnerUser() ? 'VIP 9 👑 المالك' : VIP_NAMES[vip];
   const next = VIP_TIERS[vip + 1];
   if (next === undefined) { $('vipBar').style.width = '100%'; $('vipProgText').textContent = 'وصلت أعلى مستوى VIP 👑'; }
-  else { const prevT = VIP_TIERS[vip]; $('vipBar').style.width = Math.min(100, Math.round((store.spent - prevT) / (next - prevT) * 100)) + '%'; $('vipProgText').textContent = `صرفت 🪙${store.spent} — باقي 🪙${next - store.spent} للمستوى التالي`; }
-  $('vipTiers').innerHTML = VIP_NAMES.map((nm, i) => `<div class="vtier${i === vip ? ' cur' : ''}${i < vip ? ' done' : ''}"><span class="vtname">${nm}</span><span class="vtperk">${VIP_PERKS[i][0]} · ${VIP_PERKS[i][1]}</span></div>`).join('');
+  else { const prevT = VIP_TIERS[vip]; $('vipBar').style.width = Math.min(100, Math.round((store.spent - prevT) / (next - prevT) * 100)) + '%'; $('vipProgText').textContent = `جمعت 🪙${store.spent} — باقي 🪙${next - store.spent} للمستوى التالي`; }
+  $('vipTabs').innerHTML = VIP_NAMES.slice(1).map((nm, i) => `<button class="vtab${i + 1 === vipSel ? ' on' : ''}" data-v="${i + 1}">${nm}</button>`).join('');
+  document.querySelectorAll('#vipTabs .vtab').forEach(b => b.addEventListener('click', () => { vipSel = parseInt(b.dataset.v, 10); renderVip(); }));
+  const perks = VIP_PERKS[vipSel] || [];
+  const got = perks.filter(x => x[2]).length;
+  $('vipCrest').textContent = VIP_CREST[vipSel];
+  $('vipCrest').className = 'vcrest vg' + vipSel;
+  $('vipCrestName').textContent = VIP_NAMES[vipSel];
+  $('vipPrivs').textContent = '👑 Privileges ' + VIP_PRIVS[vipSel];
+  $('vipNoble').textContent = `🏅 المظهر النبيل ${got}/${perks.length}`;
+  $('vipPerks').innerHTML = perks.map(x => `<div class="vperk${x[2] && vipSel <= vip ? '' : ' locked'}"><div class="vpic">${x[0]}</div><div class="vpn">${x[1]}</div></div>`).join('');
 }
 function refreshProfileUI() {
   const n = store.name, ph = store.photo;
@@ -2488,6 +2550,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.33</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.34</div>
 </body>
 </html>
