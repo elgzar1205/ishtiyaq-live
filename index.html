@@ -201,6 +201,14 @@
   .giftfx .fximg { width:min(64vw,260px); height:min(64vw,260px); object-fit:cover; }
   .giftfx .fx { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:72px; filter:drop-shadow(0 0 26px rgba(240,217,140,.9)) drop-shadow(0 0 60px rgba(212,175,55,.5)); }
   .giftfx .fxcombo { position:absolute; top:-6px; right:-24px; font-size:22px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:3px 12px; border:2px solid #f0d98c; }
+  .giftfx.ultra3d .fxwrap { perspective:700px; animation:fxpop 2.6s ease forwards; }
+  .giftfx.ultra3d .fx { font-size:120px; transform-style:preserve-3d; animation:ultraspin 1.6s cubic-bezier(.3,.7,.3,1) 2; filter:drop-shadow(0 0 34px rgba(255,215,0,.95)) drop-shadow(0 0 90px rgba(138,43,226,.7)) drop-shadow(0 0 140px rgba(255,215,0,.5)); }
+  .giftfx.ultra3d .fx::before { content:''; position:absolute; inset:-70px; border-radius:50%; background:radial-gradient(circle, rgba(255,215,0,.5) 0%, rgba(138,43,226,.35) 40%, transparent 70%); animation:ultrahalo 1.3s ease-in-out infinite alternate; z-index:-1; }
+  .giftfx.ultra3d .fx::after { content:''; position:absolute; left:50%; bottom:-58px; width:150px; height:26px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%); animation:ultrashadow 1.6s cubic-bezier(.3,.7,.3,1) 2; }
+  .giftfx.ultra3d .fximg { display:none; }
+  @keyframes ultraspin { 0% { transform:rotateY(0deg) rotateX(14deg) scale(.55) translateY(0); } 50% { transform:rotateY(180deg) rotateX(-10deg) scale(1.25) translateY(-34px); } 100% { transform:rotateY(360deg) rotateX(14deg) scale(.8) translateY(0); } }
+  @keyframes ultrahalo { from { transform:scale(.85); opacity:.65; } to { transform:scale(1.3); opacity:1; } }
+  @keyframes ultrashadow { 0%,100% { transform:translateX(-50%) scaleX(.8); opacity:.8; } 50% { transform:translateX(-50%) scaleX(1.35); opacity:.35; } }
   @keyframes fxpop { 0% { transform:scale(.2); opacity:0; } 15% { transform:scale(1.15); opacity:1; } 30% { transform:scale(1); } 75% { transform:scale(1) translateY(-8px); opacity:1; } 100% { transform:scale(.9) translateY(-90px); opacity:0; } }
   .entrybanner { position:absolute; top:96px; right:8px; background:rgba(0,0,0,.6); border:1px solid rgba(212,175,55,.5); color:#f3e9d2; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; z-index:40; }
   .entrybanner .eav { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#d4af37,#8a6a1c); font-size:11px; overflow:hidden; border:1px solid #e8c96a; vertical-align:-4px; margin-left:4px; }
@@ -971,7 +979,11 @@ const GIFT_TABS = {
     { id:'cake',   e:'🎂', n:'كيكة',     p:60 },
     { id:'bloom',  e:'🎈', n:'بالونات',  p:80 },
     { id:'ring',   e:'💍', n:'خاتم',     p:100 },
-    { id:'cring',  e:'💞', n:'خاتم الكوبل', p:200, couple:true }
+    { id:'cring',  e:'💞', n:'خاتم الكوبل', p:200, couple:true },
+    { id:'udragon',  e:'🐉', n:'تنين الأساطير',   p:5000000,  s:'ultra', fx:'ultra' },
+    { id:'uphoenix', e:'🔥', n:'عنقاء النار',     p:15000000, s:'ultra', fx:'ultra' },
+    { id:'ugalaxy',  e:'🌌', n:'مجرة اشتياق',     p:30000000, s:'ultra', fx:'ultra' },
+    { id:'ulegend',  e:'💫', n:'نجمة الخالدين',   p:55000000, s:'ultra', fx:'ultra' }
   ],
   lucky: [
     { id:'clover', e:'🍀', n:'لفة الحظ',  p:20,  lucky:true },
@@ -983,7 +995,11 @@ const GIFT_TABS = {
     { id:'rocket50k', e:'🚀', n:'صاروخ الحظ', p:50000, lucky:true },
     { id:'crown100k', e:'👑', n:'تاج الحظ', p:100000, lucky:true },
     { id:'volcano250k', e:'🌋', n:'بركان الحظ', p:250000, lucky:true },
-    { id:'treasure1m', e:'💰', n:'كنز المليون', p:1000000, lucky:true }
+    { id:'treasure1m', e:'💰', n:'كنز المليون', p:1000000, lucky:true },
+    { id:'ljackpot5m', e:'🎰', n:'جاكبوت الحظ', p:5000000,  lucky:true, s:'ultra', fx:'ultra' },
+    { id:'lcomet15m',  e:'☄️', n:'مذنب الحظ',   p:15000000, lucky:true, s:'ultra', fx:'ultra' },
+    { id:'lsun30m',    e:'🌞', n:'شمس الحظ',    p:30000000, lucky:true, s:'ultra', fx:'ultra' },
+    { id:'luniver60m', e:'🪐', n:'كون الحظ',    p:60000000, lucky:true, s:'ultra', fx:'ultra' }
   ],
   vip: [
     { id:'crown',  e:'👑', n:'تاج',      p:250 },
@@ -1052,7 +1068,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 1000000, MAX_WIN = 1000000000;
+const MAX_BET = 100000000, MAX_WIN = 1000000000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -1642,6 +1658,17 @@ function fxSound(kind) {
     if (kind === 'royal') { fxNote(660, 0, 0.18); fxNote(880, 0.15, 0.2); fxNote(1320, 0.32, 0.32); }
     else if (kind === 'comet') { [1200, 1500, 1900, 2400].forEach((f, i) => fxNote(f, i * 0.07, 0.13, 'triangle', 0.16)); }
     else if (kind === 'lux') { [392, 494, 587, 784, 988, 1175].forEach((f, i) => fxNote(f, i * 0.11, 0.5, 'triangle', 0.2)); fxNote(1568, 0.7, 0.8, 'sine', 0.18); }
+    else if (kind === 'ultra') {
+      const o = fxCtx.createOscillator(), g = fxCtx.createGain();
+      const t0 = fxCtx.currentTime;
+      o.type = 'sine'; o.frequency.setValueAtTime(70, t0);
+      o.frequency.exponentialRampToValueAtTime(38, t0 + 1.1);
+      g.gain.setValueAtTime(0.3, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.2);
+      o.connect(g); g.connect(fxCtx.destination); o.start(t0); o.stop(t0 + 1.3);
+      [392, 523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => fxNote(f, 0.35 + i * 0.09, 0.5, 'triangle', 0.18));
+      fxNote(2637, 1.15, 0.9, 'sine', 0.16);
+    }
     else if (kind === 'love') { [523, 659, 784, 1047].forEach((f, i) => fxNote(f, i * 0.14, 0.6, 'sine', 0.16)); fxNote(1319, 0.62, 0.7, 'sine', 0.14); }
     else if (kind === 'drum') {
       for (let i = 0; i < 5; i++) {
@@ -1877,13 +1904,13 @@ function flyGiftToSeat(g, qty, combo, seat) {
     setTimeout(() => { el.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1.1)`; }, 780);
     setTimeout(() => { el.style.opacity = '0'; }, 1500);
     setTimeout(() => { try { el.remove(); } catch (e) {} }, 2000);
-    if (g.fx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : '✨'); } catch (e) {} }
+    if (g.fx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : g.fx === 'ultra' ? '💎' : '✨'); } catch (e) {} }
   } catch (e) {}
 }
 function showGiftFx(g, combo) {
   if (!giftFxEl || !giftFxEl.isConnected) {
     giftFxEl = document.createElement('div');
-    giftFxEl.className = 'giftfx';
+    giftFxEl.className = 'giftfx' + (g.fx === 'ultra' ? ' ultra3d' : '');
     giftFxEl.innerHTML = '<div class="fxwrap"><img class="fximg" src="giftfx2.webp" alt=""><div class="fx"></div></div>';
     document.body.appendChild(giftFxEl);
   }
@@ -2225,7 +2252,7 @@ async function doSendGift(g, qty, targetSeat) {
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
-    const LUCKY_MULTS = [[0, 36], [1, 28], [2, 13], [3, 8], [5, 6], [10, 4], [25, 2], [50, 1], [100, 0.4], [250, 0.1]];
+    const LUCKY_MULTS = [[0, 37.44], [1, 28], [2, 13], [3, 8], [5, 6], [10, 4], [25, 2], [50, 1], [100, 0.4], [250, 0.1], [500, 0.04], [1000, 0.01]];
     let r = Math.random() * 100, mult = 0;
     for (const [m, w] of LUCKY_MULTS) { r -= w; if (r <= 0) { mult = m; break; } }
     win = g.p * qty * mult;
@@ -2267,7 +2294,7 @@ function renderGifts() {
   document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === giftTab));
   const list = GIFT_TABS[giftTab] || [];
   $('giftsGrid').innerHTML = list.length ? list.map(g =>
-    `<div class="gift${selGift === g.id ? ' sel' : ''}" data-g="${g.id}"><div class="ge">${g.e}</div><div class="gn">${g.n}</div><div class="gp">🪙${g.p}</div></div>`).join('')
+    `<div class="gift${selGift === g.id ? ' sel' : ''}" data-g="${g.id}"><div class="ge">${g.e}</div><div class="gn">${g.n}</div><div class="gp">🪙${kFmt(g.p)}</div></div>`).join('')
     : '<div class="gempty" style="grid-column:1/-1">لا توجد هدايا هنا حالياً ✨</div>';
   document.querySelectorAll('.gift').forEach(el => el.addEventListener('click', () => {
     selGift = el.dataset.g;
@@ -2972,7 +2999,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.59';
+const APP_VERSION = 'v1.13.60';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
