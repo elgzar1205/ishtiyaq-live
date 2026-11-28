@@ -396,7 +396,7 @@
   </div>
   <div class="rcpRow" id="rcpRow"></div>
   <div class="gifts" id="giftsGrid"></div>
-  <div class="qtyrow"><button id="qtyMinus">−</button><b>x<span id="qtyVal">1</span></b><button id="qtyPlus">+</button></div>
+  <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
   <button class="btn-gold" id="sendGiftBtn" style="width:100%">تقديم 🎁</button>
 </div>
 
@@ -409,7 +409,7 @@
     <button data-g="slots">🎰 سلوت</button>
   </div>
   <div class="gstage" id="gameStage"></div>
-  <div class="qtyrow"><button id="betMinus">−</button><b>🪙<span id="betVal">10</span></b><button id="betPlus">+</button></div>
+  <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
   <div class="gempty" id="gameResult"></div>
   <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
 </div>
@@ -1157,8 +1157,8 @@ function renderGifts() {
 document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
 $('tabAll').addEventListener('click', () => { $('tabAll').classList.add('on'); $('tabChat').classList.remove('on'); $('msgs').classList.remove('hide-sys'); });
 $('tabChat').addEventListener('click', () => { $('tabChat').classList.add('on'); $('tabAll').classList.remove('on'); $('msgs').classList.add('hide-sys'); });
-$('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').textContent = giftQty; });
-$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').textContent = giftQty; });
+$('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; });
+$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; });
 function openSheet(id) {
   const el = $(id);
   el.hidden = false;
@@ -1229,8 +1229,8 @@ function openGames(g) {
 document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('click', () => openGames(c.dataset.g)));
 document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); renderStage(); }));
 $('gameBtn').addEventListener('click', () => openGames(curGame));
-$('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').textContent = betVal; });
-$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, betVal + 5); $('betVal').textContent = betVal; });
+$('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').value = betVal; });
+$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, betVal + 5); $('betVal').value = betVal; });
 function gameSettle(res, win) {
   store.coins = store.coins - betVal + win;
   store.spent = store.spent + betVal;
@@ -1241,6 +1241,8 @@ function gameSettle(res, win) {
   $('gameResult').textContent = res;
   if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
 }
+$('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
+$('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; });
 $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
   if (store.coins < betVal) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
