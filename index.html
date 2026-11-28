@@ -695,6 +695,36 @@
   <div id="notifList"></div>
 </div>
 
+<div class="page" id="messagesPage" hidden>
+  <div class="sectitle" style="font-size:18px">الرسائل 💬</div>
+  <div class="card2" style="padding:10px;margin-bottom:10px">
+    <div style="display:flex;gap:6px">
+      <input id="friendIdInput" placeholder="أضف صديق بالـ ID" inputmode="numeric" style="flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
+      <button class="btn-gold" id="addFriendBtn" style="padding:8px 14px">إضافة</button>
+    </div>
+  </div>
+  <div class="card2" id="friendReqsCard" style="padding:0;margin-bottom:10px" hidden>
+    <div class="sectitle">طلبات الصداقة 🔔</div>
+    <div id="friendReqs"></div>
+  </div>
+  <div class="card2" style="padding:0">
+    <div class="sectitle">الأصدقاء 👥</div>
+    <div id="friendsList"></div>
+  </div>
+</div>
+
+<div class="modalwrap" id="dmModal" hidden>
+  <div class="modal" style="height:82vh;display:flex;flex-direction:column;width:100%">
+    <h3 id="dmTitle">محادثة</h3>
+    <div id="dmMsgs" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:4px"></div>
+    <div style="display:flex;gap:6px">
+      <input id="dmInput" placeholder="اكتب رسالة..." style="flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
+      <button class="btn-gold" id="dmSend" style="padding:8px 14px">إرسال</button>
+    </div>
+    <button class="btn-gold" id="dmClose" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#5b6b8c,#3a4560)">إغلاق</button>
+  </div>
+</div>
+
 <div class="page" id="settingsPage" hidden>
   <button class="backbtn" id="settingsBack">‹ رجوع</button>
   <div class="sectitle" style="font-size:18px">الإعدادات</div>
@@ -707,7 +737,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.19 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.20 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -746,7 +776,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.19)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.20)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -985,6 +1015,7 @@ try {
           if (ownD.banned) { try { $('bannedModal').hidden = false; } catch (e) {} return; }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
+        try { watchFriends(); } catch (e) {}
       }
       refreshProfileUI();
       cloudSave();
@@ -1142,13 +1173,14 @@ function showTab(tab) {
   $('notifPage').hidden = tab !== 'notif';
   $('settingsPage').hidden = tab !== 'settings';
   $('storePage').hidden = tab !== 'store';
+  $('messagesPage').hidden = tab !== 'messages';
+  if (tab === 'messages') { try { watchFriends(); } catch (e) {} }
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
 function navTo(tab) { try { history.pushState({ t: tab }, ''); } catch (e) {} showTab(tab); }
 document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEventListener('click', () => {
   const t = b.dataset.tab;
-  if (t === 'messages') { toast('الرسائل قريباً ✨'); return; }
   navTo(t);
 }));
 window.addEventListener('popstate', () => {
@@ -2137,6 +2169,67 @@ async function loadAdminUsers() {
     box.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => adminAction(b.closest('.adrow').dataset.uid, b.dataset.a)));
   } catch (e) { box.innerHTML = '<div style="text-align:center;color:#f88;font-size:12px">فشل التحميل</div>'; }
 }
+function pairId(a, b) { return [a, b].sort().join('_'); }
+$('addFriendBtn').addEventListener('click', async () => {
+  if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
+  const v = $('friendIdInput').value.trim();
+  if (!/^\d{1,12}$/.test(v)) { toast('اكتب ID صحيح'); return; }
+  try {
+    let target = null;
+    const snap = await db.collection('users').where('customId', '==', v).get();
+    if (!snap.empty) target = snap.docs[0];
+    else { const all = await db.collection('users').get(); all.forEach(d => { if (!target && numericId(d.id) === v) target = d; }); }
+    if (!target) { toast('مفيش مستخدم بالـ ID ده'); return; }
+    if (target.id === fbUser.uid) { toast('ده أنت 😅'); return; }
+    await db.collection('friends').doc(pairId(fbUser.uid, target.id)).set({ users: [fbUser.uid, target.id], status: 'pending', from: fbUser.uid, ts: Date.now() }, { merge: true });
+    toast('اتبعت طلب الصداقة ✅');
+    $('friendIdInput').value = '';
+  } catch (e) { toast('فشل الإرسال'); }
+});
+let friendsUnsub = null;
+function watchFriends() {
+  if (!fbUser || !db) return;
+  if (friendsUnsub) friendsUnsub();
+  friendsUnsub = db.collection('friends').where('users', 'array-contains', fbUser.uid).onSnapshot(async snap => {
+    const reqs = [], frs = [];
+    for (const doc of snap.docs) {
+      const d = doc.data();
+      const other = d.users.find(x => x !== fbUser.uid);
+      let name = 'مستخدم';
+      try { const u = await db.collection('users').doc(other).get(); if (u.exists) name = u.data().name || name; } catch (e) {}
+      if (d.status === 'pending' && d.from !== fbUser.uid) reqs.push({ id: doc.id, name });
+      else if (d.status === 'accepted') frs.push({ id: doc.id, name });
+    }
+    $('friendReqsCard').hidden = !reqs.length;
+    $('friendReqs').innerHTML = reqs.map(r => `<div class="menuitem"><span>👤 ${esc(r.name)}</span><span><button class="btn-gold" style="padding:4px 10px" data-acc="${r.id}">قبول</button> <button class="btn-gold" style="padding:4px 10px;background:linear-gradient(135deg,#a33,#6b1d1d)" data-dec="${r.id}">رفض</button></span></div>`).join('');
+    $('friendReqs').querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', async () => { try { await db.collection('friends').doc(b.dataset.acc).set({ status: 'accepted' }, { merge: true }); } catch (e) {} }));
+    $('friendReqs').querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => { try { await db.collection('friends').doc(b.dataset.dec).delete(); } catch (e) {} }));
+    $('friendsList').innerHTML = frs.length ? frs.map(f => `<div class="menuitem" data-chat="${f.id}" data-name="${esc(f.name)}"><span>💬 ${esc(f.name)}</span><span>‹</span></div>`).join('') : '<div style="padding:14px;text-align:center;color:var(--ink2);font-size:12px">مفيش أصدقاء لسه — أضف حد بالـ ID</div>';
+    $('friendsList').querySelectorAll('[data-chat]').forEach(el => el.addEventListener('click', () => openDm(el.dataset.chat, el.dataset.name)));
+  }, () => {});
+}
+let dmUnsub = null, dmPair = null;
+function openDm(pair, name) {
+  if (!fbUser) return;
+  dmPair = pair;
+  $('dmTitle').textContent = '💬 ' + name;
+  $('dmModal').hidden = false;
+  if (dmUnsub) dmUnsub();
+  dmUnsub = db.collection('dms').doc(pair).collection('msgs').orderBy('ts').limitToLast(60).onSnapshot(snap => {
+    const box = $('dmMsgs');
+    box.innerHTML = snap.docs.map(d => { const m = d.data(); const mine = m.from === fbUser.uid; return `<div class="msg" style="${mine ? 'align-self:flex-end;background:rgba(157,78,221,.35)' : ''}">${esc(m.text || '')}</div>`; }).join('');
+    box.scrollTop = box.scrollHeight;
+  }, () => {});
+}
+$('dmSend').addEventListener('click', sendDm);
+$('dmInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendDm(); });
+async function sendDm() {
+  const t = $('dmInput').value.trim();
+  if (!t || !dmPair || !fbUser) return;
+  $('dmInput').value = '';
+  try { await db.collection('dms').doc(dmPair).collection('msgs').add({ from: fbUser.uid, name: store.name || '', text: t, ts: Date.now() }); } catch (e) { toast('فشل الإرسال'); }
+}
+$('dmClose').addEventListener('click', () => { $('dmModal').hidden = true; if (dmUnsub) { dmUnsub(); dmUnsub = null; } dmPair = null; });
 async function adminAction(uid, a) {
   if (!isOwner()) return;
   const ref = db.collection('users').doc(uid);
@@ -2326,6 +2419,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.19</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.20</div>
 </body>
 </html>
