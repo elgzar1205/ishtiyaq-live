@@ -187,7 +187,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.6</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.7</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -414,7 +414,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.5.6)';
+    p.textContent = '⚠️ ' + msg + ' (v1.5.7)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -769,92 +769,85 @@ function showGiftBanner(from, g, qty) {
 }
 
 async function join(roomId, roomName, ownerUid) {
-  roomStatus.textContent = 'جاري الدخول…';
   curRoom = roomId; curRoomName = roomName; curRoomOwner = ownerUid;
   $('roomTitle').textContent = roomName;
   $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
   navTo('room');
-  const voiceTimeout = setTimeout(() => {
-    if (!joined) {
-      joined = true;
-      voiceOk = false;
-      if (!members.has(myUid || 'local_tmp')) { myUid = myUid || ('local_' + Date.now()); members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true }); }
-      renderSeats();
+  joined = true;
+  voiceOk = false;
+  myUid = 'local_' + Date.now();
+  members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
+  renderSeats();
+  roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
+  addMsg('دخلت الغرفة 👋', 'sys');
+  setTimeout(() => {
+    tryVoice().catch((e) => {
+      console.warn(e);
+      showErr('voice: ' + (e.message || e));
       roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-      addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
-    }
-  }, 9000);
-  try {
-    client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-    client.on('user-joined', (user) => {
-      members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
-      renderSeats();
     });
-    client.on('user-left', (user) => {
-      const m = members.get(user.uid);
-      members.delete(user.uid);
-      if (m) addMsg(`🚪 ${esc(m.name)} خرج من الغرفة`, 'sys');
-      renderSeats();
-    });
-    client.on('user-published', async (user, mediaType) => {
-      await client.subscribe(user, mediaType);
-      if (mediaType === 'audio') user.audioTrack.play();
-    });
-    client.on('stream-message', (uid, payload) => {
-      try {
-        const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
-        const m = members.get(uid);
-        if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
-        if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); renderSeats(); } }
-        if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
-        if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
-        if (data.k === 'gift') {
-          const g = ALL_GIFTS.find(x => x.id === data.g);
-          const from = m ? m.name : 'ضيف';
-          if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); }
-        }
-        if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
-        if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
-        if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
-      } catch (e) { console.warn(e); }
-    });
-    client.on('volume-indicator', (vols) => {
-      const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
-      renderSeats(speaking);
-    });
-    let joinRes;
-    try {
-      joinRes = await Promise.race([client.join(APP_ID, roomId, curRoom === CHANNEL ? TOKEN : null, null), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
-      myUid = joinRes;
-      voiceOk = true;
-    } catch (je) {
-      console.warn('voice join failed', je);
-      voiceOk = false;
-      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-    }
-    clearTimeout(voiceTimeout);
-    if (joined) return;
-    joined = true;
-    myUid = myUid || ('local_' + Date.now());
-    members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
-    try { client.enableAudioVolumeIndicator(); } catch (e) {}
+  }, 400);
+}
+async function tryVoice() {
+  if (typeof AgoraRTC === 'undefined') { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; return; }
+  client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+  client.on('user-joined', (user) => {
+    members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
     renderSeats();
-    if (voiceOk) { roomStatus.textContent = ''; addMsg('دخلت الغرفة، أهلاً بك 👋', 'sys'); await broadcast({ k: 'hello', n: myName, p: store.photo }); }
-    else addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
-  } catch (e) {
-    console.error(e);
-    showErr('join: ' + (e.message || e));
-    clearTimeout(voiceTimeout);
-    if (!joined) {
-      joined = true;
-      voiceOk = false;
-      myUid = myUid || ('local_' + Date.now());
-      members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
-      renderSeats();
-      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-      addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
-    }
+  });
+  client.on('user-left', (user) => {
+    const m = members.get(user.uid);
+    members.delete(user.uid);
+    if (m) addMsg(`🚪 ${esc(m.name)} خرج من الغرفة`, 'sys');
+    renderSeats();
+  });
+  client.on('user-published', async (user, mediaType) => {
+    await client.subscribe(user, mediaType);
+    if (mediaType === 'audio') user.audioTrack.play();
+  });
+  client.on('stream-message', (uid, payload) => {
+    try {
+      const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
+      const m = members.get(uid);
+      if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); renderSeats(); } }
+      if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
+      if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
+      if (data.k === 'gift') {
+        const g = ALL_GIFTS.find(x => x.id === data.g);
+        const from = m ? m.name : 'ضيف';
+        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); }
+      }
+      if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
+      if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
+      if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
+    } catch (e) { console.warn(e); }
+  });
+  client.on('volume-indicator', (vols) => {
+    const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
+    renderSeats(speaking);
+  });
+  let joinRes;
+  try {
+    joinRes = await Promise.race([client.join(APP_ID, curRoom, curRoom === CHANNEL ? TOKEN : null, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+  } catch (je) {
+    console.warn('voice join failed', je);
+    showErr('voice-join: ' + (je.message || je));
+    roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
+    return;
   }
+  if (!joined) { try { await client.leave(); } catch (e) {} return; }
+  const me = members.get(myUid);
+  members.delete(myUid);
+  myUid = joinRes;
+  if (me) members.set(myUid, me);
+  voiceOk = true;
+  try { client.enableAudioVolumeIndicator(); } catch (e) {}
+  roomStatus.textContent = '';
+  renderSeats();
+  broadcast({ k: 'hello', n: myName, p: store.photo });
+  if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
+  addMsg('الصوت متصل الآن 🎙️', 'sys');
 }
 
 async function takeMic(i) {
@@ -1193,6 +1186,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.6</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.7</div>
 </body>
 </html>
