@@ -145,6 +145,8 @@
   #roomPage { padding:0 0 96px; }
   .roompage { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #14061f; padding:14px 10px; position:relative; overflow:hidden; }
   .roompage { touch-action:none; }
+  .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:11px; font-weight:800; padding:5px 16px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; }
+  @keyframes hintfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
   .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
   .lantern { position:relative; width:36px; }
@@ -587,6 +589,7 @@
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
+    <button class="swipehint" id="swipeHint">⬆️ اسحب لأعلى للهدايا 🎁</button>
     <div class="ractions">
       <button id="menuBtn">▦</button>
       <button id="bellBtn">🔔<span class="rbadge" id="roomBellBadge" hidden>1</span></button>
@@ -774,7 +777,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.36 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.37 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -813,7 +816,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.36)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.37)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -2379,7 +2382,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
   const NOSWIPE = 'input, textarea, select, .composer, .gsheet, .modal, .roomtabs';
   const SCROLLERS = '#msgs, .msgs, .adlist, .shopgrid';
   function openGifts() {
-    try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) {}
+    try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) { try { openSheet('giftSheet'); } catch (e2) {} }
   }
   function suppressClick() {
     const h = (ev) => { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', h, true); };
@@ -2390,10 +2393,15 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
     if (!roomPage || roomPage.hidden) { sy = null; return; }
     sy = y; sx = x; st = Date.now(); tEl = target; pid = id;
   }
+  function scrollerOf(tg) {
+    if (!tg || !tg.closest) return null;
+    const sc = tg.closest(SCROLLERS);
+    return (sc && sc.scrollHeight > sc.clientHeight + 4) ? sc : null;
+  }
   function move(y, e) {
     if (sy === null || (e && !e.cancelable)) return;
     const tg = (tEl && tEl.closest) ? tEl : null;
-    if (tg && (tg.closest(SCROLLERS) || tg.closest(NOSWIPE))) return;
+    if (tg && (scrollerOf(tg) || tg.closest(NOSWIPE))) return;
     if (e) e.preventDefault();
   }
   function end(y) {
@@ -2401,7 +2409,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
     const dy = y - sy, dx0 = sx, dt = Date.now() - st;
     const tg = (tEl && tEl.closest) ? tEl : null;
     sy = null; tEl = null; pid = null;
-    if (tg && (tg.closest(NOSWIPE) || tg.closest(SCROLLERS))) return;
+    if (tg && (tg.closest(NOSWIPE) || scrollerOf(tg))) return;
     const dx = Math.abs((end._x || dx0) - dx0);
     if (dy < -45 && dt < 1500) { openGifts(); suppressClick(); }
     else if (dy > 60 && dt < 1200) { closeSheets(); closeSheet('seatSheet'); suppressClick(); }
@@ -2423,6 +2431,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
   });
 })();
 document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', closeSheets));
+$('swipeHint').addEventListener('click', () => { try { renderGifts(); renderRcps(); } catch (e) {} openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); });
 $('gearBtn').addEventListener('click', () => navTo('settings'));
 $('settingsMenuBtn').addEventListener('click', () => navTo('settings'));
 $('notifMenuBtn').addEventListener('click', () => navTo('notif'));
@@ -2551,6 +2560,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.36</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.37</div>
 </body>
 </html>
