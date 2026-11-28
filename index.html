@@ -1190,6 +1190,13 @@ try {
     fbUser = u;
     if (u) {
       wasAuthed = true;
+      try {
+        const prevUid = localStorage.getItem('il_uid');
+        if (prevUid && prevUid !== u.uid) {
+          Object.keys(localStorage).filter(k => k.indexOf('il_') === 0).forEach(k => localStorage.removeItem(k));
+        }
+        localStorage.setItem('il_uid', u.uid);
+      } catch (e) {}
       await cloudLoad();
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
@@ -2857,7 +2864,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.52';
+const APP_VERSION = 'v1.13.53';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
