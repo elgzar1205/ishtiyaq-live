@@ -498,6 +498,16 @@
   .cpstrip .cpband { max-width:110px; height:20px; margin:0 -7px; }
   .cpstrip .cpband .cpheart { font-size:13px; }
   .cpstrip .cpband .cpspark { font-size:8px; }
+  .cpmq { position:absolute; inset:0; overflow:hidden; display:flex; align-items:center; z-index:1; }
+  .cpmq-track { display:inline-flex; align-items:center; white-space:nowrap; animation:cpmq 8s linear infinite; will-change:transform; }
+  @keyframes cpmq { to { transform:translateX(-50%); } }
+  .cpmq-set { display:inline-flex; align-items:center; gap:6px; padding-inline-end:22px; }
+  .cpmq .cptext { font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65), 0 0 8px rgba(255,94,138,.55); }
+  .cpmq .cpheart { font-size:13px; filter:drop-shadow(0 0 7px #ff2e63); animation:cbeat 1.1s ease-in-out infinite; }
+  .cpmq .cpspark { color:var(--gold2); font-size:10px; text-shadow:0 0 6px rgba(246,216,120,.9); }
+  .cpstrip .cpmq .cptext { font-size:9px; }
+  .cpstrip .cpmq .cpheart { font-size:10px; }
+  .cpstrip .cpmq .cpspark { font-size:7px; }
   .cheart { position:absolute; top:-10px; right:-10px; font-size:17px; z-index:4; filter:drop-shadow(0 0 6px #ff5e8a); animation:cbeat 1.1s ease-in-out infinite; }
   @keyframes cpulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.25); } }
   .listeners { display:flex; flex-wrap:wrap; gap:6px; padding:4px 8px; font-size:11px; }
@@ -1934,7 +1944,8 @@ function cpMember(u) {
 function cpPairHtml() {
   const ma = cpMember(coupleA);
   const mb = cpMember(coupleB);
-  return `<div class="cpframe">${cpAvHtml(ma, coupleAN)}</div><div class="cpband"><span class="cpspark">✦</span><span class="cpheart">💓</span><span class="cpspark">✦</span></div><div class="cpframe">${cpAvHtml(mb, coupleBN)}</div>`;
+  const t = `<span class="cpmq-set"><span class="cptext">${esc(coupleAN || '؟')}</span><span class="cpheart">💓</span><span class="cptext">${esc(coupleBN || '؟')}</span><span class="cpspark">✦</span></span>`;
+  return `<div class="cpframe">${cpAvHtml(ma, coupleAN)}</div><div class="cpband"><div class="cpmq"><div class="cpmq-track">${t}${t}</div></div></div><div class="cpframe">${cpAvHtml(mb, coupleBN)}</div>`;
 }
 function renderCpStrip() {
   try {
@@ -3707,7 +3718,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.98';
+const APP_VERSION = 'v1.13.99';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
