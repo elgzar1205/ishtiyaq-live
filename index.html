@@ -777,7 +777,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.37 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.38 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -816,7 +816,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.37)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.38)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -842,7 +842,14 @@ const GIFT_TABS = {
   lucky: [
     { id:'clover', e:'🍀', n:'لفة الحظ',  p:20,  lucky:true },
     { id:'dice',   e:'🎲', n:'نرد الحظ',  p:50,  lucky:true },
-    { id:'star',   e:'⭐', n:'نجمة الحظ', p:100, lucky:true }
+    { id:'star',   e:'⭐', n:'نجمة الحظ', p:100, lucky:true },
+    { id:'gem1k',  e:'💠', n:'جوهرة الحظ', p:1000, lucky:true },
+    { id:'trophy5k', e:'🏆', n:'كأس الحظ', p:5000, lucky:true },
+    { id:'moon25k', e:'🌙', n:'قمر الحظ', p:25000, lucky:true },
+    { id:'rocket50k', e:'🚀', n:'صاروخ الحظ', p:50000, lucky:true },
+    { id:'crown100k', e:'👑', n:'تاج الحظ', p:100000, lucky:true },
+    { id:'volcano250k', e:'🌋', n:'بركان الحظ', p:250000, lucky:true },
+    { id:'treasure1m', e:'💰', n:'كنز المليون', p:1000000, lucky:true }
   ],
   vip: [
     { id:'crown',  e:'👑', n:'تاج',      p:250 },
@@ -891,7 +898,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 450, MAX_WIN = 500;
+const MAX_BET = 1000000, MAX_WIN = 10000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -2112,10 +2119,10 @@ function openGames(g) {
 document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('click', () => openGames(c.dataset.g)));
 document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); renderStage(); }));
 $('gameBtn').addEventListener('click', () => openGames(curGame));
-$('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').value = betVal; });
-$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, betVal + 5); $('betVal').value = betVal; });
+$('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; });
+$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; });
 function gameSettle(res, win) {
-  if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙500)'; }
+  if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙' + kFmt(MAX_WIN) + ')'; }
   store.coins = store.coins - betVal + win;
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
@@ -2560,6 +2567,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.37</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.38</div>
 </body>
 </html>
