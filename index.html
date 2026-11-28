@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --bg:#14061f; --bg2:#1e0b30; --card:#251244; --line:#3d2166; --gold:#e8b53a; --gold2:#f6d878; --ink:#f7f0fb; --ink2:#b9a4cf; --purple:#9d4edd; --purple2:#c77dff; }
-  html, body { overscroll-behavior:none; touch-action:pan-x pan-y; }
+  html, body { overscroll-behavior:none; touch-action:manipulation; }
   body { -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
   input, textarea, [contenteditable] { -webkit-user-select:text; user-select:text; }
   .msgs, .msgs * { -webkit-user-select:text; user-select:text; }
@@ -210,7 +210,7 @@
   .flygift { position:absolute; z-index:120; font-size:34px; pointer-events:none; transform:scale(.5); opacity:0; transition:transform .75s cubic-bezier(.25,.8,.3,1.05), opacity .35s; filter:drop-shadow(0 0 14px rgba(255,215,106,.85)); }
   .flygift .fqty { position:absolute; top:-8px; left:-16px; font-size:12px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:2px 7px; border:1px solid #f0d98c; }
   .flygift .fcombo { position:absolute; bottom:-8px; right:-18px; font-size:13px; font-weight:900; color:#ffe27a; text-shadow:0 0 8px rgba(0,0,0,.75); }
-  #comboBtn { position:fixed; bottom:150px; left:14px; width:82px; height:82px; z-index:290; cursor:pointer; filter:drop-shadow(0 6px 18px rgba(212,175,55,.55)); animation:comboIn .3s ease; }
+  #comboBtn { position:fixed; bottom:150px; left:14px; width:82px; height:82px; z-index:290; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; filter:drop-shadow(0 6px 18px rgba(212,175,55,.55)); animation:comboIn .3s ease; }
   @keyframes comboIn { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
   #comboBtn .cring { position:absolute; inset:0; transform:rotate(-90deg); }
   #comboBtn .cringbg { fill:rgba(20,12,16,.82); stroke:rgba(212,175,55,.3); stroke-width:3; }
@@ -874,7 +874,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.48 💜</div>
+  <div id="verStamp" style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -2854,7 +2854,8 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.50';
+const APP_VERSION = 'v1.13.51';
+  try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     if (t.trim() && t.trim() !== APP_VERSION) location.reload();
