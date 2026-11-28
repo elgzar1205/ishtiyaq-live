@@ -832,6 +832,34 @@
     <button class="btn-gold" id="soLeave" style="background:linear-gradient(135deg,#a33,#6b1d1d)">🚪 غادر المقعد</button>
   </div>
 </div>
+<div class="gsheet" id="userCardSheet" hidden>
+  <div class="gt"><span>👤 بروفايل</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="padding:6px 4px 14px; overflow-y:auto; text-align:center">
+    <div class="avwrap" id="ucAvatarWrap" style="width:84px; height:84px; margin:0 auto 8px; position:relative"></div>
+    <div id="ucName" style="font-size:17px; font-weight:800; color:var(--gold2)"></div>
+    <div id="ucId" style="font-size:12px; color:var(--ink2); margin:2px 0 10px"></div>
+    <div class="statrow">
+      <div class="stat"><b id="ucLvl">—</b><span>المستوى</span></div>
+      <div class="stat"><b id="ucVip">—</b><span>VIP</span></div>
+      <div class="stat"><b id="ucChar">0</b><span>كاريزما 💛</span></div>
+      <div class="stat"><b id="ucHearts">0</b><span>❤ الغرفة</span></div>
+    </div>
+    <div id="ucWallet" style="font-size:13px; color:var(--ink2); margin:4px 0 10px" hidden></div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px">
+      <button class="btn-gold exbtn" id="ucGiftBtn" type="button">🎁 هدية</button>
+      <button class="btn-gold exbtn" id="ucMentionBtn" type="button">🗣 منشن</button>
+      <button class="btn-gold exbtn" id="ucInviteBtn" type="button" style="display:none">🎙️ دعوة للمايك</button>
+    </div>
+    <div id="ucAdmin" style="display:none; flex-wrap:wrap; gap:6px; justify-content:center; border-top:1px solid var(--line); padding-top:8px">
+      <button class="btn-gold exbtn" data-a="give">🪙 +1000</button>
+      <button class="btn-gold exbtn" data-a="take">🪙 -1000</button>
+      <button class="btn-gold exbtn" data-a="mute">🔇 كتم</button>
+      <button class="btn-gold exbtn" data-a="micoff">🎙️ نزّل من المايك</button>
+      <button class="btn-gold exbtn" data-a="kick">🚪 طرد</button>
+      <button class="btn-gold exbtn" data-a="ban">🚫 حظر</button>
+    </div>
+  </div>
+</div>
 
 <div class="modalwrap" id="bannedModal" hidden>
   <div class="modal"><h3>🚫 تم حظر الحساب</h3><p style="font-size:13px;color:var(--ink2)">تم حظر هذا الحساب من استخدام التطبيق. لو تعتقد إن ده خطأ كلم إدارة التطبيق.</p></div>
@@ -1804,7 +1832,7 @@ function renderSeats(speakingUids) {
   const seated = new Map();
   const listeners = [];
   try { const me = members.get(myUid); if (me) { const q = eqGet(); me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
-  members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push(m); });
+  members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push([uid, m]); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
   try { updateRocketUI(); } catch (e) {}
@@ -1834,8 +1862,8 @@ function renderSeats(speakingUids) {
   }
   seatsEl.innerHTML = html;
   const lr = $('listenersRow');
-  lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(m => `<span class="lchip${m.hand ? ' hand' : ''}" data-inv="${esc(m.name)}">${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`).join('') : '';
-  lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => inviteListener(c.dataset.inv)));
+  lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(([uid, m]) => `<span class="lchip${m.hand ? ' hand' : ''}" data-uid="${esc(String(uid))}">${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`).join('') : '';
+  lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid)));
   seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
 }
 
@@ -2100,6 +2128,9 @@ async function tryVoice() {
         if (typeof data.dc === 'number' && data.dc) { store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
         if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
+        if (data.mute) { try { if (mySeat >= 0 && !muted) toggleMic(); } catch (e) {} toast('🔇 الإدارة كتمت مايكك'); }
+        if (data.seat === -1) { try { if (mySeat >= 0) leaveMic(); } catch (e) {} toast('🎙️ الإدارة نزّلتك من المايك'); }
+        if (data.kick) { toast('🚪 الإدارة طردتك من الغرفة'); try { if (joined) leave(); } catch (e) {} }
       }
       if (data.k === 'giftall') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
@@ -2217,15 +2248,74 @@ async function leaveMic() {
 }
 
 function seatTap(i) {
-  const seated = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, m); });
-  const occ = seated.get(i);
-  if (mySeat >= 0) {
-    if (i === mySeat) { toggleMic(); return; }
-    openSeatOptions(i); return;
-  }
-  if (!occ) { takeMic(i); return; }
-  toast(`🎙️ ${occ.name} على المايك`);
+  const seated = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, uid); });
+  const occUid = seated.get(i);
+  if (occUid != null && occUid !== undefined) { openUserCard(occUid); return; }
+  if (mySeat >= 0) { openSeatOptions(i); return; }
+  takeMic(i);
 }
+
+let ucTargetUid = null;
+async function openUserCard(uid) {
+  const m = members.get(uid) || members.get(String(uid));
+  if (!m) return;
+  ucTargetUid = uid;
+  const isMe = String(uid) === String(myUid);
+  const avInner = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<div class="avatar" style="width:84px;height:84px;background:${color(m.name)};display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%">${esc(m.name[0] || '؟')}</div>`;
+  try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame) + seatRingHtml(m.ring); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
+  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span>`;
+  $('ucId').textContent = '🆔 ' + numericId(String(uid));
+  $('ucLvl').textContent = isMe ? 'LV.' + Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1) : '—';
+  $('ucVip').textContent = isMe ? 'VIP ' + currentVip() : '—';
+  $('ucChar').textContent = isMe ? store.earned : '—';
+  $('ucHearts').textContent = (seatHearts[uid] || seatHearts[String(uid)] || 0) + '';
+  $('ucWallet').hidden = true;
+  if (isMe) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + store.coins + ' &nbsp;·&nbsp; 💎 ' + (store.diamonds || 0); }
+  $('ucAdmin').style.display = (isOwner() && !isMe) ? 'flex' : 'none';
+  $('ucMentionBtn').style.display = isMe ? 'none' : '';
+  $('ucGiftBtn').style.display = isMe ? 'none' : '';
+  $('ucInviteBtn').style.display = (!isMe && m.seat < 0) ? '' : 'none';
+  closeSheets();
+  openSheet('userCardSheet');
+  try {
+    const d = (await db.collection('users').doc(String(uid)).get()).data();
+    if (d && String(ucTargetUid) === String(uid)) {
+      $('ucLvl').textContent = 'LV.' + Math.min(999, Math.floor((d.giftSpent || 0) / 1000) + 1);
+      $('ucVip').textContent = 'VIP ' + vipLevel(d.spent || 0);
+      $('ucChar').textContent = (d.earned || 0) + '';
+      let idline = '🆔 ' + (d.customId || numericId(String(uid)));
+      if (d.country) idline += ' · ' + d.country;
+      $('ucId').textContent = idline;
+      if (isMe || isOwner()) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + (d.coins || 0) + ' &nbsp;·&nbsp; 💎 ' + (d.diamonds || 0); }
+    }
+  } catch (e) {}
+}
+$('ucGiftBtn').addEventListener('click', () => {
+  const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
+  setRcpAll(false); rcpUid = String(uid); rcpSeat = -1;
+  closeSheets();
+  try { renderGifts(); renderRcps(); } catch (e) {}
+  openSheet('giftSheet');
+});
+$('ucMentionBtn').addEventListener('click', () => {
+  const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
+  closeSheets();
+  chatInput.value = '@' + m.name + ' ';
+  try { chatInput.focus(); } catch (e) {}
+});
+$('ucInviteBtn').addEventListener('click', () => {
+  const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
+  closeSheets();
+  inviteListener(m.name);
+});
+document.querySelectorAll('#ucAdmin [data-a]').forEach(b => b.addEventListener('click', async () => {
+  const uid = ucTargetUid; if (!uid) return;
+  const a = b.dataset.a;
+  if (a === 'give' || a === 'take' || a === 'ban') { await adminAction(String(uid), a); return; }
+  if (a === 'mute') { try { await broadcast({ k: 'admincmd', t: String(uid), mute: true }); toast('🔇 اتكتم ✅'); } catch (e) {} return; }
+  if (a === 'micoff') { try { await broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); toast('🎙️ اتنزّل من المايك ✅'); } catch (e) {} return; }
+  if (a === 'kick') { try { await broadcast({ k: 'admincmd', t: String(uid), kick: true }); toast('🚪 اتطرد ✅'); } catch (e) {} return; }
+}));
 
 let seatOptTarget = -1;
 function openSeatOptions(i) {
