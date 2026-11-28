@@ -87,15 +87,19 @@
   .qtile:active { border-color:var(--gold); }
   .explorebtn { width:100%; margin:14px 0 4px; background:linear-gradient(135deg,var(--purple),#7b2fbe); color:#fff; box-shadow:0 4px 16px rgba(157,78,221,.35); }
   .gsheet .gt .gx { background:none; border:1px solid var(--line); color:var(--ink2); width:28px; height:28px; border-radius:50%; padding:0; font-size:13px; display:flex; align-items:center; justify-content:center; flex:none; }
-  .rooms { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .roomcard { border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); text-align:right; position:relative; }
+  .htitle { flex:1; font-size:19px; font-weight:900; background:linear-gradient(135deg,#f6d878,#e8b53a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .crownav { position:relative; }
+  .herobn { margin:2px 0 14px; border-radius:18px; overflow:hidden; border:1px solid var(--line); box-shadow:0 6px 24px rgba(0,0,0,.35); }
+  .herobn img { display:block; width:100%; height:auto; }
+  .rooms { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .roomcard { border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); text-align:center; position:relative; }
   .flagchip { position:absolute; top:6px; left:6px; font-size:14px; background:rgba(0,0,0,.45); border-radius:999px; padding:2px 7px; }
-  .roomcard .cover { height:96px; display:flex; align-items:center; justify-content:center; font-size:38px; position:relative; }
+  .roomcard .cover { width:74px; height:74px; margin:12px auto 6px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:32px; position:relative; box-shadow:0 0 16px rgba(157,78,221,.35); }
   .livebadge { position:absolute; top:8px; right:8px; background:#e5484d; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; }
   .soonbadge { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.45); color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; }
-  .roomcard .rbody { padding:9px 11px 11px; }
+  .roomcard .rbody { padding:4px 6px 10px; }
   .roomcard .rname { font-size:13px; font-weight:700; margin-bottom:3px; }
-  .roomcard .rmeta { font-size:11px; color:var(--ink2); display:flex; align-items:center; gap:4px; }
+  .roomcard .rmeta { font-size:10px; color:var(--ink2); display:flex; align-items:center; justify-content:center; gap:3px; }
   .roomcard.locked { opacity:.75; }
 
   .bottomnav { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:1px solid var(--line); display:flex; z-index:50; }
@@ -422,17 +426,26 @@
 </style>
 </head>
 <body>
+<div id="splash">
+  <img class="slogo" src="logo.webp" alt="">
+  <div class="sname">اشتياق لايف</div>
+  <div class="sen">Ishtiyaq Live</div>
+  <div class="stag">صوتك.. يجمعنا ♡</div>
+  <div class="sbar"><div class="sfill"></div></div>
+  <div class="sload">جاري التحميل ...</div>
+</div>
 
 
 
 <!-- HOME -->
 <div class="page" id="homePage">
   <div class="topbar2">
-    <div class="havatar" id="hAvatar">؟</div>
-    <div class="searchwrap"><input type="text" id="searchInput" placeholder="ابحث عن الغرف…"><span class="sic">🔍</span></div>
-    <div class="trophy" id="trophyBtn">🏆</div>
+    <div class="havatar crownav" id="hAvatar">؟</div>
+    <div class="htitle">اشتياق لايف</div>
+    <div class="trophy" id="homeBell">🔔</div>
   </div>
-  <div class="chips" id="chipsRow">
+  <div class="herobn"><img src="hero.webp" alt="اشتياق لايف"></div>
+  <div class="chips" id="chipsRow" hidden>
     <button class="chip active" data-cat="all">الكل</button>
     <button class="chip" data-cat="party">🎉 حفلة</button>
     <button class="chip" data-cat="hot">🔥 رائج</button>
@@ -444,17 +457,6 @@
     <div class="qtile" data-q="rooms"><div class="qic">🎙️</div>الغرف</div>
     <div class="qtile" data-q="fav"><div class="qic">⭐</div>المفضلة</div>
     <div class="qtile" data-q="contest"><div class="qic">🏆</div>المسابقات</div>
-  </div>
-  <div class="sectitle">ألعاب الحظ 🍀</div>
-  <div class="gsec" id="gamesRow">
-    <div class="gcard" data-g="dice"><div class="gce">🎲</div><div>نرد الحظ</div></div>
-    <div class="gcard" data-g="wheel"><div class="gce">🎡</div><div>عجلة الحظ</div></div>
-    <div class="gcard" data-g="flip"><div class="gce">🪙</div><div>نقرة ولا كتابة</div></div>
-    <div class="gcard" data-g="slots"><div class="gce">🎰</div><div>سلوت الحظ</div></div>
-    <div class="gcard" data-g="roulette"><div class="gce">🎯</div><div>روليت</div></div>
-    <div class="gcard" data-g="dt"><div class="gce">🐉</div><div>تنين ونمر</div></div>
-    <div class="gcard" data-g="rocket"><div class="gce">🚀</div><div>صاروخ</div></div>
-    <div class="gcard" data-g="fruit"><div class="gce">🍉</div><div>فواكه</div></div>
   </div>
   <div class="sectitle">الغرف النشطة 🔥</div>
   <div class="rooms" id="roomsGrid">
@@ -476,6 +478,19 @@
     </div>
   </div>
   <button class="explorebtn" id="exploreBtn">استكشف المزيد ←</button>
+
+  <div class="sectitle">ألعاب الحظ 🍀</div>
+  <div class="gsec" id="gamesRow">
+    <div class="gcard" data-g="dice"><div class="gce">🎲</div><div>نرد الحظ</div></div>
+    <div class="gcard" data-g="wheel"><div class="gce">🎡</div><div>عجلة الحظ</div></div>
+    <div class="gcard" data-g="flip"><div class="gce">🪙</div><div>نقرة ولا كتابة</div></div>
+    <div class="gcard" data-g="slots"><div class="gce">🎰</div><div>سلوت الحظ</div></div>
+    <div class="gcard" data-g="roulette"><div class="gce">🎯</div><div>روليت</div></div>
+    <div class="gcard" data-g="dt"><div class="gce">🐉</div><div>تنين ونمر</div></div>
+    <div class="gcard" data-g="rocket"><div class="gce">🚀</div><div>صاروخ</div></div>
+    <div class="gcard" data-g="fruit"><div class="gce">🍉</div><div>فواكه</div></div>
+  </div>
+
 </div>
 
 <!-- PROFILE -->
@@ -732,7 +747,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.25 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.27 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -771,7 +786,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.25)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.27)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1148,7 +1163,7 @@ $('collectBtn').addEventListener('click', () => {
 // ---------- chips + search ----------
 function filterRooms() {
   const cat = document.querySelector('.chip.active').dataset.cat;
-  const q = $('searchInput').value.trim();
+  const q = '';
   document.querySelectorAll('#roomsGrid .roomcard').forEach(c => {
     const okCat = cat === 'all' || (c.dataset.cat || '').includes(cat);
     const okQ = !q || c.querySelector('.rname').textContent.includes(q);
@@ -1160,8 +1175,7 @@ document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()
   ch.classList.add('active');
   filterRooms();
 }));
-$('searchInput').addEventListener('input', filterRooms);
-$('trophyBtn').addEventListener('click', () => toast('الترتيب قريباً 🏆'));
+$('homeBell').addEventListener('click', () => navTo('notif'));
 
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))) e.preventDefault(); });
 
@@ -2445,6 +2459,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.25</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.27</div>
 </body>
 </html>
