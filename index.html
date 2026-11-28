@@ -477,8 +477,8 @@
   #gameSheet .gstage { flex:1 1 0; min-height:0; }
   .gtabs.gmgrid.mini button img { width:26px; height:26px; }
   .gtabs.gmgrid.mini button .ge2 { font-size:16px; line-height:1.3; }
-  .qbets { display:flex; gap:6px; justify-content:center; margin-bottom:8px; }
-  .qbet { flex:1; max-width:66px; padding:6px 2px; border-radius:999px; background:var(--card); border:1px solid var(--gold); color:var(--gold2); font-weight:800; font-size:12px; }
+  .qbets { display:flex; gap:6px; justify-content:flex-start; margin-bottom:8px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:2px; }
+  .qbet { flex:none; min-width:52px; padding:6px 8px; border-radius:999px; background:var(--card); border:1px solid var(--gold); color:var(--gold2); font-weight:800; font-size:12px; }
   .qbet.sel { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; }
   .gcol { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
   .gemgrid { display:grid; grid-template-columns:repeat(3,56px); gap:6px; }
@@ -1125,7 +1125,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 100000000, MAX_WIN = 1000000000000;
+const MAX_BET = 10000000000, MAX_WIN = 1000000000000, MAX_COINS = 9000000000000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -2351,7 +2351,7 @@ async function doSendGift(g, qty, targetSeat) {
     win = g.p * qty * mult;
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
-    store.coins = store.coins + win;
+    store.coins = Math.min(MAX_COINS, store.coins + win);
     store.earned = store.earned + win;
     if (mult >= 250) resultTxt = ` 🔥🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 👑`;
     else if (mult >= 25) resultTxt = ` 🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 🍀`;
@@ -2511,11 +2511,11 @@ function renderStage() {
   const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini');
 }
-const CHIPS = [100, 1000, 10000, 100000, 1000000, 5000000, 10000000, 50000000];
+const CHIPS = [100, 1000, 10000, 100000, 1000000, 5000000, 10000000, 50000000, 100000000, 500000000, 1000000000];
 let chipVal = 100, roulBets = {}, deliBets = {};
-const QBETS = [1000000, 5000000, 10000000, 50000000];
-function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${(c / 1000000) + 'M'}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
-function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000 ? (c / 1000000) + 'M' : c >= 1000 ? (c / 1000) + 'K' : c}</button>`).join('') + '</div>'; }
+const QBETS = [1000000, 5000000, 10000000, 50000000, 100000000, 500000000, 1000000000];
+function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000000 ? (c / 1000000000) + 'B' : (c / 1000000) + 'M'}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
+function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000000 ? (c / 1000000000) + 'B' : c >= 1000000 ? (c / 1000000) + 'M' : c >= 1000 ? (c / 1000) + 'K' : c}</button>`).join('') + '</div>'; }
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
 let roundT = 0, roundIv = null;
@@ -2568,7 +2568,7 @@ $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
 function gameSettle(res, win) {
   if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙' + kFmt(MAX_WIN) + ')'; }
-  store.coins = store.coins - betVal + win;
+  store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
   refreshProfileUI();
@@ -3201,7 +3201,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.71';
+const APP_VERSION = 'v1.13.72';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
