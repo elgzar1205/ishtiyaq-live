@@ -171,7 +171,7 @@
   <div class="profhead">
     <div class="pavatar" id="pAvatar">؟</div>
     <div class="pname" id="pName">ضيف</div>
-    <div class="pnote">تسجيل الدخول بحساب جوجل قريباً ✨</div>
+    <div class="pnote" id="pNote">سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨</div>
   </div>
   <div class="statrow">
     <div class="stat"><b id="streakVal">0</b><span>يوم متتالي 🔥</span></div>
@@ -182,6 +182,9 @@
     <label>اسمك اللي يظهر في الغرفة</label>
     <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
     <button class="btn-gold" id="saveNameBtn">حفظ</button>
+  </div>
+  <div class="card2">
+    <button class="btn-gold" id="googleBtn">تسجيل الدخول بحساب جوجل ✨</button>
   </div>
 </div>
 
@@ -237,6 +240,9 @@
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
 const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
@@ -267,7 +273,9 @@ const store = {
   get streak() { return +(localStorage.getItem('il_streak') || 0); },
   set streak(v) { localStorage.setItem('il_streak', v); },
   get lastCheckin() { return localStorage.getItem('il_lastcheckin') || ''; },
-  set lastCheckin(v) { localStorage.setItem('il_lastcheckin', v); }
+  set lastCheckin(v) { localStorage.setItem('il_lastcheckin', v); },
+  get photo() { return localStorage.getItem('il_photo') || ''; },
+  set photo(v) { localStorage.setItem('il_photo', v); }
 };
 
 function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 75%)`; }
@@ -283,15 +291,84 @@ function toast(t) {
 }
 
 function refreshProfileUI() {
-  const n = store.name;
+  const n = store.name, ph = store.photo;
   $('pName').textContent = n || 'ضيف';
-  $('pAvatar').textContent = n ? n[0] : '؟';
-  $('hAvatar').textContent = n ? n[0] : '؟';
+  const av = ph ? `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : (n ? esc(n[0]) : '؟');
+  $('pAvatar').innerHTML = av;
+  $('hAvatar').innerHTML = av;
   $('nameInput').value = n;
   $('coinsVal2').textContent = store.coins;
   $('streakVal').textContent = store.streak;
   $('gBal').textContent = store.coins;
+  const gb = $('googleBtn');
+  if (gb) {
+    gb.textContent = fbUser ? `تسجيل الخروج (${fbUser.displayName || ''})` : 'تسجيل الدخول بحساب جوجل ✨';
+    $('pNote').textContent = fbUser ? 'حسابك متزامن مع جوجل ✅' : 'سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨';
+  }
 }
+
+// ---------- firebase auth + cloud sync ----------
+let fbUser = null, db = null;
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyBROp4YGNNafSUzA8JwwrrKi1HO-lbWiDY",
+    authDomain: "ishtiyaq-live.firebaseapp.com",
+    projectId: "ishtiyaq-live",
+    storageBucket: "ishtiyaq-live.firebasestorage.app",
+    messagingSenderId: "790392705387",
+    appId: "1:790392705387:web:0f35b9ed1363f28f047c2e",
+    measurementId: "G-RNCWL8Z2EG"
+  });
+  db = firebase.firestore();
+  firebase.auth().getRedirectResult().catch(e => {
+    console.warn(e);
+    if (e && e.code === 'auth/unauthorized-domain') toast('الموقع لسه مش متاح لتسجيل الدخول، جرب كمان شوية 🙏');
+    else if (e && e.code !== 'auth/popup-closed-by-user') toast('حصلت مشكلة في تسجيل الدخول');
+  });
+  firebase.auth().onAuthStateChanged(async (u) => {
+    fbUser = u;
+    if (u) {
+      if (!store.name) store.name = u.displayName || '';
+      if (u.photoURL) store.photo = u.photoURL;
+      refreshProfileUI();
+      await cloudLoad();
+      cloudSave();
+    }
+    refreshProfileUI();
+  });
+} catch (e) { console.warn('firebase init', e); }
+
+async function cloudSave() {
+  if (!fbUser || !db) return;
+  try {
+    await db.collection('users').doc(fbUser.uid).set({
+      name: store.name || '',
+      photo: store.photo || '',
+      coins: store.coins,
+      streak: store.streak,
+      lastCheckin: store.lastCheckin || '',
+      updated: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (e) { console.warn('cloud save', e); }
+}
+
+async function cloudLoad() {
+  if (!fbUser || !db) return;
+  try {
+    const snap = await db.collection('users').doc(fbUser.uid).get();
+    if (snap.exists) {
+      const d = snap.data();
+      if ((d.coins || 0) > store.coins) store.coins = d.coins;
+      if ((d.streak || 0) > store.streak) store.streak = d.streak;
+      if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
+      if (d.name && !store.name) store.name = d.name;
+      refreshProfileUI();
+    }
+  } catch (e) { console.warn('cloud load', e); }
+}
+
+function signInGoogle() { firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
+function signOutGoogle() { firebase.auth().signOut().then(() => toast('تم تسجيل الخروج')); }
 
 // ---------- daily check-in ----------
 function showCheckinIfNeeded() {
@@ -314,6 +391,7 @@ $('collectBtn').addEventListener('click', () => {
   store.coins = store.coins + REWARDS[Math.min(prev, 6)];
   store.streak = Math.min(prev + 1, 7);
   store.lastCheckin = today;
+  cloudSave();
   $('checkinModal').hidden = true;
   refreshProfileUI();
   toast('مبروك! استلمت نقاطك 🎁');
@@ -513,6 +591,7 @@ $('sendGiftBtn').addEventListener('click', async () => {
   if (store.coins < g.p) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return; }
   store.coins = store.coins - g.p;
   refreshProfileUI();
+  cloudSave();
   $('giftSheet').hidden = true;
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}`, 'gift');
   showGiftBanner(myName, g);
@@ -524,8 +603,9 @@ $('fabBtn').addEventListener('click', joinFlow);
 $('mainRoom').addEventListener('click', joinFlow);
 $('saveNameBtn').addEventListener('click', () => {
   const v = $('nameInput').value.trim();
-  if (v) { store.name = v; refreshProfileUI(); toast('تم الحفظ ✅'); }
+  if (v) { store.name = v; refreshProfileUI(); cloudSave(); toast('تم الحفظ ✅'); }
 });
+$('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); else signInGoogle(); });
 micBtn.addEventListener('click', toggleMic);
 sendBtn.addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
@@ -537,6 +617,6 @@ renderSeats();
 showCheckinIfNeeded();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.3.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.4.0</div>
 </body>
 </html>
