@@ -750,7 +750,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.31 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.32 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -789,7 +789,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.31)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.32)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1479,7 +1479,8 @@ function joinFlow(roomId, roomName, ownerUid) {
   try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc && lc.a && lc.b) { coupleA = lc.a; coupleB = lc.b; renderSeats(); } } catch (e) {}
   try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
-  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } }).catch(() => {}); } catch (e) {}
+  try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data().couple; if (c && c.a && c.b) { coupleA = c.a; coupleB = c.b; renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -1519,7 +1520,8 @@ function saveRoomState() {
   try { localStorage.setItem('il_hearts_' + (curRoomKey || CHANNEL), JSON.stringify(seatHearts)); } catch (e) {}
   clearTimeout(roomStateT);
   roomStateT = setTimeout(() => {
-    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts) }, { merge: true }).catch(() => {}); } catch (e) {}
+    try { localStorage.setItem('il_cup_' + (curRoomKey || CHANNEL), JSON.stringify(Object.fromEntries(contribs))); } catch (e) {}
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs) }, { merge: true }).catch(() => {}); } catch (e) {}
   }, 2000);
 }
 function roomCoinEvent(name, cost) {
@@ -2486,6 +2488,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.31</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.32</div>
 </body>
 </html>
