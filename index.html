@@ -474,6 +474,7 @@
   .gtabs.gmgrid.mini { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:6px; }
   .gtabs.gmgrid.mini::-webkit-scrollbar { display:none; }
   .gtabs.gmgrid.mini button { flex:none; width:48px; padding:3px 2px; font-size:8px; }
+  #gameSheet .gstage { flex:1 1 0; min-height:0; }
   .gtabs.gmgrid.mini button img { width:26px; height:26px; }
   .gtabs.gmgrid.mini button .ge2 { font-size:16px; line-height:1.3; }
   .qbets { display:flex; gap:6px; justify-content:center; margin-bottom:8px; }
@@ -2028,6 +2029,7 @@ async function join(roomId, roomName, ownerUid) {
 async function tryVoice() {
   if (typeof AgoraRTC === 'undefined') { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; return; }
   client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+  client.on('connection-state-change', (cur) => { if (cur === 'DISCONNECTED' && joined && voiceOk) setTimeout(() => { if (joined && client && client.connectionState === 'DISCONNECTED') rejoinVoice(); }, 3000); });
   client.on('user-joined', (user) => {
     members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
     renderSeats();
@@ -2087,12 +2089,35 @@ async function tryVoice() {
   myUid = joinRes;
   if (me) members.set(myUid, me);
   voiceOk = true;
+  reqWakeLock();
   try { client.enableAudioVolumeIndicator(); } catch (e) {}
   roomStatus.textContent = '';
   renderSeats();
   { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
   if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
   addMsg('الصوت متصل الآن 🎙️', 'sys');
+}
+
+let wakeLock = null, rejoining = false;
+async function reqWakeLock() { try { if ('wakeLock' in navigator && !document.hidden && joined) { wakeLock = await navigator.wakeLock.request('screen'); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && joined) { reqWakeLock(); try { if (client && voiceOk && client.connectionState === 'DISCONNECTED') { roomStatus.textContent = 'بنرجعك للمايك... 🎙️'; rejoinVoice(); } } catch (e) {} } });
+async function rejoinVoice() {
+  if (rejoining || !joined || !curRoom) return;
+  rejoining = true;
+  try {
+    try { await client.leave(); } catch (e) {}
+    const joinToken = (await buildRtcToken(curRoom)) || (curRoom === CHANNEL ? TOKEN : null);
+    const res = await Promise.race([client.join(APP_ID, curRoom, joinToken, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+    const me = members.get(myUid); members.delete(myUid); myUid = res; if (me) members.set(myUid, me);
+    if (mySeat >= 0 && !muted) { try { if (micTrack) { try { micTrack.stop(); micTrack.close(); } catch (e) {} } micTrack = await AgoraRTC.createMicrophoneAudioTrack(); await client.publish([micTrack]); } catch (e) {} }
+    try { client.enableAudioVolumeIndicator(); } catch (e) {}
+    renderSeats();
+    { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
+    if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
+    roomStatus.textContent = '';
+    addMsg('رجع الصوت 🎙️', 'sys');
+  } catch (e) { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }
+  rejoining = false;
 }
 
 async function takeMic(i) {
@@ -2230,6 +2255,7 @@ async function sendChat() {
 }
 
 async function leave() {
+  try { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } } catch (e) {}
   try {
     if (micTrack) { micTrack.stop(); micTrack.close(); micTrack = null; }
     if (client && voiceOk) await client.leave();
@@ -3175,7 +3201,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.70';
+const APP_VERSION = 'v1.13.71';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
