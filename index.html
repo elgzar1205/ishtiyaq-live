@@ -384,6 +384,7 @@
   .pavframe img { width:100%; height:100%; object-fit:contain; }
 
   /* gift sheet */
+  #sheetBackdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:109; }
   .gsheet { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:14px 12px 18px; max-width:480px; margin:0 auto; max-height:66vh; display:flex; flex-direction:column; overflow:hidden; }
   .gsheet > * { flex:none; }
   .gsheet > .gifts, .gsheet > .gstage { flex:1 1 auto; min-height:70px; }
@@ -746,6 +747,7 @@
 </div>
 
 <!-- GIFT SHEET -->
+<div id="sheetBackdrop" hidden></div>
 <div class="gsheet" id="menuSheet" hidden>
   <div class="gt"><span>القائمة ▦</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="overflow-y:auto">
@@ -764,11 +766,13 @@
     <input type="file" id="mp3File" accept="audio/*" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
     <div id="mp3List"></div>
     <div style="display:flex; align-items:center; gap:10px; margin-top:8px">
+      <button class="btn-gold exbtn" id="mp3PrevBtn" type="button">⏮️</button>
+      <button class="btn-gold exbtn" id="mp3NextBtn" type="button">⏭️</button>
       <button class="btn-gold exbtn" id="mp3StopBtn" type="button">⏹️ إيقاف</button>
       <span style="font-size:12px; color:var(--ink2)">الصوت</span>
       <input type="range" id="mp3Vol" min="0" max="100" value="80" style="flex:1">
     </div>
-    <div id="mp3Hint" style="font-size:11px; color:var(--ink2); margin-top:8px">اختار أغاني من موبايلك — لو الصوت شغال في الغرفة الكل هيسمعها معاك 🎧</div>
+    <div id="mp3Hint" style="font-size:11px; color:var(--ink2); margin-top:8px">اختار أغاني من موبايلك — بتتحفظ في قائمتك حتى بعد ما تخرج من الغرفة، ولو الصوت شغال الكل هيسمعها معاك 🎧</div>
   </div>
 </div>
 <div class="gsheet" id="emoSheet" hidden>
@@ -1553,8 +1557,9 @@ document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEvent
   navTo(t);
 }));
 window.addEventListener('popstate', () => {
-  const gs = $('giftSheet'), gm = $('gameSheet'), im = $('inviteModal');
-  if (!gs.hidden || !gm.hidden || !im.hidden) { gs.hidden = true; gm.hidden = true; im.hidden = true; return; }
+  const im = $('inviteModal');
+  if (anySheetOpen()) { closeSheets(); return; }
+  if (im && !im.hidden) { im.hidden = true; return; }
   if (!vipPage.hidden) { showTab('profile'); return; }
   if (!$('storePage').hidden) { showTab('profile'); return; }
   if (!roomPage.hidden) { minimizeRoom(); return; }
@@ -2320,8 +2325,7 @@ async function leave(keepSaved) {
   joined = false; mySeat = -1; muted = false;
   msgsEl.innerHTML = '';
   roomStatus.textContent = '';
-  $('giftSheet').hidden = true;
-  $('gameSheet').hidden = true;
+  closeSheets();
   const ep = document.getElementById('errPanel'); if (ep) ep.style.display = 'none';
   micBtn.textContent = '🎙️'; micBtn.classList.remove('on'); micBtn.classList.remove('off');
   roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {}
@@ -2524,19 +2528,23 @@ $('tabAll').addEventListener('click', () => { $('tabAll').classList.add('on'); $
 $('tabChat').addEventListener('click', () => { $('tabChat').classList.add('on'); $('tabAll').classList.remove('on'); $('msgs').classList.add('hide-sys'); });
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; updateSendBtn(); });
 $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; updateSendBtn(); });
+function anySheetOpen() { return [...document.querySelectorAll('.gsheet')].some(s => !s.hidden); }
+function updateSheetBackdrop() { const bd = $('sheetBackdrop'); if (bd) bd.hidden = !anySheetOpen(); }
 function openSheet(id) {
   const el = $(id);
   el.hidden = false;
   el.style.display = 'flex';
+  updateSheetBackdrop();
+  try { history.pushState({ sheet: id }, ''); } catch (e) {}
 }
 function closeSheet(id) {
   const el = $(id);
   el.hidden = true;
   el.style.display = 'none';
+  updateSheetBackdrop();
 }
 $('giftBtn').addEventListener('click', () => {
   try {
-    try { history.pushState({ t: 'gift' }, ''); } catch (e) {}
     renderGifts();
     renderRcps();
     openSheet('giftSheet');
@@ -2549,11 +2557,11 @@ $('sendGiftBtn').addEventListener('click', async () => {
   const others = [...members.keys()].filter(u => String(u) !== String(myUid)).length;
   if (rcpAll && others > 0) {
     const ok = await doSendGiftAll(g, giftQty || 1);
-    if (ok) { $('giftSheet').hidden = true; }
+    if (ok) { closeSheet('giftSheet'); }
     return;
   }
   const ok = await doSendGift(g, giftQty, rcpSeat, rcpUid);
-  if (ok) { $('giftSheet').hidden = true; }
+  if (ok) { closeSheet('giftSheet'); }
 });
 $('comboBtn').addEventListener('click', async () => {
   const g = ALL_GIFTS.find(x => x.id === comboState.giftId);
@@ -3069,7 +3077,7 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
   else toast('قريباً ✨');
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
-function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('menuSheet'); }
+function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.hidden = true; s.style.display = 'none'; }); updateSheetBackdrop(); }
 // swipe gestures: swipe up anywhere in the room (except chat input / sheets / scrollable lists) opens gifts
 (function () {
   let sy = null, sx = 0, st = 0, tEl = null, pid = null;
@@ -3141,7 +3149,8 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); close
     sh.addEventListener('touchend', (e) => { if (y !== null && e.changedTouches[0].clientY - y > 60) closeSheet(id); y = null; }, { passive: true });
   });
 })();
-document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', closeSheets));
+document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', () => { const sh = x.closest('.gsheet'); if (sh) closeSheet(sh.id); }));
+$('sheetBackdrop').addEventListener('click', closeSheets);
 $('swipeHint').addEventListener('click', () => { try { renderGifts(); renderRcps(); } catch (e) {} openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); });
 $('gearBtn').addEventListener('click', () => navTo('settings'));
 $('settingsMenuBtn').addEventListener('click', () => navTo('settings'));
@@ -3244,13 +3253,34 @@ $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sh
 $('mEmoBtn').addEventListener('click', () => { closeSheets(); openSheet('emoSheet'); });
 // --- mp3 player ---
 let mp3Tracks = [], mp3Current = -1, mp3El = new Audio(), mp3MixTrack = null, mp3Ctx = null, mp3Src = null, mp3Dest = null;
+const mp3db = {
+  db: null,
+  open() { return new Promise((res) => { try { const r = indexedDB.open('il_music', 1); r.onupgradeneeded = () => { r.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true }); }; r.onsuccess = () => { mp3db.db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); },
+  all() { return new Promise((res) => { if (!mp3db.db) return res([]); try { const rq = mp3db.db.transaction('tracks', 'readonly').objectStore('tracks').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); } catch (e) { res([]); } }); },
+  add(t) { return new Promise((res) => { if (!mp3db.db) return res(null); try { const rq = mp3db.db.transaction('tracks', 'readwrite').objectStore('tracks').add({ name: t.name, blob: t.file }); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); } catch (e) { res(null); } }); },
+  del(id) { try { if (mp3db.db) mp3db.db.transaction('tracks', 'readwrite').objectStore('tracks').delete(id); } catch (e) {} }
+};
 function mp3Render() {
   $('mp3List').innerHTML = mp3Tracks.map((t, i) =>
-    `<div class="menuitem" data-i="${i}"><span>${i === mp3Current ? '▶️ ' : '🎵 '}${t.name}</span><span>‹</span></div>`).join('');
+    `<div class="menuitem" data-i="${i}"><span>${i === mp3Current ? '▶️ ' : '🎵 '}${t.name}</span><span class="mp3x" data-i="${i}" style="color:#ff8080; padding:2px 10px; font-weight:800">✕</span></div>`).join('');
   document.querySelectorAll('#mp3List .menuitem').forEach(el => el.addEventListener('click', () => mp3Play(+el.dataset.i)));
+  document.querySelectorAll('#mp3List .mp3x').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); mp3Remove(+el.dataset.i); }));
 }
-$('mp3File').addEventListener('change', (e) => {
-  mp3Tracks = [...e.target.files].map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), file: f }));
+function mp3Remove(i) {
+  const t = mp3Tracks[i]; if (!t) return;
+  if (i === mp3Current) mp3Stop(false);
+  mp3Tracks.splice(i, 1);
+  if (mp3Current > i) mp3Current--;
+  if (t.id != null) mp3db.del(t.id);
+  mp3Render();
+}
+$('mp3File').addEventListener('change', async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) {
+    const t = { id: null, name: f.name.replace(/\.[^.]+$/, ''), file: f };
+    try { t.id = await mp3db.add(t); } catch (er) {}
+    mp3Tracks.push(t);
+  }
   mp3Render();
 });
 async function mp3Stop(notify) {
@@ -3264,6 +3294,8 @@ async function mp3Stop(notify) {
   if (notify) toast('وقفنا الأغنية ⏹️');
 }
 $('mp3StopBtn').addEventListener('click', () => mp3Stop(true));
+$('mp3NextBtn').addEventListener('click', () => { if (mp3Tracks.length) mp3Play(mp3Current < 0 ? 0 : (mp3Current + 1) % mp3Tracks.length); });
+$('mp3PrevBtn').addEventListener('click', () => { if (mp3Tracks.length) mp3Play(mp3Current <= 0 ? 0 : mp3Current - 1); });
 $('mp3Vol').addEventListener('input', (e) => { mp3El.volume = (+e.target.value) / 100; if (mp3MixTrack) try { mp3MixTrack.setVolume(+e.target.value); } catch (err) {} });
 async function mp3Play(i) {
   const t = mp3Tracks[i]; if (!t) return;
@@ -3271,7 +3303,7 @@ async function mp3Play(i) {
   mp3Current = i; mp3Render();
   mp3El.src = URL.createObjectURL(t.file);
   mp3El.volume = (+$('mp3Vol').value) / 100;
-  mp3El.onended = () => mp3Stop(false);
+  mp3El.onended = () => { if (mp3Current >= 0 && mp3Current + 1 < mp3Tracks.length) mp3Play(mp3Current + 1); else mp3Stop(false); };
   let mixed = false;
   if (client && voiceOk && typeof AgoraRTC !== 'undefined' && typeof AgoraRTC.createCustomAudioTrack === 'function') {
     try {
@@ -3287,6 +3319,9 @@ async function mp3Play(i) {
   catch (e) { toast('مش قادر أشغل الصوت — اضغط تشغيل تاني 🎵'); mp3Current = -1; mp3Render(); return; }
   toast('شغال: ' + t.name + ' 🎵' + (mixed ? ' (في الغرفة 🎧)' : ''));
 }
+mp3db.open().then(() => mp3db.all()).then(rows => {
+  if (rows && rows.length) { mp3Tracks = rows.map(r => ({ id: r.id, name: r.name, file: r.blob })); mp3Render(); }
+});
 // --- animated emojis ---
 const EMO_PICKS = ['😂', '❤️', '🔥', '👏', '🎉', '💜', '😍', '🤣', '👑', '🌹'];
 $('emoRow').innerHTML = EMO_PICKS.map(e => `<button class="btn-gold exbtn" style="font-size:24px; padding:8px 12px" data-e="${e}">${e}</button>`).join('');
