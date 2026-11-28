@@ -241,6 +241,52 @@
   .shopitem .buybtn { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; border:none; font-weight:800; }
   .shopitem .eqbtn { background:rgba(212,175,55,.15); color:var(--gold2); border:1px solid var(--gold); }
   .shopitem .onbtn { background:transparent; color:#7ee2a8; border:1px solid rgba(126,226,168,.5); cursor:default; }
+  .storewrap { display:flex; gap:10px; align-items:flex-start; margin-top:8px; }
+  .storeside { width:66px; flex:0 0 66px; display:flex; flex-direction:column; gap:10px; position:sticky; top:8px; }
+  .sidecat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 2px 6px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
+  .sidecat .sic { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:rgba(212,175,55,.1); border:1px solid var(--line); }
+  .sidecat .slb { font-size:9px; font-weight:800; color:var(--ink2); text-align:center; line-height:1.2; }
+  .sidecat.on { border-color:var(--gold); background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.06)); box-shadow:0 0 10px rgba(212,175,55,.25); }
+  .sidecat.on .sic { border-color:var(--gold); }
+  .sidecat.on .slb { color:var(--gold2); }
+  .storemain { flex:1; display:grid; grid-template-columns:repeat(2,1fr); gap:8px; align-content:start; }
+  .shopitem { position:relative; }
+  .shopitem .spv { height:74px; width:100%; border-radius:10px; background:rgba(0,0,0,.28); overflow:hidden; }
+  .shopitem .spv img { width:100%; height:100%; object-fit:cover; }
+  .shopitem .spv .cspv { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .shopitem .dur { position:absolute; top:16px; right:14px; font-size:9px; font-weight:800; color:#ffe9a8; background:rgba(0,0,0,.55); border:1px solid rgba(212,175,55,.5); border-radius:999px; padding:1px 7px; }
+  .shopitem .pvbtn { position:absolute; top:16px; left:14px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.55); border:1px solid rgba(212,175,55,.5); color:#ffe9a8; font-size:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .shopitem.playing .spv { animation:pvpulse 1.2s ease; }
+  @keyframes pvpulse { 0%,100% { transform:scale(1); filter:brightness(1); } 50% { transform:scale(1.06); filter:brightness(1.5); } }
+  .fr-wings { border:3px solid rgba(190,230,255,.95); box-shadow:0 0 16px rgba(150,210,255,.8), inset 0 0 10px rgba(180,225,255,.5); animation:frwings 1.8s ease-in-out infinite; }
+  @keyframes frwings { 0%,100% { box-shadow:0 0 10px rgba(150,210,255,.5), inset 0 0 6px rgba(180,225,255,.3); } 50% { box-shadow:0 0 24px rgba(200,235,255,.95), inset 0 0 14px rgba(210,240,255,.65); } }
+  .fr-ice { border:3px solid rgba(140,240,255,.9); box-shadow:0 0 14px rgba(90,220,250,.75), inset 0 0 8px rgba(140,240,255,.45); animation:frice 2.2s ease-in-out infinite; }
+  @keyframes frice { 0%,100% { filter:hue-rotate(0deg) brightness(1); } 50% { filter:hue-rotate(25deg) brightness(1.25); } }
+  .fr-dragon { border:3px solid rgba(255,90,160,.95); box-shadow:0 0 16px rgba(255,60,140,.8), inset 0 0 10px rgba(255,120,180,.5); animation:frdragon 1.2s ease-in-out infinite; }
+  @keyframes frdragon { 0%,100% { box-shadow:0 0 10px rgba(255,60,140,.5), inset 0 0 6px rgba(255,120,180,.3); } 50% { box-shadow:0 0 26px rgba(255,90,170,.95), inset 0 0 14px rgba(255,150,200,.6); } }
+  .aring { position:absolute; left:-14px; top:-14px; width:calc(100% + 28px); height:calc(100% + 28px); pointer-events:none; z-index:4; border-radius:50%; }
+  .rg-rose { box-shadow:0 8px 14px -4px rgba(255,120,180,.55); border-bottom:4px solid rgba(255,150,195,.9); animation:rgspin 3s linear infinite; }
+  .rg-wings { box-shadow:0 8px 14px -4px rgba(150,210,255,.55); border-bottom:4px solid rgba(180,225,255,.9); animation:rgspin 3s linear infinite; }
+  .rg-heart { box-shadow:0 8px 14px -4px rgba(255,90,120,.6); border-bottom:4px solid rgba(255,110,140,.95); animation:rgspin 2.4s linear infinite; }
+  .rg-flame { box-shadow:0 8px 16px -4px rgba(255,140,40,.65); border-bottom:4px solid rgba(255,160,60,.95); animation:rgspin 2s linear infinite; }
+  @keyframes rgspin { 0% { transform:rotate(-6deg); } 50% { transform:rotate(6deg); } 100% { transform:rotate(-6deg); } }
+  .msg.bub-gold { border:1.5px solid rgba(212,175,55,.8); background:linear-gradient(135deg,rgba(212,175,55,.18),rgba(0,0,0,.3)); box-shadow:0 0 8px rgba(212,175,55,.25); }
+  .msg.bub-neon { border:1.5px solid rgba(157,78,221,.85); background:linear-gradient(135deg,rgba(157,78,221,.22),rgba(0,0,0,.3)); box-shadow:0 0 10px rgba(157,78,221,.35); }
+  .msg.bub-rose { border:1.5px solid rgba(255,120,170,.85); background:linear-gradient(135deg,rgba(255,120,170,.2),rgba(0,0,0,.3)); box-shadow:0 0 10px rgba(255,120,170,.3); }
+  .msg.bub-ice { border:1.5px solid rgba(140,220,255,.85); background:linear-gradient(135deg,rgba(140,220,255,.18),rgba(0,0,0,.3)); box-shadow:0 0 10px rgba(140,220,255,.3); }
+  .entrybanner.ebn-gold { background:linear-gradient(90deg,rgba(120,84,10,.96),rgba(212,175,55,.9)); border:1.5px solid #ffe9a8; box-shadow:0 0 26px rgba(255,215,106,.7); }
+  .entrybanner.ebn-night { background:linear-gradient(90deg,rgba(30,20,80,.96),rgba(90,60,180,.9)); border:1.5px solid #c9a8ff; box-shadow:0 0 26px rgba(170,130,255,.65); }
+  .entrybanner.ebn-rose { background:linear-gradient(90deg,rgba(90,15,45,.96),rgba(200,60,120,.9)); border:1.5px solid #ffa8cc; box-shadow:0 0 26px rgba(255,140,190,.6); }
+  .entrybanner.ebn-fire { background:linear-gradient(90deg,rgba(90,25,5,.96),rgba(220,90,20,.9)); border:1.5px solid #ffb37a; box-shadow:0 0 26px rgba(255,150,60,.65); }
+  .entrybanner .ebv { position:absolute; top:-46px; right:-30px; width:120px; height:74px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)); animation:ebdrive 4.5s ease forwards; pointer-events:none; }
+  @keyframes ebdrive { 0% { transform:translateX(120px) scale(.7); opacity:0; } 12% { transform:translateX(0) scale(1); opacity:1; } 80% { transform:translateX(0) scale(1); opacity:1; } 100% { transform:translateX(-40px) scale(.9); opacity:0; } }
+  .bd-iddiamond { background:linear-gradient(135deg,rgba(120,220,255,.4),rgba(60,140,220,.15)); border:1px solid #7ad4ff; border-radius:999px; padding:1px 10px; color:#cfeeff !important; text-shadow:0 0 8px rgba(120,210,255,.8); }
+  .bd-idvip { background:linear-gradient(135deg,rgba(255,60,120,.4),rgba(160,10,60,.2)); border:1px solid #ff5c8a; border-radius:999px; padding:1px 10px; color:#ffd0de !important; text-shadow:0 0 8px rgba(255,90,140,.8); }
+  .bd-idfire { background:linear-gradient(135deg,rgba(255,170,30,.45),rgba(220,80,0,.2)); border:1px solid #ffab2e; border-radius:999px; padding:1px 10px; color:#ffe3b0 !important; text-shadow:0 0 8px rgba(255,150,30,.85); }
+  #profilePage.pbg-1 { background:linear-gradient(rgba(16,6,32,.55),rgba(16,6,32,.82)), url('pbg1.webp') center/cover no-repeat fixed; }
+  #profilePage.pbg-2 { background:linear-gradient(rgba(16,6,32,.5),rgba(16,6,32,.8)), url('pbg2.webp') center/cover no-repeat fixed; }
+  #profilePage.pbg-3 { background:linear-gradient(rgba(16,6,32,.5),rgba(16,6,32,.82)), url('pbg3.webp') center/cover no-repeat fixed; }
+  #profilePage.pbg-4 { background:linear-gradient(rgba(16,6,32,.5),rgba(16,6,32,.82)), url('pbg4.webp') center/cover no-repeat fixed; }
   .aframecss { border-radius:50%; }
   .fr-glow { border:3px solid rgba(157,78,221,.9); box-shadow:0 0 12px rgba(157,78,221,.8), inset 0 0 8px rgba(157,78,221,.5); animation:frglow 1.6s ease-in-out infinite; }
   @keyframes frglow { 0%,100% { box-shadow:0 0 8px rgba(157,78,221,.55), inset 0 0 6px rgba(157,78,221,.35); } 50% { box-shadow:0 0 20px rgba(192,132,252,.95), inset 0 0 12px rgba(192,132,252,.6); } }
@@ -609,19 +655,17 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.6 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.7 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
   <button class="backbtn" id="storeBack">‹ رجوع</button>
   <div class="sectitle" style="font-size:18px">المتجر 🛍️</div>
   <div class="storebal">رصيدك: <b id="storeCoins">0</b> 🪙</div>
-  <div class="storesec">🖼️ إطارات الصورة</div>
-  <div class="storegrid" id="shopFrames"></div>
-  <div class="storesec">🪪 شارات UID</div>
-  <div class="storegrid" id="shopBadges"></div>
-  <div class="storesec">✨ تأثيرات الدخول</div>
-  <div class="storegrid" id="shopEnters"></div>
+  <div class="storewrap">
+    <div class="storemain" id="storeMain"></div>
+    <div class="storeside" id="storeSide"></div>
+  </div>
 </div>
 
 <nav class="bottomnav">
@@ -650,7 +694,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.6)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.7)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -811,6 +855,10 @@ function refreshProfileUI() {
     if (fr && fr.id !== 'none') frOv = fr.img ? `<div class="pavframe"><img src="${fr.img}" alt=""></div>` : `<div class="pavframe aframecss ${fr.css}"></div>`;
     const bd = SHOP.badges.find(x => x.id === q.b);
     $('pUid').className = bd && bd.cls ? bd.cls : '';
+    const rg = SHOP.rings.find(x => x.id === q.r);
+    if (rg && rg.id !== 'none' && rg.css) frOv += `<div class="aring ${rg.css}"></div>`;
+    $('profilePage').classList.remove('pbg-1', 'pbg-2', 'pbg-3', 'pbg-4');
+    if (q.g && q.g !== 'none') $('profilePage').classList.add('pbg-' + q.g);
   } catch (e) {}
   $('pAvatar').innerHTML = av + frOv;
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
@@ -897,11 +945,8 @@ async function cloudSave() {
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
       lastCheckin: (store.lastCheckin || '') > (d.lastCheckin || '') ? store.lastCheckin : (d.lastCheckin || ''),
-      shop: {
-        frames: [...new Set([...((d.shop && d.shop.frames) || []), ...shopGet().frames])],
-        badges: [...new Set([...((d.shop && d.shop.badges) || []), ...shopGet().badges])],
-        enters: [...new Set([...((d.shop && d.shop.enters) || []), ...shopGet().enters])]
-      },
+      shop: (() => { const s = {}; const o = shopGet(); SHOP_KINDS.forEach(k => { s[k] = [...new Set([...((d.shop && d.shop[k]) || []), ...o[k]])]; }); return s; })(),
+      shopexp: (() => { const m = { ...((d.shopexp) || {}) }; const b = shopexpGet(); for (const k in b) { if (!m[k] || b[k] > m[k]) m[k] = b[k]; } return m; })(),
       eq: eqGet(),
       updated: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -930,8 +975,13 @@ async function cloudLoad() {
       if (d.photo && !store.photo) store.photo = d.photo;
       if (d.shop) {
         const o = shopGet();
-        ['frames', 'badges', 'enters'].forEach(k => { o[k] = [...new Set([...(o[k] || []), ...(d.shop[k] || [])])]; });
+        SHOP_KINDS.forEach(k => { o[k] = [...new Set([...(o[k] || []), ...(d.shop[k] || [])])]; });
         localStorage.setItem('il_shop', JSON.stringify(o));
+      }
+      if (d.shopexp) {
+        const m = shopexpGet(); let ch = false;
+        for (const k in d.shopexp) { if (!m[k] || d.shopexp[k] > m[k]) { m[k] = d.shopexp[k]; ch = true; } }
+        if (ch) localStorage.setItem('il_shopexp', JSON.stringify(m));
       }
       if (d.eq && !localStorage.getItem('il_eq')) localStorage.setItem('il_eq', JSON.stringify(d.eq));
       refreshProfileUI();
@@ -1036,44 +1086,102 @@ window.addEventListener('popstate', () => {
 
 // ---------- shop ----------
 const SHOP = {
+  enters: [
+    { id: 'none', n: 'دخول عادي', p: 0, pv: '🚶' },
+    { id: 'royal', n: 'الوصول الملكي', p: 1500, pv: '👑' },
+    { id: 'comet', n: 'النيزك الذهبي', p: 3500, pv: '☄️' },
+    { id: 'drum', n: 'طبول الاحتفال', p: 6000, pv: '🥁' },
+    { id: 'vjet', n: 'الطائرة الذهبية', p: 30000, img: 'vjet.webp', d: 7 },
+    { id: 'vlambo', n: 'لامبو الذهب', p: 25000, img: 'vlambo.webp', d: 7 },
+    { id: 'vtiger', n: 'وحش النمر', p: 20000, img: 'vtiger.webp', d: 7 },
+    { id: 'vsport', n: 'الوحش الأخضر', p: 18000, img: 'vsport.webp', d: 7 },
+    { id: 'vkart', n: 'كارت القلوب', p: 15000, img: 'vkart.webp', d: 7 },
+    { id: 'vjetski', n: 'جيت سكي نيون', p: 12000, img: 'vjetski.webp', d: 7 }
+  ],
   frames: [
     { id: 'none', n: 'بدون إطار', p: 0, pv: '🚫' },
     { id: 'gold', n: 'الإطار الذهبي', p: 500, img: 'frame2.webp' },
     { id: 'royal', n: 'إطار الملوك', p: 2500, img: 'frame.webp' },
     { id: 'glow', n: 'التوهج البنفسجي', p: 5000, css: 'fr-glow', pv: '🟣' },
-    { id: 'fire', n: 'اللهب الذهبي', p: 9000, css: 'fr-fire', pv: '🔥' }
+    { id: 'fire', n: 'اللهب الذهبي', p: 9000, css: 'fr-fire', pv: '🔥' },
+    { id: 'ice', n: 'إطار الجليد', p: 12000, css: 'fr-ice', pv: '❄️', d: 7 },
+    { id: 'wings', n: 'أجنحة النور', p: 15000, css: 'fr-wings', pv: '🪽', d: 7 },
+    { id: 'dragon', n: 'إطار التنين', p: 20000, css: 'fr-dragon', pv: '🐉', d: 7 }
   ],
   badges: [
     { id: 'none', n: 'افتراضي', p: 0, pv: '🪪' },
     { id: 'gold', n: 'الشارة الذهبية', p: 800, cls: 'bd-gold', pv: '🪙' },
     { id: 'royal', n: 'الشارة الملكية', p: 2000, cls: 'bd-royal', pv: '💜' },
-    { id: 'fire', n: 'شارة اللهب', p: 4000, cls: 'bd-fire', pv: '🔥' }
+    { id: 'fire', n: 'شارة اللهب', p: 4000, cls: 'bd-fire', pv: '🔥' },
+    { id: 'iddiamond', n: 'ايدي الماس', p: 15000, cls: 'bd-iddiamond', pv: '💎', d: 15 },
+    { id: 'idfire', n: 'ايدي اللهب', p: 20000, cls: 'bd-idfire', pv: '🔥', d: 15 },
+    { id: 'idvip', n: 'ايدي VIP', p: 30000, cls: 'bd-idvip', pv: '👑', d: 30 }
   ],
-  enters: [
-    { id: 'none', n: 'دخول عادي', p: 0, pv: '🚶' },
-    { id: 'royal', n: 'الوصول الملكي', p: 1500, pv: '👑' },
-    { id: 'comet', n: 'النيزك الذهبي', p: 3500, pv: '☄️' },
-    { id: 'drum', n: 'طبول الاحتفال', p: 6000, pv: '🥁' }
+  rings: [
+    { id: 'none', n: 'بدون خاتم', p: 0, pv: '🚫' },
+    { id: 'rose', n: 'خاتم الورد', p: 4000, css: 'rg-rose', pv: '🌹', d: 7 },
+    { id: 'heart', n: 'خاتم القلب', p: 6000, css: 'rg-heart', pv: '💗', d: 7 },
+    { id: 'wings', n: 'خاتم الأجنحة', p: 8000, css: 'rg-wings', pv: '🪽', d: 7 },
+    { id: 'flame', n: 'خاتم اللهب', p: 12000, css: 'rg-flame', pv: '🔥', d: 7 }
+  ],
+  pbgs: [
+    { id: 'none', n: 'بدون خلفية', p: 0, pv: '🚫' },
+    { id: '1', n: 'قصر الألعاب النارية', p: 8000, img: 'pbg1.webp', d: 7 },
+    { id: '2', n: 'أجنحة السماء', p: 12000, img: 'pbg2.webp', d: 7 },
+    { id: '3', n: 'مدينة النيون', p: 10000, img: 'pbg3.webp', d: 7 },
+    { id: '4', n: 'حديقة الورد', p: 10000, img: 'pbg4.webp', d: 7 }
+  ],
+  banners: [
+    { id: 'none', n: 'بدون ركوبة', p: 0, pv: '🚫' },
+    { id: 'gold', n: 'ركوبة الذهب', p: 5000, cls: 'ebn-gold', pv: '🎏', d: 7 },
+    { id: 'rose', n: 'ركوبة الورد', p: 6000, cls: 'ebn-rose', pv: '🌸', d: 7 },
+    { id: 'night', n: 'ركوبة الليل', p: 8000, cls: 'ebn-night', pv: '🌌', d: 7 },
+    { id: 'fire', n: 'ركوبة النار', p: 12000, cls: 'ebn-fire', pv: '🔥', d: 7 }
+  ],
+  bubbles: [
+    { id: 'none', n: 'بدون إطار', p: 0, pv: '🚫' },
+    { id: 'gold', n: 'فقاعة الذهب', p: 3000, cls: 'bub-gold', pv: '🟡', d: 7 },
+    { id: 'rose', n: 'فقاعة الورد', p: 4000, cls: 'bub-rose', pv: '🌸', d: 7 },
+    { id: 'neon', n: 'فقاعة النيون', p: 5000, cls: 'bub-neon', pv: '🟣', d: 7 },
+    { id: 'ice', n: 'فقاعة الجليد', p: 7000, cls: 'bub-ice', pv: '🧊', d: 7 }
   ]
 };
-const SHOP_KEY = { frames: 'f', badges: 'b', enters: 'x' };
+const SHOP_CATS = [
+  { k: 'enters', n: 'الدخولة', ic: '🚗' },
+  { k: 'frames', n: 'الإطار', ic: '🖼️' },
+  { k: 'badges', n: 'ايدي مميز', ic: '🆔' },
+  { k: 'rings', n: 'الخاتم', ic: '💍' },
+  { k: 'pbgs', n: 'خلفية الصفحة', ic: '🌃' },
+  { k: 'banners', n: 'الركوبة', ic: '🎏' },
+  { k: 'bubbles', n: 'اطار الفقاعات', ic: '💬' }
+];
+let shopCat = 'enters';
+const SHOP_KINDS = ['frames', 'badges', 'enters', 'rings', 'bubbles', 'banners', 'pbgs'];
+const SHOP_KEY = { frames: 'f', badges: 'b', enters: 'x', rings: 'r', bubbles: 'u', banners: 'n', pbgs: 'g' };
+function shopexpGet() { try { return JSON.parse(localStorage.getItem('il_shopexp') || '{}'); } catch (e) { return {}; } }
 function shopGet() {
-  try {
-    const o = JSON.parse(localStorage.getItem('il_shop') || '{}');
-    if (!o.frames) o.frames = ['none', 'gold'];
-    if (!o.badges) o.badges = ['none'];
-    if (!o.enters) o.enters = ['none'];
-    return o;
-  } catch (e) { return { frames: ['none', 'gold'], badges: ['none'], enters: ['none'] }; }
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem('il_shop') || '{}'); } catch (e) { o = {}; }
+  const exp = shopexpGet(), now = Date.now();
+  let purged = false;
+  SHOP_KINDS.forEach(k => {
+    if (!o[k]) o[k] = k === 'frames' ? ['none', 'gold'] : ['none'];
+    const keep = o[k].filter(id => { const t = exp[k + ':' + id]; return !t || t > now; });
+    if (keep.length !== o[k].length) purged = true;
+    o[k] = keep;
+    if (!o[k].includes('none')) o[k].unshift('none');
+  });
+  if (purged) { try { localStorage.setItem('il_shop', JSON.stringify(o)); } catch (e) {} }
+  return o;
 }
 function eqGet() {
   try {
     const e = JSON.parse(localStorage.getItem('il_eq') || '{}');
-    return { f: e.f || 'gold', b: e.b || 'none', x: e.x || 'none' };
-  } catch (e) { return { f: 'gold', b: 'none', x: 'none' }; }
+    return { f: e.f || 'gold', b: e.b || 'none', x: e.x || 'none', r: e.r || 'none', u: e.u || 'none', n: e.n || 'none', g: e.g || 'none' };
+  } catch (e) { return { f: 'gold', b: 'none', x: 'none', r: 'none', u: 'none', n: 'none', g: 'none' }; }
 }
 function shopBroadcast() {
-  try { if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x }); renderSeats(); } } catch (e) {}
+  try { if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n }); renderSeats(); } } catch (e) {}
 }
 function shopBuy(kind, id) {
   const it = SHOP[kind].find(x => x.id === id); if (!it) return;
@@ -1082,6 +1190,7 @@ function shopBuy(kind, id) {
   store.spent = (store.spent || 0) + it.p;
   const o = shopGet(); o[kind].push(id);
   const e = eqGet(); e[SHOP_KEY[kind]] = id;
+  if (it.d) { const exp = shopexpGet(); exp[kind + ':' + id] = Date.now() + it.d * 86400000; localStorage.setItem('il_shopexp', JSON.stringify(exp)); }
   localStorage.setItem('il_shop', JSON.stringify(o));
   localStorage.setItem('il_eq', JSON.stringify(e));
   try { cloudSave(); } catch (er) {}
@@ -1095,22 +1204,32 @@ function shopEquip(kind, id) {
   toast('تم التجهيز ✅');
 }
 function renderShop() {
-  const o = shopGet(), e = eqGet();
+  const o = shopGet(), e = eqGet(), exp = shopexpGet(), now = Date.now();
   $('storeCoins').textContent = store.coins;
-  const mk = (kind) => SHOP[kind].map(it => {
+  $('storeSide').innerHTML = SHOP_CATS.map(c => `<button class="sidecat${shopCat === c.k ? ' on' : ''}" data-cat="${c.k}"><span class="sic">${c.ic}</span><span class="slb">${c.n}</span></button>`).join('');
+  const kind = shopCat;
+  $('storeMain').innerHTML = SHOP[kind].map(it => {
     const has = o[kind].includes(it.id);
     const eqd = e[SHOP_KEY[kind]] === it.id;
-    const pv = it.img ? `<img src="${it.img}" alt="">` : it.pv;
+    const pv = it.img ? `<img src="${it.img}" alt="">` : `<div class="cspv">${it.pv || '🎁'}</div>`;
+    const dur = it.p > 0 ? `<span class="dur">${it.d ? it.d + ' يوم' : 'دائم'}</span>` : '';
+    const pvbtn = it.p > 0 ? `<button class="pvbtn" data-pv="${kind}:${it.id}">▶</button>` : '';
+    let left = '';
+    if (has && it.d && exp[kind + ':' + it.id]) { const d = Math.max(1, Math.ceil((exp[kind + ':' + it.id] - now) / 86400000)); left = ` · باقي ${d} يوم`; }
     const btn = eqd ? '<button class="onbtn">مُجهَّز ✅</button>'
       : has ? `<button class="eqbtn" data-eq="${kind}:${it.id}">تجهيز</button>`
-      : `<button class="buybtn" data-buy="${kind}:${it.id}">شراء ${it.p} 🪙</button>`;
-    return `<div class="shopitem${eqd ? ' eqd' : ''}"><div class="spv">${pv}</div><div class="snm">${it.n}</div><div class="spr">${has ? 'تملكه ✅' : it.p + ' 🪙'}</div>${btn}</div>`;
+      : `<button class="buybtn" data-buy="${kind}:${it.id}">شراء</button>`;
+    return `<div class="shopitem${eqd ? ' eqd' : ''}" data-item="${kind}:${it.id}">${dur}${pvbtn}<div class="spv">${pv}</div><div class="snm">${it.n}</div><div class="spr">${has ? 'تملكه ✅' + left : it.p + ' 🪙'}</div>${btn}</div>`;
   }).join('');
-  $('shopFrames').innerHTML = mk('frames');
-  $('shopBadges').innerHTML = mk('badges');
-  $('shopEnters').innerHTML = mk('enters');
   document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.buy.split(':'); shopBuy(p[0], p[1]); }));
   document.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { const p = b.dataset.eq.split(':'); shopEquip(p[0], p[1]); }));
+  document.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { shopCat = b.dataset.cat; renderShop(); }));
+  document.querySelectorAll('[data-pv]').forEach(b => b.addEventListener('click', () => {
+    const [k, id] = b.dataset.pv.split(':');
+    const card = document.querySelector(`[data-item="${k}:${id}"]`);
+    if (card) { card.classList.remove('playing'); void card.offsetWidth; card.classList.add('playing'); setTimeout(() => card.classList.remove('playing'), 1300); }
+    if (k === 'enters' && id !== 'none') fxSound(SHOP.enters.find(x => x.id === id) && ['royal', 'comet', 'drum'].includes(id) ? id : 'comet');
+  }));
 }
 $('menuStore').addEventListener('click', () => { renderShop(); navTo('store'); });
 $('storeBack').addEventListener('click', () => navTo('profile'));
@@ -1119,6 +1238,11 @@ function seatFrameHtml(fid) {
   if (!fr || fr.id === 'none') return '';
   if (fr.img) return `<img class="aframe" src="${fr.img}" alt="">`;
   return `<div class="aframe aframecss ${fr.css}"></div>`;
+}
+function seatRingHtml(rid) {
+  const rg = SHOP.rings.find(x => x.id === (rid || 'none'));
+  if (!rg || rg.id === 'none' || !rg.css) return '';
+  return `<div class="aring ${rg.css}"></div>`;
 }
 function badgeClass(bid) {
   const b = SHOP.badges.find(x => x.id === bid);
@@ -1176,7 +1300,7 @@ const seatHearts = {};
 function renderSeats(speakingUids) {
   const seated = new Map();
   const listeners = [];
-  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.frame = q.f; me.badge = q.b; } } catch (e) {}
+  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push(m); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
@@ -1189,7 +1313,7 @@ function renderSeats(speakingUids) {
       const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}" data-seat="${i}">
-        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}</div>
+        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
         <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     } else {
       const ico = i === 0
@@ -1216,15 +1340,16 @@ function joinFlow(roomId, roomName, ownerUid) {
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
-function showEntryBanner(name, photo, fx) {
+function showEntryBanner(name, photo, fx, banner) {
   const el = document.createElement('div');
-  el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '');
+  el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '') + (banner && banner !== 'none' ? ' ebn-' + banner : '');
   el.style.animation = 'gbm 4.5s ease forwards';
   const icon = fx === 'royal' ? '👑 ' : fx === 'comet' ? '☄️ ' : fx === 'drum' ? '🥁 ' : '';
   const av = photo ? `<span class="eav"><img src="${photo}" alt=""></span>` : `<span class="eav">${esc((name || '؟').slice(0, 1))}</span>`;
-  el.innerHTML = `${av}<span>${icon}${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>`;
+  const veh = (SHOP.enters.find(x => x.id === fx) || {}).img;
+  el.innerHTML = `${av}<span>${icon}${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>${veh ? `<img class="ebv" src="${veh}" alt="">` : ''}`;
   document.querySelector('.roompage').appendChild(el);
-  if (fx && fx !== 'none') fxSound(fx);
+  if (fx && fx !== 'none') fxSound(['royal', 'comet', 'drum'].includes(fx) ? fx : 'comet');
   setTimeout(() => el.remove(), 4500);
 }
 let lastGift = { id: null, t: 0, combo: 0 };
@@ -1300,8 +1425,8 @@ async function tryVoice() {
     try {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
       const m = members.get(uid);
-      if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none'); } renderSeats(); } }
+      if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); } }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -1339,7 +1464,7 @@ async function tryVoice() {
   try { client.enableAudioVolumeIndicator(); } catch (e) {}
   roomStatus.textContent = '';
   renderSeats();
-  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x }); }
+  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
   if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
   addMsg('الصوت متصل الآن 🎙️', 'sys');
 }
@@ -1432,8 +1557,9 @@ async function sendChat() {
   const t = chatInput.value.trim();
   if (!t) return;
   chatInput.value = '';
-  addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`);
-  await broadcast({ k: 'chat', t });
+  const q = eqGet();
+  addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
+  await broadcast({ k: 'chat', t, u: q.u });
 }
 
 async function leave() {
@@ -1921,6 +2047,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.6</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.7</div>
 </body>
 </html>
