@@ -1892,6 +1892,8 @@ async function broadcastHello() {
   await broadcast(m);
 }
 
+setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }, 45000);
+
 let curRoomKey = null;
 function joinFlow(roomId, roomName, ownerUid) {
   curRoomKey = roomId || CHANNEL;
@@ -2115,6 +2117,7 @@ async function tryVoice() {
   client.on('user-joined', (user) => {
     members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
     renderSeats();
+    setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
   });
   client.on('user-left', (user) => {
     const m = members.get(user.uid);
@@ -2129,9 +2132,10 @@ async function tryVoice() {
   client.on('stream-message', (uid, payload) => {
     try {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
+      if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { phBuf[uid] = []; } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
       if (data.k === 'ph') { try { if (m) { phBuf[uid] = phBuf[uid] || []; phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
@@ -3551,7 +3555,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.89';
+const APP_VERSION = 'v1.13.90';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
