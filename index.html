@@ -152,6 +152,9 @@
   .lvcard span { font-size:11px; color:var(--ink2); }
   .menuitem { display:flex; justify-content:space-between; align-items:center; padding:13px 16px; border-bottom:1px solid var(--line); font-size:14px; cursor:pointer; }
   .menuitem:last-child { border-bottom:none; }
+  .linklike { background:none; border:none; color:var(--ink2); font-size:13px; text-decoration:underline; margin-top:10px; cursor:pointer; display:block; width:100%; }
+  .modal label { display:block; font-size:13px; color:var(--ink2); margin:10px 0 6px; }
+  .modal input[type=text] { width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px; color:var(--ink); font-size:14px; margin-bottom:12px; }
 </style>
 </head>
 <body>
@@ -215,22 +218,18 @@
     <div class="lvcard"><b id="lvCard">LV.1</b><span>مستوى المستخدم</span></div>
     <div class="lvcard"><b id="vipCard">VIP 0</b><span>مستوى VIP</span></div>
   </div>
-  <div class="card2">
-    <label>اسمك اللي يظهر في الغرفة</label>
-    <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
-    <button class="btn-gold" id="saveNameBtn">حفظ</button>
-  </div>
+
   <div class="card2" style="padding:0">
+    <div class="menuitem" id="editProfileBtn"><span>✏️ تعديل الاسم والصورة</span><span>‹</span></div>
     <div class="menuitem" id="myRoomBtn"><span>🎙️ غرفتي</span><span>‹</span></div>
+    <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
     <div class="menuitem" data-soon="1"><span>🏅 ميداليات الشرف</span><span>قريباً</span></div>
     <div class="menuitem" data-soon="1"><span>🛍️ المتجر</span><span>قريباً</span></div>
     <div class="menuitem" data-soon="1"><span>👨‍👩‍👧 عائلة</span><span>قريباً</span></div>
     <div class="menuitem" data-soon="1"><span>🎨 مركز التخصيص</span><span>قريباً</span></div>
   </div>
-  <div class="card2">
-    <button class="btn-gold" id="googleBtn">تسجيل الدخول بحساب جوجل ✨</button>
-  </div>
+
 </div>
 
 <!-- ROOM -->
@@ -298,6 +297,30 @@
     <h3 id="inviteText">دعوة للمايك</h3>
     <button class="btn-gold" id="inviteYes" style="width:100%;margin-bottom:8px">قبول ✅</button>
     <button class="btn-gold" id="inviteNo" style="width:100%;background:#4a2730;color:#ffb4b4">رفض</button>
+  </div>
+</div>
+
+<!-- ONBOARD MODAL -->
+<div class="modalwrap" id="onboardModal" hidden>
+  <div class="modal">
+    <div class="mic" id="obEmoji">👋</div>
+    <h3 id="obTitle">أهلاً بك في اشتياق لايف</h3>
+    <p id="obSub">سجل دخولك بحساب جوجل عشان تحفظ نقاطك وغرفتك</p>
+    <div id="obStep1">
+      <button class="btn-gold" id="obGoogle" style="width:100%">تسجيل الدخول بحساب جوجل ✨</button>
+      <button class="linklike" id="obSkip">الدخول كضيف</button>
+    </div>
+    <div id="obStep2" hidden>
+      <label>اسمك اللي يظهر في الغرفة</label>
+      <input type="text" id="obName" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
+      <button class="btn-gold" id="obNext2" style="width:100%">التالي ⬅</button>
+    </div>
+    <div id="obStep3" hidden>
+      <label>صورتك الشخصية (اختياري)</label>
+      <input type="file" id="obPhoto" accept="image/*" hidden>
+      <button class="btn-gold" id="obPick" style="width:100%">اختيار صورة من المعرض 📷</button>
+      <button class="linklike" id="obDone">ابدأ 🎉</button>
+    </div>
   </div>
 </div>
 
@@ -409,7 +432,7 @@ function refreshProfileUI() {
   const av = ph ? `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : (n ? esc(n[0]) : '؟');
   $('pAvatar').innerHTML = av;
   $('hAvatar').innerHTML = av;
-  $('nameInput').value = n;
+  const ni = $('nameInput'); if (ni) ni.value = n;
   const lvl = Math.floor(store.earned / 100) + 1;
   const sp = store.spent;
   const vip = sp >= 5000 ? 3 : sp >= 2000 ? 2 : sp >= 500 ? 1 : 0;
@@ -425,7 +448,8 @@ function refreshProfileUI() {
   $('pUid').textContent = fbUser ? numericId(fbUser.uid) : '—';
   const gb = $('googleBtn');
   if (gb) {
-    gb.textContent = fbUser ? `تسجيل الخروج (${fbUser.displayName || ''})` : 'تسجيل الدخول بحساب جوجل ✨';
+    gb.style.display = fbUser ? '' : 'none';
+    gb.innerHTML = `<span>🔐 تسجيل الخروج (${fbUser ? (fbUser.displayName || '') : ''})</span><span>‹</span>`;
     $('pNote').textContent = fbUser ? 'حسابك متزامن مع جوجل ✅' : 'سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨';
   }
 }
@@ -452,10 +476,11 @@ try {
     fbUser = u;
     if (u) {
       if (!store.name) store.name = u.displayName || '';
-      if (u.photoURL) store.photo = u.photoURL;
+      if (u.photoURL && !store.photo) store.photo = u.photoURL;
       refreshProfileUI();
       await cloudLoad();
       cloudSave();
+      if (!$('onboardModal').hidden && !$('obStep1').hidden) { $('obName').value = store.name; obShow(2); }
     }
     refreshProfileUI();
   });
@@ -573,15 +598,22 @@ function showTab(tab) {
   roomPage.hidden = tab !== 'room';
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
+function navTo(tab) { try { history.pushState({ t: tab }, ''); } catch (e) {} showTab(tab); }
 document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEventListener('click', () => {
   const t = b.dataset.tab;
   if (t === 'discover' || t === 'messages') { toast('قريباً ✨'); return; }
-  showTab(t);
+  navTo(t);
 }));
+window.addEventListener('popstate', () => {
+  const gs = $('giftSheet'), gm = $('gameSheet'), im = $('inviteModal');
+  if (!gs.hidden || !gm.hidden || !im.hidden) { gs.hidden = true; gm.hidden = true; im.hidden = true; return; }
+  if (!roomPage.hidden) { leave(); return; }
+  showTab('home');
+});
 
 // ---------- agora room ----------
 let client = null, micTrack = null, myUid = null, myName = "", muted = false;
-let mySeat = -1, curRoom = null, curRoomName = '', curRoomOwner = null;
+let mySeat = -1, curRoom = null, curRoomName = '', curRoomOwner = null, voiceOk = false;
 const members = new Map();
 
 function addMsg(html, cls) {
@@ -643,7 +675,7 @@ async function join(roomId, roomName, ownerUid) {
   curRoom = roomId; curRoomName = roomName; curRoomOwner = ownerUid;
   $('roomTitle').textContent = roomName;
   $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
-  showTab('room');
+  navTo('room');
   try {
     client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
     client.on('user-joined', (user) => {
@@ -682,14 +714,21 @@ async function join(roomId, roomName, ownerUid) {
       const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
       renderSeats(speaking);
     });
-    myUid = await client.join(APP_ID, roomId, curRoom === CHANNEL ? TOKEN : null, null);
+    try {
+      myUid = await client.join(APP_ID, roomId, curRoom === CHANNEL ? TOKEN : null, null);
+      voiceOk = true;
+    } catch (je) {
+      console.warn('voice join failed', je);
+      voiceOk = false;
+      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
+    }
     joined = true;
+    myUid = myUid || ('local_' + Date.now());
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
-    client.enableAudioVolumeIndicator();
+    try { client.enableAudioVolumeIndicator(); } catch (e) {}
     renderSeats();
-    roomStatus.textContent = '';
-    addMsg('دخلت الغرفة، أهلاً بك 👋', 'sys');
-    await broadcast({ k: 'hello', n: myName, p: store.photo });
+    if (voiceOk) { roomStatus.textContent = ''; addMsg('دخلت الغرفة، أهلاً بك 👋', 'sys'); await broadcast({ k: 'hello', n: myName, p: store.photo }); }
+    else addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
   } catch (e) {
     console.error(e);
     joined = false;
@@ -701,10 +740,12 @@ async function takeMic(i) {
   if (mySeat >= 0) { toast('أنت على المايك بالفعل 🎙️'); return; }
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
   if (seated.has(i)) return;
-  try {
-    if (!micTrack) micTrack = await AgoraRTC.createMicrophoneAudioTrack();
-    await client.publish([micTrack]);
-  } catch (e) { roomStatus.textContent = 'محتاج إذن المايك 🎙️'; return; }
+  if (voiceOk) {
+    try {
+      if (!micTrack) micTrack = await AgoraRTC.createMicrophoneAudioTrack();
+      await client.publish([micTrack]);
+    } catch (e) { roomStatus.textContent = 'محتاج إذن المايك 🎙️'; return; }
+  }
   mySeat = i; muted = false;
   const m = members.get(myUid); if (m) m.seat = i;
   micBtn.textContent = '🎙️ كتم المايك';
@@ -714,7 +755,7 @@ async function takeMic(i) {
 
 async function leaveMic() {
   if (mySeat < 0) return;
-  try { if (micTrack) await client.unpublish([micTrack]); } catch (e) {}
+  try { if (micTrack && voiceOk) await client.unpublish([micTrack]); } catch (e) {}
   mySeat = -1; muted = false;
   const m = members.get(myUid); if (m) m.seat = -1;
   micBtn.textContent = '🎙️ اطلع المايك';
@@ -777,8 +818,9 @@ async function sendChat() {
 async function leave() {
   try {
     if (micTrack) { micTrack.stop(); micTrack.close(); micTrack = null; }
-    if (client) await client.leave();
+    if (client && voiceOk) await client.leave();
   } catch (e) { console.warn(e); }
+  voiceOk = false;
   members.clear();
   joined = false; mySeat = -1; muted = false;
   msgsEl.innerHTML = '';
@@ -808,6 +850,7 @@ document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('clic
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').textContent = giftQty; });
 $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').textContent = giftQty; });
 $('giftBtn').addEventListener('click', () => {
+  try { history.pushState({ t: 'gift' }, ''); } catch (e) {}
   renderGifts();
   $('giftSheet').hidden = false;
   $('gameSheet').hidden = true;
@@ -839,6 +882,7 @@ $('sendGiftBtn').addEventListener('click', async () => {
 // ---------- dice game ----------
 let betVal = 10;
 $('gameBtn').addEventListener('click', () => {
+  try { history.pushState({ t: 'game' }, ''); } catch (e) {}
   $('betBal').textContent = store.coins;
   $('gameResult') && ($('gameResult').textContent = '');
   $('gameSheet').hidden = false;
@@ -864,11 +908,39 @@ $('rollBtn').addEventListener('click', async () => {
 $('quickJoinBtn').addEventListener('click', joinFlow);
 $('fabBtn').addEventListener('click', joinFlow);
 $('mainRoom').addEventListener('click', joinFlow);
-$('saveNameBtn').addEventListener('click', () => {
-  const v = $('nameInput').value.trim();
-  if (v) { store.name = v; refreshProfileUI(); cloudSave(); toast('تم الحفظ ✅'); }
-});
+
 $('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); else signInGoogle(); });
+function obShow(step) {
+  $('onboardModal').hidden = false;
+  $('obStep1').hidden = step !== 1;
+  $('obStep2').hidden = step !== 2;
+  $('obStep3').hidden = step !== 3;
+}
+$('obGoogle').addEventListener('click', () => signInGoogle());
+$('obSkip').addEventListener('click', () => obShow(2));
+$('obNext2').addEventListener('click', () => {
+  const v = $('obName').value.trim();
+  if (v) { store.name = v; refreshProfileUI(); cloudSave(); }
+  obShow(3);
+});
+$('obPick').addEventListener('click', () => $('obPhoto').click());
+$('obPhoto').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const s = Math.min(img.width, img.height);
+    c.width = 128; c.height = 128;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+    store.photo = c.toDataURL('image/jpeg', 0.7);
+    refreshProfileUI(); cloudSave();
+    toast('تم حفظ الصورة 📷');
+  };
+  img.src = URL.createObjectURL(f);
+});
+$('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; cloudSave(); toast('أهلاً بك في اشتياق لايف 🎉'); });
+$('editProfileBtn').addEventListener('click', () => { $('obName').value = store.name; obShow(2); });
 micBtn.addEventListener('click', toggleMic);
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
 $('chatBtn').addEventListener('click', () => chatInput.focus());
@@ -916,8 +988,9 @@ refreshProfileUI();
 renderSeats();
 showCheckinIfNeeded();
 loadRooms();
+if (!store.name) setTimeout(() => obShow(1), 600);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.2</div>
 </body>
 </html>
