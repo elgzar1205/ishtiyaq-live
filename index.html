@@ -1556,15 +1556,22 @@ document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEvent
   const t = b.dataset.tab;
   navTo(t);
 }));
+function pushBase() { try { history.pushState({ base: 1 }, ''); } catch (e) {} }
+let lastHomeBackAt = 0;
 window.addEventListener('popstate', () => {
   const im = $('inviteModal');
-  if (anySheetOpen()) { closeSheets(); return; }
-  if (im && !im.hidden) { im.hidden = true; return; }
-  if (!vipPage.hidden) { showTab('profile'); return; }
-  if (!$('storePage').hidden) { showTab('profile'); return; }
-  if (!roomPage.hidden) { minimizeRoom(); return; }
-  showTab('home');
+  if (anySheetOpen()) { closeSheets(); pushBase(); return; }
+  if (im && !im.hidden) { im.hidden = true; pushBase(); return; }
+  if (!vipPage.hidden) { showTab('profile'); pushBase(); return; }
+  if (!$('storePage').hidden) { showTab('profile'); pushBase(); return; }
+  if (!roomPage.hidden) { minimizeRoom(); pushBase(); return; }
+  if (homePage.hidden) { showTab('home'); pushBase(); return; }
+  if (Date.now() - lastHomeBackAt < 2500) { lastHomeBackAt = 0; try { history.back(); } catch (e) {} return; }
+  lastHomeBackAt = Date.now();
+  try { toast('اضغط رجوع تاني للخروج 🚪'); } catch (e) {}
+  pushBase();
 });
+pushBase();
 
 // ---------- shop ----------
 const SHOP = {
@@ -2535,7 +2542,6 @@ function openSheet(id) {
   el.hidden = false;
   el.style.display = 'flex';
   updateSheetBackdrop();
-  try { history.pushState({ sheet: id }, ''); } catch (e) {}
 }
 function closeSheet(id) {
   const el = $(id);
