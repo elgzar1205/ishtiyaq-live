@@ -175,6 +175,8 @@
   .lvlbadge { display:inline-block; background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-size:11px; font-weight:800; border-radius:999px; padding:2px 10px; margin-right:6px; }
   .wallet { margin:14px; background:linear-gradient(135deg,#3a2c10,#241a20); border:1px solid var(--gold); border-radius:16px; padding:14px; display:flex; justify-content:space-between; align-items:center; }
   .wallet b { color:var(--gold2); font-size:18px; }
+  .exrow { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:6px; font-size:13px; font-weight:700; }
+  .exrow .exbtn { font-size:11px; padding:6px 12px; }
   .lvcards { display:flex; gap:10px; margin:0 14px 14px; }
   .lvcard { flex:1; border-radius:14px; padding:12px; text-align:center; border:1px solid var(--line); background:var(--card); }
   .lvcard b { display:block; font-size:16px; color:var(--gold2); }
@@ -216,7 +218,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.1</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.2</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -280,6 +282,12 @@
     <div class="stat"><b id="earnedVal">0</b><span>كاريزما 💛</span></div>
   </div>
   <div class="wallet"><span>💰 المحفظة</span><b>🪙 <span id="walletVal">0</span></b></div>
+  <div class="wallet" style="margin-top:-6px"><span>💎 الماس (من الهدايا)</span><b>💎 <span id="diamondsVal">0</span></b></div>
+  <div id="diamondEx" style="padding:0 14px 10px">
+    <div class="exrow"><span>🪙 300</span><button class="btn-gold exbtn" data-c="300" data-d="1000">مقابل 💎 1000</button></div>
+    <div class="exrow"><span>🪙 1500</span><button class="btn-gold exbtn" data-c="1500" data-d="5000">مقابل 💎 5000</button></div>
+    <div class="exrow"><span>🪙 7500</span><button class="btn-gold exbtn" data-c="7500" data-d="25000">مقابل 💎 25000</button></div>
+  </div>
   <div class="lvcards">
     <div class="lvcard"><b id="lvCard">LV.1</b><span>مستوى المستخدم</span></div>
     <div class="lvcard" id="vipCardWrap" style="cursor:pointer"><b id="vipCard">VIP 0</b><span>مستوى VIP ‹</span></div>
@@ -453,7 +461,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.8.1)';
+    p.textContent = '⚠️ ' + msg + ' (v1.8.2)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -533,6 +541,8 @@ const store = {
   get photo() { return localStorage.getItem('il_photo') || ''; },
   set photo(v) { localStorage.setItem('il_photo', v); },
   get earned() { return +(localStorage.getItem('il_earned') || 0); },
+  get diamonds() { return +(localStorage.getItem('il_diamonds') || 0); },
+  set diamonds(v) { localStorage.setItem('il_diamonds', v); },
   set earned(v) { localStorage.setItem('il_earned', v); },
   get spent() { return +(localStorage.getItem('il_spent') || 0); },
   set spent(v) { localStorage.setItem('il_spent', v); }
@@ -587,6 +597,7 @@ function refreshProfileUI() {
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = store.earned;
   $('walletVal').textContent = store.coins;
+  try { $('diamondsVal').textContent = store.diamonds || 0; } catch (e) {}
   $('pLvl').textContent = 'LV.' + lvl;
   $('lvCard').textContent = 'LV.' + lvl;
   $('vipCard').textContent = 'VIP ' + vip;
@@ -644,6 +655,7 @@ async function cloudSave() {
       name: store.name || d.name || '',
       photo: store.photo || d.photo || '',
       coins: Math.max(store.coins, d.coins || 0),
+      diamonds: Math.max(store.diamonds || 0, d.diamonds || 0),
       streak: Math.max(store.streak, d.streak || 0),
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
@@ -898,7 +910,9 @@ async function tryVoice() {
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
-        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); }
+        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id));
+          const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
+          if (seated2.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * (data.q || 1); refreshProfileUI(); cloudSave(); } }
       }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
@@ -1087,6 +1101,8 @@ $('sendGiftBtn').addEventListener('click', async () => {
   showGiftBanner(myName, g, giftQty);
   showGiftFx(g, giftCombo(g.id));
   { const me = members.get(myUid); if (me && me.seat >= 0) { seatHearts[me.seat] = (seatHearts[me.seat] || 0) + giftQty; renderSeats(); } }
+  { const seatedH = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seatedH.set(m.seat, uid); });
+    if (seatedH.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * giftQty; refreshProfileUI(); cloudSave(); } }
   await broadcast({ k: 'gift', g: g.id, q: giftQty });
   giftQty = 1; $('qtyVal').textContent = 1;
 });
@@ -1230,6 +1246,15 @@ $('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; c
 $('editProfileBtn').addEventListener('click', () => { $('obName').value = store.name; obShow(2); });
 micBtn.addEventListener('click', toggleMic);
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
+document.querySelectorAll('.exbtn').forEach(b => b.addEventListener('click', () => {
+  const c = +b.dataset.c, d = +b.dataset.d;
+  if ((store.diamonds || 0) < d) { toast('ماسك مش كفاية 💎'); return; }
+  store.diamonds -= d;
+  store.coins += c;
+  refreshProfileUI();
+  cloudSave();
+  toast(`مبروك! بدلت 💎${d} بـ 🪙${c} 🎉`);
+}));
 $('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
 $('bellBtn').addEventListener('click', () => toast('مفيش إشعارات جديدة 🔔'));
 $('swRocket').addEventListener('click', () => navTo('profile'));
@@ -1291,6 +1316,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.1</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.2</div>
 </body>
 </html>
