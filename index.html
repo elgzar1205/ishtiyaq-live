@@ -1700,7 +1700,7 @@ function eqGet() {
   } catch (e) { return { f: 'gold', b: 'none', x: 'none', r: 'none', u: 'none', n: 'none', g: 'none' }; }
 }
 function shopBroadcast() {
-  try { if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n }); renderSeats(); } } catch (e) {}
+  try { if (joined) { broadcastHello(); renderSeats(); } } catch (e) {}
 }
 function shopBuy(kind, id) {
   const it = SHOP[kind].find(x => x.id === id); if (!it) return;
@@ -1874,6 +1874,22 @@ function renderSeats(speakingUids) {
 
 async function broadcast(obj) {
   try { if (client) await client.sendStreamMessage(JSON.stringify(obj)); } catch (e) { console.warn(e); }
+}
+const PH_CHUNK = 700;
+const phBuf = {};
+async function broadcastHello() {
+  const q = eqGet();
+  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n };
+  const ph = (typeof store.photo === 'string') ? store.photo : '';
+  if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); return; }
+  if (ph) {
+    const chunks = []; for (let i = 0; i < ph.length; i += PH_CHUNK) chunks.push(ph.slice(i, i + PH_CHUNK));
+    m.ph = chunks.length;
+    await broadcast(m);
+    for (let i = 0; i < chunks.length; i++) { try { await broadcast({ k: 'ph', i, t: chunks.length, d: chunks[i] }); } catch (e) {} }
+    return;
+  }
+  await broadcast(m);
 }
 
 let curRoomKey = null;
@@ -2116,6 +2132,7 @@ async function tryVoice() {
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
+      if (data.k === 'ph') { try { if (m) { phBuf[uid] = phBuf[uid] || []; phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -2183,7 +2200,7 @@ async function tryVoice() {
   try { client.enableAudioVolumeIndicator(); } catch (e) {}
   roomStatus.textContent = '';
   renderSeats();
-  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
+  broadcastHello();
   if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
   addMsg('الصوت متصل الآن 🎙️', 'sys');
 }
@@ -2202,7 +2219,7 @@ async function rejoinVoice() {
     if (mySeat >= 0 && !muted) { try { if (micTrack) { try { micTrack.stop(); micTrack.close(); } catch (e) {} } micTrack = await AgoraRTC.createMicrophoneAudioTrack(); await client.publish([micTrack]); } catch (e) {} }
     try { client.enableAudioVolumeIndicator(); } catch (e) {}
     renderSeats();
-    { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
+    broadcastHello();
     if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
     roomStatus.textContent = '';
     addMsg('رجع الصوت 🎙️', 'sys');
@@ -3286,7 +3303,7 @@ function syncIdentity() {
   try {
     myName = store.name || (fbUser && fbUser.displayName) || myName;
     const me = members.get(myUid); if (me) { me.name = myName; me.photo = store.photo; members.set(myUid, me); }
-    if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n }); renderSeats(); try { renderRcps(); } catch (e) {} }
+    if (joined) { broadcastHello(); renderSeats(); try { renderRcps(); } catch (e) {} }
   } catch (e) {}
 }
 $('obNext2').addEventListener('click', () => {
@@ -3534,7 +3551,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.88';
+const APP_VERSION = 'v1.13.89';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -3546,10 +3563,12 @@ let pendingUpdate = false;
 function logEv(m) { try { const l = JSON.parse(localStorage.getItem('il_errlog') || '[]'); l.push({ m, t: Date.now() }); localStorage.setItem('il_errlog', JSON.stringify(l.slice(-30))); } catch (e) {} }
 window.addEventListener('error', (e) => { try { logEv('jserr: ' + String(e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); } catch (er) {} });
 function scheduleUpdate() {
+  if (pendingUpdate) return;
   pendingUpdate = true;
   logEv('update pending, joined=' + joined);
   if (!joined) { hardReset(); return; }
-  try { toast('🔄 في تحديث جديد — هيتطبق لوحده أول ما تخرج من الغرفة ✨'); } catch (e) {}
+  try { toast('🔄 بنحدث التطبيق وهنرجعك للغرفة لوحدك ✨'); } catch (e) {}
+  setTimeout(hardReset, 5000);
 }
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
