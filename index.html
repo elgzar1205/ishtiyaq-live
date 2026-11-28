@@ -63,6 +63,12 @@
   .tswitch::after { content:''; position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
   .tswitch.on { background:var(--purple); }
   .tswitch.on::after { transform:translateX(-18px); }
+  .setrow .tswitch { width:42px; }
+  .wave { display:inline-flex; align-items:flex-end; gap:2px; height:13px; margin-inline-start:7px; }
+  .wave i { width:3px; background:linear-gradient(180deg,#ffd76a,#d4af37); border-radius:2px; animation:wv 1s ease-in-out infinite; }
+  .wave i:nth-child(1){height:6px} .wave i:nth-child(2){height:12px;animation-delay:.15s} .wave i:nth-child(3){height:8px;animation-delay:.3s} .wave i:nth-child(4){height:13px;animation-delay:.45s} .wave i:nth-child(5){height:7px;animation-delay:.6s}
+  @keyframes wv { 0%,100%{transform:scaleY(.35)} 50%{transform:scaleY(1)} }
+  .lchip.hand { border-color:var(--gold); box-shadow:0 0 8px rgba(212,175,55,.55); color:var(--gold); }
   .nitem { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:8px; font-size:13px; }
   .nitem .nic { font-size:20px; flex:none; }
   .nitem .ntxt { flex:1; font-weight:600; }
@@ -420,7 +426,7 @@
 <div class="page" id="roomPage" hidden>
   <div class="roompage">
     <div class="rtop">
-      <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
+      <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️<span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
@@ -444,7 +450,8 @@
       <button id="bellBtn">🔔</button>
       <button id="gameBtn">🎮</button>
       <button id="giftBtn" class="biggift">🎁</button>
-      <button id="micBtn">🎙️</button>
+      <button id="micBtn">✋ اطلب التحدث</button>
+      <button id="shareBtn">🔗</button>
       <button id="emojiBtn">😊</button>
       <button id="chatBtn">💬</button>
     </div>
@@ -562,7 +569,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.11.0 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.0 💜</div>
 </div>
 
 <nav class="bottomnav">
@@ -591,7 +598,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.11.0)';
+    p.textContent = '⚠️ ' + msg + ' (v1.12.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -979,7 +986,7 @@ function renderSeats(speakingUids) {
   }
   seatsEl.innerHTML = html;
   const lr = $('listenersRow');
-  lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(m => `<span class="lchip" data-inv="${esc(m.name)}">${esc(m.name)}</span>`).join('') : '';
+  lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(m => `<span class="lchip${m.hand ? ' hand' : ''}" data-inv="${esc(m.name)}">${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`).join('') : '';
   lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => inviteListener(c.dataset.inv)));
   seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
 }
@@ -1069,6 +1076,7 @@ async function tryVoice() {
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || ''); } renderSeats(); } }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
+      if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
@@ -1120,7 +1128,7 @@ async function takeMic(i) {
       micOkNow = true;
     } catch (e) { roomStatus.textContent = 'جلست من غير مايك 🔇'; }
   }
-  mySeat = i; muted = !micOkNow;
+  mySeat = i; muted = !micOkNow; handRaised = false;
   const m = members.get(myUid); if (m) { m.seat = i; m.muted = muted; }
   micBtn.textContent = muted ? '🎙️ فتح المايك' : '🎙️ كتم المايك';
   renderSeats();
@@ -1132,7 +1140,7 @@ async function leaveMic() {
   try { if (micTrack && voiceOk) await client.unpublish([micTrack]); } catch (e) {}
   mySeat = -1; muted = false;
   const m = members.get(myUid); if (m) m.seat = -1;
-  micBtn.textContent = '🎙️ اطلع المايك';
+  micBtn.textContent = '✋ اطلب التحدث';
   micBtn.classList.remove('off');
   renderSeats();
   broadcast({ k: 'seat', s: -1 });
@@ -1163,8 +1171,18 @@ $('annText').addEventListener('click', () => {
   if (t) { $('annText').textContent = '📢 ' + t; broadcast({ k: 'ann', t }); }
 });
 
+let handRaised = false;
+function toggleHand() {
+  handRaised = !handRaised;
+  micBtn.textContent = handRaised ? '✋ إلغاء الطلب' : '✋ اطلب التحدث';
+  toast(handRaised ? 'طلبت التحدث ✋ استنى المقدم يدعوك' : 'ألغيت طلب التحدث ✅');
+  const m = members.get(myUid); if (m) m.hand = handRaised;
+  renderSeats();
+  broadcast({ k: 'hand', h: handRaised });
+}
+
 async function toggleMic() {
-  if (mySeat < 0) { takeMicFirstFree(); return; }
+  if (mySeat < 0) { toggleHand(); return; }
   if (!micTrack) return;
   muted = !muted;
   await micTrack.setMuted(muted);
@@ -1202,7 +1220,7 @@ async function leave() {
   $('giftSheet').hidden = true;
   $('gameSheet').hidden = true;
   const ep = document.getElementById('errPanel'); if (ep) ep.style.display = 'none';
-  micBtn.textContent = '🎙️ اطلع المايك';
+  micBtn.textContent = '✋ اطلب التحدث';
   renderSeats();
   showTab('home');
 }
@@ -1588,6 +1606,11 @@ $('obPhoto').addEventListener('change', (e) => {
 $('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; cloudSave(); showCheckinIfNeeded(); pushNotif('💜', 'أهلاً بك في اشتياق لايف! صوتك يجمعنا', 'system'); toast('أهلاً بك في اشتياق لايف 🎉'); });
 $('editProfileBtn').addEventListener('click', () => { $('obName').value = store.name; obShow(2); });
 micBtn.addEventListener('click', toggleMic);
+$('shareBtn').addEventListener('click', async () => {
+  const url = location.origin + location.pathname;
+  if (navigator.share) { try { await navigator.share({ title: 'اشتياق لايف', text: 'تعالى اسمعني في غرفة اشتياق لايف 🎙️💜', url }); } catch (e) {} }
+  else { try { await navigator.clipboard.writeText(url); toast('اتنسخ لينك الغرفة 🔗'); } catch (e) { toast(url); } }
+});
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
 document.querySelectorAll('.exbtn').forEach(b => b.addEventListener('click', () => {
   const c = +b.dataset.c, d = +b.dataset.d;
@@ -1658,6 +1681,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.11.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.0</div>
 </body>
 </html>
