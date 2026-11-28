@@ -144,6 +144,8 @@
   /* ===== room ===== */
   #roomPage { padding:0 0 96px; }
   .roompage { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #14061f; padding:14px 10px; position:relative; overflow:hidden; }
+  .roompage { touch-action:none; }
+  .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
   .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
   .lantern { position:relative; width:36px; }
   .lantern::before { content:''; display:block; width:2px; height:7px; background:rgba(212,175,55,.55); margin:0 auto; }
@@ -2391,8 +2393,8 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
   function move(y, e) {
     if (sy === null || (e && !e.cancelable)) return;
     const tg = (tEl && tEl.closest) ? tEl : null;
-    if (tg && tg.closest(SCROLLERS)) return;
-    if (y - sy < -30 && e) e.preventDefault();
+    if (tg && (tg.closest(SCROLLERS) || tg.closest(NOSWIPE))) return;
+    if (e) e.preventDefault();
   }
   function end(y) {
     if (sy === null) return;
