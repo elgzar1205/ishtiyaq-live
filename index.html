@@ -754,6 +754,7 @@
   <div style="overflow-y:auto">
     <div class="menuitem" id="mClearBtn"><span>🧹 مسح الشاشة</span><span>‹</span></div>
     <div class="menuitem" id="mMusicBtn"><span>🎵 مشغل الأغاني</span><span>‹</span></div>
+    <div class="menuitem" id="mMuteFxBtn"><span>🔔 صوت الهدايا</span><span id="mMuteFxState">شغال</span></div>
     <div class="menuitem" id="mEmoBtn"><span>✨ إيموجي متحرك</span><span>‹</span></div>
     <div class="menuitem" id="mExBtn"><span>💎 تبديل الماس</span><span>‹</span></div>
     <div class="menuitem" id="mGiftBtn"><span>🎁 الهدايا</span><span>‹</span></div>
@@ -1768,7 +1769,9 @@ function badgeClass(bid) {
   return b && b.cls ? b.cls : '';
 }
 let fxCtx = null;
+function fxMuted() { try { return localStorage.getItem('il_mutefx') === '1'; } catch (e) { return false; } }
 function fxNote(f, d, dur, type, vol) {
+  if (fxMuted()) return;
   const o = fxCtx.createOscillator(), g = fxCtx.createGain();
   o.type = type || 'sine'; o.frequency.value = f;
   const t = fxCtx.currentTime + d;
@@ -1779,6 +1782,7 @@ function fxNote(f, d, dur, type, vol) {
   o.start(t); o.stop(t + dur + 0.05);
 }
 function fxSound(kind) {
+  if (fxMuted()) return;
   try {
     fxCtx = fxCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (fxCtx.state === 'suspended') fxCtx.resume();
@@ -3348,6 +3352,12 @@ $('mClearBtn').addEventListener('click', () => {
   closeSheets(); toast('اتمسحت الشاشة 🧹');
 });
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
+$('mMuteFxBtn').addEventListener('click', () => {
+  try { localStorage.setItem('il_mutefx', fxMuted() ? '0' : '1'); } catch (e) {}
+  $('mMuteFxState').textContent = fxMuted() ? 'مكتوم 🔇' : 'شغال 🔔';
+  toast(fxMuted() ? 'قفلنا صوت الهدايا 🔇' : 'شغلنا صوت الهدايا 🔔');
+});
+try { $('mMuteFxState').textContent = fxMuted() ? 'مكتوم 🔇' : 'شغال 🔔'; } catch (e) {}
 $('mEmoBtn').addEventListener('click', () => { closeSheets(); openSheet('emoSheet'); });
 // --- mp3 player ---
 let mp3Tracks = [], mp3Current = -1, mp3El = new Audio(), mp3MixTrack = null, mp3Ctx = null, mp3Src = null, mp3Dest = null;
@@ -3518,7 +3528,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.86';
+const APP_VERSION = 'v1.13.87';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
