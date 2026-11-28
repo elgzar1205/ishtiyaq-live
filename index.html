@@ -1434,7 +1434,9 @@ $('rollBtn').addEventListener('click', async () => {
   }
 });
 
-window.addEventListener('load', () => { setTimeout(() => { const s = document.getElementById('splash'); if (s) { s.classList.add('out'); setTimeout(() => s.remove(), 600); } }, 1700); });
+function hideSplash() { const s = document.getElementById('splash'); if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 600); } }
+window.addEventListener('load', () => setTimeout(hideSplash, 1200));
+setTimeout(hideSplash, 3200);
 $('quickJoinBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('quickjoin: ' + (e.message || e)); } });
 $('fabBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('fab: ' + (e.message || e)); } });
 $('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('mainroom: ' + (e.message || e)); } });
@@ -1480,7 +1482,7 @@ $('obPhoto').addEventListener('change', (e) => {
   };
   img.src = URL.createObjectURL(f);
 });
-$('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; cloudSave(); toast('أهلاً بك في اشتياق لايف 🎉'); });
+$('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; cloudSave(); showCheckinIfNeeded(); toast('أهلاً بك في اشتياق لايف 🎉'); });
 $('editProfileBtn').addEventListener('click', () => { $('obName').value = store.name; obShow(2); });
 micBtn.addEventListener('click', toggleMic);
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
@@ -1544,7 +1546,7 @@ refreshProfileUI();
 renderSeats();
 { const bn = document.getElementById('bootNote'); if (bn) bn.style.display = 'none'; }
 setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden && vipPage.hidden) showTab('home'); }, 3000);
-showCheckinIfNeeded();
+if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
 if ('serviceWorker' in navigator) {
