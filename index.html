@@ -2402,7 +2402,7 @@ $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >
 function openSheet(id) {
   const el = $(id);
   el.hidden = false;
-  el.style.display = 'block';
+  el.style.display = 'flex';
 }
 function closeSheet(id) {
   const el = $(id);
@@ -3201,7 +3201,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.72';
+const APP_VERSION = 'v1.13.73';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
