@@ -246,6 +246,8 @@
   @keyframes rockboom { 0% { transform:scale(1); } 30% { transform:scale(1.6) rotate(-8deg); filter:brightness(2); } 60% { transform:scale(.9) rotate(6deg); } 100% { transform:scale(1); } }
   .coinrain { position:absolute; left:0; top:0; font-size:18px; animation:coinfall 1.6s ease-in forwards; pointer-events:none; }
   @keyframes coinfall { 0% { transform:translateY(-10px); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(140px); opacity:0; } }
+  .fxrain { position:absolute; top:-34px; z-index:290; pointer-events:none; animation:fxrainfall 3.2s ease-in forwards; filter:drop-shadow(0 0 6px rgba(255,255,255,.4)); }
+  @keyframes fxrainfall { 0% { transform:translateY(0) rotate(0deg); opacity:0; } 12% { opacity:1; } 100% { transform:translateY(105vh) rotate(320deg); opacity:0; } }
   .cupchip { position:absolute; top:56px; right:10px; z-index:70; background:rgba(20,8,36,.72); border:1px solid rgba(212,175,55,.55); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:800; color:#ffe9a8; display:flex; align-items:center; gap:4px; cursor:pointer; }
   .cuppop { position:absolute; top:56px; right:10px; left:10px; background:rgba(20,8,36,.97); border:1.5px solid var(--gold); border-radius:14px; padding:10px 12px; z-index:80; box-shadow:0 8px 30px rgba(0,0,0,.6); }
   .cuppop .cpt { font-size:13px; font-weight:900; color:var(--gold2); margin-bottom:6px; }
@@ -723,6 +725,8 @@
     <button data-t="intl">الدولية</button>
     <button data-t="lucky">🍀 هدايا الحظ</button>
     <button data-t="vip">👑 VIP</button>
+    <button data-t="lux">✨ فخمة</button>
+    <button data-t="love">❤️ حب</button>
   </div>
   <div class="rcpRow" id="rcpRow"></div>
   <div class="gifts" id="giftsGrid"></div>
@@ -1011,7 +1015,27 @@ const GIFT_TABS = {
     { id:'flwrld', e:'🌍', n:'حول العالم',    p:120 }
   ]
 };
-const ALL_GIFTS = [...GIFT_TABS.normal, ...GIFT_TABS.family, ...GIFT_TABS.intl, ...GIFT_TABS.lucky, ...GIFT_TABS.vip];
+GIFT_TABS.lux = [
+  { id:'abaya',   e:'🧕', n:'عباية فخمة',      p:1200,  s:'lux', fx:'lux' },
+  { id:'abaya2',  e:'👘', n:'عباية مطرزة ذهب', p:3000,  s:'lux', fx:'lux' },
+  { id:'perfume', e:'🧴', n:'عطر ملكي',        p:1500,  s:'lux', fx:'lux' },
+  { id:'watch',   e:'⌚', n:'ساعة ذهب',        p:2500,  s:'lux', fx:'lux' },
+  { id:'falcon',  e:'🦅', n:'صقر ملكي',        p:9000,  s:'lux', fx:'lux' },
+  { id:'sword',   e:'🗡️', n:'سيف الأمير',       p:15000, s:'lux', fx:'lux' },
+  { id:'car2',    e:'🚗', n:'سيارة فارهة',     p:30000, s:'lux', fx:'lux' },
+  { id:'palace',  e:'🏯', n:'قصر الأمير',      p:80000, s:'lux', fx:'lux' }
+];
+GIFT_TABS.love = [
+  { id:'lrose',   e:'🌹', n:'وردة حب',       p:99,   s:'love', fx:'love' },
+  { id:'lletter', e:'💌', n:'خطاب حب',       p:199,  s:'love', fx:'love' },
+  { id:'lcupid',  e:'💘', n:'سهم كيوبيد',    p:520,  s:'love', fx:'love' },
+  { id:'lteddy',  e:'🧸', n:'دب الحبوب',     p:777,  s:'love', fx:'love' },
+  { id:'lring1',  e:'💍', n:'خاتم ألماس',    p:1314, s:'love', fx:'love' },
+  { id:'lneck',   e:'📿', n:'عقد لؤلؤ',      p:2500, s:'love', fx:'love' },
+  { id:'lring2',  e:'💎', n:'خاتم سوليتير',  p:5200, s:'love', fx:'love' },
+  { id:'lheart',  e:'💖', n:'قلب مليان حب',  p:9999, s:'love', fx:'love' }
+];
+const ALL_GIFTS = [...GIFT_TABS.normal, ...GIFT_TABS.family, ...GIFT_TABS.intl, ...GIFT_TABS.lucky, ...GIFT_TABS.vip, ...GIFT_TABS.lux, ...GIFT_TABS.love];
 const GIFTS = [
   { id:'rose',   e:'🌹', n:'وردة',     p:5 },
   { id:'choc',   e:'🍫', n:'شوكولاتة', p:10 },
@@ -1606,6 +1630,8 @@ function fxSound(kind) {
     if (fxCtx.state === 'suspended') fxCtx.resume();
     if (kind === 'royal') { fxNote(660, 0, 0.18); fxNote(880, 0.15, 0.2); fxNote(1320, 0.32, 0.32); }
     else if (kind === 'comet') { [1200, 1500, 1900, 2400].forEach((f, i) => fxNote(f, i * 0.07, 0.13, 'triangle', 0.16)); }
+    else if (kind === 'lux') { [392, 494, 587, 784, 988, 1175].forEach((f, i) => fxNote(f, i * 0.11, 0.5, 'triangle', 0.2)); fxNote(1568, 0.7, 0.8, 'sine', 0.18); }
+    else if (kind === 'love') { [523, 659, 784, 1047].forEach((f, i) => fxNote(f, i * 0.14, 0.6, 'sine', 0.16)); fxNote(1319, 0.62, 0.7, 'sine', 0.14); }
     else if (kind === 'drum') {
       for (let i = 0; i < 5; i++) {
         const o = fxCtx.createOscillator(), g = fxCtx.createGain();
@@ -1806,6 +1832,21 @@ function giftCombo(id) {
   return lastGift.combo;
 }
 let giftFxEl = null;
+function fxRain(emoji) {
+  try {
+    const room = document.querySelector('.roompage'); if (!room) return;
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('div');
+      p.className = 'fxrain';
+      p.textContent = emoji;
+      p.style.left = (Math.random() * 96) + '%';
+      p.style.animationDelay = (Math.random() * 0.9).toFixed(2) + 's';
+      p.style.fontSize = (14 + Math.floor(Math.random() * 18)) + 'px';
+      room.appendChild(p);
+      setTimeout(() => { try { p.remove(); } catch (e) {} }, 4300);
+    }
+  } catch (e) {}
+}
 function flyGiftToSeat(g, qty, combo, seat) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
@@ -1825,6 +1866,7 @@ function flyGiftToSeat(g, qty, combo, seat) {
     setTimeout(() => { el.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1.1)`; }, 780);
     setTimeout(() => { el.style.opacity = '0'; }, 1500);
     setTimeout(() => { try { el.remove(); } catch (e) {} }, 2000);
+    if (g.fx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : '✨'); } catch (e) {} }
   } catch (e) {}
 }
 function showGiftFx(g, combo) {
@@ -2917,7 +2959,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.56';
+const APP_VERSION = 'v1.13.57';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
