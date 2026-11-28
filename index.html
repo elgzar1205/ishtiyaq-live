@@ -363,7 +363,12 @@
   .pavframe img { width:100%; height:100%; object-fit:contain; }
 
   /* gift sheet */
-  .gsheet { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:14px 12px 18px; max-width:480px; margin:0 auto; max-height:66vh; display:flex; flex-direction:column; }
+  .gsheet { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:14px 12px 18px; max-width:480px; margin:0 auto; max-height:66vh; display:flex; flex-direction:column; overflow:hidden; }
+  .gsheet > * { flex:none; }
+  .gsheet > .gifts, .gsheet > .gstage { flex:1 1 auto; min-height:70px; }
+  .gsheet .gfoot { padding-top:8px; background:linear-gradient(180deg,rgba(28,11,46,0),#1c0b2e 35%); }
+  .gsheet .gfoot .qtyrow { margin-bottom:8px; }
+  .gstage { overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .gsheet .gt { font-size:15px; font-weight:800; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
   .gsheet .gbal { font-size:12px; color:var(--ink2); }
   .gifts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
@@ -659,8 +664,10 @@
   </div>
   <div class="rcpRow" id="rcpRow"></div>
   <div class="gifts" id="giftsGrid"></div>
-  <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
-  <button class="btn-gold" id="sendGiftBtn" style="width:100%">تقديم 🎁</button>
+  <div class="gfoot">
+    <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
+    <button class="btn-gold" id="sendGiftBtn" style="width:100%">تقديم 🎁</button>
+  </div>
 </div>
 
 <div class="gsheet" id="gameSheet" hidden>
@@ -677,9 +684,11 @@
     <button data-g="fruit"><span class="ge2">🍉</span><span>فواكه</span></button>
   </div>
   <div class="gstage" id="gameStage"></div>
-  <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
-  <div class="gempty" id="gameResult"></div>
-  <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
+  <div class="gfoot">
+    <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
+    <div class="gempty" id="gameResult"></div>
+    <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
+  </div>
 </div>
 
 <div class="gsheet" id="seatSheet" hidden>
@@ -809,7 +818,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.42 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.43 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -848,7 +857,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.42)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.43)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -2684,6 +2693,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.42</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.43</div>
 </body>
 </html>
