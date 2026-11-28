@@ -2050,7 +2050,7 @@ async function tryVoice() {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -3100,9 +3100,16 @@ function showErr2(title, body) {
 }
 document.querySelectorAll('.ntabs button').forEach(b => b.addEventListener('click', () => { notifTabSel = b.dataset.n; document.querySelectorAll('.ntabs button').forEach(x => x.classList.toggle('active', x === b)); renderNotifs(); }));
 $('obSkip').addEventListener('click', () => obShow(2));
+function syncIdentity() {
+  try {
+    myName = store.name || (fbUser && fbUser.displayName) || myName;
+    const me = members.get(myUid); if (me) { me.name = myName; me.photo = store.photo; members.set(myUid, me); }
+    if (joined) { const q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n }); renderSeats(); try { renderRcps(); } catch (e) {} }
+  } catch (e) {}
+}
 $('obNext2').addEventListener('click', () => {
   const v = $('obName').value.trim();
-  if (v) { store.name = v; refreshProfileUI(); cloudSave(); }
+  if (v) { store.name = v; refreshProfileUI(); cloudSave(); syncIdentity(); }
   obShow(3);
 });
 $('obPick').addEventListener('click', () => $('obPhoto').click());
@@ -3116,7 +3123,7 @@ $('obPhoto').addEventListener('change', (e) => {
     c.width = 128; c.height = 128;
     c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
     store.photo = c.toDataURL('image/jpeg', 0.7);
-    refreshProfileUI(); cloudSave();
+    refreshProfileUI(); cloudSave(); syncIdentity();
     toast('تم حفظ الصورة 📷');
   };
   img.src = URL.createObjectURL(f);
@@ -3313,7 +3320,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.78';
+const APP_VERSION = 'v1.13.79';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
