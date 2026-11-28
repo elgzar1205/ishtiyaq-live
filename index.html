@@ -734,6 +734,15 @@
 </div>
 
 <!-- GIFT SHEET -->
+<div class="gsheet" id="menuSheet" hidden>
+  <div class="gt"><span>القائمة ▦</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="overflow-y:auto">
+    <div class="menuitem" id="mExBtn"><span>💎 تبديل الماس</span><span>‹</span></div>
+    <div class="menuitem" id="mGiftBtn"><span>🎁 الهدايا</span><span>‹</span></div>
+    <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
+    <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
+  </div>
+</div>
 <div class="gsheet" id="giftSheet" hidden>
   <div class="gt"><span>ابعت هدية 🎁</span><span style="display:flex;align-items:center;gap:8px"><span class="gbal">رصيدك: 🪙 <span id="gBal">0</span></span><button class="gx" aria-label="إغلاق">✕</button></span></div>
   <div class="gtabs" id="gTabs">
@@ -2815,7 +2824,7 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
   else toast('قريباً ✨');
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
-function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
+function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('menuSheet'); }
 // swipe gestures: swipe up anywhere in the room (except chat input / sheets / scrollable lists) opens gifts
 (function () {
   let sy = null, sx = 0, st = 0, tEl = null, pid = null;
@@ -2970,7 +2979,11 @@ document.querySelectorAll('.exbtn[data-c]').forEach(b => b.addEventListener('cli
   try { cloudSave(); } catch (e) {}
   toast(`مبروك! بدلت 💎${d} بـ 🪙${c} 🎉`);
 }));
-$('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
+$('menuBtn').addEventListener('click', () => { closeSheet('giftSheet'); closeSheet('gameSheet'); openSheet('menuSheet'); });
+$('mExBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); setTimeout(() => { const e = $('diamondEx'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); });
+$('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); renderRcps(); openSheet('giftSheet'); });
+$('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
+$('mProfileBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); });
 $('bellBtn').addEventListener('click', () => navTo('notif'));
 $('swRocket').addEventListener('click', () => toast('الصاروخ بيمتلي مع كل هدية في الغرفة 🚀 عند 100% بينفجر كوينز وهدايا على الموجودين!'));
 $('cupBtn').addEventListener('click', () => { renderCup(); $('cupPop').hidden = !$('cupPop').hidden; });
@@ -3032,7 +3045,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.62';
+const APP_VERSION = 'v1.13.63';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
