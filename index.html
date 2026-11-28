@@ -157,6 +157,21 @@
   .roompage { background:#14061f; padding:14px 10px; position:relative; overflow:hidden; }
   .roompage::before { content:''; position:fixed; inset:0; background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat; z-index:0; pointer-events:none; }
   .roompage { touch-action:pan-y; }
+  .roompage[data-bg="night"]::before { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #2a1148 45%, #14061f 100%); }
+  .roompage[data-bg="sunset"]::before { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.52) 45%,rgba(20,6,31,.88) 100%), linear-gradient(180deg,#2b1040 0%, #7a2d5a 45%, #e07840 80%, #f4a950 100%); }
+  .roompage[data-bg="ocean"]::before { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), linear-gradient(180deg,#06283f 0%, #0b4a63 55%, #0e7c86 100%); }
+  .rsrow { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; font-size:13px; font-weight:700; }
+  .rslabel { font-size:12px; color:var(--ink2); font-weight:800; margin:10px 2px 6px; }
+  .rsopts { display:flex; gap:8px; margin-bottom:4px; }
+  .rsopts button { flex:1; padding:10px 0; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:14px; font-weight:800; }
+  .rsopts button.on { border-color:var(--gold); background:linear-gradient(135deg,#3d2a10,#1c0b2e); color:var(--gold2); }
+  .rsbgs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .rsbg { height:64px; border-radius:12px; border:2px solid var(--line); color:#fff; font-size:11px; font-weight:800; text-shadow:0 1px 3px rgba(0,0,0,.8); display:flex; align-items:flex-end; justify-content:center; padding:6px 2px; }
+  .rsbg.on { border-color:var(--gold); box-shadow:0 0 10px rgba(212,175,55,.5); }
+  .rsbg.rbg-mosque { background:linear-gradient(rgba(20,6,31,.3),rgba(20,6,31,.6)), url('bg-mosque.webp') center/cover no-repeat; }
+  .rsbg.rbg-night { background:radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #2a1148 45%, #14061f 100%); }
+  .rsbg.rbg-sunset { background:linear-gradient(180deg,#2b1040 0%, #7a2d5a 45%, #e07840 80%, #f4a950 100%); }
+  .rsbg.rbg-ocean { background:linear-gradient(180deg,#06283f 0%, #0b4a63 55%, #0e7c86 100%); }
   .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:12px; font-weight:800; padding:6px 18px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; touch-action:manipulation; }
   @keyframes hintfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
@@ -902,6 +917,17 @@
     <div class="menuitem" id="mGiftBtn"><span>🎁 الهدايا</span><span>‹</span></div>
     <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
     <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
+    <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
+  </div>
+</div>
+<div class="gsheet" id="roomSetSheet" hidden>
+  <div class="gt"><span>⚙️ إعدادات الغرفة</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="overflow-y:auto;padding:6px 2px">
+    <div class="rsrow"><span>🔒 قفل الشات — الكتابة للمالك بس</span><button class="tswitch" id="rsChatLock" role="switch" aria-checked="false" aria-label="قفل الشات"></button></div>
+    <div class="rslabel">🎙️ عدد المقاعد</div>
+    <div class="rsopts" id="rsSeats"><button type="button" data-s="4">4</button><button type="button" data-s="8">8</button><button type="button" data-s="12">12</button></div>
+    <div class="rslabel">🖼️ خلفية الروم</div>
+    <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button></div>
   </div>
 </div>
 <div class="gsheet" id="mp3Sheet" hidden>
@@ -1202,6 +1228,9 @@ async function buildRtcToken(channel) {
   } catch (e) { console.warn('token build', e); return null; }
 }
 const MAX_SEATS = 12;
+let roomSettings = { chat: 0, seats: 12, bg: 'mosque' };
+function iAmRoomOwner() { try { return isOwnerUser() || !!(curRoomOwner && fbUser && String(curRoomOwner) === String(fbUser.uid)); } catch (e) { return false; } }
+function seatCount() { return roomSettings.seats || MAX_SEATS; }
 const REWARDS = [5, 10, 15, 20, 30, 40, 60];
 const GIFT_TABS = {
   normal: [
@@ -1534,6 +1563,7 @@ try {
           }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
+        try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
       }
       refreshProfileUI();
@@ -2004,7 +2034,7 @@ function renderSeats(speakingUids) {
     if (sb >= 0) cseats.add(sb);
   });
   let html = '';
-  for (let i = 0; i < MAX_SEATS; i++) {
+  for (let i = 0; i < seatCount(); i++) {
     const e = seated.get(i);
     if (e) {
       const [uid, m] = e;
@@ -2108,7 +2138,7 @@ const PH_CHUNK = 700;
 const phBuf = {};
 async function broadcastHello() {
   const q = eqGet();
-  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
+  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -2123,7 +2153,7 @@ async function broadcastHello() {
   setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400);
 }
 
-setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (cpCanSync()) broadcast({ k: 'couple', pairs: couples, sync: 1 }); } } catch (e) {} }, 45000);
+setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (cpCanSync()) broadcast({ k: 'couple', pairs: couples, sync: 1 }); if (iAmRoomOwner()) broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } } catch (e) {} }, 45000);
 
 let curRoomKey = null;
 function joinFlow(roomId, roomName, ownerUid) {
@@ -2135,7 +2165,7 @@ function joinFlow(roomId, roomName, ownerUid) {
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc) { if (lc.pairs && lc.pairs.length) couples = lc.pairs; else if (lc.a && lc.b) couples = [{ a: String(lc.a), b: String(lc.b), an: lc.an || '', bn: lc.bn || '' }]; if (couples.length) renderSeats(); } } catch (e) {}
   try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
   try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
-  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } }).catch(() => {}); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque' }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } else { couples = []; try { localStorage.removeItem('il_couple_' + (roomId || CHANNEL)); } catch (e) {} renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -2255,7 +2285,7 @@ function saveRoomState() {
   clearTimeout(roomStateT);
   roomStateT = setTimeout(() => {
     try { localStorage.setItem('il_cup_' + (curRoomKey || CHANNEL), JSON.stringify(Object.fromEntries(contribs))); } catch (e) {}
-    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs) }, { merge: true }).catch(() => {}); } catch (e) {}
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs), roomset: roomSettings }, { merge: true }).catch(() => {}); } catch (e) {}
   }, 2000);
 }
 function roomCoinEvent(name, cost) {
@@ -2492,11 +2522,12 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat, hadBg = roomSettings.bg; roomSettings = { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque' }; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
@@ -2739,7 +2770,7 @@ function inviteListener(name) {
 $('inviteYes').addEventListener('click', () => {
   $('inviteModal').hidden = true;
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
-  for (let i = 0; i < MAX_SEATS; i++) if (!seated.has(i)) { takeMic(i); return; }
+  for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) { takeMic(i); return; }
   toast('المقاعد كلها مشغولة 😅');
 });
 $('inviteNo').addEventListener('click', () => { $('inviteModal').hidden = true; });
@@ -2783,14 +2814,33 @@ async function toggleMic() {
 }
 function takeMicFirstFree() {
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
-  for (let i = 0; i < MAX_SEATS; i++) if (!seated.has(i)) { takeMic(i); toast('أخدت المايك 🎙️ اتكلم!'); return; }
+  for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) { takeMic(i); toast('أخدت المايك 🎙️ اتكلم!'); return; }
   toast('المقاعد كلها مشغولة 😅 هنرفع إيدك');
   toggleHand();
 }
 
+function applyRoomSettings() {
+  try { roomPage.dataset.bg = roomSettings.bg || 'mosque'; } catch (e) {}
+  try { renderSeats(); } catch (e) {}
+  const locked = !!roomSettings.chat && !iAmRoomOwner();
+  try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
+  try {
+    $('rsChatLock').classList.toggle('on', !!roomSettings.chat);
+    $('rsChatLock').setAttribute('aria-checked', roomSettings.chat ? 'true' : 'false');
+    document.querySelectorAll('#rsSeats button').forEach(b => b.classList.toggle('on', +b.dataset.s === seatCount()));
+    document.querySelectorAll('#rsBgs button').forEach(b => b.classList.toggle('on', b.dataset.bg === (roomSettings.bg || 'mosque')));
+  } catch (e) {}
+}
+function setRoomSettings(patch) {
+  roomSettings = Object.assign({}, roomSettings, patch);
+  applyRoomSettings();
+  try { broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } catch (e) {}
+  try { saveRoomState(); } catch (e) {}
+}
 async function sendChat() {
   const t = chatInput.value.trim();
   if (!t) return;
+  if (roomSettings.chat && !iAmRoomOwner()) { toast('الشات مقفل من المالك 🔒'); return; }
   chatInput.value = '';
   const q = eqGet();
   addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
@@ -3678,6 +3728,11 @@ document.querySelectorAll('.exbtn[data-c]').forEach(b => b.addEventListener('cli
   toast(`مبروك! بدلت 💎${d} بـ 🪙${c} 🎉`);
 }));
 $('menuBtn').addEventListener('click', () => { closeSheet('giftSheet'); closeSheet('gameSheet'); openSheet('menuSheet'); });
+try { $('mRoomSetBtn').style.display = iAmRoomOwner() ? '' : 'none'; } catch (e) {}
+$('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); openSheet('roomSetSheet'); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
+$('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
+$('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
+$('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); } });
 $('mExBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); setTimeout(() => { const e = $('diamondEx'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); });
 $('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); renderRcps(); openSheet('giftSheet'); });
 $('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
@@ -3905,7 +3960,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.10';
+const APP_VERSION = 'v1.14.11';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
