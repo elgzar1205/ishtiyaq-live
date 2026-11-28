@@ -11,8 +11,9 @@
 <style>
   :root { --bg:#0d1b24; --bg2:#122834; --card:#17303d; --line:#234352; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5eef0; --ink2:#b3a3ab; }
   * { box-sizing:border-box; margin:0; font-family:system-ui,'Segoe UI',Tahoma,sans-serif; }
+  html, body { overflow-x:hidden; }
   body { background:var(--bg); color:var(--ink); min-height:100vh; }
-  .page { width:100%; max-width:480px; margin:0 auto; padding:12px 14px 96px; }
+  .page { width:100%; max-width:480px; margin:0 auto; padding:12px 14px 96px; overflow-x:clip; box-sizing:border-box; }
   [hidden]{display:none!important}
   button { font-family:inherit; cursor:pointer; border:none; border-radius:14px; font-size:16px; font-weight:700; padding:14px 20px; }
   input[type=text] { width:100%; padding:12px 14px; font-size:15px; border:1px solid var(--line); border-radius:999px; background:var(--bg2); color:var(--ink); }
@@ -133,7 +134,7 @@
   .gift .ge { font-size:26px; }
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
-  .roompage { background:linear-gradient(180deg,#0d1f2d 0%,#12283a 45%,#1a1420 100%); }
+  .roompage { background:linear-gradient(180deg,#0d1f2d 0%,#12283a 45%,#1a1420 100%); min-height:calc(100dvh - 150px); }
   .mosque { position:absolute; bottom:0; left:0; right:0; height:220px; pointer-events:none; opacity:.5; z-index:0; }
   .roompage > * { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
@@ -199,7 +200,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.1</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.2</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -428,7 +429,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.7.1)';
+    p.textContent = '⚠️ ' + msg + ' (v1.7.2)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -718,6 +719,7 @@ $('trophyBtn').addEventListener('click', () => toast('الترتيب قريبا�
 // ---------- tabs ----------
 let joined = false;
 function showTab(tab) {
+  try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
   roomPage.hidden = tab !== 'room';
@@ -998,11 +1000,23 @@ function renderGifts() {
 document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').textContent = giftQty; });
 $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').textContent = giftQty; });
+function openSheet(id) {
+  const el = $(id);
+  el.hidden = false;
+  el.style.display = 'block';
+}
+function closeSheet(id) {
+  const el = $(id);
+  el.hidden = true;
+  el.style.display = 'none';
+}
 $('giftBtn').addEventListener('click', () => {
-  try { history.pushState({ t: 'gift' }, ''); } catch (e) {}
-  renderGifts();
-  $('giftSheet').hidden = false;
-  $('gameSheet').hidden = true;
+  try {
+    try { history.pushState({ t: 'gift' }, ''); } catch (e) {}
+    renderGifts();
+    openSheet('giftSheet');
+    closeSheet('gameSheet');
+  } catch (e) { showErr('gifts: ' + (e.message || e)); }
 });
 $('sendGiftBtn').addEventListener('click', async () => {
   const g = ALL_GIFTS.find(x => x.id === selGift);
@@ -1051,14 +1065,16 @@ function renderStage() {
   $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 🎰' }[curGame];
 }
 function openGames(g) {
-  curGame = g || 'dice';
-  try { history.pushState({ t: 'game' }, ''); } catch (e) {}
-  $('betBal').textContent = store.coins;
-  $('gameResult').textContent = '';
-  document.querySelectorAll('#gmTabs button').forEach(b => b.classList.toggle('active', b.dataset.g === curGame));
-  renderStage();
-  $('gameSheet').hidden = false;
-  $('giftSheet').hidden = true;
+  try {
+    curGame = g || 'dice';
+    try { history.pushState({ t: 'game' }, ''); } catch (e) {}
+    $('betBal').textContent = store.coins;
+    $('gameResult').textContent = '';
+    document.querySelectorAll('#gmTabs button').forEach(b => b.classList.toggle('active', b.dataset.g === curGame));
+    renderStage();
+    openSheet('gameSheet');
+    closeSheet('giftSheet');
+  } catch (e) { showErr('games: ' + (e.message || e)); }
 }
 document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('click', () => openGames(c.dataset.g)));
 document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); renderStage(); }));
@@ -1222,6 +1238,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.1</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.2</div>
 </body>
 </html>
