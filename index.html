@@ -23,7 +23,7 @@
   #splash::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 42%, rgba(20,6,31,0) 30%, rgba(20,6,31,.72) 100%); }
   #splash > * { position:relative; }
   #splash .slogo { width:128px; height:128px; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 34px rgba(157,78,221,.65), 0 0 12px rgba(232,181,58,.6); object-fit:cover; margin-bottom:10px; }
-  #splash .sname { font-size:34px; font-weight:900; background:linear-gradient(135deg,#f6d878,#e8b53a); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #splash .sname { font-size:34px; max-width:none; overflow:visible; white-space:nowrap; font-weight:900; background:linear-gradient(135deg,#f6d878,#e8b53a); -webkit-background-clip:text; background-clip:text; color:transparent; }
   #splash .sen { font-size:14px; color:var(--gold2); letter-spacing:2px; font-weight:700; }
   #splash .stag { font-size:13px; color:var(--ink2); margin-top:2px; }
   #splash .sbar { width:150px; height:5px; border-radius:999px; background:rgba(255,255,255,.14); margin-top:22px; overflow:hidden; }
@@ -197,7 +197,7 @@
   .seat .avatar { border-color:rgba(212,175,55,.7); background:rgba(6,40,36,.7); }
   .snum { font-size:9px; color:rgba(240,217,140,.75); font-weight:700; letter-spacing:.5px; }
   .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 5px rgba(212,175,55,.3), 0 0 18px rgba(212,175,55,.5); }
-  .sname { font-size:10px; color:var(--ink2); max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .seat .sname { font-size:10px; color:var(--ink2); max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .snum { font-size:9px; color:rgba(212,175,55,.6); }
   .chat { display:flex; flex-direction:column; overflow:hidden; min-height:150px; margin-top:6px; }
   .msgs { flex:1; overflow-y:auto; padding:8px 6px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
@@ -569,7 +569,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.3 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.4 💜</div>
 </div>
 
 <nav class="bottomnav">
@@ -598,7 +598,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.12.3)';
+    p.textContent = '⚠️ ' + msg + ' (v1.12.4)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1692,6 +1692,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.3</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.4</div>
 </body>
 </html>
