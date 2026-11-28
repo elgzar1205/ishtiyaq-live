@@ -194,7 +194,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.0</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.1</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -422,7 +422,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.6.0)';
+    p.textContent = '⚠️ ' + msg + ' (v1.6.1)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -777,24 +777,20 @@ function showGiftBanner(from, g, qty) {
 }
 
 async function join(roomId, roomName, ownerUid) {
-  curRoom = roomId; curRoomName = roomName; curRoomOwner = ownerUid;
-  $('roomTitle').textContent = roomName;
-  $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
-  navTo('room');
-  joined = true;
-  voiceOk = false;
-  myUid = 'local_' + Date.now();
-  members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
-  renderSeats();
-  roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
-  addMsg('دخلت الغرفة 👋', 'sys');
-  setTimeout(() => {
-    tryVoice().catch((e) => {
-      console.warn(e);
-      showErr('voice: ' + (e.message || e));
-      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-    });
-  }, 400);
+  try { navTo('room'); } catch (e) { showTab('room'); }
+  try {
+    curRoom = roomId; curRoomName = roomName; curRoomOwner = ownerUid;
+    $('roomTitle').textContent = roomName;
+    $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
+    joined = true;
+    voiceOk = false;
+    myUid = 'local_' + Date.now();
+    members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
+    renderSeats();
+    roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
+    addMsg('دخلت الغرفة 👋', 'sys');
+  } catch (e) { showErr('open-room: ' + (e.message || e)); }
+  setTimeout(() => { tryVoice().catch(e => { console.warn(e); showErr('voice: ' + (e.message || e)); roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }); }, 600);
 }
 async function tryVoice() {
   if (typeof AgoraRTC === 'undefined') { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; return; }
@@ -949,6 +945,7 @@ async function leave() {
   roomStatus.textContent = '';
   $('giftSheet').hidden = true;
   $('gameSheet').hidden = true;
+  const ep = document.getElementById('errPanel'); if (ep) ep.style.display = 'none';
   micBtn.textContent = '🎙️ اطلع المايك';
   renderSeats();
   showTab('home');
@@ -1100,9 +1097,9 @@ $('rollBtn').addEventListener('click', async () => {
   }
 });
 
-$('quickJoinBtn').addEventListener('click', joinFlow);
-$('fabBtn').addEventListener('click', joinFlow);
-$('mainRoom').addEventListener('click', joinFlow);
+$('quickJoinBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('quickjoin: ' + (e.message || e)); } });
+$('fabBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('fab: ' + (e.message || e)); } });
+$('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('mainroom: ' + (e.message || e)); } });
 
 $('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); else signInGoogle(); });
 function obShow(step) {
@@ -1139,13 +1136,14 @@ $('editProfileBtn').addEventListener('click', () => { $('obName').value = store.
 micBtn.addEventListener('click', toggleMic);
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
 $('chatBtn').addEventListener('click', () => chatInput.focus());
-$('myRoomBtn').addEventListener('click', async () => {
+$('myRoomBtn').addEventListener('click', async () => { try {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
   myName = store.name || fbUser.displayName || '';
   if (!myName) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   const roomName = 'غرفة ' + myName;
   try { db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes' } }, { merge: true }).catch(e => console.warn(e)); } catch (e) { console.warn(e); }
   joinFlow('room_' + fbUser.uid, roomName + ' 🎙️', fbUser.uid);
+  } catch (e) { showErr('myroom: ' + (e.message || e)); }
 });
 $('inviteBtn').addEventListener('click', () => {
   const link = 'https://elgzar1205.github.io/ishtiyaq-live/';
@@ -1171,7 +1169,7 @@ async function loadRooms() {
       div.className = 'roomcard';
       div.dataset.cat = 'party';
       div.innerHTML = `<div class="cover" style="background:linear-gradient(135deg,#4a2f3a,#6b3d5a)">🎙️</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">🎧 غرفة ${esc(d.name || 'صديق')}</div></div>`;
-      div.addEventListener('click', () => joinFlow('room_' + doc.id, d.room.name, doc.id));
+      div.addEventListener('click', () => { try { joinFlow('room_' + doc.id, d.room.name, doc.id); } catch (e) { showErr('card: ' + (e.message || e)); } });
       grid.appendChild(div);
     });
   } catch (e) { console.warn('loadRooms', e); }
@@ -1194,6 +1192,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.1</div>
 </body>
 </html>
