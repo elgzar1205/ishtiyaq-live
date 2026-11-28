@@ -609,7 +609,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.4 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.5 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -650,7 +650,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.4)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.5)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1153,6 +1153,7 @@ function addMsg(html, cls) {
   div.className = 'msg' + (cls ? ' ' + cls : '');
   div.innerHTML = html;
   msgsEl.appendChild(div);
+  while (msgsEl.children.length > 80) msgsEl.removeChild(msgsEl.firstChild);
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
 
@@ -1219,20 +1220,31 @@ function giftCombo(id) {
   lastGift.t = now;
   return lastGift.combo;
 }
+let giftFxEl = null;
 function showGiftFx(g, combo) {
-  const el = document.createElement('div');
-  el.className = 'giftfx';
-  el.innerHTML = `<div class="fxwrap"><img class="fximg" src="giftfx2.webp" alt=""><div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div></div>`;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2700);
+  if (!giftFxEl || !giftFxEl.isConnected) {
+    giftFxEl = document.createElement('div');
+    giftFxEl.className = 'giftfx';
+    giftFxEl.innerHTML = '<div class="fxwrap"><img class="fximg" src="giftfx2.webp" alt=""><div class="fx"></div></div>';
+    document.body.appendChild(giftFxEl);
+  }
+  const wrap = giftFxEl.firstChild;
+  wrap.lastChild.innerHTML = `${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}`;
+  wrap.style.animation = 'none'; void wrap.offsetWidth; wrap.style.animation = '';
+  clearTimeout(giftFxEl._t);
+  giftFxEl._t = setTimeout(() => { try { giftFxEl.remove(); } catch (e) {} giftFxEl = null; }, 2700);
 }
+let giftBannerEl = null;
 function showGiftBanner(from, g, qty) {
-  const el = document.createElement('div');
-  el.className = 'giftbanner';
-  el.textContent = `🎁 ${from} أرسل ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''} للغرفة`;
-  const rp = document.querySelector('.roompage');
-  rp.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
+  if (!giftBannerEl || !giftBannerEl.isConnected) {
+    giftBannerEl = document.createElement('div');
+    giftBannerEl.className = 'giftbanner';
+    document.querySelector('.roompage').appendChild(giftBannerEl);
+  }
+  giftBannerEl.textContent = `🎁 ${from} أرسل ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''} للغرفة`;
+  giftBannerEl.style.animation = 'none'; void giftBannerEl.offsetWidth; giftBannerEl.style.animation = '';
+  clearTimeout(giftBannerEl._t);
+  giftBannerEl._t = setTimeout(() => { try { giftBannerEl.remove(); } catch (e) {} giftBannerEl = null; }, 4000);
 }
 
 async function join(roomId, roomName, ownerUid) {
@@ -1446,6 +1458,8 @@ function renderRcps() {
   row.querySelectorAll('.rcpchip').forEach(c => c.addEventListener('click', () => { rcpSeat = +c.dataset.seat; renderRcps(); }));
 }
 function showDiamondPop(n) {
+  const pops = document.querySelectorAll('.diapop');
+  if (pops.length >= 3) pops[0].remove();
   const el = document.createElement('div');
   el.className = 'diapop';
   el.textContent = '💎 +' + n;
@@ -1480,10 +1494,13 @@ async function doSendGift(g, qty, targetSeat) {
   let resultTxt = '';
   if (g.lucky) {
     const mult = [0, 0, 1, 2, 3][Math.floor(Math.random() * 5)];
-    const win = g.p * qty * mult;
+    let win = g.p * qty * mult;
+    let capped = false;
+    if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = store.coins + win;
     store.earned = store.earned + win;
     resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
+    if (capped) resultTxt += ' (حد الفوز 🪙450)';
   }
   refreshProfileUI();
   cloudSave();
@@ -1889,6 +1906,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.4</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.5</div>
 </body>
 </html>
