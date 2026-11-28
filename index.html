@@ -569,7 +569,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.1 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.2 💜</div>
 </div>
 
 <nav class="bottomnav">
@@ -598,7 +598,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.12.1)';
+    p.textContent = '⚠️ ' + msg + ' (v1.12.2)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -666,11 +666,12 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
+const MAX_BET = 450, MAX_WIN = 450;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
   get coins() { return +(localStorage.getItem('il_coins') || 0); },
-  set coins(v) { localStorage.setItem('il_coins', v); },
+  set coins(v) { localStorage.setItem('il_coins', Math.max(0, Math.floor(+v) || 0)); },
   get streak() { return +(localStorage.getItem('il_streak') || 0); },
   set streak(v) { localStorage.setItem('il_streak', v); },
   get lastCheckin() { return localStorage.getItem('il_lastcheckin') || ''; },
@@ -679,8 +680,8 @@ const store = {
   set photo(v) { localStorage.setItem('il_photo', v); },
   get earned() { return +(localStorage.getItem('il_earned') || 0); },
   get diamonds() { return +(localStorage.getItem('il_diamonds') || 0); },
-  set diamonds(v) { localStorage.setItem('il_diamonds', v); },
-  set earned(v) { localStorage.setItem('il_earned', v); },
+  set diamonds(v) { localStorage.setItem('il_diamonds', Math.max(0, Math.floor(+v) || 0)); },
+  set earned(v) { localStorage.setItem('il_earned', Math.max(0, Math.floor(+v) || 0)); },
   get spent() { return +(localStorage.getItem('il_spent') || 0); },
   set spent(v) { localStorage.setItem('il_spent', v); },
   get notifs() { try { return JSON.parse(localStorage.getItem('il_notifs') || '[]'); } catch (e) { return []; } },
@@ -754,7 +755,7 @@ function refreshProfileUI() {
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
-  const lvl = Math.floor(store.earned / 100) + 1;
+  const lvl = Math.min(999, Math.floor(store.earned / 100) + 1);
   const sp = store.spent;
   const vip = isOwner ? 5 : vipLevel(sp);
   $('coinsVal2').textContent = store.coins;
@@ -778,7 +779,7 @@ function refreshProfileUI() {
 function numericId(uid) { let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(10000000 + (h % 90000000)); }
 
 // ---------- firebase auth + cloud sync ----------
-let fbUser = null, db = null;
+let fbUser = null, db = null, wasAuthed = false;
 try {
   firebase.initializeApp({
     apiKey: "AIzaSyBROp4YGNNafSUzA8JwwrrKi1HO-lbWiDY",
@@ -797,6 +798,7 @@ try {
   firebase.auth().onAuthStateChanged(async (u) => {
     fbUser = u;
     if (u) {
+      wasAuthed = true;
       if (!store.name) store.name = u.displayName || '';
       if (u.photoURL && !store.photo) store.photo = u.photoURL;
       refreshProfileUI();
@@ -804,6 +806,14 @@ try {
       if (u.email === 'elgzar1205@gmail.com' && store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
       cloudSave();
       if (!$('onboardModal').hidden && !$('obStep1').hidden) { $('obName').value = store.name; obShow(2); }
+    }
+    else if (wasAuthed) {
+      wasAuthed = false;
+      try { if (joined) await leave(); } catch (e) {}
+      Object.keys(localStorage).filter(k => k.indexOf('il_') === 0).forEach(k => localStorage.removeItem(k));
+      refreshProfileUI();
+      try { navTo('home'); } catch (e) {}
+      try { obShow(1); } catch (e) {}
     }
     refreshProfileUI();
   });
@@ -1405,8 +1415,9 @@ document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('c
 document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); renderStage(); }));
 $('gameBtn').addEventListener('click', () => openGames(curGame));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').value = betVal; });
-$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, betVal + 5); $('betVal').value = betVal; });
+$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, betVal + 5); $('betVal').value = betVal; });
 function gameSettle(res, win) {
+  if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙450)'; }
   store.coins = store.coins - betVal + win;
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
@@ -1417,7 +1428,7 @@ function gameSettle(res, win) {
   pushNotif('🎮', res, 'system');
   if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
 }
-$('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
+$('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
 $('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; });
 $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
@@ -1681,6 +1692,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.1</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.2</div>
 </body>
 </html>
