@@ -569,7 +569,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.2 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.3 💜</div>
 </div>
 
 <nav class="bottomnav">
@@ -598,7 +598,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.12.2)';
+    p.textContent = '⚠️ ' + msg + ' (v1.12.3)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -771,8 +771,8 @@ function refreshProfileUI() {
   $('pUid').textContent = fbUser ? (isOwner ? '1' : numericId(fbUser.uid)) : '—';
   const gb = $('googleBtn');
   if (gb) {
-    gb.style.display = fbUser ? '' : 'none';
-    gb.innerHTML = `<span>🔐 تسجيل الخروج (${fbUser ? (fbUser.displayName || '') : ''})</span><span>‹</span>`;
+    gb.style.display = '';
+    gb.innerHTML = fbUser ? `<span>🔐 تسجيل الخروج (${fbUser.displayName || ''})</span><span>‹</span>` : '<span>🔐 تسجيل الدخول بجوجل</span><span>‹</span>';
     $('pNote').textContent = fbUser ? 'حسابك متزامن مع جوجل ✅' : 'سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨';
   }
 }
@@ -1692,6 +1692,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.2</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.3</div>
 </body>
 </html>
