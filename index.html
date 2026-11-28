@@ -1068,6 +1068,8 @@ const store = {
   get diamonds() { return +(localStorage.getItem('il_diamonds') || 0); },
   set diamonds(v) { localStorage.setItem('il_diamonds', Math.max(0, Math.floor(+v) || 0)); },
   set earned(v) { localStorage.setItem('il_earned', Math.max(0, Math.floor(+v) || 0)); },
+  get giftSpent() { return +(localStorage.getItem('il_giftspent') || 0); },
+  set giftSpent(v) { localStorage.setItem('il_giftspent', Math.max(0, Math.floor(+v) || 0)); },
   get spent() { return +(localStorage.getItem('il_spent') || 0); },
   set spent(v) { localStorage.setItem('il_spent', v); },
   get notifs() { try { return JSON.parse(localStorage.getItem('il_notifs') || '[]'); } catch (e) { return []; } },
@@ -1193,7 +1195,7 @@ function refreshProfileUI() {
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
-  const lvl = Math.min(999, Math.floor(store.earned / 100) + 1);
+  const lvl = Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1);
   const sp = store.spent;
   const vip = isOwner ? 9 : vipLevel(sp);
   $('coinsVal2').textContent = store.coins;
@@ -1311,6 +1313,7 @@ async function cloudSave() {
       streak: Math.max(store.streak, d.streak || 0),
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
+      giftSpent: Math.max(store.giftSpent || 0, d.giftSpent || 0),
       diamonds: _newD,
       lastCheckin: (store.lastCheckin || '') > (d.lastCheckin || '') ? store.lastCheckin : (d.lastCheckin || ''),
       shop: (() => { const s = {}; const o = shopGet(); SHOP_KINDS.forEach(k => { s[k] = [...new Set([...((d.shop && d.shop[k]) || []), ...o[k]])]; }); return s; })(),
@@ -1323,7 +1326,7 @@ async function cloudSave() {
     lastCloudCoins = merged.coins; lastCloudDiamonds = merged.diamonds;
     store.streak = merged.streak;
     store.earned = merged.earned;
-    store.spent = merged.spent;
+    store.spent = merged.spent; store.giftSpent = merged.giftSpent;
     store.lastCheckin = merged.lastCheckin;
     refreshProfileUI();
   } catch (e) { console.warn('cloud save', e); }
@@ -1339,6 +1342,7 @@ async function cloudLoad() {
       if ((d.streak || 0) > store.streak) store.streak = d.streak;
       if ((d.earned || 0) > store.earned) store.earned = d.earned;
       if ((d.spent || 0) > store.spent) store.spent = d.spent;
+      if ((d.giftSpent || 0) > (store.giftSpent || 0)) store.giftSpent = d.giftSpent;
       if ((d.diamonds || 0) > (store.diamonds || 0)) store.diamonds = d.diamonds;
       if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
       if (d.name && !store.name) store.name = d.name;
@@ -2217,6 +2221,7 @@ async function doSendGift(g, qty, targetSeat) {
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
   store.spent = store.spent + cost;
+  store.giftSpent = (store.giftSpent || 0) + cost;
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
@@ -2967,7 +2972,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.58';
+const APP_VERSION = 'v1.13.59';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
