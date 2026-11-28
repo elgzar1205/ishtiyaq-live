@@ -1426,16 +1426,26 @@ async function cloudLoad() {
 
 function signInGoogle() {
   const p = new firebase.auth.GoogleAuthProvider();
-  firebase.auth().signInWithPopup(p).then(() => toast('تم تسجيل الدخول ✅')).catch(e => {
-    console.warn('popup sign-in', e);
-    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/web-storage-unsupported' || e.code === 'auth/cancelled-popup-request')) {
+  try { p.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+  const ua = navigator.userAgent || '';
+  const inApp = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line|MicroMessenger/i.test(ua);
+  const start = () => {
+    if (inApp) {
+      toast('بنفتح جوجل تختار حسابك — ولو فتحت من واتساب، الأفضل تفتح اللينك في كروم علشان يفضل محفوظ 🌐');
       firebase.auth().signInWithRedirect(p);
-    } else if (e && e.code === 'auth/popup-closed-by-user') {
-      toast('تم إلغاء تسجيل الدخول');
-    } else if (e) {
-      toast('مشكلة في تسجيل الدخول: ' + (e.code || e.message));
+      return;
     }
-  });
+    firebase.auth().signInWithPopup(p).then(() => toast('تم تسجيل الدخول ✅')).catch(e => {
+      console.warn('popup sign-in', e);
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/web-storage-unsupported' || e.code === 'auth/cancelled-popup-request' || e.code === 'auth/popup-closed-by-user')) {
+        firebase.auth().signInWithRedirect(p);
+      } else if (e) {
+        toast('مشكلة في تسجيل الدخول: ' + (e.code || e.message));
+      }
+    });
+  };
+  try { firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(start).catch(start); }
+  catch (e) { start(); }
 }
 async function signOutGoogle() { try { await cloudSave(); } catch (e) {} firebase.auth().signOut().then(() => toast('تم تسجيل الخروج')); }
 
@@ -3151,7 +3161,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.63';
+const APP_VERSION = 'v1.13.64';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
