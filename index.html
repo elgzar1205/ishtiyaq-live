@@ -154,6 +154,10 @@
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
   .giftfx { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:300; }
+  .winbanner { position:absolute; top:64px; right:10px; left:60px; z-index:85; display:flex; align-items:center; gap:8px; background:linear-gradient(90deg,rgba(88,28,135,.96),rgba(157,78,221,.9),rgba(88,28,135,.96)); border:1.5px solid #ffd76a; border-radius:12px; padding:7px 10px; box-shadow:0 0 24px rgba(212,175,55,.5); animation:gbm 5s ease forwards; }
+  .winbanner .wbx { font-size:17px; font-weight:900; color:#ffd76a; text-shadow:0 0 10px rgba(255,190,60,.9); }
+  .winbanner .wb2 { flex:1; font-size:12px; font-weight:800; color:#fff; }
+  .winbanner .wb3 { font-size:9px; font-weight:900; color:#2b1a05; background:linear-gradient(135deg,#ffe9a8,#d4af37); border-radius:6px; padding:2px 6px; }
   .jackpotfx { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; pointer-events:none; z-index:400; opacity:0; background:radial-gradient(circle at 50% 45%, rgba(212,175,55,.35), rgba(20,5,35,.88) 70%); }
   .jackpotfx.on { animation:jkbg 3.6s ease forwards; }
   .jackpotfx .jkb { font-size:88px; animation:jkbounce .7s ease infinite alternate; filter:drop-shadow(0 0 30px rgba(255,215,106,.9)); }
@@ -200,7 +204,20 @@
   .chattabs span.on { color:var(--gold2); border-bottom:2px solid var(--gold); border-radius:0; }
   .msgs.hide-sys .msg.sys, .msgs.hide-sys .msg.gift { display:none; }
   .anncard { margin:6px 8px 0; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
-  .sidewidgets { position:absolute; left:6px; top:46%; display:flex; flex-direction:column; gap:12px; z-index:5; }
+  .sidewidgets { position:absolute; left:8px; bottom:112px; display:flex; flex-direction:column; gap:12px; z-index:60; }
+  .swid.rocketfill { position:relative; }
+  .swid .rfillbar { width:34px; height:5px; border-radius:99px; background:rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.4); overflow:hidden; margin-top:2px; }
+  .swid .rfillbar i { display:block; height:100%; background:linear-gradient(90deg,#ffd76a,#ff9d2e); width:0%; transition:width .4s; }
+  .swid.boom { animation:rockboom .8s ease; }
+  @keyframes rockboom { 0% { transform:scale(1); } 30% { transform:scale(1.6) rotate(-8deg); filter:brightness(2); } 60% { transform:scale(.9) rotate(6deg); } 100% { transform:scale(1); } }
+  .coinrain { position:absolute; left:0; top:0; font-size:18px; animation:coinfall 1.6s ease-in forwards; pointer-events:none; }
+  @keyframes coinfall { 0% { transform:translateY(-10px); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(140px); opacity:0; } }
+  .cupchip { position:absolute; top:56px; right:10px; z-index:70; background:rgba(20,8,36,.72); border:1px solid rgba(212,175,55,.55); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:800; color:#ffe9a8; display:flex; align-items:center; gap:4px; cursor:pointer; }
+  .cuppop { position:absolute; top:56px; right:10px; left:10px; background:rgba(20,8,36,.97); border:1.5px solid var(--gold); border-radius:14px; padding:10px 12px; z-index:80; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  .cuppop .cpt { font-size:13px; font-weight:900; color:var(--gold2); margin-bottom:6px; }
+  .cuppop .cprow { display:flex; justify-content:space-between; font-size:12px; padding:4px 2px; border-bottom:1px solid rgba(212,175,55,.15); }
+  .cuppop .cprow:last-child { border-bottom:none; }
+  .cuppop .cprow b { color:#ffe9a8; }
   .swid { display:flex; flex-direction:column; align-items:center; font-size:26px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)); cursor:pointer; }
   .swid small { font-size:9px; color:var(--gold2); font-weight:800; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -526,6 +543,8 @@
       <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
+    <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
+    <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
@@ -548,7 +567,7 @@
       <div class="msgs" id="msgs"></div>
     </div>
     <div class="sidewidgets">
-      <div class="swid" id="swRocket">🚀<small id="swLvlPct">0%</small></div>
+      <div class="swid rocketfill" id="swRocket">🚀<small id="swLvlPct">0%</small><span class="rfillbar"><i id="swLvlBar"></i></span></div>
       <div class="swid" id="swFount">⛲</div>
     </div>
     <p class="status" id="roomStatus"></p>
@@ -665,7 +684,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.11 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.12 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -704,7 +723,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.11)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.12)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -910,6 +929,13 @@ try {
     measurementId: "G-RNCWL8Z2EG"
   });
   db = firebase.firestore();
+  try {
+    db.collection('wins').orderBy('cts', 'desc').limit(1).onSnapshot(snap => {
+      snap.docChanges().forEach(ch => {
+        if (ch.type === 'added') { const w = ch.doc.data(); if (w.cts > winsBoot && w.n !== myName) showWinBanner(w); }
+      });
+    }, () => {});
+  } catch (e) {}
   firebase.auth().getRedirectResult().then(r => { if (r && r.user) toast('تم تسجيل الدخول ✅'); }).catch(e => {
     console.warn('redirect result', e);
     if (e && e.code) toast('مشكلة في تسجيل الدخول: ' + e.code);
@@ -1323,7 +1349,7 @@ function renderSeats(speakingUids) {
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push(m); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
-  try { $('swLvlPct').textContent = ((store.earned || 0) % 100) + '%'; } catch (e) {}
+  try { updateRocketUI(); } catch (e) {}
   let html = '';
   for (let i = 0; i < MAX_SEATS; i++) {
     const e = seated.get(i);
@@ -1356,6 +1382,7 @@ async function broadcast(obj) {
 function joinFlow(roomId, roomName, ownerUid) {
   myName = store.name || (fbUser && fbUser.displayName) || '';
   if (!myName) { showTab('profile'); obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
+  contribs = new Map(); rocketFill = 0; try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
@@ -1370,6 +1397,57 @@ function showEntryBanner(name, photo, fx, banner) {
   document.querySelector('.roompage').appendChild(el);
   if (fx && fx !== 'none') fxSound(['royal', 'comet', 'drum'].includes(fx) ? fx : 'comet');
   setTimeout(() => el.remove(), 4500);
+}
+// ---------- room cup + rocket ----------
+let contribs = new Map(), rocketFill = 0;
+function kFmt(n) { return n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
+function renderCup() {
+  const top = [...contribs.entries()].sort((a, b) => b[1] - a[1]);
+  $('cupTop').textContent = top.length ? `${top[0][0]} 🪙${kFmt(top[0][1])}` : 'لا يوجد ترتيب الان';
+  $('cupPop').innerHTML = '<div class="cpt">🏆 أكتر المساهمين في الغرفة</div>' + (top.length ? top.slice(0, 5).map((t, i) => `<div class="cprow"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(t[0])}</span><b>🪙 ${kFmt(t[1])}</b></div>`).join('') : '<div class="cprow">لسه مفيش هدايا — كون أول واحد 🎁</div>');
+}
+function updateRocketUI() {
+  try { $('swLvlPct').textContent = Math.round(rocketFill) + '%'; $('swLvlBar').style.width = Math.min(100, rocketFill) + '%'; } catch (e) {}
+}
+function roomCoinEvent(name, cost) {
+  try {
+    contribs.set(name, (contribs.get(name) || 0) + cost);
+    renderCup();
+    rocketFill += Math.max(1, Math.round(cost / 1000));
+    if (rocketFill >= 100) { rocketFill = 0; rocketBoom(); }
+    updateRocketUI();
+  } catch (e) {}
+}
+function rocketBoom() {
+  const rw = $('swRocket');
+  rw.classList.remove('boom'); void rw.offsetWidth; rw.classList.add('boom');
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement('span');
+    c.className = 'coinrain'; c.textContent = ['🪙', '🎁', '💰'][i % 3];
+    c.style.right = (i * 8) + 'px'; c.style.animationDelay = (i * 0.12) + 's';
+    rw.appendChild(c); setTimeout(() => c.remove(), 2000);
+  }
+  const bonus = 50 + Math.floor(Math.random() * 151);
+  store.coins = (store.coins || 0) + bonus; store.earned = (store.earned || 0) + bonus;
+  refreshProfileUI(); try { cloudSave(); } catch (e) {}
+  addMsg(`🚀💥 <b>الصاروخ انفجر!</b> مطر كوينز على الغرفة — نصيبك 🪙${bonus}`, 'sys');
+  toast(`🚀 الصاروخ انفجر! كسبت 🪙${bonus}`);
+}
+// ---------- big win banners (room + global) ----------
+const winsBoot = Date.now();
+function announceBigWin(name, win, game) {
+  showWinBanner({ n: name, win, game });
+  try { broadcast({ k: 'win', n: name, win, game }); } catch (e) {}
+  try { if (db && fbUser) db.collection('wins').add({ n: name, win, game, cts: Date.now() }).catch(() => {}); } catch (e) {}
+}
+function showWinBanner(w) {
+  try {
+    const el = document.createElement('div');
+    el.className = 'winbanner';
+    el.innerHTML = `<span class="wbx">✖${kFmt(w.win)}</span><span class="wb2"><b>${esc(w.n)}</b> أربح 🪙${kFmt(w.win)}</span><span class="wb3">Highest</span>`;
+    (document.querySelector('.roompage') || document.body).appendChild(el);
+    setTimeout(() => el.remove(), 5200);
+  } catch (e) {}
 }
 let jackpotEl = null;
 function showJackpot() {
@@ -1468,11 +1546,12 @@ async function tryVoice() {
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
-        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id));
+        if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id)); roomCoinEvent(from, g.p * (data.q || 1));
           const ts2 = (typeof data.s === 'number') ? data.s : 0;
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
           if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); } }
       }
+      if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
       if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
@@ -1682,7 +1761,8 @@ async function doSendGift(g, qty, targetSeat) {
     resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
     if (capped) resultTxt += ' (حد الفوز 🪙500)';
   }
-  if (win >= MAX_WIN && g.lucky) showJackpot();
+  if (win >= MAX_WIN && g.lucky) { showJackpot(); announceBigWin(myName, win, 'هدية الحظ 🎁'); }
+  roomCoinEvent(myName, g.p * qty);
   refreshProfileUI();
   cloudSave();
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''}${resultTxt}`, 'gift');
@@ -1816,6 +1896,7 @@ function gameSettle(res, win) {
   $('betBal').textContent = store.coins;
   $('gameResult').textContent = res;
   pushNotif('🎮', res, 'system');
+  if (win >= 250) announceBigWin(myName, win, curGame);
   if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
@@ -2044,7 +2125,8 @@ document.querySelectorAll('.exbtn').forEach(b => b.addEventListener('click', () 
 }));
 $('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
 $('bellBtn').addEventListener('click', () => navTo('notif'));
-$('swRocket').addEventListener('click', () => navTo('profile'));
+$('swRocket').addEventListener('click', () => toast('الصاروخ بيمتلي مع كل هدية في الغرفة 🚀 عند 100% بينفجر كوينز وهدايا على الموجودين!'));
+$('cupBtn').addEventListener('click', () => { renderCup(); $('cupPop').hidden = !$('cupPop').hidden; });
 $('swFount').addEventListener('click', () => { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (e) { showErr('gifts: ' + (e.message || e)); } });
 $('chatBtn').addEventListener('click', () => {
   const c = $('composerRow');
@@ -2107,6 +2189,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.11</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.12</div>
 </body>
 </html>
