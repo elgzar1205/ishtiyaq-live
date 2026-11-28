@@ -157,7 +157,7 @@
   .roompage { background:#14061f; padding:14px 10px; position:relative; overflow:hidden; }
   .roompage::before { content:''; position:fixed; inset:0; background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat; z-index:0; pointer-events:none; }
   .roompage { touch-action:pan-y; }
-  .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:12px; font-weight:800; padding:6px 18px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; touch-action:none; }
+  .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:12px; font-weight:800; padding:6px 18px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; touch-action:manipulation; }
   @keyframes hintfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
   .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
@@ -861,7 +861,7 @@
     <div class="cpstrip" id="cpStrip" hidden></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
-    <button class="swipehint" id="swipeHint">⬆️ اسحب لأعلى للهدايا 🎁</button>
+    <button class="swipehint" id="swipeHint">🎁 اضغط للهدايا</button>
     <div class="ractions">
       <button id="menuBtn">▦</button>
       <button id="bellBtn">🔔<span class="rbadge" id="roomBellBadge" hidden>1</span></button>
@@ -3577,78 +3577,8 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
 function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.hidden = true; s.style.display = 'none'; }); updateSheetBackdrop(); }
-// swipe gestures: swipe up anywhere in the room (except chat input / sheets / scrollable lists) opens gifts
+// sheets: swipe down inside a sheet closes it
 (function () {
-  let sy = null, sx = 0, st = 0, tEl = null, pid = null;
-  const NOSWIPE = 'input, textarea, select, .composer, .gsheet, .modal, .roomtabs';
-  const SCROLLERS = '#msgs, .msgs, .adlist, .shopgrid';
-  function openGifts() {
-    try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) { try { openSheet('giftSheet'); } catch (e2) {} }
-  }
-  function suppressClick() {
-    const h = (ev) => { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', h, true); };
-    document.addEventListener('click', h, true);
-    setTimeout(() => document.removeEventListener('click', h, true), 450);
-  }
-  function start(y, x, target, id) {
-    if (!roomPage || roomPage.hidden) { sy = null; return; }
-    sy = y; sx = x; st = Date.now(); tEl = target; pid = id;
-  }
-  function scrollerOf(tg) {
-    if (!tg || !tg.closest) return null;
-    const sc = tg.closest(SCROLLERS);
-    return (sc && sc.scrollHeight > sc.clientHeight + 4) ? sc : null;
-  }
-  function blocked(tg, dy) {
-    if (!tg || !tg.closest) return true;
-    if (tg.closest(NOSWIPE)) return true;
-    const sc = scrollerOf(tg);
-    if (sc) {
-      if (dy < 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 8) return true; // can still scroll toward newest
-      if (dy > 0 && sc.scrollTop > 8) return true; // can still scroll toward oldest
-    }
-    // let the page itself scroll: only hijack the swipe when the page cannot move that way
-    const de = document.documentElement;
-    const maxS = Math.max(de.scrollHeight, document.body.scrollHeight) - window.innerHeight;
-    const sy2 = window.scrollY || de.scrollTop || 0;
-    if (dy < 0 && sy2 < maxS - 8) return true; // page can still scroll down
-    if (dy > 0 && sy2 > 8) return true; // page can still scroll up
-    return false;
-  }
-  function move(y, e) {
-    if (sy === null || (e && !e.cancelable)) return;
-    const tg = (tEl && tEl.closest) ? tEl : null;
-    if (blocked(tg, y - sy)) return;
-    if (e) e.preventDefault();
-  }
-  function end(y) {
-    if (sy === null) return;
-    const dy = y - sy, dx0 = sx, dt = Date.now() - st;
-    const tg = (tEl && tEl.closest) ? tEl : null;
-    sy = null; tEl = null; pid = null;
-    if (blocked(tg, dy)) return;
-    const dx = Math.abs((end._x || dx0) - dx0);
-    if (dy < -35 && dt < 2000) { openGifts(); suppressClick(); }
-    else if (dy > 60 && dt < 1200) { closeSheets(); closeSheet('seatSheet'); suppressClick(); }
-  }
-  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; start(t.clientY, t.clientX, e.target, t.identifier); }, { passive: true });
-  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) { end._x = t.clientX; move(t.clientY, e); } }, { passive: false });
-  document.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; end(t ? t.clientY : -9999); }, { passive: true });
-  document.addEventListener('touchcancel', (e) => { const t = e.changedTouches[0]; end(t ? t.clientY : -9999); }, { passive: true });
-  if (window.PointerEvent) {
-    document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; start(e.clientY, e.clientX, e.target, e.pointerId); }, { passive: true });
-    document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') return; end._x = e.clientX; try { if (pid !== null && e.pointerId === pid && roomPage && !roomPage.hidden && roomPage.contains(e.target)) roomPage.setPointerCapture(e.pointerId); } catch (er) {} }, { passive: true });
-    document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') end(e.clientY); }, { passive: true });
-    document.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'mouse') end(e.clientY); }, { passive: true });
-  }
-  const swH = $('swipeHint');
-  if (swH) {
-    swH.style.touchAction = 'none';
-    let hy = null;
-    swH.addEventListener('touchstart', (e) => { hy = e.touches[0].clientY; }, { passive: true });
-    swH.addEventListener('touchmove', (e) => { if (hy !== null && e.touches[0].clientY < hy - 10) { hy = null; openGifts(); suppressClick(); } }, { passive: true });
-    swH.addEventListener('touchend', () => { hy = null; }, { passive: true });
-  }
   ['giftSheet', 'gameSheet'].forEach(id => {
     const sh = $(id); if (!sh) return;
     let y = null;
@@ -3975,7 +3905,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.09';
+const APP_VERSION = 'v1.14.10';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
