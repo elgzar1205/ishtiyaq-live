@@ -3,78 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c1518">
+<meta name="theme-color" content="#1c1216">
 <title>اشتياق لايف</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { --bg:#1c1518; --bg2:#2a2126; --card:#2e242a; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5efe8; --ink2:#b8a9ad; --line:#3d3138; }
-  * { box-sizing: border-box; margin: 0; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; }
+  :root { --bg:#1c1216; --bg2:#2a1e24; --card:#33252c; --line:#453340; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5eef0; --ink2:#b3a3ab; }
+  * { box-sizing:border-box; margin:0; font-family:system-ui,'Segoe UI',Tahoma,sans-serif; }
   body { background:var(--bg); color:var(--ink); min-height:100vh; }
-  .page { width:100%; max-width:480px; margin:0 auto; padding:16px 16px 90px; }
+  .page { width:100%; max-width:480px; margin:0 auto; padding:12px 14px 96px; }
   [hidden]{display:none!important}
   button { font-family:inherit; cursor:pointer; border:none; border-radius:14px; font-size:16px; font-weight:700; padding:14px 20px; }
-  input[type=text] { width:100%; padding:14px; font-size:16px; border:1px solid var(--line); border-radius:14px; background:var(--bg2); color:var(--ink); }
+  input[type=text] { width:100%; padding:12px 14px; font-size:15px; border:1px solid var(--line); border-radius:999px; background:var(--bg2); color:var(--ink); }
   input[type=text]::placeholder { color:var(--ink2); }
-
-  /* header */
-  .tophead { display:flex; align-items:center; justify-content:space-between; margin:8px 0 18px; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .brand img { width:44px; height:44px; border-radius:50%; border:2px solid var(--gold); }
-  .brand .t1 { font-size:18px; font-weight:800; color:var(--gold2); }
-  .brand .t2 { font-size:12px; color:var(--ink2); }
-  .coins { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; color:var(--gold2); font-weight:700; }
-
-  /* banner */
-  .banner { background:linear-gradient(135deg,#4a2f3d,#2a2126 60%); border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:20px; position:relative; overflow:hidden; }
-  .banner h2 { font-size:20px; margin-bottom:6px; color:var(--gold2); }
-  .banner p { font-size:13px; color:var(--ink2); margin-bottom:14px; }
-  .banner .big { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:52px; opacity:.9; }
   .btn-gold { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; }
 
+  /* top bar */
+  .topbar2 { display:flex; align-items:center; gap:10px; margin:6px 0 14px; }
+  .havatar { width:42px; height:42px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); flex:none; overflow:hidden; }
+  .havatar img { width:100%; height:100%; object-fit:cover; }
+  .searchwrap { flex:1; position:relative; }
+  .searchwrap input { padding-left:38px; }
+  .searchwrap .sic { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink2); font-size:15px; }
+  .trophy { width:42px; height:42px; border-radius:50%; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:19px; flex:none; }
+
+  /* chips */
+  .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:13px; color:var(--ink2); font-weight:600; }
+  .chip.active { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; border-color:var(--gold); font-weight:800; }
+
+  /* banner */
+  .banner { background:linear-gradient(135deg,#4a2f3d,#2a1e24 60%); border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:16px; position:relative; overflow:hidden; }
+  .banner h2 { font-size:19px; margin-bottom:5px; color:var(--gold2); }
+  .banner p { font-size:12px; color:var(--ink2); margin-bottom:12px; }
+  .banner .big { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:48px; opacity:.9; }
+  .banner button { padding:10px 22px; font-size:14px; }
+
   /* rooms grid */
-  .sectitle { font-size:16px; font-weight:800; margin:6px 0 12px; color:var(--ink); }
-  .rooms { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .roomcard { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 14px; display:flex; flex-direction:column; gap:8px; text-align:center; align-items:center; }
-  .roomcard.live { border-color:var(--gold); }
-  .roomcard .ric { font-size:34px; }
-  .roomcard .rname { font-size:14px; font-weight:700; }
-  .roomcard .rmeta { font-size:11px; color:var(--ink2); }
-  .roomcard.locked { opacity:.55; }
-  .roomcard .cnt { font-size:11px; color:var(--gold2); }
+  .sectitle { font-size:16px; font-weight:800; margin:4px 0 10px; }
+  .rooms { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .roomcard { border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); text-align:right; position:relative; }
+  .roomcard .cover { height:96px; display:flex; align-items:center; justify-content:center; font-size:38px; position:relative; }
+  .livebadge { position:absolute; top:8px; right:8px; background:#e5484d; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; }
+  .soonbadge { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.45); color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; }
+  .roomcard .rbody { padding:9px 11px 11px; }
+  .roomcard .rname { font-size:13px; font-weight:700; margin-bottom:3px; }
+  .roomcard .rmeta { font-size:11px; color:var(--ink2); display:flex; align-items:center; gap:4px; }
+  .roomcard.locked { opacity:.75; }
 
   /* bottom nav */
-  .bottomnav { position:fixed; bottom:0; right:0; left:0; background:#241c20; border-top:1px solid var(--line); display:flex; z-index:50; }
-  .bottomnav button { flex:1; background:none; color:var(--ink2); font-size:12px; font-weight:600; padding:10px 4px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; border-radius:0; }
-  .bottomnav button .ic { font-size:20px; }
+  .bottomnav { position:fixed; bottom:0; right:0; left:0; background:#241a20; border-top:1px solid var(--line); display:flex; z-index:50; }
+  .bottomnav button { flex:1; background:none; color:var(--ink2); font-size:11px; font-weight:600; padding:9px 2px 11px; display:flex; flex-direction:column; align-items:center; gap:2px; border-radius:0; }
+  .bottomnav button .ic { font-size:19px; }
   .bottomnav button.active { color:var(--gold2); }
+  .fabwrap { flex:1; display:flex; justify-content:center; }
+  .fab { width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-size:23px; display:flex; align-items:center; justify-content:center; margin-top:-22px; border:3px solid var(--bg); box-shadow:0 4px 14px rgba(212,175,55,.35); padding:0; }
 
   /* check-in modal */
-  .modalwrap { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
-  .modal { background:var(--bg2); border:1px solid var(--gold); border-radius:22px; padding:26px 22px; text-align:center; max-width:320px; width:100%; }
-  .modal .mic { font-size:46px; margin-bottom:8px; }
-  .modal h3 { color:var(--gold2); font-size:19px; margin-bottom:6px; }
-  .modal p { color:var(--ink2); font-size:13px; margin-bottom:16px; }
-  .days { display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
-  .day { width:34px; height:44px; border-radius:10px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:var(--ink2); }
-  .day.done { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-weight:800; }
-  .day b { font-size:13px; }
+  .modalwrap { position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
+  .modal { background:var(--bg2); border:1px solid var(--gold); border-radius:22px; padding:24px 18px; text-align:center; max-width:330px; width:100%; }
+  .modal .mic { font-size:42px; margin-bottom:6px; }
+  .modal h3 { color:var(--gold2); font-size:18px; margin-bottom:4px; }
+  .modal p { color:var(--ink2); font-size:12px; margin-bottom:14px; }
+  .days { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
+  .day { border-radius:12px; background:var(--card); border:1px solid var(--line); padding:8px 2px; font-size:10px; color:var(--ink2); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .day b { font-size:13px; color:var(--ink); }
+  .day.done { background:linear-gradient(135deg,var(--gold),#b8912a); border-color:var(--gold); }
+  .day.done b, .day.done span { color:#241a10; }
+  .day.today { border-color:var(--gold); border-width:2px; }
+
+  /* toast */
+  .toast { position:fixed; bottom:110px; right:0; left:0; margin:0 auto; width:max-content; max-width:80%; background:#3a2a32; border:1px solid var(--gold); color:var(--gold2); font-size:13px; font-weight:700; padding:10px 18px; border-radius:999px; z-index:120; }
 
   /* profile */
-  .profhead { display:flex; flex-direction:column; align-items:center; gap:10px; margin:16px 0 22px; }
+  .profhead { display:flex; flex-direction:column; align-items:center; gap:10px; margin:14px 0 20px; }
   .pavatar { width:88px; height:88px; border-radius:50%; border:3px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); }
   .pname { font-size:20px; font-weight:800; }
   .pnote { font-size:12px; color:var(--ink2); }
-  .statrow { display:flex; gap:12px; margin-bottom:18px; }
-  .stat { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; }
-  .stat b { display:block; font-size:20px; color:var(--gold2); }
+  .statrow { display:flex; gap:10px; margin-bottom:16px; }
+  .stat { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px; text-align:center; }
+  .stat b { display:block; font-size:19px; color:var(--gold2); }
   .stat span { font-size:11px; color:var(--ink2); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
-  .card label { font-size:13px; color:var(--ink2); display:block; margin-bottom:8px; }
+  .card2 { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .card2 label { display:block; font-size:13px; color:var(--ink2); margin-bottom:8px; }
+  .card2 input { margin-bottom:10px; }
+  .card2 button { width:100%; }
 
-  /* room */
-  .topbar { display:flex; align-items:center; justify-content:space-between; margin:6px 0 14px; }
+  /* room page */
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
   .topbar h2 { font-size:18px; color:var(--gold2); }
   .leave { background:var(--card); color:var(--ink2); font-size:13px; padding:9px 14px; border:1px solid var(--line); }
   .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 6px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px 8px; }
@@ -82,48 +100,60 @@
   .avatar { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#241a10; border:3px solid transparent; transition:border-color .3s; }
   .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.25); }
   .sname { font-size:11px; color:var(--ink2); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .controls { display:flex; gap:10px; margin:14px 0; }
+  .controls { display:flex; gap:10px; margin:12px 0; }
   .controls button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); }
   .controls button.off { background:#4a2730; color:#ffb4b4; }
-  .chat { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; min-height:180px; }
-  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:34vh; }
+  .chat { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; min-height:170px; }
+  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:32vh; }
   .msg { font-size:14px; line-height:1.5; }
   .msg b { color:var(--gold2); }
   .msg.sys { color:var(--ink2); font-size:12px; text-align:center; }
   .composer { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
-  .composer input { flex:1; margin:0; }
+  .composer input { flex:1; }
   .composer button { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; padding:10px 16px; font-size:14px; }
-  .status { text-align:center; color:var(--ink2); font-size:13px; margin:10px 0; min-height:18px; }
+  .status { text-align:center; color:var(--ink2); font-size:13px; margin:8px 0; min-height:18px; }
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <div class="page" id="homePage">
-  <div class="tophead">
-    <div class="brand">
-      <img src="icon-192.png" alt="اشتياق لايف">
-      <div><div class="t1">اشتياق لايف</div><div class="t2" id="helloLine">أهلاً بيك 👋</div></div>
-    </div>
-    <div class="coins">🪙 <span id="coinsVal">0</span></div>
+  <div class="topbar2">
+    <div class="havatar" id="hAvatar">؟</div>
+    <div class="searchwrap"><input type="text" id="searchInput" placeholder="ابحث عن الغرف…"><span class="sic">🔍</span></div>
+    <div class="trophy" id="trophyBtn">🏆</div>
+  </div>
+  <div class="chips" id="chipsRow">
+    <button class="chip active" data-cat="all">الكل</button>
+    <button class="chip" data-cat="party">🎉 حفلة</button>
+    <button class="chip" data-cat="hot">🔥 رائج</button>
+    <button class="chip" data-cat="music">🎶 طرب</button>
+    <button class="chip" data-cat="games">🎮 ألعاب</button>
   </div>
   <div class="banner">
     <h2>غرفة اشتياق مفتوحة 🎙️</h2>
-    <p>ادخل كلم أصحابك صوت ودردش، على طول وبدون تعقيد</p>
+    <p>ادخل كلم أصحابك صوت ودردش، على طول</p>
     <button class="btn-gold" id="quickJoinBtn">دخول مباشر</button>
     <div class="big">🫂</div>
   </div>
   <div class="sectitle">الغرف الصوتية</div>
-  <div class="rooms">
-    <div class="roomcard live" id="mainRoom">
-      <div class="ric">🎙️</div>
-      <div class="rname">غرفة اشتياق لايف</div>
-      <div class="cnt" id="roomCount">الغرفة العامة</div>
-      <div class="rmeta">اضغط للدخول</div>
+  <div class="rooms" id="roomsGrid">
+    <div class="roomcard" data-cat="hot party" id="mainRoom">
+      <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span></div>
+      <div class="rbody"><div class="rname">غرفة اشتياق لايف</div><div class="rmeta">🎧 <span id="roomCount">0</span> · الغرفة العامة</div></div>
     </div>
-    <div class="roomcard locked"><div class="ric">💛</div><div class="rname">سوالف قبل النوم</div><div class="rmeta">قريباً ✨</div></div>
-    <div class="roomcard locked"><div class="ric">🎮</div><div class="rname">تحدي الألعاب</div><div class="rmeta">قريباً ✨</div></div>
-    <div class="roomcard locked"><div class="ric">🎶</div><div class="rname">طرب وليل</div><div class="rmeta">قريباً ✨</div></div>
+    <div class="roomcard locked" data-cat="party">
+      <div class="cover" style="background:linear-gradient(135deg,#2f3a4a,#3d4a6b)">💛<span class="soonbadge">قريباً</span></div>
+      <div class="rbody"><div class="rname">سوالف قبل النوم</div><div class="rmeta">✨ تحت التجهيز</div></div>
+    </div>
+    <div class="roomcard locked" data-cat="music">
+      <div class="cover" style="background:linear-gradient(135deg,#3d2f4a,#5a3d6b)">🎶<span class="soonbadge">قريباً</span></div>
+      <div class="rbody"><div class="rname">طرب وليل</div><div class="rmeta">✨ تحت التجهيز</div></div>
+    </div>
+    <div class="roomcard locked" data-cat="games">
+      <div class="cover" style="background:linear-gradient(135deg,#2f4a3a,#3d6b4f)">🎮<span class="soonbadge">قريباً</span></div>
+      <div class="rbody"><div class="rname">تحدي الألعاب</div><div class="rmeta">✨ تحت التجهيز</div></div>
+    </div>
   </div>
 </div>
 
@@ -139,10 +169,10 @@
     <div class="stat"><b id="coinsVal2">0</b><span>نقاط 🪙</span></div>
     <div class="stat"><b>1</b><span>غرفة</span></div>
   </div>
-  <div class="card">
+  <div class="card2">
     <label>اسمك اللي يظهر في الغرفة</label>
-    <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off" style="margin-bottom:10px">
-    <button class="btn-gold" id="saveNameBtn" style="width:100%">حفظ</button>
+    <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
+    <button class="btn-gold" id="saveNameBtn">حفظ</button>
   </div>
 </div>
 
@@ -173,13 +203,17 @@
     <h3>تسجيل الدخول اليومي</h3>
     <p>استلم نقاطك كل يوم وكمل سلسلتك</p>
     <div class="days" id="daysRow"></div>
-    <button class="btn-gold" id="collectBtn" style="width:100%">استلام 10 نقاط</button>
+    <button class="btn-gold" id="collectBtn" style="width:100%">استلام</button>
   </div>
 </div>
 
+<div class="toast" id="toast" hidden></div>
+
 <nav class="bottomnav">
   <button data-tab="home" class="active"><span class="ic">🏠</span>الرئيسية</button>
-  <button data-tab="room"><span class="ic">🎙️</span>الغرفة</button>
+  <button data-tab="discover"><span class="ic">🧭</span>اكتشف</button>
+  <div class="fabwrap"><button class="fab" id="fabBtn">🎙️</button></div>
+  <button data-tab="messages"><span class="ic">💬</span>الرسائل</button>
   <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
 </nav>
 
@@ -189,13 +223,14 @@ const APP_ID = "ca274b2fab6d45edb1693260dc508295";
 const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
 const CHANNEL = "ishtiyaq-live";
 const MAX_SEATS = 8;
+const REWARDS = [5, 10, 15, 20, 30, 40, 60];
 
 const $ = (id) => document.getElementById(id);
 const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("roomPage");
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-// ---------- profile state (local until Google sign-in lands) ----------
+// ---------- local profile state (until Google sign-in lands) ----------
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -211,13 +246,21 @@ function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCode
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 
+let toastTimer = null;
+function toast(t) {
+  const el = $('toast');
+  el.textContent = t;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
 function refreshProfileUI() {
   const n = store.name;
   $('pName').textContent = n || 'ضيف';
   $('pAvatar').textContent = n ? n[0] : '؟';
-  $('helloLine').textContent = n ? ('أهلاً يا ' + n + ' 👋') : 'أهلاً بيك 👋';
+  $('hAvatar').textContent = n ? n[0] : '؟';
   $('nameInput').value = n;
-  $('coinsVal').textContent = store.coins;
   $('coinsVal2').textContent = store.coins;
   $('streakVal').textContent = store.streak;
 }
@@ -228,19 +271,43 @@ function showCheckinIfNeeded() {
   if (store.lastCheckin === today) return;
   const row = $('daysRow');
   row.innerHTML = '';
-  const done = Math.min(store.streak, 6);
-  for (let i = 0; i < 7; i++) row.innerHTML += `<div class="day${i < done ? ' done' : ''}">يوم<b>${i + 1}</b></div>`;
+  const done = Math.min(store.streak, 7);
+  for (let i = 0; i < 7; i++) {
+    const cls = i < done ? 'done' : (i === done ? 'today' : '');
+    row.innerHTML += `<div class="day ${cls}"><span>يوم ${i + 1}</span><b>🪙${REWARDS[i]}</b></div>`;
+  }
+  $('collectBtn').textContent = `استلام ${REWARDS[Math.min(store.streak, 6)]} نقطة`;
   $('checkinModal').hidden = false;
 }
 $('collectBtn').addEventListener('click', () => {
   const today = todayStr();
   const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  store.streak = (store.lastCheckin === y) ? store.streak + 1 : 1;
+  const prev = store.lastCheckin === y ? store.streak : 0;
+  store.coins = store.coins + REWARDS[Math.min(prev, 6)];
+  store.streak = Math.min(prev + 1, 7);
   store.lastCheckin = today;
-  store.coins = store.coins + 10;
   $('checkinModal').hidden = true;
   refreshProfileUI();
+  toast('مبروك! استلمت نقاطك 🎁');
 });
+
+// ---------- chips + search filter ----------
+function filterRooms() {
+  const cat = document.querySelector('.chip.active').dataset.cat;
+  const q = $('searchInput').value.trim();
+  document.querySelectorAll('#roomsGrid .roomcard').forEach(c => {
+    const okCat = cat === 'all' || (c.dataset.cat || '').includes(cat);
+    const okQ = !q || c.querySelector('.rname').textContent.includes(q);
+    c.style.display = (okCat && okQ) ? '' : 'none';
+  });
+}
+document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  ch.classList.add('active');
+  filterRooms();
+}));
+$('searchInput').addEventListener('input', filterRooms);
+$('trophyBtn').addEventListener('click', () => toast('الترتيب قريباً 🏆'));
 
 // ---------- tabs ----------
 let joined = false;
@@ -248,11 +315,12 @@ function showTab(tab) {
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
   roomPage.hidden = tab !== 'room';
-  document.querySelectorAll('.bottomnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
-document.querySelectorAll('.bottomnav button').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.tab === 'room' && !joined) { showTab('home'); joinFlow(); return; }
-  showTab(b.dataset.tab);
+document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.tab;
+  if (t === 'discover' || t === 'messages') { toast('قريباً ✨'); return; }
+  showTab(t);
 }));
 
 // ---------- agora room ----------
@@ -269,6 +337,7 @@ function addMsg(html, sys) {
 
 function renderSeats(speakingUids) {
   const entries = [...members.entries()];
+  $('roomCount').textContent = entries.length;
   let html = '';
   for (let i = 0; i < MAX_SEATS; i++) {
     const e = entries[i];
@@ -279,7 +348,7 @@ function renderSeats(speakingUids) {
         <div class="avatar" style="background:${color(m.name)}">${esc(m.name[0] || '؟')}</div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
     } else {
-      html += `<div class="seat"><div class="avatar" style="background:#241c20;color:#5a4a52">·</div><div class="sname">فاضي</div></div>`;
+      html += `<div class="seat"><div class="avatar" style="background:#241a20;color:#5a4a52">·</div><div class="sname">فاضي</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -291,11 +360,7 @@ async function broadcast(obj) {
 
 function joinFlow() {
   myName = store.name;
-  if (!myName) {
-    showTab('profile');
-    $('nameInput').focus();
-    return;
-  }
+  if (!myName) { showTab('profile'); $('nameInput').focus(); toast('اكتب اسمك الأول 🙏'); return; }
   join();
 }
 
@@ -379,15 +444,16 @@ async function leave() {
   joined = false;
   msgsEl.innerHTML = '';
   roomStatus.textContent = '';
+  renderSeats();
   showTab('home');
 }
 
 $('quickJoinBtn').addEventListener('click', joinFlow);
+$('fabBtn').addEventListener('click', joinFlow);
 $('mainRoom').addEventListener('click', joinFlow);
 $('saveNameBtn').addEventListener('click', () => {
   const v = $('nameInput').value.trim();
-  if (v) store.name = v;
-  refreshProfileUI();
+  if (v) { store.name = v; refreshProfileUI(); toast('تم الحفظ ✅'); }
 });
 micBtn.addEventListener('click', toggleMic);
 sendBtn.addEventListener('click', sendChat);
@@ -396,9 +462,10 @@ leaveBtn.addEventListener('click', leave);
 window.addEventListener('beforeunload', () => { if (joined) leave(); });
 
 refreshProfileUI();
+renderSeats();
 showCheckinIfNeeded();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.1.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.2.0</div>
 </body>
 </html>
