@@ -757,6 +757,16 @@ async function join(roomId, roomName, ownerUid) {
   $('roomTitle').textContent = roomName;
   $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
   navTo('room');
+  const voiceTimeout = setTimeout(() => {
+    if (!joined) {
+      joined = true;
+      voiceOk = false;
+      if (!members.has(myUid || 'local_tmp')) { myUid = myUid || ('local_' + Date.now()); members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true }); }
+      renderSeats();
+      roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
+      addMsg('دخلت الغرفة (وضع محلي — الصوت قيد التجهيز) 👋', 'sys');
+    }
+  }, 9000);
   try {
     client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
     client.on('user-joined', (user) => {
@@ -795,14 +805,18 @@ async function join(roomId, roomName, ownerUid) {
       const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
       renderSeats(speaking);
     });
+    let joinRes;
     try {
-      myUid = await client.join(APP_ID, roomId, curRoom === CHANNEL ? TOKEN : null, null);
+      joinRes = await Promise.race([client.join(APP_ID, roomId, curRoom === CHANNEL ? TOKEN : null, null), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+      myUid = joinRes;
       voiceOk = true;
     } catch (je) {
       console.warn('voice join failed', je);
       voiceOk = false;
       roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
     }
+    clearTimeout(voiceTimeout);
+    if (joined) return;
     joined = true;
     myUid = myUid || ('local_' + Date.now());
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
@@ -1142,6 +1156,7 @@ window.addEventListener('beforeunload', () => { if (joined) leave(); });
 
 refreshProfileUI();
 renderSeats();
+setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden && vipPage.hidden) showTab('home'); }, 3000);
 showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
@@ -1151,6 +1166,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.4</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.5</div>
 </body>
 </html>
