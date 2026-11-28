@@ -925,6 +925,30 @@ window.addEventListener('unhandledrejection', (e) => showErr('async: ' + ((e.rea
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
 const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
 const CHANNEL = "ishtiyaq-live";
+const APP_CERT = "b6afb4cd88a5418094e44e0b0af9d7ca";
+async function buildRtcToken(channel) {
+  try {
+    const enc = new TextEncoder();
+    const issueTs = Math.floor(Date.now() / 1000);
+    const expire = 86400;
+    const salt = Math.floor(Math.random() * 0xffffffff);
+    const u16 = (v) => { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v, true); return b; };
+    const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0, true); return b; };
+    const pstr = (v) => { const b = (typeof v === 'string') ? enc.encode(v) : v; const out = new Uint8Array(2 + b.length); out.set(u16(b.length), 0); out.set(b, 2); return out; };
+    const cat = (parts) => { let n = 0; parts.forEach(p => { n += p.length; }); const out = new Uint8Array(n); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; }); return out; };
+    const pmap = (m) => { const ks = Object.keys(m).map(Number).sort((a, b) => a - b); const out = [u16(ks.length)]; ks.forEach(k => { out.push(u16(k)); out.push(u32(m[k])); }); return cat(out); };
+    const hmac = async (key, msg) => { const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', k, msg)); };
+    const svc = cat([u16(1), pmap({ 1: issueTs + expire }), pstr(channel), pstr('0')]);
+    const info = cat([pstr(APP_ID), u32(issueTs), u32(expire), u32(salt), u16(1), svc]);
+    const s1 = await hmac(u32(issueTs), enc.encode(APP_CERT));
+    const sk = await hmac(u32(salt), s1);
+    const sig = await hmac(sk, info);
+    const content = cat([pstr(sig), info]);
+    const buf = await new Response(new Blob([content]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
+    let bin = ''; new Uint8Array(buf).forEach(b => { bin += String.fromCharCode(b); });
+    return '007' + btoa(bin);
+  } catch (e) { console.warn('token build', e); return null; }
+}
 const MAX_SEATS = 12;
 const REWARDS = [5, 10, 15, 20, 30, 40, 60];
 const GIFT_TABS = {
@@ -1895,7 +1919,8 @@ async function tryVoice() {
   });
   let joinRes;
   try {
-    joinRes = await Promise.race([client.join(APP_ID, curRoom, curRoom === CHANNEL ? TOKEN : null, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+    const joinToken = (await buildRtcToken(curRoom)) || (curRoom === CHANNEL ? TOKEN : null);
+    joinRes = await Promise.race([client.join(APP_ID, curRoom, joinToken, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
   } catch (je) {
     console.warn('voice join failed', je);
     roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
@@ -2864,7 +2889,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.53';
+const APP_VERSION = 'v1.13.54';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
