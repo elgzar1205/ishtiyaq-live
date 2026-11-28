@@ -987,6 +987,7 @@ function showErr(msg) {
     }
     p.textContent = '⚠️ ' + msg + ' (' + (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v1.13.52') + ')';
     p.style.display = 'block';
+    clearTimeout(window.__errT); window.__errT = setTimeout(() => { p.style.display = 'none'; }, 4500);
   } catch (x) {}
 }
 window.addEventListener('error', (e) => showErr((e.message || 'خطأ') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')));
@@ -2039,7 +2040,7 @@ async function tryVoice() {
   });
   client.on('user-published', async (user, mediaType) => {
     await client.subscribe(user, mediaType);
-    if (mediaType === 'audio') user.audioTrack.play();
+    if (mediaType === 'audio' && user.audioTrack) user.audioTrack.play().catch(() => {});
   });
   client.on('stream-message', (uid, payload) => {
     try {
@@ -3174,7 +3175,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.66';
+const APP_VERSION = 'v1.13.67';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
