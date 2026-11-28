@@ -1927,9 +1927,13 @@ function cpAvHtml(m, fallbackName) {
   if (m && m.photo) return `<img src="${esc(m.photo)}" alt="">`;
   return `<div class="cpinit" style="background:${color(nm)}">${esc(nm[0] || '؟')}</div>`;
 }
+function cpMember(u) {
+  let f = null; members.forEach((m, uid) => { if (f === null && String(uid) === String(u)) f = m; });
+  return f;
+}
 function cpPairHtml() {
-  const ma = members.get(String(coupleA)) || members.get(coupleA);
-  const mb = members.get(String(coupleB)) || members.get(coupleB);
+  const ma = cpMember(coupleA);
+  const mb = cpMember(coupleB);
   return `<div class="cpframe">${cpAvHtml(ma, coupleAN)}</div><div class="cpband"><span class="cpspark">✦</span><span class="cpheart">💓</span><span class="cpspark">✦</span></div><div class="cpframe">${cpAvHtml(mb, coupleBN)}</div>`;
 }
 function renderCpStrip() {
@@ -2021,11 +2025,11 @@ let cpHealAt = 0;
 function healCouple() {
   if (coupleA === null || coupleB === null) return;
   let a = String(coupleA), b = String(coupleB), changed = false;
-  if (!members.has(a) && coupleAN) {
+  if (!cpMember(a) && coupleAN) {
     let f = null; members.forEach((m, uid) => { if (f === null && m.name === coupleAN) f = String(uid); });
     if (f !== null && f !== a) { a = f; changed = true; }
   }
-  if (!members.has(b) && coupleBN) {
+  if (!cpMember(b) && coupleBN) {
     let f = null; members.forEach((m, uid) => { if (f === null && m.name === coupleBN) f = String(uid); });
     if (f !== null && f !== b) { b = f; changed = true; }
   }
@@ -3696,7 +3700,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.96';
+const APP_VERSION = 'v1.13.97';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
