@@ -2040,7 +2040,7 @@ async function tryVoice() {
   });
   client.on('user-published', async (user, mediaType) => {
     await client.subscribe(user, mediaType);
-    if (mediaType === 'audio' && user.audioTrack) user.audioTrack.play().catch(() => {});
+    if (mediaType === 'audio' && user.audioTrack) { try { const pr = user.audioTrack.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
   });
   client.on('stream-message', (uid, payload) => {
     try {
@@ -3175,7 +3175,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.68';
+const APP_VERSION = 'v1.13.69';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
