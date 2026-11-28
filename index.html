@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { --bg:#1c1216; --bg2:#2a1e24; --card:#33252c; --line:#453340; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5eef0; --ink2:#b3a3ab; }
+  :root { --bg:#0d1b24; --bg2:#122834; --card:#17303d; --line:#234352; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5eef0; --ink2:#b3a3ab; }
   * { box-sizing:border-box; margin:0; font-family:system-ui,'Segoe UI',Tahoma,sans-serif; }
   body { background:var(--bg); color:var(--ink); min-height:100vh; }
   .page { width:100%; max-width:480px; margin:0 auto; padding:12px 14px 96px; }
@@ -31,7 +31,7 @@
   .chip { flex:none; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:13px; color:var(--ink2); font-weight:600; }
   .chip.active { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; border-color:var(--gold); font-weight:800; }
 
-  .banner { background:linear-gradient(135deg,#4a2f3d,#2a1e24 60%); border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:16px; position:relative; overflow:hidden; }
+  .banner { background:linear-gradient(135deg,#1c4a52,#122834 60%); border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:16px; position:relative; overflow:hidden; }
   .banner h2 { font-size:19px; margin-bottom:5px; color:var(--gold2); }
   .banner p { font-size:12px; color:var(--ink2); margin-bottom:12px; }
   .banner .big { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:48px; opacity:.9; }
@@ -199,7 +199,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.0</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.1</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -428,7 +428,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.7.0)';
+    p.textContent = '⚠️ ' + msg + ' (v1.7.1)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1222,6 +1222,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.1</div>
 </body>
 </html>
