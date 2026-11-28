@@ -472,6 +472,32 @@
   @keyframes cpboom { 0% { transform:scale(.15); opacity:0; } 16% { transform:scale(1.3); opacity:1; } 28% { transform:scale(1); } 40% { transform:scale(1.22); } 52% { transform:scale(1); } 80% { opacity:1; } 100% { transform:scale(1.05) translateY(-50px); opacity:0; } }
   .lchip.cp { border-color:#ff5e8a; box-shadow:0 0 8px rgba(255,94,138,.5); }
   #ucCpRow { font-size:13px; color:#ff8fa3; font-weight:700; margin:0 0 8px; }
+  .cppair { display:flex; align-items:center; justify-content:center; margin:2px 0 6px; direction:ltr; }
+  .cpframe { width:62px; height:62px; border-radius:50%; padding:3px; flex:0 0 auto; position:relative; z-index:2;
+    background:linear-gradient(#251244,#251244) padding-box, linear-gradient(135deg,#f6d878,#e8b53a 30%,#9d4edd 65%,#f6d878) border-box;
+    border:3px solid transparent; box-shadow:0 0 14px rgba(232,181,58,.55), 0 0 26px rgba(157,78,221,.3); }
+  .cpframe::before { content:''; position:absolute; top:-7px; left:50%; transform:translateX(-50%) rotate(45deg); width:9px; height:9px;
+    background:linear-gradient(135deg,#f6d878,#e8b53a); box-shadow:0 0 7px rgba(246,216,120,.9); border-radius:2px; }
+  .cpframe::after { content:''; position:absolute; inset:-3px; border-radius:50%; border:1px dashed rgba(246,216,120,.5); pointer-events:none; animation:cpspin 14s linear infinite; }
+  @keyframes cpspin { to { transform:rotate(360deg); } }
+  .cpframe img, .cpframe .cpinit { width:100%; height:100%; border-radius:50%; object-fit:cover; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:#fff; }
+  .cpband { flex:1 1 auto; max-width:140px; height:30px; margin:0 -9px; border-radius:999px; position:relative; overflow:hidden; z-index:1;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:linear-gradient(90deg, rgba(157,78,221,.12), rgba(199,125,255,.5) 25%, rgba(255,94,138,.7) 50%, rgba(199,125,255,.5) 75%, rgba(157,78,221,.12));
+    border-top:1px solid rgba(246,216,120,.65); border-bottom:1px solid rgba(246,216,120,.65);
+    box-shadow:0 0 12px rgba(255,94,138,.45), inset 0 0 10px rgba(199,125,255,.35); }
+  .cpband::after { content:''; position:absolute; top:0; bottom:0; width:36px; left:-40px;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation:cpshine 2.6s ease-in-out infinite; }
+  @keyframes cpshine { 0% { left:-40px; } 60%,100% { left:110%; } }
+  .cpband .cpspark { color:var(--gold2); font-size:11px; text-shadow:0 0 6px rgba(246,216,120,.9); animation:cpulse 1.8s ease-in-out infinite; }
+  .cpband .cpheart { font-size:19px; filter:drop-shadow(0 0 9px #ff2e63); animation:cbeat 1.1s ease-in-out infinite; position:relative; z-index:1; }
+  .cpstrip { display:flex; align-items:center; justify-content:center; margin:2px 0 2px; direction:ltr; }
+  .cpstrip .cpframe { width:38px; height:38px; padding:2px; border-width:2px; box-shadow:0 0 9px rgba(232,181,58,.45), 0 0 16px rgba(157,78,221,.25); }
+  .cpstrip .cpframe::before { width:6px; height:6px; top:-5px; }
+  .cpstrip .cpframe img, .cpstrip .cpframe .cpinit { font-size:15px; }
+  .cpstrip .cpband { max-width:110px; height:20px; margin:0 -7px; }
+  .cpstrip .cpband .cpheart { font-size:13px; }
+  .cpstrip .cpband .cpspark { font-size:8px; }
   .cheart { position:absolute; top:-10px; right:-10px; font-size:17px; z-index:4; filter:drop-shadow(0 0 6px #ff5e8a); animation:cbeat 1.1s ease-in-out infinite; }
   @keyframes cpulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.25); } }
   .listeners { display:flex; flex-wrap:wrap; gap:6px; padding:4px 8px; font-size:11px; }
@@ -729,6 +755,7 @@
     </div>
     <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
+    <div class="cpstrip" id="cpStrip" hidden></div>
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
     <button class="swipehint" id="swipeHint">⬆️ اسحب لأعلى للهدايا 🎁</button>
@@ -858,6 +885,7 @@
       <div class="stat"><b id="ucChar">0</b><span>كاريزما 💛</span></div>
       <div class="stat"><b id="ucHearts">0</b><span>❤ الغرفة</span></div>
     </div>
+    <div class="cppair" id="ucCpPair" hidden></div>
     <div id="ucCpRow" hidden></div>
     <div id="ucWallet" style="font-size:13px; color:var(--ink2); margin:4px 0 10px" hidden></div>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px">
@@ -1886,12 +1914,30 @@ function renderSeats(speakingUids) {
   }
   seatsEl.innerHTML = html;
   drawCpLink(seated);
+  renderCpStrip();
   const lr = $('listenersRow');
   lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(([uid, m]) => { const isCp = coupleA !== null && (String(uid) === String(coupleA) || String(uid) === String(coupleB)); return `<span class="lchip${m.hand ? ' hand' : ''}${isCp ? ' cp' : ''}" data-uid="${esc(String(uid))}">${isCp ? '💓 ' : ''}${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`; }).join('') : '';
   lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid)));
   seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
 }
 
+function cpAvHtml(m, fallbackName) {
+  const nm = (m && m.name) || fallbackName || '؟';
+  if (m && m.photo) return `<img src="${esc(m.photo)}" alt="">`;
+  return `<div class="cpinit" style="background:${color(nm)}">${esc(nm[0] || '؟')}</div>`;
+}
+function cpPairHtml() {
+  const ma = members.get(String(coupleA)) || members.get(coupleA);
+  const mb = members.get(String(coupleB)) || members.get(coupleB);
+  return `<div class="cpframe">${cpAvHtml(ma, coupleAN)}</div><div class="cpband"><span class="cpspark">✦</span><span class="cpheart">💓</span><span class="cpspark">✦</span></div><div class="cpframe">${cpAvHtml(mb, coupleBN)}</div>`;
+}
+function renderCpStrip() {
+  try {
+    const el = $('cpStrip'); if (!el) return;
+    if (coupleA === null || coupleB === null) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = cpPairHtml(); el.hidden = false;
+  } catch (e) {}
+}
 function drawCpLink(seated) {
   try {
     if (coupleA === null || coupleB === null) return;
@@ -2370,7 +2416,7 @@ async function openUserCard(uid) {
   $('ucHearts').textContent = kFmt(seatHearts[uid] || seatHearts[String(uid)] || 0);
   const _isCpT = coupleA !== null && (String(uid) === String(coupleA) || String(uid) === String(coupleB));
   const _cpName = String(uid) === String(coupleA) ? coupleBN : coupleAN;
-  try { $('ucCpRow').hidden = !_isCpT; if (_isCpT) $('ucCpRow').textContent = '💓 السي بي: ' + (_cpName || '—'); $('ucCpBtn').style.display = (_isCpT && (isMe || isOwnerUser())) ? '' : 'none'; } catch (e) {}
+  try { $('ucCpRow').hidden = !_isCpT; if (_isCpT) $('ucCpRow').textContent = '💓 السي بي: ' + (_cpName || '—'); const pp = $('ucCpPair'); if (pp) { pp.hidden = !_isCpT; pp.innerHTML = _isCpT ? cpPairHtml() : ''; } $('ucCpBtn').style.display = (_isCpT && (isMe || isOwnerUser())) ? '' : 'none'; } catch (e) {}
   $('ucWallet').hidden = true;
   if (isMe) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + kFmt(store.coins) + ' &nbsp;·&nbsp; 💎 ' + kFmt(store.diamonds || 0); }
   $('ucAdmin').style.display = (isOwner() && !isMe) ? 'flex' : 'none';
@@ -3627,7 +3673,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.94';
+const APP_VERSION = 'v1.13.95';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
