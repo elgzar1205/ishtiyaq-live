@@ -345,7 +345,7 @@
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
   .roompage { min-height:calc(100dvh - 150px); }
-  .roompage > *:not(.ractions) { position:relative; z-index:1; }
+  .roompage > *:not(.ractions):not(.entrybanner):not(.winbanner):not(.giftbanner) { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
   .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
@@ -438,11 +438,6 @@
     <button class="chip" data-cat="hot">🔥 رائج</button>
     <button class="chip" data-cat="music">🎶 طرب</button>
     <button class="chip" data-cat="games">🎮 ألعاب</button>
-  </div>
-  <div class="banner" style="background:linear-gradient(to top, rgba(20,6,31,.88) 8%, rgba(20,6,31,.25) 55%, rgba(20,6,31,.35)), url('banner.webp') center/cover; min-height:170px; display:flex; flex-direction:column; justify-content:flex-end;">
-    <h2 style="font-size:22px">اشتياق لايف</h2>
-    <p style="color:var(--gold2);font-weight:700">... دائماً معك ♡</p>
-    <div><button class="btn-gold" id="quickJoinBtn">دخول مباشر</button></div>
   </div>
   <div class="qtiles">
     <div class="qtile" data-q="friends"><div class="qic">🫂</div>الأصدقاء</div>
@@ -737,7 +732,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.22 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.23 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -776,7 +771,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.22)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.23)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -809,7 +804,13 @@ const GIFT_TABS = {
     { id:'diam',   e:'💎', n:'ألماسة',   p:400 },
     { id:'castle', e:'🏰', n:'قصر',      p:500 },
     { id:'rocket', e:'🚀', n:'صاروخ',    p:750 },
-    { id:'moon',   e:'🌙', n:'قمر',      p:1000 }
+    { id:'moon',   e:'🌙', n:'قمر',      p:1000 },
+    { id:'yacht',  e:'🛥️', n:'يخت ملكي',    p:5000 },
+    { id:'lion',   e:'🦁', n:'أسد ذهبي',    p:10000 },
+    { id:'trophy', e:'🏆', n:'كأس البطل',   p:25000 },
+    { id:'throne', e:'👸', n:'عرش الذهب',   p:50000 },
+    { id:'comet2', e:'🌠', n:'نيزك اشتياق', p:100000 },
+    { id:'prdia',  e:'💠', n:'ألماسة الأمراء', p:250000 }
   ],
   family: [
     { id:'famhug', e:'🫂', n:'حضن عيلة',  p:30 },
@@ -1456,6 +1457,7 @@ function joinFlow(roomId, roomName, ownerUid) {
   if (!myName) { showTab('profile'); obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   contribs = new Map(); try { rocketFill = parseInt(localStorage.getItem('il_rocket_' + (roomId || CHANNEL)) || '0', 10) || 0; } catch (e) { rocketFill = 0; } coupleA = null; coupleB = null;
   try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
+  try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc && lc.a && lc.b) { coupleA = lc.a; coupleB = lc.b; renderSeats(); } } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data().couple; if (c && c.a && c.b) { coupleA = c.a; coupleB = c.b; renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -1477,6 +1479,7 @@ let contribs = new Map(), rocketFill = 0;
 let coupleA = null, coupleB = null;
 function setCouple(a, b, an, bn) {
   coupleA = a; coupleB = b;
+  try { localStorage.setItem('il_couple_' + CHANNEL, JSON.stringify({ a: a, b: b, an: an, bn: bn })); } catch (e) {}
   renderSeats();
   addMsg(`💞 <b>${esc(an)}</b> و <b>${esc(bn)}</b> بقوا كوبل! مبروك 🎉`, 'sys');
   toast(`💞 ${an} و ${bn} بقوا كوبل!`);
@@ -1596,7 +1599,7 @@ async function join(roomId, roomName, ownerUid) {
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
     renderSeats();
-    showEntryBanner(myName, store.photo);
+    try { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n); } catch (e) {}
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
     addMsg('دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
@@ -1665,7 +1668,7 @@ async function tryVoice() {
   try { client.enableAudioVolumeIndicator(); } catch (e) {}
   roomStatus.textContent = '';
   renderSeats();
-  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); try { showEntryBanner(myName, store.photo, _q.x, _q.n); } catch (e) {} }
+  { const _q = eqGet(); broadcast({ k: 'hello', n: myName, p: store.photo, f: _q.f, b: _q.b, x: _q.x, r: _q.r, u: _q.u, bnr: _q.n }); }
   if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
   addMsg('الصوت متصل الآن 🎙️', 'sys');
 }
@@ -2145,7 +2148,7 @@ $('rollBtn').addEventListener('click', async () => {
 function hideSplash() { const s = document.getElementById('splash'); if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 600); } }
 window.addEventListener('load', hideSplash);
 setTimeout(hideSplash, 3200);
-$('quickJoinBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('quickjoin: ' + (e.message || e)); } });
+
 $('fabBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('fab: ' + (e.message || e)); } });
 $('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('mainroom: ' + (e.message || e)); } });
 
@@ -2426,6 +2429,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.22</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.23</div>
 </body>
 </html>
