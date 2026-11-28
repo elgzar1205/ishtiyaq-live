@@ -192,7 +192,7 @@
   .ann { margin:6px 8px 0; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:12px; padding:7px 11px; font-size:12px; color:var(--gold2); cursor:pointer; }
   .giftbanner { animation:gbm 4s ease forwards !important; text-align:center; }
   @keyframes gbm { 0% { transform:translateX(100%); opacity:0; } 8% { transform:translateX(0); opacity:1; } 85% { opacity:1; } 100% { opacity:0; } }
-  .gtabs { display:flex; gap:6px; margin-bottom:10px; }
+  .gtabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
   .gtabs button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink2); font-size:12px; padding:7px 4px; border-radius:10px; }
   .gtabs button.active { background:rgba(212,175,55,.2); color:var(--gold2); border-color:var(--gold); }
   .qtyrow { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:12px; }
@@ -231,6 +231,14 @@
   .reels { display:flex; gap:10px; }
   .reel { width:64px; height:64px; background:var(--card); border:2px solid var(--gold); border-radius:14px; font-size:34px; display:flex; align-items:center; justify-content:center; }
   .fliprow { display:flex; gap:10px; width:100%; }
+  .roulbtns, .dtbtns { display:flex; gap:6px; width:100%; margin-top:8px; }
+  .roulbtns button, .dtbtns button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); font-size:12px; font-weight:700; padding:9px 2px; border-radius:12px; }
+  .roulbtns button.sel, .dtbtns button.sel { border-color:var(--gold); background:rgba(212,175,55,.2); color:var(--gold2); }
+  .roulball { font-size:44px; margin-bottom:4px; }
+  .dtstage { font-size:40px; }
+  .rocketstage { font-size:56px; }
+  .fruitrow { font-size:40px; letter-spacing:4px; }
+  .gcol { display:flex; flex-direction:column; align-items:center; width:100%; }
   .fbtn { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:700; padding:12px; border-radius:14px; }
   .fbtn.sel { border-color:var(--gold); background:rgba(212,175,55,.2); color:var(--gold2); }
   .viphero { margin:16px 14px; background:linear-gradient(135deg,#3a2c10,#241a20); border:1px solid var(--gold); border-radius:20px; padding:20px; text-align:center; }
@@ -276,6 +284,10 @@
     <div class="gcard" data-g="wheel"><div class="gce">🎡</div><div>عجلة الحظ</div></div>
     <div class="gcard" data-g="flip"><div class="gce">🪙</div><div>نقرة ولا كتابة</div></div>
     <div class="gcard" data-g="slots"><div class="gce">🎰</div><div>سلوت الحظ</div></div>
+    <div class="gcard" data-g="roulette"><div class="gce">🎯</div><div>روليت</div></div>
+    <div class="gcard" data-g="dt"><div class="gce">🐉</div><div>تنين ونمر</div></div>
+    <div class="gcard" data-g="rocket"><div class="gce">🚀</div><div>صاروخ</div></div>
+    <div class="gcard" data-g="fruit"><div class="gce">🍉</div><div>فواكه</div></div>
   </div>
   <div class="sectitle">الغرف الصوتية</div>
   <div class="rooms" id="roomsGrid">
@@ -407,6 +419,10 @@
     <button data-g="wheel">🎡 عجلة</button>
     <button data-g="flip">🪙 نقرة</button>
     <button data-g="slots">🎰 سلوت</button>
+    <button data-g="roulette">🎯 روليت</button>
+    <button data-g="dt">🐉 تنين ونمر</button>
+    <button data-g="rocket">🚀 صاروخ</button>
+    <button data-g="fruit">🍉 فواكه</button>
   </div>
   <div class="gstage" id="gameStage"></div>
   <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
@@ -1193,7 +1209,7 @@ $('comboBtn').addEventListener('click', async () => {
 });
 
 // ---------- lucky games ----------
-let betVal = 10, curGame = 'dice', flipSide = 'n', spinning = false;
+let betVal = 10, curGame = 'dice', flipSide = 'n', spinning = false, roulPick = 'r', dtPick = 'd';
 const WHEEL_MULTS = [0, 1, 2, 0, 3, 0, 1, 5];
 const SLOT_SYMS = ['🍒', '🍋', '🔔', '⭐', '7️⃣', '💎'];
 function renderStage() {
@@ -1209,10 +1225,30 @@ function renderStage() {
     st.innerHTML = '<div class="fliprow"><button class="fbtn' + (flipSide === 'n' ? ' sel' : '') + '" id="flipN">🪙 نقرة</button><button class="fbtn' + (flipSide === 'k' ? ' sel' : '') + '" id="flipK">👑 كتابة</button></div>';
     $('flipN').addEventListener('click', () => { flipSide = 'n'; renderStage(); });
     $('flipK').addEventListener('click', () => { flipSide = 'k'; renderStage(); });
+  } else if (curGame === 'roulette') {
+    st.innerHTML = '<div class="gcol"><div class="roulball" id="roulStage">🎯</div><div class="roulbtns">' +
+      '<button class="' + (roulPick === 'r' ? 'sel' : '') + '" id="roulR">🔴 أحمر x2</button>' +
+      '<button class="' + (roulPick === 'b' ? 'sel' : '') + '" id="roulB">⚫ أسود x2</button>' +
+      '<button class="' + (roulPick === 'g' ? 'sel' : '') + '" id="roulG">🟢 أخضر x14</button></div></div>';
+    $('roulR').addEventListener('click', () => { roulPick = 'r'; renderStage(); });
+    $('roulB').addEventListener('click', () => { roulPick = 'b'; renderStage(); });
+    $('roulG').addEventListener('click', () => { roulPick = 'g'; renderStage(); });
+  } else if (curGame === 'dt') {
+    st.innerHTML = '<div class="gcol"><div class="dtstage" id="dtStage">🐉 🆚 🐯</div><div class="dtbtns">' +
+      '<button class="' + (dtPick === 'd' ? 'sel' : '') + '" id="dtD">🐉 تنين x2</button>' +
+      '<button class="' + (dtPick === 't' ? 'sel' : '') + '" id="dtT">🐯 نمر x2</button>' +
+      '<button class="' + (dtPick === 'x' ? 'sel' : '') + '" id="dtX">🤝 تعادل x9</button></div></div>';
+    $('dtD').addEventListener('click', () => { dtPick = 'd'; renderStage(); });
+    $('dtT').addEventListener('click', () => { dtPick = 't'; renderStage(); });
+    $('dtX').addEventListener('click', () => { dtPick = 'x'; renderStage(); });
+  } else if (curGame === 'rocket') {
+    st.innerHTML = '<div class="rocketstage" id="rocketStage">🚀</div>';
+  } else if (curGame === 'fruit') {
+    st.innerHTML = '<div class="fruitrow" id="fruitStage">🍉🍇🍓🍋🍎</div>';
   } else {
     st.innerHTML = '<div class="dicestage" id="diceStage">🎲</div>';
   }
-  $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 🎰' }[curGame];
+  $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 🎰', roulette: 'دوّر 🎯', dt: 'وزّع 🐉', rocket: 'أطلق 🚀', fruit: 'قطّف 🍉' }[curGame];
 }
 function openGames(g) {
   try {
@@ -1292,6 +1328,69 @@ $('rollBtn').addEventListener('click', async () => {
       else res = `🎰 ${syms.join(' ')} — خسرت 🪙${betVal} 😅`;
       gameSettle(res, win);
     }, 1400);
+  } else if (curGame === 'roulette') {
+    const n = Math.floor(Math.random() * 37);
+    const REDS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    const col = n === 0 ? 'g' : (REDS.indexOf(n) >= 0 ? 'r' : 'b');
+    const colName = col === 'r' ? '🔴 أحمر' : col === 'b' ? '⚫ أسود' : '🟢 أخضر';
+    const rs = $('roulStage'); if (rs) rs.textContent = '🎯 ' + n;
+    const win = col === roulPick ? betVal * (col === 'g' ? 14 : 2) : 0;
+    const res = win ? `🎯 طلع ${n} ${colName} — كسبت 🪙${win}! 🎉` : `🎯 طلع ${n} ${colName} — خسرت 🪙${betVal} 😅`;
+    gameSettle(res, win);
+  } else if (curGame === 'dt') {
+    const d = 1 + Math.floor(Math.random() * 13), t = 1 + Math.floor(Math.random() * 13);
+    const outcome = d > t ? 'd' : t > d ? 't' : 'x';
+    const st2 = $('dtStage'); if (st2) st2.textContent = `🐉${d} 🆚 🐯${t}`;
+    let win = 0;
+    if (dtPick === outcome) win = betVal * (outcome === 'x' ? 9 : 2);
+    else if (outcome === 'x' && dtPick !== 'x') win = betVal;
+    const on = outcome === 'd' ? 'التنين' : outcome === 't' ? 'النمر' : 'تعادل';
+    const res = win > betVal ? `🐉 تنين ${d} ضد نمر ${t} — ${on}! كسبت 🪙${win} 🎉` : win === betVal ? `🐉 تنين ${d} ضد نمر ${t} — تعادل، رجعلك رهانك` : `🐉 تنين ${d} ضد نمر ${t} — ${on}! خسرت 🪙${betVal} 😅`;
+    gameSettle(res, win);
+  } else if (curGame === 'rocket') {
+    spinning = true;
+    const MULTS = [0, 0, 1.5, 0, 2, 0, 1.5, 3, 0, 2, 5, 0, 1.5, 2, 10, 0, 3, 0, 2, 1.5];
+    const mult = MULTS[Math.floor(Math.random() * MULTS.length)];
+    const rEl = $('rocketStage');
+    let ticks = 0;
+    const iv = setInterval(() => {
+      if (rEl) rEl.textContent = '🚀 x' + (1 + ticks * 0.3).toFixed(1);
+      if (++ticks > 10) {
+        clearInterval(iv);
+        spinning = false;
+        if (rEl) rEl.textContent = mult ? `🚀 x${mult}` : '💥 انفجر!';
+        const win = Math.floor(betVal * mult);
+        const res = win > betVal ? `🚀 الصاروخ وصل x${mult} — كسبت 🪙${win}! 🎉` : win === betVal ? `🚀 الصاروخ وصل x1 — رجعلك رهانك` : `💥 الصاروخ انفجر بسرعة — خسرت 🪙${betVal} 😅`;
+        gameSettle(res, win);
+      }
+    }, 120);
+  } else if (curGame === 'fruit') {
+    spinning = true;
+    const FRUITS = ['🍉', '🍇', '🍓', '🍋', '🍎', '🍒'];
+    const finals = [0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * FRUITS.length));
+    const fEl = $('fruitStage');
+    let ticks = 0;
+    const iv = setInterval(() => {
+      if (fEl) fEl.textContent = [0, 0, 0, 0, 0].map(() => FRUITS[Math.floor(Math.random() * FRUITS.length)]).join('');
+      if (++ticks > 12) {
+        clearInterval(iv);
+        spinning = false;
+        const syms = finals.map(i => FRUITS[i]);
+        if (fEl) fEl.textContent = syms.join('');
+        const counts = {};
+        syms.forEach(s => counts[s] = (counts[s] || 0) + 1);
+        const max = Math.max.apply(null, Object.keys(counts).map(k => counts[k]));
+        const pairs = Object.keys(counts).filter(k => counts[k] === 2).length;
+        let win = 0, res;
+        if (max === 5) { win = betVal * 40; res = `🍉 ${syms.join('')} — خمسة متشابهة!! كسبت 🪙${win} 🎉🎉`; }
+        else if (max === 4) { win = betVal * 15; res = `🍉 ${syms.join('')} — أربعة متشابهة! كسبت 🪙${win} 🎉`; }
+        else if (max === 3) { win = betVal * 5; res = `🍉 ${syms.join('')} — ثلاثة متشابهة! كسبت 🪙${win} 🎉`; }
+        else if (pairs === 2) { win = betVal * 2; res = `🍉 ${syms.join('')} — زوجين! كسبت 🪙${win}`; }
+        else if (pairs === 1) { win = betVal; res = `🍉 ${syms.join('')} — زوج واحد، رجعلك رهانك`; }
+        else res = `🍉 ${syms.join('')} — خسرت 🪙${betVal} 😅`;
+        gameSettle(res, win);
+      }
+    }, 100);
   }
 });
 
