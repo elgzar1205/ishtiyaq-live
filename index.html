@@ -94,6 +94,10 @@
   .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
+  .giftfx { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:300; }
+  .giftfx .fx { font-size:110px; animation:fxpop 2.6s ease forwards; filter:drop-shadow(0 0 26px rgba(240,217,140,.9)) drop-shadow(0 0 60px rgba(212,175,55,.5)); position:relative; }
+  .giftfx .fxcombo { position:absolute; top:-14px; right:-34px; font-size:22px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:3px 12px; border:2px solid #f0d98c; }
+  @keyframes fxpop { 0% { transform:scale(.2); opacity:0; } 15% { transform:scale(1.15); opacity:1; } 30% { transform:scale(1); } 75% { transform:scale(1) translateY(-8px); opacity:1; } 100% { transform:scale(.9) translateY(-90px); opacity:0; } }
   .entrybanner { position:absolute; top:96px; right:8px; background:rgba(0,0,0,.6); border:1px solid rgba(212,175,55,.5); color:#f3e9d2; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; z-index:40; }
   .entrybanner .eav { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#d4af37,#8a6a1c); font-size:11px; overflow:hidden; border:1px solid #e8c96a; vertical-align:-4px; margin-left:4px; }
   .entrybanner .eav img { width:100%; height:100%; object-fit:cover; }
@@ -212,7 +216,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.0</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.1</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -449,7 +453,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.8.0)';
+    p.textContent = '⚠️ ' + msg + ' (v1.8.1)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -825,6 +829,21 @@ function showEntryBanner(name, photo) {
   document.querySelector('.roompage').appendChild(el);
   setTimeout(() => el.remove(), 4500);
 }
+let lastGift = { id: null, t: 0, combo: 0 };
+function giftCombo(id) {
+  const now = Date.now();
+  if (lastGift.id === id && now - lastGift.t < 4000) lastGift.combo++;
+  else lastGift = { id, t: now, combo: 1 };
+  lastGift.t = now;
+  return lastGift.combo;
+}
+function showGiftFx(g, combo) {
+  const el = document.createElement('div');
+  el.className = 'giftfx';
+  el.innerHTML = `<div class="fx">${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2700);
+}
 function showGiftBanner(from, g, qty) {
   const el = document.createElement('div');
   el.className = 'giftbanner';
@@ -1066,6 +1085,7 @@ $('sendGiftBtn').addEventListener('click', async () => {
   $('giftSheet').hidden = true;
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${giftQty > 1 ? ' x' + giftQty : ''}${resultTxt}`, 'gift');
   showGiftBanner(myName, g, giftQty);
+  showGiftFx(g, giftCombo(g.id));
   { const me = members.get(myUid); if (me && me.seat >= 0) { seatHearts[me.seat] = (seatHearts[me.seat] || 0) + giftQty; renderSeats(); } }
   await broadcast({ k: 'gift', g: g.id, q: giftQty });
   giftQty = 1; $('qtyVal').textContent = 1;
@@ -1271,6 +1291,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.1</div>
 </body>
 </html>
