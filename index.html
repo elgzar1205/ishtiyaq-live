@@ -320,10 +320,9 @@ try {
     measurementId: "G-RNCWL8Z2EG"
   });
   db = firebase.firestore();
-  firebase.auth().getRedirectResult().catch(e => {
-    console.warn(e);
-    if (e && e.code === 'auth/unauthorized-domain') toast('الموقع لسه مش متاح لتسجيل الدخول، جرب كمان شوية 🙏');
-    else if (e && e.code !== 'auth/popup-closed-by-user') toast('حصلت مشكلة في تسجيل الدخول');
+  firebase.auth().getRedirectResult().then(r => { if (r && r.user) toast('تم تسجيل الدخول ✅'); }).catch(e => {
+    console.warn('redirect result', e);
+    if (e && e.code) toast('مشكلة في تسجيل الدخول: ' + e.code);
   });
   firebase.auth().onAuthStateChanged(async (u) => {
     fbUser = u;
@@ -367,7 +366,19 @@ async function cloudLoad() {
   } catch (e) { console.warn('cloud load', e); }
 }
 
-function signInGoogle() { firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
+function signInGoogle() {
+  const p = new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(p).then(() => toast('تم تسجيل الدخول ✅')).catch(e => {
+    console.warn('popup sign-in', e);
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment' || e.code === 'auth/web-storage-unsupported' || e.code === 'auth/cancelled-popup-request')) {
+      firebase.auth().signInWithRedirect(p);
+    } else if (e && e.code === 'auth/popup-closed-by-user') {
+      toast('تم إلغاء تسجيل الدخول');
+    } else if (e) {
+      toast('مشكلة في تسجيل الدخول: ' + (e.code || e.message));
+    }
+  });
+}
 function signOutGoogle() { firebase.auth().signOut().then(() => toast('تم تسجيل الخروج')); }
 
 // ---------- daily check-in ----------
@@ -617,6 +628,6 @@ renderSeats();
 showCheckinIfNeeded();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.4.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.4.1</div>
 </body>
 </html>
