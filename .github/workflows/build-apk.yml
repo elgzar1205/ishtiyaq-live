@@ -44,7 +44,7 @@ jobs:
             "features": {},
             "isMetaQuest": false,
             "fingerprints": [],
-            "minSdkVersion": 23,
+            "minSdkVersion": 24,
             "generatorApp": "bubblewrap-cli"
           }
           MANIFEST
