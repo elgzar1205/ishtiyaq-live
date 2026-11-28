@@ -233,10 +233,11 @@
   .throne { width:34px; height:34px; }
   .hostmic { width:30px; height:30px; }
   .chattabs { display:flex; gap:4px; justify-content:flex-end; font-size:11px; margin:4px 8px 0; }
+  .chattabs { padding-left:52px; }
   .chattabs span { color:var(--ink2); padding:2px 10px; border-radius:999px; cursor:pointer; }
   .chattabs span.on { color:var(--gold2); border-bottom:2px solid var(--gold); border-radius:0; }
   .msgs.hide-sys .msg.sys, .msgs.hide-sys .msg.gift { display:none; }
-  .anncard { margin:6px 8px 0; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
+  .anncard { margin:6px 8px 0 58px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
   .roompage .sidewidgets { position:absolute !important; left:8px; right:auto; bottom:112px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; z-index:60; width:44px; }
   .swid.rocketfill { position:relative; }
   .swid .rfillbar { width:34px; height:5px; border-radius:99px; background:rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.4); overflow:hidden; margin-top:2px; }
@@ -266,7 +267,7 @@
   .seat .sname { font-size:10px; color:var(--ink2); max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .snum { font-size:9px; color:rgba(212,175,55,.6); }
   .chat { display:flex; flex-direction:column; overflow:hidden; min-height:150px; margin-top:6px; }
-  .msgs { flex:1; overflow-y:auto; padding:8px 6px 8px 58px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
+  .msgs { flex:1; overflow-y:auto; padding:8px 6px 46px 58px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
   .msg { font-size:13px; line-height:1.5; background:rgba(0,0,0,.3); border-radius:12px; padding:7px 11px; align-self:flex-start; max-width:92%; }
   .msg b { color:var(--gold2); }
   .msg.sys { color:var(--gold2); font-size:11px; text-align:center; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; align-self:center; }
@@ -2040,9 +2041,16 @@ function toggleHand() {
 
 async function toggleMic() {
   if (mySeat < 0) { takeMicFirstFree(); return; }
-  if (!micTrack) return;
-  muted = !muted;
-  await micTrack.setMuted(muted);
+  if (!micTrack) {
+    try {
+      micTrack = await AgoraRTC.createMicrophoneAudioTrack();
+      if (voiceOk) await client.publish([micTrack]);
+      muted = false;
+    } catch (e) { toast('المتصفح رفض المايك — اسمح بالمايكروفون 🎙️'); return; }
+  } else {
+    muted = !muted;
+    await micTrack.setMuted(muted);
+  }
   const m = members.get(myUid);
   if (m) { m.muted = muted; }
   micBtn.textContent = muted ? '🔇' : '🎙️';
@@ -2889,7 +2897,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.54';
+const APP_VERSION = 'v1.13.55';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
