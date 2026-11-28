@@ -390,7 +390,7 @@
   .gsheet .gfoot { padding-top:8px; background:linear-gradient(180deg,rgba(28,11,46,0),#1c0b2e 35%); }
   .gsheet .gfoot .qtyrow { margin-bottom:8px; }
   .gstage { overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  #gameSheet.gsheet { inset:0; max-height:none; height:100dvh; border-radius:0; border-top:none; background:linear-gradient(180deg,#2c1a4e,#160826 55%); }
+  #gameSheet.gsheet { height:78dvh; max-height:78dvh; background:linear-gradient(180deg,#2c1a4e,#160826 55%); }
   .marquee { margin:2px 0 10px; background:linear-gradient(180deg,#7c3f16,#4a2408); border:2px solid #d4af37; border-radius:999px; padding:5px 12px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,130,.55); }
   .marquee .mq { display:inline-block; white-space:nowrap; font-size:12px; color:#ffe6a3; font-weight:700; animation:mq 9s linear infinite; }
   @keyframes mq { from { transform:translateX(-110%); } to { transform:translateX(115%); } }
@@ -401,7 +401,7 @@
   #gameSplash .spbar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7ee8fa,#38f); }
   .rplay { position:relative; flex:1; display:flex; flex-direction:column; min-height:0; }
   .rfelt { flex:1; margin:4px 0 10px; border-radius:20px 20px 14px 14px; background:radial-gradient(ellipse at 50% 0%,#2e8b57 0%,#14512e 60%,#0b3420 100%); border:3px solid #6b4a1f; box-shadow:inset 0 0 40px rgba(0,0,0,.55); display:flex; flex-direction:column; align-items:center; padding:8px 10px; overflow:hidden; }
-  .rwheelwrap { position:relative; width:190px; height:190px; margin-top:2px; flex:none; }
+  .rwheelwrap { position:relative; width:168px; height:168px; margin-top:2px; flex:none; }
   .rptr { position:absolute; top:-7px; left:50%; transform:translateX(-50%); z-index:3; color:#ffd54f; font-size:18px; text-shadow:0 2px 4px #000; }
   .rwheel { position:absolute; inset:0; border-radius:50%; background-image:url(wheel-roulette.webp); background-size:cover; box-shadow:0 8px 24px rgba(0,0,0,.6); transition:transform 3.6s cubic-bezier(.12,.72,.08,1); }
   .rball2 { position:absolute; top:10px; left:50%; width:13px; height:13px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#b0bec5); box-shadow:0 1px 4px rgba(0,0,0,.7); z-index:2; }
@@ -423,14 +423,14 @@
   .rtimerbar { flex:1; height:8px; border-radius:999px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.25); overflow:hidden; }
   .rtimerbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#7ee8fa,#38f); transition:width 1s linear; }
   .rhint { font-size:11px; color:#fff; opacity:.85; margin:-2px 0 6px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
-  .dwheelwrap { position:relative; width:230px; height:230px; flex:none; }
+  .dwheelwrap { position:relative; width:170px; height:170px; flex:none; }
   .dwheel { position:absolute; inset:0; border-radius:50%; border:6px solid #b3762a; background:radial-gradient(circle,rgba(255,240,200,.35),rgba(120,70,20,.25)); transition:transform 3.6s cubic-bezier(.12,.72,.08,1); }
-  .dbasket { position:absolute; top:50%; left:50%; width:46px; height:46px; margin:-23px; border-radius:12px; background:linear-gradient(180deg,#fff3d6,#e8b06a); border:2px solid #8a5a2b; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:20px; box-shadow:0 3px 8px rgba(0,0,0,.4); }
+  .dbasket { position:absolute; top:50%; left:50%; width:38px; height:38px; margin:-19px; border-radius:10px; background:linear-gradient(180deg,#fff3d6,#e8b06a); border:2px solid #8a5a2b; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:15px; box-shadow:0 3px 8px rgba(0,0,0,.4); }
   .dbasket small { font-size:9px; font-weight:900; color:#7c3f16; }
   .dbasket.win { border-color:#ffd54f; box-shadow:0 0 16px #ffd54f; }
-  .dlion { position:absolute; top:50%; left:50%; width:86px; height:86px; margin:-43px; border-radius:50%; background-image:url(splash-lion.webp); background-size:cover; background-position:center 18%; border:4px solid #d4af37; box-shadow:0 4px 14px rgba(0,0,0,.5); z-index:2; pointer-events:none; }
+  .dlion { position:absolute; top:50%; left:50%; width:64px; height:64px; margin:-32px; border-radius:50%; background-image:url(splash-lion.webp); background-size:cover; background-position:center 18%; border:4px solid #d4af37; box-shadow:0 4px 14px rgba(0,0,0,.5); z-index:2; pointer-events:none; }
   .dfoods { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; width:100%; margin-top:8px; }
-  .dfood { background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.35); border-radius:10px; padding:5px 1px; text-align:center; color:#fff; font-size:18px; position:relative; min-height:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .dfood { background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.35); border-radius:10px; padding:4px 1px; text-align:center; color:#fff; font-size:15px; position:relative; min-height:38px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .dfood small { font-size:9px; font-weight:900; color:#ffe6a3; }
   .dfood .pool { position:absolute; top:-8px; inset-inline-start:-4px; background:#ffd54f; color:#4a2408; font-size:9px; font-weight:900; border-radius:999px; padding:1px 6px; }
   .splay { position:relative; flex:1; display:flex; flex-direction:column; min-height:0; }
@@ -471,6 +471,14 @@
   .gtabs.gmgrid button { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; padding:6px 2px; }
   .gtabs.gmgrid button img { width:46px; height:46px; border-radius:10px; object-fit:cover; }
   .gtabs.gmgrid button .ge2 { font-size:26px; line-height:1.6; }
+  .gtabs.gmgrid.mini { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:6px; }
+  .gtabs.gmgrid.mini::-webkit-scrollbar { display:none; }
+  .gtabs.gmgrid.mini button { flex:none; width:54px; padding:4px 2px; }
+  .gtabs.gmgrid.mini button img { width:30px; height:30px; }
+  .gtabs.gmgrid.mini button .ge2 { font-size:18px; line-height:1.4; }
+  .qbets { display:flex; gap:6px; justify-content:center; margin-bottom:8px; }
+  .qbet { flex:1; max-width:66px; padding:6px 2px; border-radius:999px; background:var(--card); border:1px solid var(--gold); color:var(--gold2); font-weight:800; font-size:12px; }
+  .qbet.sel { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; }
   .gcol { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
   .gemgrid { display:grid; grid-template-columns:repeat(3,56px); gap:6px; }
   .gemcell { width:56px; height:56px; background:var(--card); border:2px solid var(--gold); border-radius:12px; font-size:30px; display:flex; align-items:center; justify-content:center; }
@@ -801,7 +809,9 @@
   </div>
   <div class="gstage" id="gameStage"></div>
   <div class="gfoot">
+    <div class="qbets" id="qbets" hidden></div>
     <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
+    <div class="chips" id="chipFoot" hidden></div>
     <div class="gempty" id="gameResult"></div>
     <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
   </div>
@@ -2426,8 +2436,7 @@ function renderStage() {
       '<div class="rspots">' + [['z', '🟢 صفر', 'x14'], ['r', '🔴 أحمر', 'x2'], ['b', '⚫ أسود', 'x2'], ['o', '🟣 فردي', 'x2'], ['e', '🔵 زوجي', 'x2']].map(([p, n, m]) =>
         `<button class="rspot ${p === 'r' ? 'red' : p === 'b' ? 'black' : ''}" data-p="${p}"><span class="pool" id="rp-${p}"></span><b>${n}</b><small>${m}</small></button>`).join('') +
       '</div>' +
-      chipRowHTML() + '</div></div>';
-    bindChips(st);
+      '</div></div>';
     st.querySelectorAll('.rspot').forEach(b => b.addEventListener('click', () => {
       const p = b.dataset.p, t = Object.values(roulBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
@@ -2440,11 +2449,10 @@ function renderStage() {
     st.innerHTML = '<div class="rplay"><div class="dfelt">' +
       '<div class="rround"><span id="roundLab">⏱️</span><div class="rtimerbar"><i id="roundBar"></i></div></div><div class="rhint">اختار أكلك قبل ما الوقت يخلص — السحب تلقائي 🦁</div>' +
       '<div class="dwheelwrap"><div class="rptr">▼</div><div class="dwheel" id="deliWheel">' +
-      DELI_ITEMS.map((d, i) => `<span class="dbasket" id="db${i}" style="transform:rotate(${i * 45}deg) translateY(-92px) rotate(${-i * 45}deg)">${d.e}<small>x${d.m}</small></span>`).join('') +
+      DELI_ITEMS.map((d, i) => `<span class="dbasket" id="db${i}" style="transform:rotate(${i * 45}deg) translateY(-64px) rotate(${-i * 45}deg)">${d.e}<small>x${d.m}</small></span>`).join('') +
       '</div><div class="dlion"></div></div>' +
       '<div class="dfoods">' + DELI_ITEMS.map((d, i) => `<button class="dfood" data-p="${i}"><span class="pool" id="dp-${i}"></span>${d.e}<small>x${d.m}</small></button>`).join('') + '</div>' +
-      chipRowHTML() + '</div></div>';
-    bindChips(st);
+      '</div></div>';
     st.querySelectorAll('.dfood').forEach(b => b.addEventListener('click', () => {
       const p = +b.dataset.p, t = Object.values(deliBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
@@ -2472,9 +2480,14 @@ function renderStage() {
   const hideBet = (curGame === 'roulette' || curGame === 'delicious');
   $('rollBtn').style.display = hideBet ? 'none' : '';
   const qrow = $('betMinus') && $('betMinus').parentElement; if (qrow) qrow.style.display = hideBet ? 'none' : '';
+  const cf = $('chipFoot'); if (hideBet) { cf.style.display = ''; cf.innerHTML = chipRowHTML(); bindChips(cf); } else { cf.style.display = 'none'; cf.innerHTML = ''; }
+  const qb = $('qbets'); if (hideBet) { qb.style.display = 'none'; } else { qb.style.display = ''; renderQBets(); }
+  $('gmTabs').classList.add('mini');
 }
 const CHIPS = [100, 1000, 10000, 100000, 1000000, 5000000, 10000000, 50000000];
 let chipVal = 100, roulBets = {}, deliBets = {};
+const QBETS = [1000000, 5000000, 10000000, 50000000];
+function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${(c / 1000000) + 'M'}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
 function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000 ? (c / 1000000) + 'M' : c >= 1000 ? (c / 1000) + 'K' : c}</button>`).join('') + '</div>'; }
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
@@ -2524,8 +2537,8 @@ function openGames(g) {
 document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('click', () => openGames(c.dataset.g)));
 document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); if (SPLASH_IMG[curGame]) showGameSplash(SPLASH_IMG[curGame], renderStage); else renderStage(); }));
 $('gameBtn').addEventListener('click', () => openGames(curGame));
-$('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; });
-$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; });
+$('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
+$('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
 function gameSettle(res, win) {
   if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙' + kFmt(MAX_WIN) + ')'; }
   store.coins = store.coins - betVal + win;
@@ -2539,7 +2552,7 @@ function gameSettle(res, win) {
   if (win >= 250) announceBigWin(myName, win, curGame);
   if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
 }
-$('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
+$('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
 $('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; });
 function runRoulette(auto) {
     if (spinning) return;
@@ -3161,7 +3174,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.65';
+const APP_VERSION = 'v1.13.66';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
