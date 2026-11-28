@@ -40,6 +40,7 @@
   .sectitle { font-size:16px; font-weight:800; margin:4px 0 10px; }
   .rooms { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .roomcard { border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); text-align:right; position:relative; }
+  .flagchip { position:absolute; top:6px; left:6px; font-size:14px; background:rgba(0,0,0,.45); border-radius:999px; padding:2px 7px; }
   .roomcard .cover { height:96px; display:flex; align-items:center; justify-content:center; font-size:38px; position:relative; }
   .livebadge { position:absolute; top:8px; right:8px; background:#e5484d; color:#fff; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px; }
   .soonbadge { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.45); color:#fff; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; }
@@ -92,6 +93,10 @@
   .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
+  .entrybanner { position:absolute; top:96px; right:8px; background:rgba(0,0,0,.6); border:1px solid rgba(212,175,55,.5); color:#f3e9d2; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; z-index:40; }
+  .entrybanner .eav { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#d4af37,#8a6a1c); font-size:11px; overflow:hidden; border:1px solid #e8c96a; vertical-align:-4px; margin-left:4px; }
+  .entrybanner .eav img { width:100%; height:100%; object-fit:cover; }
+  .entrybanner .ecn { color:#e8c96a; font-size:10px; margin-right:6px; }
   .giftbanner { position:absolute; top:52px; right:8px; left:8px; background:linear-gradient(90deg,rgba(212,175,55,.95),rgba(180,130,30,.95)); color:#241a10; font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; z-index:20; animation:gb 3.5s ease forwards; box-shadow:0 4px 16px rgba(212,175,55,.4); }
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
   .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 4px; padding:16px 4px 8px; }
@@ -194,7 +199,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.6.2</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.0</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -226,19 +231,19 @@
   <div class="sectitle">الغرف الصوتية</div>
   <div class="rooms" id="roomsGrid">
     <div class="roomcard" data-cat="hot party" id="mainRoom">
-      <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span><span class="flagchip">🇪🇬</span></div>
       <div class="rbody"><div class="rname">غرفة اشتياق لايف</div><div class="rmeta">🎧 <span id="roomCount">0</span> · الغرفة العامة</div></div>
     </div>
     <div class="roomcard locked" data-cat="party">
-      <div class="cover" style="background:linear-gradient(135deg,#2f3a4a,#3d4a6b)">💛<span class="soonbadge">قريباً</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,#2f3a4a,#3d4a6b)">💛<span class="soonbadge">قريباً</span><span class="flagchip">🇸🇦</span></div>
       <div class="rbody"><div class="rname">سوالف قبل النوم</div><div class="rmeta">✨ تحت التجهيز</div></div>
     </div>
     <div class="roomcard locked" data-cat="music">
-      <div class="cover" style="background:linear-gradient(135deg,#3d2f4a,#5a3d6b)">🎶<span class="soonbadge">قريباً</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,#3d2f4a,#5a3d6b)">🎶<span class="soonbadge">قريباً</span><span class="flagchip">🇲🇦</span></div>
       <div class="rbody"><div class="rname">طرب وليل</div><div class="rmeta">✨ تحت التجهيز</div></div>
     </div>
     <div class="roomcard locked" data-cat="games">
-      <div class="cover" style="background:linear-gradient(135deg,#2f4a3a,#3d6b4f)">🎮<span class="soonbadge">قريباً</span></div>
+      <div class="cover" style="background:linear-gradient(135deg,#2f4a3a,#3d6b4f)">🎮<span class="soonbadge">قريباً</span><span class="flagchip">🇦🇪</span></div>
       <div class="rbody"><div class="rname">تحدي الألعاب</div><div class="rmeta">✨ تحت التجهيز</div></div>
     </div>
   </div>
@@ -330,10 +335,11 @@
 <div class="gsheet" id="giftSheet" hidden>
   <div class="gt"><span>ابعت هدية 🎁</span><span class="gbal">رصيدك: 🪙 <span id="gBal">0</span></span></div>
   <div class="gtabs" id="gTabs">
-    <button data-t="normal" class="active">عادية</button>
-    <button data-t="lucky">🍀 الحظ</button>
+    <button data-t="normal" class="active">الشخصية</button>
+    <button data-t="family">عائلة</button>
+    <button data-t="intl">الدولية</button>
+    <button data-t="lucky">🍀 هدايا الحظ</button>
     <button data-t="vip">👑 VIP</button>
-    <button data-t="acts">الأنشطة</button>
   </div>
   <div class="gifts" id="giftsGrid"></div>
   <div class="qtyrow"><button id="qtyMinus">−</button><b>x<span id="qtyVal">1</span></b><button id="qtyPlus">+</button></div>
@@ -422,7 +428,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.6.2)';
+    p.textContent = '⚠️ ' + msg + ' (v1.7.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -456,9 +462,24 @@ const GIFT_TABS = {
     { id:'rocket', e:'🚀', n:'صاروخ',    p:750 },
     { id:'moon',   e:'🌙', n:'قمر',      p:1000 }
   ],
-  acts: []
+  family: [
+    { id:'famhug', e:'🫂', n:'حضن عيلة',  p:30 },
+    { id:'famtea', e:'🫖', n:'شاي مغربي', p:20 },
+    { id:'famds',  e:'🍽️', n:'عشا عيلة',  p:70 },
+    { id:'famhrt', e:'💞', n:'قلوب',      p:50 }
+  ],
+  intl: [
+    { id:'fleg',   e:'🇪🇬', n:'علم مصر',      p:15 },
+    { id:'flsa',   e:'🇸🇦', n:'علم السعودية', p:15 },
+    { id:'flma',   e:'🇲🇦', n:'علم المغرب',   p:15 },
+    { id:'flae',   e:'🇦🇪', n:'علم الإمارات', p:15 },
+    { id:'flkw',   e:'🇰🇼', n:'علم الكويت',   p:15 },
+    { id:'fljo',   e:'🇯🇴', n:'علم الأردن',   p:15 },
+    { id:'fltr',   e:'🇹🇷', n:'علم تركيا',    p:15 },
+    { id:'flwrld', e:'🌍', n:'حول العالم',    p:120 }
+  ]
 };
-const ALL_GIFTS = [...GIFT_TABS.normal, ...GIFT_TABS.lucky, ...GIFT_TABS.vip];
+const ALL_GIFTS = [...GIFT_TABS.normal, ...GIFT_TABS.family, ...GIFT_TABS.intl, ...GIFT_TABS.lucky, ...GIFT_TABS.vip];
 const GIFTS = [
   { id:'rose',   e:'🌹', n:'وردة',     p:5 },
   { id:'choc',   e:'🍫', n:'شوكولاتة', p:10 },
@@ -767,6 +788,15 @@ function joinFlow(roomId, roomName, ownerUid) {
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
+function showEntryBanner(name, photo) {
+  const el = document.createElement('div');
+  el.className = 'entrybanner';
+  el.style.animation = 'gbm 4.5s ease forwards';
+  const av = photo ? `<span class="eav"><img src="${photo}" alt=""></span>` : `<span class="eav">${esc((name || '؟').slice(0, 1))}</span>`;
+  el.innerHTML = `${av}<span>${esc(name)} دخل 🎉</span><span class="ecn">🪙</span>`;
+  document.querySelector('.roompage').appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
 function showGiftBanner(from, g, qty) {
   const el = document.createElement('div');
   el.className = 'giftbanner';
@@ -787,6 +817,7 @@ async function join(roomId, roomName, ownerUid) {
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
     renderSeats();
+    showEntryBanner(myName, store.photo);
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
     addMsg('دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
@@ -814,7 +845,7 @@ async function tryVoice() {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); renderSeats(); } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; m.photo = data.p || ''; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || ''); } renderSeats(); } }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'gift') {
@@ -1191,6 +1222,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.6.2</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.0</div>
 </body>
 </html>
