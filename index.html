@@ -19,29 +19,24 @@
   input[type=text]::placeholder { color:var(--ink2); }
   .btn-gold { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; }
 
-  /* top bar */
   .topbar2 { display:flex; align-items:center; gap:10px; margin:6px 0 14px; }
-  .havatar { width:42px; height:42px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); flex:none; overflow:hidden; }
-  .havatar img { width:100%; height:100%; object-fit:cover; }
+  .havatar { width:42px; height:42px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); flex:none; }
   .searchwrap { flex:1; position:relative; }
   .searchwrap input { padding-left:38px; }
   .searchwrap .sic { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink2); font-size:15px; }
   .trophy { width:42px; height:42px; border-radius:50%; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:19px; flex:none; }
 
-  /* chips */
   .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
   .chip { flex:none; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:13px; color:var(--ink2); font-weight:600; }
   .chip.active { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; border-color:var(--gold); font-weight:800; }
 
-  /* banner */
   .banner { background:linear-gradient(135deg,#4a2f3d,#2a1e24 60%); border:1px solid var(--line); border-radius:20px; padding:18px; margin-bottom:16px; position:relative; overflow:hidden; }
   .banner h2 { font-size:19px; margin-bottom:5px; color:var(--gold2); }
   .banner p { font-size:12px; color:var(--ink2); margin-bottom:12px; }
   .banner .big { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:48px; opacity:.9; }
   .banner button { padding:10px 22px; font-size:14px; }
 
-  /* rooms grid */
   .sectitle { font-size:16px; font-weight:800; margin:4px 0 10px; }
   .rooms { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .roomcard { border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--card); text-align:right; position:relative; }
@@ -53,7 +48,6 @@
   .roomcard .rmeta { font-size:11px; color:var(--ink2); display:flex; align-items:center; gap:4px; }
   .roomcard.locked { opacity:.75; }
 
-  /* bottom nav */
   .bottomnav { position:fixed; bottom:0; right:0; left:0; background:#241a20; border-top:1px solid var(--line); display:flex; z-index:50; }
   .bottomnav button { flex:1; background:none; color:var(--ink2); font-size:11px; font-weight:600; padding:9px 2px 11px; display:flex; flex-direction:column; align-items:center; gap:2px; border-radius:0; }
   .bottomnav button .ic { font-size:19px; }
@@ -61,7 +55,6 @@
   .fabwrap { flex:1; display:flex; justify-content:center; }
   .fab { width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-size:23px; display:flex; align-items:center; justify-content:center; margin-top:-22px; border:3px solid var(--bg); box-shadow:0 4px 14px rgba(212,175,55,.35); padding:0; }
 
-  /* check-in modal */
   .modalwrap { position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
   .modal { background:var(--bg2); border:1px solid var(--gold); border-radius:22px; padding:24px 18px; text-align:center; max-width:330px; width:100%; }
   .modal .mic { font-size:42px; margin-bottom:6px; }
@@ -74,11 +67,9 @@
   .day.done b, .day.done span { color:#241a10; }
   .day.today { border-color:var(--gold); border-width:2px; }
 
-  /* toast */
   .toast { position:fixed; bottom:110px; right:0; left:0; margin:0 auto; width:max-content; max-width:80%; background:#3a2a32; border:1px solid var(--gold); color:var(--gold2); font-size:13px; font-weight:700; padding:10px 18px; border-radius:999px; z-index:120; }
 
-  /* profile */
-  .profhead { display:flex; flex-direction:column; align-items:center; gap:10px; margin:14px 0 20px; }
+  .profhead { display:flex; flex-direction:column; align-items:center; gap:10px; margin:16px 0 22px; }
   .pavatar { width:88px; height:88px; border-radius:50%; border:3px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); }
   .pname { font-size:20px; font-weight:800; }
   .pnote { font-size:12px; color:var(--ink2); }
@@ -91,27 +82,45 @@
   .card2 input { margin-bottom:10px; }
   .card2 button { width:100%; }
 
-  /* room page */
-  .topbar { display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px; }
-  .topbar h2 { font-size:18px; color:var(--gold2); }
-  .leave { background:var(--card); color:var(--ink2); font-size:13px; padding:9px 14px; border:1px solid var(--line); }
-  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 6px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px 8px; }
-  .seat { display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .avatar { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#241a10; border:3px solid transparent; transition:border-color .3s; }
-  .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.25); }
-  .sname { font-size:11px; color:var(--ink2); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .controls { display:flex; gap:10px; margin:12px 0; }
-  .controls button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); }
-  .controls button.off { background:#4a2730; color:#ffb4b4; }
-  .chat { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; min-height:170px; }
-  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:32vh; }
-  .msg { font-size:14px; line-height:1.5; }
+  /* ===== room ===== */
+  .roompage { background:linear-gradient(180deg,#1a2536 0%,#1c1216 55%); border-radius:22px; border:1px solid var(--line); padding:14px 10px; position:relative; }
+  .rtop { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; padding:0 4px; }
+  .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
+  .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
+  .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
+  .giftbanner { position:absolute; top:52px; right:8px; left:8px; background:linear-gradient(90deg,rgba(212,175,55,.95),rgba(180,130,30,.95)); color:#241a10; font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; z-index:20; animation:gb 3.5s ease forwards; box-shadow:0 4px 16px rgba(212,175,55,.4); }
+  @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
+  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 4px; padding:16px 4px 8px; }
+  .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
+  .seat.empty .avatar { border-color:rgba(212,175,55,.25); color:rgba(212,175,55,.5); font-size:24px; }
+  .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 5px rgba(212,175,55,.3), 0 0 18px rgba(212,175,55,.5); }
+  .sname { font-size:10px; color:var(--ink2); max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .snum { font-size:9px; color:rgba(212,175,55,.6); }
+  .chat { display:flex; flex-direction:column; overflow:hidden; min-height:150px; margin-top:6px; }
+  .msgs { flex:1; overflow-y:auto; padding:8px 6px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
+  .msg { font-size:13px; line-height:1.5; background:rgba(0,0,0,.3); border-radius:12px; padding:7px 11px; align-self:flex-start; max-width:92%; }
   .msg b { color:var(--gold2); }
-  .msg.sys { color:var(--ink2); font-size:12px; text-align:center; }
-  .composer { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+  .msg.sys { color:var(--ink2); font-size:11px; text-align:center; background:none; align-self:center; }
+  .msg.gift { background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.4); }
+  .composer { display:flex; gap:8px; padding:6px 2px 0; }
   .composer input { flex:1; }
   .composer button { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; padding:10px 16px; font-size:14px; }
+  .ractions { display:flex; gap:10px; margin-top:12px; padding:0 4px; }
+  .ractions button { flex:1; background:rgba(0,0,0,.3); border:1px solid var(--line); color:var(--ink); font-size:13px; padding:11px 6px; border-radius:14px; }
+  .ractions button.off { background:#4a2730; color:#ffb4b4; }
   .status { text-align:center; color:var(--ink2); font-size:13px; margin:8px 0; min-height:18px; }
+
+  /* gift sheet */
+  .gsheet { position:fixed; bottom:0; right:0; left:0; background:#241a20; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:16px 14px 22px; max-width:480px; margin:0 auto; }
+  .gsheet .gt { font-size:15px; font-weight:800; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .gsheet .gbal { font-size:12px; color:var(--ink2); }
+  .gifts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .gift { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
+  .gift.sel { border-color:var(--gold); background:rgba(212,175,55,.12); }
+  .gift .ge { font-size:26px; }
+  .gift .gn { font-size:10px; color:var(--ink); }
+  .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
 </style>
 </head>
 <body>
@@ -178,22 +187,32 @@
 
 <!-- ROOM -->
 <div class="page" id="roomPage" hidden>
-  <div class="topbar">
-    <h2>غرفة اشتياق لايف</h2>
-    <button class="leave" id="leaveBtn">خروج</button>
-  </div>
-  <div class="seats" id="seats"></div>
-  <div class="controls">
-    <button id="micBtn">🎙️ كتم المايك</button>
-  </div>
-  <div class="chat">
-    <div class="msgs" id="msgs"></div>
-    <div class="composer">
-      <input type="text" id="chatInput" maxlength="200" placeholder="اكتب رسالة…" autocomplete="off">
-      <button id="sendBtn">إرسال</button>
+  <div class="roompage">
+    <div class="rtop">
+      <div class="rinfo"><div class="rn">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
+      <button class="rleave" id="leaveBtn">خروج</button>
     </div>
+    <div class="seats" id="seats"></div>
+    <div class="chat">
+      <div class="msgs" id="msgs"></div>
+      <div class="composer">
+        <input type="text" id="chatInput" maxlength="200" placeholder="اكتب رسالة…" autocomplete="off">
+        <button id="sendBtn">إرسال</button>
+      </div>
+    </div>
+    <div class="ractions">
+      <button id="micBtn">🎙️ كتم المايك</button>
+      <button id="giftBtn">🎁 هدية</button>
+    </div>
+    <p class="status" id="roomStatus"></p>
   </div>
-  <p class="status" id="roomStatus"></p>
+</div>
+
+<!-- GIFT SHEET -->
+<div class="gsheet" id="giftSheet" hidden>
+  <div class="gt"><span>ابعت هدية 🎁</span><span class="gbal">رصيدك: 🪙 <span id="gBal">0</span></span></div>
+  <div class="gifts" id="giftsGrid"></div>
+  <button class="btn-gold" id="sendGiftBtn" style="width:100%">إرسال</button>
 </div>
 
 <!-- CHECK-IN MODAL -->
@@ -224,13 +243,22 @@ const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGa
 const CHANNEL = "ishtiyaq-live";
 const MAX_SEATS = 8;
 const REWARDS = [5, 10, 15, 20, 30, 40, 60];
+const GIFTS = [
+  { id:'rose',   e:'🌹', n:'وردة',     p:5 },
+  { id:'choc',   e:'🍫', n:'شوكولاتة', p:10 },
+  { id:'coffee', e:'☕', n:'قهوة',     p:15 },
+  { id:'bouq',   e:'💐', n:'باقة',     p:25 },
+  { id:'bear',   e:'🧸', n:'دبدوب',    p:40 },
+  { id:'crown',  e:'👑', n:'تاج',      p:60 },
+  { id:'ring',   e:'💍', n:'خاتم',     p:100 },
+  { id:'diam',   e:'💎', n:'ألماسة',   p:150 }
+];
 
 const $ = (id) => document.getElementById(id);
 const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("roomPage");
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-// ---------- local profile state (until Google sign-in lands) ----------
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -246,13 +274,12 @@ function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCode
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 
-let toastTimer = null;
 function toast(t) {
   const el = $('toast');
   el.textContent = t;
   el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
 function refreshProfileUI() {
@@ -263,6 +290,7 @@ function refreshProfileUI() {
   $('nameInput').value = n;
   $('coinsVal2').textContent = store.coins;
   $('streakVal').textContent = store.streak;
+  $('gBal').textContent = store.coins;
 }
 
 // ---------- daily check-in ----------
@@ -291,7 +319,7 @@ $('collectBtn').addEventListener('click', () => {
   toast('مبروك! استلمت نقاطك 🎁');
 });
 
-// ---------- chips + search filter ----------
+// ---------- chips + search ----------
 function filterRooms() {
   const cat = document.querySelector('.chip.active').dataset.cat;
   const q = $('searchInput').value.trim();
@@ -327,9 +355,9 @@ document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEvent
 let client = null, micTrack = null, myUid = null, myName = "", muted = false;
 const members = new Map();
 
-function addMsg(html, sys) {
+function addMsg(html, cls) {
   const div = document.createElement('div');
-  div.className = 'msg' + (sys ? ' sys' : '');
+  div.className = 'msg' + (cls ? ' ' + cls : '');
   div.innerHTML = html;
   msgsEl.appendChild(div);
   msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -338,6 +366,7 @@ function addMsg(html, sys) {
 function renderSeats(speakingUids) {
   const entries = [...members.entries()];
   $('roomCount').textContent = entries.length;
+  $('roomCount2').textContent = entries.length;
   let html = '';
   for (let i = 0; i < MAX_SEATS; i++) {
     const e = entries[i];
@@ -348,7 +377,7 @@ function renderSeats(speakingUids) {
         <div class="avatar" style="background:${color(m.name)}">${esc(m.name[0] || '؟')}</div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
     } else {
-      html += `<div class="seat"><div class="avatar" style="background:#241a20;color:#5a4a52">·</div><div class="sname">فاضي</div></div>`;
+      html += `<div class="seat empty"><div class="avatar">🪑</div><div class="snum">رقم ${i + 1}</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -364,6 +393,15 @@ function joinFlow() {
   join();
 }
 
+function showGiftBanner(from, g) {
+  const el = document.createElement('div');
+  el.className = 'giftbanner';
+  el.textContent = `🎁 ${from} أرسل ${g.e} ${g.n} للغرفة`;
+  const rp = document.querySelector('.roompage');
+  rp.appendChild(el);
+  setTimeout(() => el.remove(), 3600);
+}
+
 async function join() {
   roomStatus.textContent = 'جاري الدخول…';
   showTab('room');
@@ -376,7 +414,7 @@ async function join() {
     });
     client.on('user-left', (user) => {
       members.delete(user.uid);
-      addMsg('خرج أحدهم من الغرفة', true);
+      addMsg('خرج أحدهم من الغرفة', 'sys');
       renderSeats();
     });
     client.on('user-published', async (user, mediaType) => {
@@ -390,6 +428,11 @@ async function join() {
         if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
         if (data.k === 'hello') { if (m) { m.name = data.n; renderSeats(); } }
         if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
+        if (data.k === 'gift') {
+          const g = GIFTS.find(x => x.id === data.g);
+          const from = m ? m.name : 'ضيف';
+          if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}`, 'gift'); showGiftBanner(from, g); }
+        }
       } catch (e) { console.warn(e); }
     });
     client.on('volume-indicator', (vols) => {
@@ -406,7 +449,7 @@ async function join() {
 
     renderSeats();
     roomStatus.textContent = '';
-    addMsg('دخلت الغرفة، أهلاً بك 👋', true);
+    addMsg('دخلت الغرفة، أهلاً بك 👋', 'sys');
     await broadcast({ k: 'hello', n: myName });
   } catch (e) {
     console.error(e);
@@ -444,9 +487,37 @@ async function leave() {
   joined = false;
   msgsEl.innerHTML = '';
   roomStatus.textContent = '';
+  $('giftSheet').hidden = true;
   renderSeats();
   showTab('home');
 }
+
+// ---------- gifts ----------
+let selGift = null;
+function renderGifts() {
+  $('gBal').textContent = store.coins;
+  $('giftsGrid').innerHTML = GIFTS.map(g =>
+    `<div class="gift${selGift === g.id ? ' sel' : ''}" data-g="${g.id}"><div class="ge">${g.e}</div><div class="gn">${g.n}</div><div class="gp">🪙${g.p}</div></div>`).join('');
+  document.querySelectorAll('.gift').forEach(el => el.addEventListener('click', () => {
+    selGift = el.dataset.g;
+    renderGifts();
+  }));
+}
+$('giftBtn').addEventListener('click', () => {
+  renderGifts();
+  $('giftSheet').hidden = false;
+});
+$('sendGiftBtn').addEventListener('click', async () => {
+  const g = GIFTS.find(x => x.id === selGift);
+  if (!g) { toast('اختار هدية الأول 🎁'); return; }
+  if (store.coins < g.p) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return; }
+  store.coins = store.coins - g.p;
+  refreshProfileUI();
+  $('giftSheet').hidden = true;
+  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}`, 'gift');
+  showGiftBanner(myName, g);
+  await broadcast({ k: 'gift', g: g.id });
+});
 
 $('quickJoinBtn').addEventListener('click', joinFlow);
 $('fabBtn').addEventListener('click', joinFlow);
@@ -466,6 +537,6 @@ renderSeats();
 showCheckinIfNeeded();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.2.0</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.3.0</div>
 </body>
 </html>
