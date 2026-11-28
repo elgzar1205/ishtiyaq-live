@@ -158,6 +158,11 @@
   .winbanner .wbx { font-size:17px; font-weight:900; color:#ffd76a; text-shadow:0 0 10px rgba(255,190,60,.9); }
   .winbanner .wb2 { flex:1; font-size:12px; font-weight:800; color:#fff; }
   .winbanner .wb3 { font-size:9px; font-weight:900; color:#2b1a05; background:linear-gradient(135deg,#ffe9a8,#d4af37); border-radius:6px; padding:2px 6px; }
+  .adrow { display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+  .adrow .adinfo { display:flex; flex-direction:column; gap:2px; font-size:12px; }
+  .adrow .adinfo small { color:var(--ink2); font-size:10px; }
+  .adrow .adbtns { display:flex; flex-direction:column; gap:4px; }
+  .adrow .adbtns button { font-size:10px; padding:4px 8px; border-radius:8px; border:1px solid var(--line); background:rgba(0,0,0,.3); color:var(--ink); cursor:pointer; }
   .jackpotfx { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; pointer-events:none; z-index:400; opacity:0; background:radial-gradient(circle at 50% 45%, rgba(212,175,55,.35), rgba(20,5,35,.88) 70%); }
   .jackpotfx.on { animation:jkbg 3.6s ease forwards; }
   .jackpotfx .jkb { font-size:88px; animation:jkbounce .7s ease infinite alternate; filter:drop-shadow(0 0 30px rgba(255,215,106,.9)); }
@@ -510,6 +515,7 @@
     <div class="menuitem" id="notifMenuBtn"><span>🔔 الإشعارات</span><span>‹</span></div>
     <div class="menuitem" id="settingsMenuBtn"><span>⚙️ إعدادات التطبيق</span><span>‹</span></div>
     <div class="menuitem" id="myRoomBtn"><span>🎙️ غرفتي</span><span>‹</span></div>
+    <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
     <div class="menuitem" data-soon="1"><span>🏅 ميداليات الشرف</span><span>قريباً</span></div>
@@ -613,6 +619,18 @@
   </div>
 </div>
 
+<div class="modalwrap" id="bannedModal" hidden>
+  <div class="modal"><h3>🚫 تم حظر الحساب</h3><p style="font-size:13px;color:var(--ink2)">تم حظر هذا الحساب من استخدام التطبيق. لو تعتقد إن ده خطأ كلم إدارة التطبيق.</p></div>
+</div>
+
+<div class="modalwrap" id="adminModal" hidden>
+  <div class="modal" style="max-height:82vh;overflow-y:auto;width:100%">
+    <h3>👑 لوحة تحكم المالك</h3>
+    <div id="adminList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+    <button class="btn-gold" id="adminClose" style="width:100%">إغلاق</button>
+  </div>
+</div>
+
 <div class="modalwrap" id="inviteModal" hidden>
   <div class="modal">
     <div class="mic">🎙️</div>
@@ -689,7 +707,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.18 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.19 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -728,7 +746,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.18)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.19)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -912,7 +930,7 @@ function refreshProfileUI() {
   $('vipCard').textContent = 'VIP ' + vip;
   $('gBal').textContent = store.coins;
   const bb = $('betBal'); if (bb) bb.textContent = store.coins;
-  $('pUid').textContent = fbUser ? numericId(fbUser.uid) : '—';
+  $('pUid').textContent = fbUser ? (window.myCustomId || numericId(fbUser.uid)) : '—';
   const gb = $('googleBtn');
   if (gb) {
     gb.style.display = '';
@@ -960,6 +978,13 @@ try {
           const fd = fixSnap.exists ? fixSnap.data() : {};
           if (!fd.diamondsFix) { store.diamonds = Math.max(store.diamonds || 0, 1716600); store.name = 'حمو'; await db.collection('users').doc(u.uid).set({ diamonds: store.diamonds, diamondsFix: true, name: 'حمو' }, { merge: true }); }
         } catch (e) {}
+        try {
+          const ownSnap = await db.collection('users').doc(u.uid).get();
+          const ownD = ownSnap.exists ? ownSnap.data() : {};
+          window.myCustomId = ownD.customId || null;
+          if (ownD.banned) { try { $('bannedModal').hidden = false; } catch (e) {} return; }
+        } catch (e) {}
+        try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
       }
       refreshProfileUI();
       cloudSave();
@@ -2086,6 +2111,51 @@ $('fabBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { sh
 $('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('mainroom: ' + (e.message || e)); } });
 
 $('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); else signInGoogle(); });
+
+function isOwner() { return fbUser && fbUser.email === 'elgzar1205@gmail.com'; }
+$('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); });
+$('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
+async function loadAdminUsers() {
+  const box = $('adminList');
+  box.innerHTML = '<div style="text-align:center;color:var(--ink2);font-size:12px">جاري التحميل...</div>';
+  try {
+    const snap = await db.collection('users').get();
+    let html = '';
+    snap.forEach(doc => {
+      const d = doc.data();
+      const cid = d.customId || numericId(doc.id);
+      html += `<div class="adrow" data-uid="${doc.id}">
+        <div class="adinfo"><b>${esc(d.name || 'مستخدم')}</b><small>ID: ${cid}${d.banned ? ' · 🚫 محظور' : ''}</small><small>🪙 ${d.coins || 0} · 💎 ${d.diamonds || 0}</small></div>
+        <div class="adbtns">
+          <button data-a="give">🪙 +1000</button>
+          <button data-a="take">🪙 −1000</button>
+          <button data-a="setid">🆔 تغيير ID</button>
+          <button data-a="ban">${d.banned ? '✅ فك الحظر' : '🚫 حظر'}</button>
+        </div></div>`;
+    });
+    box.innerHTML = html || '<div style="text-align:center;color:var(--ink2);font-size:12px">لا يوجد مستخدمون</div>';
+    box.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => adminAction(b.closest('.adrow').dataset.uid, b.dataset.a)));
+  } catch (e) { box.innerHTML = '<div style="text-align:center;color:#f88;font-size:12px">فشل التحميل</div>'; }
+}
+async function adminAction(uid, a) {
+  if (!isOwner()) return;
+  const ref = db.collection('users').doc(uid);
+  try {
+    if (a === 'give') { await ref.set({ coins: firebase.firestore.FieldValue.increment(1000) }, { merge: true }); toast('اتضافت 🪙1000 ✅'); }
+    else if (a === 'take') { await ref.set({ coins: firebase.firestore.FieldValue.increment(-1000) }, { merge: true }); toast('اتخصمت 🪙1000 ✅'); }
+    else if (a === 'ban') { const d = (await ref.get()).data() || {}; await ref.set({ banned: !d.banned }, { merge: true }); toast(d.banned ? 'اتفك الحظر ✅' : 'تم الحظر 🚫'); }
+    else if (a === 'setid') {
+      const v = prompt('اكتب الـ ID الجديد (أرقام بس):');
+      if (!v || !/^\d{1,12}$/.test(v.trim())) { toast('ID غير صالح ❌'); return; }
+      const nid = v.trim();
+      const dup = await db.collection('users').where('customId', '==', nid).get();
+      if (!dup.empty && dup.docs[0].id !== uid) { toast('الـ ID ده مستخدم ❌'); return; }
+      await ref.set({ customId: nid }, { merge: true });
+      toast('اتحدّث الـ ID ✅');
+    }
+  } catch (e) { toast('فشل — راجع صلاحيات قاعدة البيانات'); }
+  loadAdminUsers();
+}
 function obShow(step) {
   $('onboardModal').hidden = false;
   $('onboardModal').classList.toggle('ob1', step === 1);
@@ -2217,7 +2287,7 @@ $('vipCardWrap').addEventListener('click', () => { renderVip(); navTo('vip'); })
 $('vipBack').addEventListener('click', () => { try { history.back(); } catch (e) { showTab('profile'); } });
 $('copyUidBtn').addEventListener('click', () => {
   if (!fbUser) return;
-  navigator.clipboard && navigator.clipboard.writeText(fbUser.email === 'elgzar1205@gmail.com' ? '1' : numericId(fbUser.uid));
+  navigator.clipboard && navigator.clipboard.writeText(window.myCustomId || (fbUser.email === 'elgzar1205@gmail.com' ? '1' : numericId(fbUser.uid)));
   toast('تم نسخ الـ UID 📋');
 });
 async function loadRooms() {
@@ -2256,6 +2326,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.18</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.19</div>
 </body>
 </html>
