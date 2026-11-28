@@ -818,7 +818,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.44 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.45 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -857,7 +857,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.44)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.45)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -2066,8 +2066,7 @@ async function doSendGift(g, qty, targetSeat) {
     else if (win > 0) resultTxt = ` ورجعله 🪙${kFmt(win)}`;
     else resultTxt = ' وخسرها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
-    if (mult >= 250 || (capped && win > 0)) { announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult); showJackpot(win); }
-    else if (mult >= 100) announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult);
+    if (mult >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult);
   }
   if (g.couple && ts >= 0) {
     const [tuid, tm] = occ.get(ts);
@@ -2522,10 +2521,18 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
     const sc = tg.closest(SCROLLERS);
     return (sc && sc.scrollHeight > sc.clientHeight + 4) ? sc : null;
   }
+  function blocked(tg, dy) {
+    if (!tg || !tg.closest) return true;
+    if (tg.closest(NOSWIPE)) return true;
+    const sc = scrollerOf(tg);
+    if (!sc) return false;
+    if (dy < 0) return sc.scrollTop + sc.clientHeight < sc.scrollHeight - 8; // can still scroll toward newest
+    return sc.scrollTop > 8; // can still scroll toward oldest
+  }
   function move(y, e) {
     if (sy === null || (e && !e.cancelable)) return;
     const tg = (tEl && tEl.closest) ? tEl : null;
-    if (tg && (scrollerOf(tg) || tg.closest(NOSWIPE))) return;
+    if (blocked(tg, y - sy)) return;
     if (e) e.preventDefault();
   }
   function end(y) {
@@ -2533,7 +2540,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
     const dy = y - sy, dx0 = sx, dt = Date.now() - st;
     const tg = (tEl && tEl.closest) ? tEl : null;
     sy = null; tEl = null; pid = null;
-    if (tg && (tg.closest(NOSWIPE) || scrollerOf(tg))) return;
+    if (blocked(tg, dy)) return;
     const dx = Math.abs((end._x || dx0) - dx0);
     if (dy < -35 && dt < 2000) { openGifts(); suppressClick(); }
     else if (dy > 60 && dt < 1200) { closeSheets(); closeSheet('seatSheet'); suppressClick(); }
@@ -2693,6 +2700,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.44</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.45</div>
 </body>
 </html>
