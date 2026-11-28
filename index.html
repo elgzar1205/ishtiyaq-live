@@ -187,7 +187,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.7</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.5.8</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -414,7 +414,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.5.7)';
+    p.textContent = '⚠️ ' + msg + ' (v1.5.8)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1136,7 +1136,7 @@ $('myRoomBtn').addEventListener('click', async () => {
   myName = store.name || fbUser.displayName || '';
   if (!myName) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   const roomName = 'غرفة ' + myName;
-  try { await db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes' } }, { merge: true }); } catch (e) { console.warn(e); }
+  try { db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes' } }, { merge: true }).catch(e => console.warn(e)); } catch (e) { console.warn(e); }
   joinFlow('room_' + fbUser.uid, roomName + ' 🎙️', fbUser.uid);
 });
 $('inviteBtn').addEventListener('click', () => {
@@ -1186,6 +1186,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.7</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.8</div>
 </body>
 </html>
