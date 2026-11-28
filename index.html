@@ -2429,6 +2429,7 @@ async function leave(keepSaved) {
   roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {}
   renderSeats();
   showTab('home');
+  if (pendingUpdate) setTimeout(hardReset, 400);
 }
 
 let roomMinimized = false;
@@ -3517,7 +3518,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.81';
+const APP_VERSION = 'v1.13.86';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -3525,14 +3526,23 @@ const APP_VERSION = 'v1.13.81';
     setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now()); }, 300);
   }
   try { const bv = document.getElementById('build-version'); if (bv) { bv.textContent = APP_VERSION; let taps = 0; bv.addEventListener('click', () => { taps++; if (taps >= 3) hardReset(); }); } } catch (e) {}
+let pendingUpdate = false;
+function logEv(m) { try { const l = JSON.parse(localStorage.getItem('il_errlog') || '[]'); l.push({ m, t: Date.now() }); localStorage.setItem('il_errlog', JSON.stringify(l.slice(-30))); } catch (e) {} }
+window.addEventListener('error', (e) => { try { logEv('jserr: ' + String(e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); } catch (er) {} });
+function scheduleUpdate() {
+  pendingUpdate = true;
+  logEv('update pending, joined=' + joined);
+  if (!joined) { hardReset(); return; }
+  try { toast('🔄 في تحديث جديد — هيتطبق لوحده أول ما تخرج من الغرفة ✨'); } catch (e) {}
+}
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
-    if (t.trim() && t.trim() !== APP_VERSION) hardReset();
+    if (t.trim() && t.trim() !== APP_VERSION) scheduleUpdate();
   }).catch(() => {});
 }, 30000);
 if ('serviceWorker' in navigator) {
   let swReloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!swReloaded) { swReloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (joined) { scheduleUpdate(); return; } if (!swReloaded) { swReloaded = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
