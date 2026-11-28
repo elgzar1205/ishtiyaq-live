@@ -750,7 +750,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.30 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.31 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -789,7 +789,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.30)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.31)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1478,6 +1478,8 @@ function joinFlow(roomId, roomName, ownerUid) {
   contribs = new Map(); try { rocketFill = parseInt(localStorage.getItem('il_rocket_' + curRoomKey) || '0', 10) || 0; } catch (e) { rocketFill = 0; } coupleA = null; coupleB = null;
   try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc && lc.a && lc.b) { coupleA = lc.a; coupleB = lc.b; renderSeats(); } } catch (e) {}
+  try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data().couple; if (c && c.a && c.b) { coupleA = c.a; coupleB = c.b; renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -1512,6 +1514,14 @@ function renderCup() {
 function updateRocketUI() {
   try { $('swLvlPct').textContent = Math.round(rocketFill) + '%'; $('swLvlBar').style.width = Math.min(100, rocketFill) + '%'; } catch (e) {}
 }
+let roomStateT = null;
+function saveRoomState() {
+  try { localStorage.setItem('il_hearts_' + (curRoomKey || CHANNEL), JSON.stringify(seatHearts)); } catch (e) {}
+  clearTimeout(roomStateT);
+  roomStateT = setTimeout(() => {
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts) }, { merge: true }).catch(() => {}); } catch (e) {}
+  }, 2000);
+}
 function roomCoinEvent(name, cost) {
   try {
     contribs.set(name, (contribs.get(name) || 0) + cost);
@@ -1519,6 +1529,7 @@ function roomCoinEvent(name, cost) {
     rocketFill += Math.max(1, Math.round(cost / 1000));
     if (rocketFill >= 100) { rocketFill = 0; rocketBoom(); }
     try { localStorage.setItem('il_rocket_' + (curRoomKey || CHANNEL), String(rocketFill)); } catch (e) {}
+    saveRoomState();
     updateRocketUI();
   } catch (e) {}
 }
@@ -1656,7 +1667,7 @@ async function tryVoice() {
         if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id)); roomCoinEvent(from, g.p * (data.q || 1));
           const ts2 = (typeof data.s === 'number') ? data.s : 0;
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
-          seatHearts[ts2] = (seatHearts[ts2] || 0) + g.p * (data.q || 1); renderSeats();
+          seatHearts[ts2] = (seatHearts[ts2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState();
           if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); } }
       }
       if (data.k === 'couple') { if (String(data.a) !== String(myUid)) setCouple(data.a, data.b, data.an, data.bn); }
@@ -1920,7 +1931,7 @@ async function doSendGift(g, qty, targetSeat) {
   showGiftBanner(myName, g, qty);
   armCombo(g);
   if (!(ts >= 0 && occ.get(ts) && String(occ.get(ts)[0]) === String(myUid))) showGiftFx(g, comboState.n);
-  if (ts >= 0) { seatHearts[ts] = (seatHearts[ts] || 0) + g.p * qty; renderSeats(); }
+  if (ts >= 0) { seatHearts[ts] = (seatHearts[ts] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
   if (ts < 0 || occ.get(ts)[0] === myUid) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); toast('💎 +' + dn); }
   pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts });
@@ -2301,7 +2312,7 @@ function closeSheets() { closeSheet('giftSheet'); closeSheet('gameSheet'); }
 (function () {
   let sy = null, sx = 0, st = 0, tEl = null, pid = null;
   const NOSWIPE = 'input, textarea, select, .composer, .gsheet, .modal, .roomtabs';
-  const SCROLLERS = '#msgs, .msgs, .adlist, .shopgrid, .page:not(.roompage)';
+  const SCROLLERS = '#msgs, .msgs, .adlist, .shopgrid';
   function openGifts() {
     try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); } catch (er) {}
   }
@@ -2475,6 +2486,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.30</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.31</div>
 </body>
 </html>
