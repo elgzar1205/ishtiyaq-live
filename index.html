@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14061f">
 <title>اشتياق لايف</title>
+<meta name="description" content="اشتياق لايف 🎙️ غرف صوت ودردشة وهدايا مع أصحابك — حمل التطبيق مجاناً">
+<meta property="og:title" content="اشتياق لايف 🎙️">
+<meta property="og:description" content="غرف صوت ودردشة وهدايا مع أصحابك — حمل التطبيق مجاناً">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elgzar1205.github.io/ishtiyaq-live/">
+<meta property="og:image" content="https://elgzar1205.github.io/ishtiyaq-live/splash-bg.webp">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -157,9 +165,14 @@
   .lantern:nth-child(4) img { animation-delay:-0.9s; }
   .lantern:nth-child(5) img { animation-delay:-2.1s; }
   @keyframes sway { 0%,100% { transform:rotate(4deg); } 50% { transform:rotate(-4deg); } }
-  .rtop { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; padding:0 4px; }
-  .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); }
+  .rtop { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; padding:0 4px; gap:6px; }
+  .rtop .rinfo { display:flex; align-items:center; gap:7px; min-width:0; flex:1 1 auto; }
+  .rtop .rinfo > div { min-width:0; }
+  .rtop .rinfo .rn { font-size:15px; font-weight:800; color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rtop .rinfo .rid { font-size:10px; color:var(--ink2); }
+  .rtop .cupchip { position:static; flex:0 0 auto; }
+  .rowner { width:32px; height:32px; border-radius:50%; overflow:hidden; border:1.5px solid var(--gold); background:#2a1545; display:flex; align-items:center; justify-content:center; font-size:14px; flex:0 0 auto; }
+  .rowner img { width:100%; height:100%; object-fit:cover; }
   .rleave { background:rgba(0,0,0,.35); color:var(--ink2); font-size:13px; padding:8px 13px; border:1px solid var(--line); border-radius:999px; }
   .giftfx { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:300; }
   .winbanner { position:absolute; top:64px; right:10px; left:60px; z-index:85; display:flex; align-items:center; gap:8px; background:linear-gradient(90deg,rgba(88,28,135,.96),rgba(157,78,221,.9),rgba(88,28,135,.96)); border:1.5px solid #ffd76a; border-radius:12px; padding:7px 10px; box-shadow:0 0 24px rgba(212,175,55,.5); animation:gbm 5s ease forwards; }
@@ -356,7 +369,7 @@
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
   .roompage { min-height:calc(100dvh - 150px); }
-  .roompage > *:not(.ractions):not(.entrybanner):not(.winbanner):not(.giftbanner) { position:relative; z-index:1; }
+  .roompage > *:not(.ractions):not(.entrybanner):not(.winbanner):not(.giftbanner):not(.cuppop):not(.swipehint) { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
   .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
@@ -581,10 +594,10 @@
 <div class="page" id="roomPage" hidden>
   <div class="roompage">
     <div class="rtop">
-      <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div>
+      <div class="rinfo"><span class="rowner" id="roomOwnerAvWrap"><img id="roomOwnerAv" alt="" hidden><span id="roomOwnerInit">🎙️</span></span><div><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
+      <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
-    <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
     <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="seats" id="seats"></div>
@@ -777,7 +790,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.38 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.40 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -816,7 +829,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.38)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.40)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -898,7 +911,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 1000000, MAX_WIN = 10000000;
+const MAX_BET = 1000000, MAX_WIN = 1000000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -1579,7 +1592,7 @@ function setCouple(a, b, an, bn) {
   addMsg(`💞 <b>${esc(an)}</b> و <b>${esc(bn)}</b> بقوا كوبل! مبروك 🎉`, 'sys');
   toast(`💞 ${an} و ${bn} بقوا كوبل!`);
 }
-function kFmt(n) { return n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
+function kFmt(n) { return n >= 1000000000 ? (n / 1000000000).toFixed(n % 1000000000 ? 1 : 0) + 'B' : n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
 function renderCup() {
   const top = [...contribs.entries()].sort((a, b) => b[1] - a[1]);
   $('cupTop').textContent = top.length ? `${top[0][0]} 🪙${kFmt(top[0][1])}` : 'لا يوجد ترتيب الان';
@@ -1641,8 +1654,9 @@ function showWinBanner(w) {
 }
 let jackpotEl = null;
 let lastJackpotAt = 0;
-function showJackpot() {
+function showJackpot(amt) {
   try {
+    amt = amt || MAX_WIN;
     if (Date.now() - lastJackpotAt < 45000) return;
     lastJackpotAt = Date.now();
     if (!jackpotEl) {
@@ -1650,9 +1664,9 @@ function showJackpot() {
       jackpotEl.className = 'jackpotfx';
       document.body.appendChild(jackpotEl);
     }
-    jackpotEl.innerHTML = '<div class="jkb">🎊</div><div class="jkt">جاكبوت!</div><div class="jkw">+🪙' + MAX_WIN + '</div><div class="jkc">🎉 💰 👑 💎 ⭐</div>';
+    jackpotEl.innerHTML = '<div class="jkb">🎊</div><div class="jkt">جاكبوت!</div><div class="jkw">+🪙' + kFmt(amt) + '</div><div class="jkc">🎉 💰 👑 💎 ⭐</div>';
     jackpotEl.classList.remove('on'); void jackpotEl.offsetWidth; jackpotEl.classList.add('on');
-    addMsg('🎊 <b>جاكبوت!</b> ضربة الحظ الكاملة — كسب 🪙' + MAX_WIN + ' 👑', 'sys');
+    addMsg('🎊 <b>جاكبوت!</b> ضربة الحظ الكاملة — كسب 🪙' + kFmt(amt) + ' 👑', 'sys');
     try { fxCtx = fxCtx || new (window.AudioContext || window.webkitAudioContext)(); if (fxCtx.state === 'suspended') fxCtx.resume(); [523, 659, 784, 1047, 1319].forEach((f, i) => fxNote(f, i * 0.12, 0.35, 'triangle', 0.22)); fxNote(1568, 0.65, 0.5, 'sine', 0.2); } catch (e) {}
     clearTimeout(jackpotEl._t);
     jackpotEl._t = setTimeout(() => jackpotEl.classList.remove('on'), 3600);
@@ -1698,6 +1712,15 @@ async function join(roomId, roomName, ownerUid) {
   try {
     curRoom = roomId; curRoomName = roomName; curRoomOwner = ownerUid;
     $('roomTitle').textContent = roomName;
+    try {
+      const _init = (roomName || '').replace(/^غرفة\s*/, '').trim().slice(0, 1) || '🎙️';
+      $('roomOwnerInit').textContent = _init;
+      const _img = $('roomOwnerAv');
+      const _setAv = (ph) => { if (ph) { _img.src = ph; _img.hidden = false; } else { _img.hidden = true; } };
+      if (ownerUid && fbUser && ownerUid === fbUser.uid) _setAv(store.photo);
+      else if (ownerUid && typeof db !== 'undefined' && db) { db.collection('users').doc(ownerUid).get().then(d => { const dd = d.exists ? d.data() : {}; _setAv(dd.photo || (dd.room && dd.room.photo) || ''); }).catch(() => _setAv('')); }
+      else _setAv(store.photo || '');
+    } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
     joined = true;
     voiceOk = false;
@@ -1981,16 +2004,23 @@ async function doSendGift(g, qty, targetSeat) {
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
-    const mult = [0, 0, 1, 2, 3][Math.floor(Math.random() * 5)];
+    const LUCKY_MULTS = [[0, 33], [1, 26], [2, 13], [3, 9], [5, 7], [10, 5], [25, 3.4], [50, 2], [100, 1], [250, 0.4], [500, 0.15], [1000, 0.05]];
+    let r = Math.random() * 100, mult = 0;
+    for (const [m, w] of LUCKY_MULTS) { r -= w; if (r <= 0) { mult = m; break; } }
     win = g.p * qty * mult;
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = store.coins + win;
     store.earned = store.earned + win;
-    resultTxt = win > cost ? ` وكسب 🪙${win}! 🍀` : win > 0 ? ` ورجعله 🪙${win}` : ' وخسرها 😅';
-    if (capped) resultTxt += ' (حد الفوز 🪙500)';
+    if (mult >= 250) resultTxt = ` 🔥🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 👑`;
+    else if (mult >= 25) resultTxt = ` 🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 🍀`;
+    else if (win > cost) resultTxt = ` وكسب 🪙${kFmt(win)} (x${mult})! 🍀`;
+    else if (win > 0) resultTxt = ` ورجعله 🪙${kFmt(win)}`;
+    else resultTxt = ' وخسرها 😅';
+    if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
+    if (mult >= 250 || (capped && win > 0)) { announceBigWin(myName, win, 'هدية الحظ ' + g.e); showJackpot(win); }
+    else if (mult >= 100) announceBigWin(myName, win, 'هدية الحظ ' + g.e);
   }
-  if (win >= MAX_WIN && g.lucky) { announceBigWin(myName, win, 'هدية الحظ 🎁'); if (!(ts >= 0 && occ.get(ts) && String(occ.get(ts)[0]) === String(myUid))) showJackpot(); }
   if (g.couple && ts >= 0) {
     const [tuid, tm] = occ.get(ts);
     if (String(tuid) !== String(myUid)) {
@@ -2567,6 +2597,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.38</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.40</div>
 </body>
 </html>
