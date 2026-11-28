@@ -825,7 +825,7 @@ function renderSeats(speakingUids) {
       const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}" data-seat="${i}">
-        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div><img class="aframe" src="frame.webp" alt=""></div>
+        <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div><img class="aframe" src="frame2.webp" alt=""></div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     } else {
       const ico = i === 0
