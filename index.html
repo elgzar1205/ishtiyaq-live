@@ -464,6 +464,10 @@
   <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
 </nav>
 
+<div id="comboBtn" hidden>
+  <svg class="cring" viewBox="0 0 60 60"><circle class="cringbg" cx="30" cy="30" r="26"/><circle class="cringfg" id="cringFg" cx="30" cy="30" r="26"/></svg>
+  <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1387,10 +1391,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="comboBtn" hidden>
-  <svg class="cring" viewBox="0 0 60 60"><circle class="cringbg" cx="30" cy="30" r="26"/><circle class="cringfg" id="cringFg" cx="30" cy="30" r="26"/></svg>
-  <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
-</div>
 <div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.9.0</div>
 </body>
 </html>
