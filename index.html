@@ -267,7 +267,7 @@
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
   .roompage { min-height:calc(100dvh - 150px); }
-  .roompage > * { position:relative; z-index:1; }
+  .roompage > *:not(.ractions) { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
   .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
@@ -609,7 +609,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.5 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.6 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -650,7 +650,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.5)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.6)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -866,7 +866,10 @@ try {
       await cloudLoad();
       if (u.email === 'elgzar1205@gmail.com' && store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
       cloudSave();
-      if (!$('onboardModal').hidden && !$('obStep1').hidden) { $('obName').value = store.name; obShow(2); }
+      if (!$('onboardModal').hidden) {
+        if (store.name) { $('onboardModal').hidden = true; try { showCheckinIfNeeded(); } catch (e) {} toast('أهلاً بيك تاني يا ' + store.name + ' 🎉'); }
+        else { $('obName').value = store.name; obShow(2); }
+      }
     }
     else if (wasAuthed) {
       wasAuthed = false;
@@ -894,6 +897,12 @@ async function cloudSave() {
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
       lastCheckin: (store.lastCheckin || '') > (d.lastCheckin || '') ? store.lastCheckin : (d.lastCheckin || ''),
+      shop: {
+        frames: [...new Set([...((d.shop && d.shop.frames) || []), ...shopGet().frames])],
+        badges: [...new Set([...((d.shop && d.shop.badges) || []), ...shopGet().badges])],
+        enters: [...new Set([...((d.shop && d.shop.enters) || []), ...shopGet().enters])]
+      },
+      eq: eqGet(),
       updated: firebase.firestore.FieldValue.serverTimestamp()
     };
     await ref.set(merged, { merge: true });
@@ -919,6 +928,12 @@ async function cloudLoad() {
       if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
       if (d.name && !store.name) store.name = d.name;
       if (d.photo && !store.photo) store.photo = d.photo;
+      if (d.shop) {
+        const o = shopGet();
+        ['frames', 'badges', 'enters'].forEach(k => { o[k] = [...new Set([...(o[k] || []), ...(d.shop[k] || [])])]; });
+        localStorage.setItem('il_shop', JSON.stringify(o));
+      }
+      if (d.eq && !localStorage.getItem('il_eq')) localStorage.setItem('il_eq', JSON.stringify(d.eq));
       refreshProfileUI();
     }
   } catch (e) { console.warn('cloud load', e); }
@@ -937,7 +952,7 @@ function signInGoogle() {
     }
   });
 }
-function signOutGoogle() { firebase.auth().signOut().then(() => toast('تم تسجيل الخروج')); }
+async function signOutGoogle() { try { await cloudSave(); } catch (e) {} firebase.auth().signOut().then(() => toast('تم تسجيل الخروج')); }
 
 // ---------- daily check-in ----------
 function showCheckinIfNeeded() {
@@ -1906,6 +1921,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.5</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.6</div>
 </body>
 </html>
