@@ -219,9 +219,9 @@
   .hamofx .hmarqtrack { display:inline-block; white-space:nowrap; font-weight:900; font-size:20px; color:#4a2c02; text-shadow:0 1px 0 #fff3c4; animation:hmarq 9s linear infinite; }
   @keyframes hmarq { from { transform:translateX(0); } to { transform:translateX(-50%); } }
   .hamofx .hframe { position:relative; z-index:4; width:min(64vw,280px); aspect-ratio:3/4; border-radius:18px; border:5px solid #d4af37; outline:3px solid #fff0b8; outline-offset:-11px; box-shadow:0 0 44px rgba(255,215,0,.75), 0 0 120px rgba(255,160,20,.4), inset 0 0 30px rgba(0,0,0,.45); background:linear-gradient(160deg,#2a1230,#12040c); display:flex; align-items:center; justify-content:center; overflow:hidden; animation:hpop 1s .9s cubic-bezier(.2,1.4,.4,1) backwards, hglow 2.2s 2s ease-in-out infinite alternate; }
-  .hamofx .hframe::before { content:'👑'; position:absolute; top:-30px; left:50%; transform:translateX(-50%); font-size:44px; filter:drop-shadow(0 0 14px rgba(255,215,0,.9)); }
+  .hamofx .hframe::before { content:'👑'; position:absolute; top:6px; left:50%; transform:translateX(-50%); font-size:40px; z-index:3; filter:drop-shadow(0 0 14px rgba(255,215,0,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
   .hamofx .hphoto { width:100%; height:100%; object-fit:cover; position:relative; z-index:2; }
-  .hamofx .hfallback { font-size:110px; filter:drop-shadow(0 0 30px rgba(255,215,0,.8)); }
+  .hamofx .hfallback { position:absolute; inset:0; z-index:1; display:flex; align-items:center; justify-content:center; font-size:110px; filter:drop-shadow(0 0 30px rgba(255,215,0,.8)); }
   @keyframes hpop { from { transform:scale(.2) rotate(-8deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:1; } }
   @keyframes hglow { from { box-shadow:0 0 34px rgba(255,215,0,.6), 0 0 90px rgba(255,160,20,.3); } to { box-shadow:0 0 60px rgba(255,215,0,.95), 0 0 150px rgba(255,160,20,.55); } }
   .hamofx .hname { position:relative; z-index:4; margin-top:18px; font-size:64px; font-weight:900; color:#ffd700; -webkit-text-stroke:2px #7a5200; text-shadow:0 2px 0 #b8860b, 0 4px 0 #8a6414, 0 6px 0 #5c430c, 0 10px 26px rgba(0,0,0,.8), 0 0 46px rgba(255,215,0,.85); animation:hnamepop .9s 1.3s cubic-bezier(.2,1.6,.4,1) backwards, hbeat 1.1s 2.2s ease-in-out infinite; }
@@ -2309,7 +2309,13 @@ function playHamoSong() {
     if (hamoAudio) { try { hamoAudio.pause(); hamoAudio.currentTime = 0; } catch (e) {} }
     hamoAudio = new Audio('hamo-gift.mp3');
     hamoAudio.volume = 0.9;
-    const pr = hamoAudio.play(); if (pr && pr.catch) pr.catch(() => {});
+    const pr = hamoAudio.play();
+    if (pr && pr.catch) pr.catch(() => {
+      const a = hamoAudio;
+      const retry = () => { if (hamoAudio === a && a.paused) { const p2 = a.play(); if (p2 && p2.catch) p2.catch(() => {}); } };
+      document.addEventListener('pointerdown', retry, { once: true });
+      document.addEventListener('touchstart', retry, { once: true });
+    });
   } catch (e) {}
 }
 let hamoFxEl = null;
@@ -3858,7 +3864,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.03';
+const APP_VERSION = 'v1.14.04';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
