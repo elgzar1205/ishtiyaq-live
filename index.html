@@ -73,6 +73,7 @@
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
 <script>
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
+const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
 const CHANNEL = "ishtiyaq-live";
 const MAX_SEATS = 8;
 
@@ -154,7 +155,7 @@ async function join() {
       renderSeats(speaking);
     });
 
-    myUid = await client.join(APP_ID, CHANNEL, null, null);
+    myUid = await client.join(APP_ID, CHANNEL, TOKEN, null);
     members.set(myUid, { name: myName, muted: false });
     micTrack = await AgoraRTC.createMicrophoneAudioTrack();
     await client.publish([micTrack]);
