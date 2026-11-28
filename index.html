@@ -397,6 +397,11 @@
   .chip:nth-child(4) { background:radial-gradient(circle at 35% 30%,#ffd54f,#ff8f00); color:#4a2408; }
   .chip.sel { outline:3px solid #ffe27a; transform:scale(1.14); }
   .dfelt { flex:1; margin:4px 0 10px; border-radius:20px 20px 14px 14px; background:linear-gradient(180deg,#7ec8e3 0%,#3d8fb8 55%,#1d5d80 100%); border:3px solid #8a5a2b; box-shadow:inset 0 0 40px rgba(0,0,0,.35); display:flex; flex-direction:column; align-items:center; padding:8px 10px; overflow:hidden; }
+  .rround { display:flex; align-items:center; gap:8px; width:100%; margin-bottom:6px; }
+  .rround span { font-size:13px; font-weight:800; color:#ffe9a8; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .rtimerbar { flex:1; height:8px; border-radius:999px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.25); overflow:hidden; }
+  .rtimerbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#7ee8fa,#38f); transition:width 1s linear; }
+  .rhint { font-size:11px; color:#fff; opacity:.85; margin:-2px 0 6px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
   .dwheelwrap { position:relative; width:230px; height:230px; flex:none; }
   .dwheel { position:absolute; inset:0; border-radius:50%; border:6px solid #b3762a; background:radial-gradient(circle,rgba(255,240,200,.35),rgba(120,70,20,.25)); transition:transform 3.6s cubic-bezier(.12,.72,.08,1); }
   .dbasket { position:absolute; top:50%; left:50%; width:46px; height:46px; margin:-23px; border-radius:12px; background:linear-gradient(180deg,#fff3d6,#e8b06a); border:2px solid #8a5a2b; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:20px; box-shadow:0 3px 8px rgba(0,0,0,.4); }
@@ -2200,6 +2205,7 @@ const DELI_ITEMS = [{ e: '🍓', m: 5 }, { e: '🍗', m: 45 }, { e: '🐙', m: 2
 let deliPick = 0;
 function renderStage() {
   const st = $('gameStage');
+  if (curGame !== 'roulette' && curGame !== 'delicious') clearRoundTimer();
   if (curGame === 'wheel') {
     st.innerHTML = '<div class="wheelwrap"><div class="wpointer">▼</div><div class="wheel" id="wheelEl">' +
       WHEEL_MULTS.map((m, i) => `<span class="wlab" style="transform:rotate(${i * 45 + 22.5}deg) translateY(-72px) rotate(90deg)">x${m}</span>`).join('') +
@@ -2213,35 +2219,8 @@ function renderStage() {
     st.innerHTML = '<div class="fliprow"><button class="fbtn' + (flipSide === 'n' ? ' sel' : '') + '" id="flipN">🪙 نقرة</button><button class="fbtn' + (flipSide === 'k' ? ' sel' : '') + '" id="flipK">👑 كتابة</button></div>';
     $('flipN').addEventListener('click', () => { flipSide = 'n'; renderStage(); });
     $('flipK').addEventListener('click', () => { flipSide = 'k'; renderStage(); });
-  } else if (curGame === 'roulette') {
-    st.innerHTML = '<div class="rplay"><div class="rfelt">' +
-      '<div class="rwheelwrap"><div class="rptr">▼</div><div class="rwheel" id="roulWheel"></div><div class="rball2"></div></div>' +
-      '<div class="rspots">' + [['z', '🟢 صفر', 'x14'], ['r', '🔴 أحمر', 'x2'], ['b', '⚫ أسود', 'x2'], ['o', '🟣 فردي', 'x2'], ['e', '🔵 زوجي', 'x2']].map(([p, n, m]) =>
-        `<button class="rspot ${p === 'r' ? 'red' : p === 'b' ? 'black' : ''}" data-p="${p}"><span class="pool" id="rp-${p}"></span><b>${n}</b><small>${m}</small></button>`).join('') +
-      '</div>' + chipRowHTML() + '</div></div>';
-    bindChips(st);
-    st.querySelectorAll('.rspot').forEach(b => b.addEventListener('click', () => {
-      const p = b.dataset.p, t = Object.values(roulBets).reduce((a, x) => a + x, 0);
-      if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
-      if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
-      roulBets[p] = (roulBets[p] || 0) + chipVal;
-      const el = $('rp-' + p); if (el) el.textContent = kFmt(roulBets[p]);
-    }));
-  } else if (curGame === 'delicious') {
-    st.innerHTML = '<div class="rplay"><div class="dfelt">' +
-      '<div class="dwheelwrap"><div class="rptr">▼</div><div class="dwheel" id="deliWheel">' +
-      DELI_ITEMS.map((d, i) => `<span class="dbasket" id="db${i}" style="transform:rotate(${i * 45}deg) translateY(-92px) rotate(${-i * 45}deg)">${d.e}<small>x${d.m}</small></span>`).join('') +
-      '</div><div class="dlion"></div></div>' +
-      '<div class="dfoods">' + DELI_ITEMS.map((d, i) => `<button class="dfood" data-p="${i}"><span class="pool" id="dp-${i}"></span>${d.e}<small>x${d.m}</small></button>`).join('') + '</div>' +
-      chipRowHTML() + '</div></div>';
-    bindChips(st);
-    st.querySelectorAll('.dfood').forEach(b => b.addEventListener('click', () => {
-      const p = +b.dataset.p, t = Object.values(deliBets).reduce((a, x) => a + x, 0);
-      if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
-      if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
-      deliBets[p] = (deliBets[p] || 0) + chipVal;
-      const el = $('dp-' + p); if (el) el.textContent = kFmt(deliBets[p]);
-    }));
+  } else if (curGame === 'roulette') { runRoulette(false);
+  } else if (curGame === 'delicious') { runDelicious(false);
   } else if (curGame === 'dt') {
     st.innerHTML = '<div class="gcol"><div class="dtstage" id="dtStage">🐉 🆚 🐯</div><div class="dtbtns">' +
       '<button class="' + (dtPick === 'd' ? 'sel' : '') + '" id="dtD">🐉 تنين x2</button>' +
@@ -2259,12 +2238,29 @@ function renderStage() {
   }
   $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 💎', roulette: 'دوّر 🎯', delicious: 'لفّ 🦁', dt: 'وزّع 🐉', rocket: 'أطلق 🚀', fruit: 'قطّف 🍉' }[curGame];
   const hideBet = (curGame === 'roulette' || curGame === 'delicious');
+  $('rollBtn').style.display = hideBet ? 'none' : '';
   const qrow = $('betMinus') && $('betMinus').parentElement; if (qrow) qrow.style.display = hideBet ? 'none' : '';
 }
 const CHIPS = [100, 1000, 10000, 100000];
 let chipVal = 100, roulBets = {}, deliBets = {};
 function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000 ? (c / 1000) + 'K' : c}</button>`).join('') + '</div>'; }
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
+const ROUND_SECS = 25;
+let roundT = 0, roundIv = null;
+function clearRoundTimer() { if (roundIv) { clearInterval(roundIv); roundIv = null; } }
+function updRoundUI() { const l = $('roundLab'), b = $('roundBar'); if (l) l.textContent = '⏱️ السحب بعد ' + roundT; if (b) b.style.width = (roundT / ROUND_SECS * 100) + '%'; }
+function startRoundTimer() {
+  clearRoundTimer();
+  roundT = ROUND_SECS; updRoundUI();
+  roundIv = setInterval(() => {
+    if (curGame !== 'roulette' && curGame !== 'delicious') { clearRoundTimer(); return; }
+    const gs = $('gameSheet'); if (gs && gs.hidden) { clearRoundTimer(); return; }
+    if (spinning) return;
+    roundT--;
+    if (roundT <= 0) { clearRoundTimer(); if (curGame === 'roulette') runRoulette(true); else runDelicious(true); return; }
+    updRoundUI();
+  }, 1000);
+}
 function showGameSplash(img, cb) {
   const sp = $('gameSplash'); if (!sp) { cb && cb(); return; }
   sp.style.backgroundImage = `url(${img})`; sp.hidden = false;
@@ -2313,6 +2309,61 @@ function gameSettle(res, win) {
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; });
 $('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; });
+function runRoulette(auto) {
+    if (spinning) return;
+    const total = Object.values(roulBets).reduce((a, x) => a + x, 0);
+    if (!total && !auto) { toast('حط رهانك على خانة الأول 🎯'); return; }
+    if (total && store.coins < total) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); roulBets = {}; if (auto) setTimeout(() => { if (curGame === 'roulette') renderStage(); }, 800); return; }
+    if (total) { betVal = Math.min(total, MAX_BET); $('betVal').value = betVal; }
+    const idx = Math.floor(Math.random() * 15), n = idx;
+    spinning = true;
+    const w = $('roulWheel');
+    if (w) { const cur = w._rot || 0; const target = cur + 1800 + (360 - (idx * 24 + 12)); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
+    setTimeout(() => {
+      spinning = false;
+      const col = n === 0 ? 'z' : (n % 2 ? 'r' : 'b');
+      const par = n === 0 ? null : (n % 2 ? 'o' : 'e');
+      const colName = col === 'r' ? '🔴 أحمر' : col === 'b' ? '⚫ أسود' : '🟢 صفر';
+      const spot = document.querySelector(`.rspot[data-p="${col}"]`);
+      if (spot) { spot.classList.add('win'); setTimeout(() => spot.classList.remove('win'), 2600); }
+      if (total) {
+        let win = 0;
+        if (roulBets[col]) win += roulBets[col] * (col === 'z' ? 14 : 2);
+        if (par && roulBets[par]) win += roulBets[par] * 2;
+        const res = win ? `🎯 طلع ${n} ${colName} — كسبت 🪙${kFmt(win)}! 🎉` : `🎯 طلع ${n} ${colName} — خسرت 🪙${kFmt(total)} 😅`;
+        roulBets = {};
+        gameSettle(res, win);
+      } else {
+        $('gameResult').textContent = `🎯 طلع ${n} ${colName} — ما كانش ليك رهان الجولة دي`;
+      }
+      setTimeout(() => { if (curGame === 'roulette') renderStage(); }, 2700);
+    }, 3600);
+}
+function runDelicious(auto) {
+    if (spinning) return;
+    const total = Object.values(deliBets).reduce((a, x) => a + x, 0);
+    if (!total && !auto) { toast('حط رهانك على أكلتك الأول 🍽️'); return; }
+    if (total && store.coins < total) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); deliBets = {}; if (auto) setTimeout(() => { if (curGame === 'delicious') renderStage(); }, 800); return; }
+    if (total) { betVal = Math.min(total, MAX_BET); $('betVal').value = betVal; }
+    const idx = Math.floor(Math.random() * DELI_ITEMS.length);
+    spinning = true;
+    const w = $('deliWheel');
+    if (w) { const cur = w._rot || 0; const target = cur + 1800 + (360 - (idx * 45)); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
+    setTimeout(() => {
+      spinning = false;
+      const d = DELI_ITEMS[idx];
+      const bk = $('db' + idx); if (bk) bk.classList.add('win');
+      if (total) {
+        const win = deliBets[idx] ? deliBets[idx] * d.m : 0;
+        const res = win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
+        deliBets = {};
+        gameSettle(res, win);
+      } else {
+        $('gameResult').textContent = `🍽️ وقفت العجلة على ${d.e} — ما كانش ليك رهان الجولة دي`;
+      }
+      setTimeout(() => { if (curGame === 'delicious') renderStage(); }, 2700);
+    }, 3600);
+}
 $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
   if (curGame !== 'roulette' && curGame !== 'delicious' && store.coins < betVal) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
@@ -2814,7 +2865,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.48';
+const APP_VERSION = 'v1.13.49';
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
     if (t.trim() && t.trim() !== APP_VERSION) location.reload();
