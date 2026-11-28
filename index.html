@@ -103,7 +103,7 @@
   .bottomnav button .ic { font-size:19px; }
   .bottomnav button.active { color:var(--gold2); }
   .fabwrap { flex:1; display:flex; justify-content:center; }
-  .bottomnav .fabwrap .fab { width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-size:23px; display:flex; align-items:center; justify-content:center; margin-top:-22px; border:3px solid var(--bg); box-shadow:0 4px 16px rgba(157,78,221,.55), 0 2px 8px rgba(232,181,58,.4); padding:0; }
+  .bottomnav .fabwrap .fab { flex:none; align-self:center; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-size:23px; display:flex; align-items:center; justify-content:center; margin-top:-22px; border:3px solid var(--bg); box-shadow:0 4px 16px rgba(157,78,221,.55), 0 2px 8px rgba(232,181,58,.4); padding:0; }
 
   .modalwrap { position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
   .modal { background:var(--bg2); border:1px solid var(--gold); border-radius:22px; padding:24px 18px; text-align:center; max-width:330px; width:100%; }
@@ -732,7 +732,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.24 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.25 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -771,7 +771,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.24)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.25)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -2445,6 +2445,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.24</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.25</div>
 </body>
 </html>
