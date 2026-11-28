@@ -156,7 +156,7 @@
   #roomPage { padding:0 0 96px; }
   .roompage { background:#14061f; padding:14px 10px; position:relative; overflow:hidden; }
   .roompage::before { content:''; position:fixed; inset:0; background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat; z-index:0; pointer-events:none; }
-  .roompage { touch-action:none; }
+  .roompage { touch-action:pan-y; }
   .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:12px; font-weight:800; padding:6px 18px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; touch-action:none; }
   @keyframes hintfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
@@ -3603,9 +3603,17 @@ function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.h
     if (!tg || !tg.closest) return true;
     if (tg.closest(NOSWIPE)) return true;
     const sc = scrollerOf(tg);
-    if (!sc) return false;
-    if (dy < 0) return sc.scrollTop + sc.clientHeight < sc.scrollHeight - 8; // can still scroll toward newest
-    return sc.scrollTop > 8; // can still scroll toward oldest
+    if (sc) {
+      if (dy < 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 8) return true; // can still scroll toward newest
+      if (dy > 0 && sc.scrollTop > 8) return true; // can still scroll toward oldest
+    }
+    // let the page itself scroll: only hijack the swipe when the page cannot move that way
+    const de = document.documentElement;
+    const maxS = Math.max(de.scrollHeight, document.body.scrollHeight) - window.innerHeight;
+    const sy2 = window.scrollY || de.scrollTop || 0;
+    if (dy < 0 && sy2 < maxS - 8) return true; // page can still scroll down
+    if (dy > 0 && sy2 > 8) return true; // page can still scroll up
+    return false;
   }
   function move(y, e) {
     if (sy === null || (e && !e.cancelable)) return;
@@ -3967,7 +3975,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.08';
+const APP_VERSION = 'v1.14.09';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
