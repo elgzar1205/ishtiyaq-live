@@ -1325,6 +1325,8 @@ function refreshProfileUI() {
   }
 }
 function numericId(uid) { let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; return String(10000000 + (h % 90000000)); }
+function stableUid() { if (fbUser) return fbUser.uid; try { let g = localStorage.getItem('il_gid'); if (!g) { g = 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); localStorage.setItem('il_gid', g); } return g; } catch (e) { return String(myUid); } }
+function displayId() { try { return window.myCustomId || localStorage.getItem('il_custom_id') || numericId(stableUid()); } catch (e) { return numericId(String(myUid)); } }
 
 // ---------- firebase auth + cloud sync ----------
 let fbUser = null, db = null, wasAuthed = false;
@@ -1411,7 +1413,7 @@ function watchUserDoc() {
     userDocUnsub = db.collection('users').doc(fbUser.uid).onSnapshot(snap => {
       if (!snap.exists) return;
       const d = snap.data() || {};
-      try { if (d.customId) { window.myCustomId = d.customId; refreshProfileUI(); } } catch (e) {}
+      try { if (d.customId && window.myCustomId !== d.customId) { window.myCustomId = d.customId; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} } } catch (e) {}
       if (d.banned && fbUser && fbUser.email !== 'elgzar1205@gmail.com') { try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} return; }
       let changed = false;
       if (lastCloudCoins !== null && typeof d.coins === 'number' && d.coins !== lastCloudCoins) { const dc = d.coins - lastCloudCoins; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + dc)); lastCloudCoins = d.coins; changed = true; }
@@ -1879,7 +1881,7 @@ const PH_CHUNK = 700;
 const phBuf = {};
 async function broadcastHello() {
   const q = eqGet();
-  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n };
+  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -1932,7 +1934,7 @@ function setCouple(a, b, an, bn) {
   addMsg(`💞 <b>${esc(an)}</b> و <b>${esc(bn)}</b> بقوا كوبل! مبروك 🎉`, 'sys');
   toast(`💞 ${an} و ${bn} بقوا كوبل!`);
 }
-function kFmt(n) { return n >= 1000000000 ? (n / 1000000000).toFixed(n % 1000000000 ? 1 : 0) + 'B' : n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
+function kFmt(n) { n = Math.floor(+n || 0); return n >= 1e15 ? (n / 1e15).toFixed(n % 1e15 ? 1 : 0) + 'Qa' : n >= 1e12 ? (n / 1e12).toFixed(n % 1e12 ? 1 : 0) + 'T' : n >= 1000000000 ? (n / 1000000000).toFixed(n % 1000000000 ? 1 : 0) + 'B' : n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
 function renderCup() {
   const top = [...contribs.entries()].sort((a, b) => b[1] - a[1]);
   $('cupTop').textContent = top.length ? `${top[0][0]} 🪙${kFmt(top[0][1])}` : 'لا يوجد ترتيب الان';
@@ -2137,12 +2139,13 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
       if (data.k === 'emo') { emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
+      if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
@@ -2154,7 +2157,7 @@ async function tryVoice() {
       }
       if (data.k === 'admincmd' && String(data.t) === String(myUid)) {
         if (typeof data.dc === 'number' && data.dc) { store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
-        if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
+        if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
         if (data.mute) { try { if (mySeat >= 0 && !muted) toggleMic(); } catch (e) {} toast('🔇 الإدارة كتمت مايكك'); }
         if (data.seat === -1) { try { if (mySeat >= 0) leaveMic(); } catch (e) {} toast('🎙️ الإدارة نزّلتك من المايك'); }
@@ -2292,31 +2295,21 @@ async function openUserCard(uid) {
   const avInner = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<div class="avatar" style="width:84px;height:84px;background:${color(m.name)};display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%">${esc(m.name[0] || '؟')}</div>`;
   try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none'); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
   $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span>`;
-  $('ucId').textContent = '🆔 ' + numericId(String(uid));
-  $('ucLvl').textContent = isMe ? 'LV.' + Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1) : '—';
-  $('ucVip').textContent = isMe ? 'VIP ' + currentVip() : '—';
-  $('ucChar').textContent = isMe ? store.earned : '—';
-  $('ucHearts').textContent = (seatHearts[uid] || seatHearts[String(uid)] || 0) + '';
+  $('ucId').textContent = '🆔 ' + (isMe ? displayId() : (m.cid || numericId(String(uid))));
+  const _lv = isMe ? Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1) : m.lv;
+  $('ucLvl').textContent = _lv != null ? 'LV.' + _lv : '—';
+  const _vp = isMe ? currentVip() : m.vip;
+  $('ucVip').textContent = _vp != null ? 'VIP ' + _vp : '—';
+  $('ucChar').textContent = isMe ? kFmt(store.earned || 0) : '—';
+  $('ucHearts').textContent = kFmt(seatHearts[uid] || seatHearts[String(uid)] || 0);
   $('ucWallet').hidden = true;
-  if (isMe) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + store.coins + ' &nbsp;·&nbsp; 💎 ' + (store.diamonds || 0); }
+  if (isMe) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + kFmt(store.coins) + ' &nbsp;·&nbsp; 💎 ' + kFmt(store.diamonds || 0); }
   $('ucAdmin').style.display = (isOwner() && !isMe) ? 'flex' : 'none';
   $('ucMentionBtn').style.display = isMe ? 'none' : '';
   $('ucGiftBtn').style.display = isMe ? 'none' : '';
   $('ucInviteBtn').style.display = (!isMe && m.seat < 0) ? '' : 'none';
   closeSheets();
   openSheet('userCardSheet');
-  try {
-    const d = (await db.collection('users').doc(String(uid)).get()).data();
-    if (d && String(ucTargetUid) === String(uid)) {
-      $('ucLvl').textContent = 'LV.' + Math.min(999, Math.floor((d.giftSpent || 0) / 1000) + 1);
-      $('ucVip').textContent = 'VIP ' + vipLevel(d.spent || 0);
-      $('ucChar').textContent = (d.earned || 0) + '';
-      let idline = '🆔 ' + (d.customId || numericId(String(uid)));
-      if (d.country) idline += ' · ' + d.country;
-      $('ucId').textContent = idline;
-      if (isMe || isOwner()) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + (d.coins || 0) + ' &nbsp;·&nbsp; 💎 ' + (d.diamonds || 0); }
-    }
-  } catch (e) {}
 }
 $('ucGiftBtn').addEventListener('click', () => {
   const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
@@ -2594,7 +2587,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); setTimeout(() => toast('💎 +' + dn), 1300); }
   pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}`, 'gift');
-  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined });
+  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 async function doSendGiftAll(g, qty) {
@@ -2633,7 +2626,7 @@ async function doSendGiftAll(g, qty) {
   armCombo(g);
   flyGiftToSeat(g, qty, comboState.n, seatUids.length ? (members.get(seatUids[0]) || { seat: -1 }).seat : -1);
   pushNotif(g.e, `أرسلت ${g.n} للكل (${recips.length})`, 'gift');
-  await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String) });
+  await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 1000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 function renderGifts() {
@@ -3058,13 +3051,14 @@ function renderAdminList() {
   const roomRows = [];
   members.forEach((m, uid) => {
     const nm = m.name || 'ضيف';
-    const cid = numericId(String(uid));
+    const cid = m.cid || numericId(String(uid));
     if (q && nm.indexOf(q) < 0 && cid.indexOf(q) < 0) return;
     roomRows.push(`<div class="adrow" data-uid="${String(uid)}">
       <div class="adinfo"><b>${esc(nm)} (في الغرفة)</b><small>ID: ${cid}</small></div>
       <div class="adbtns">
         <button data-a="give">🪙 +1000</button>
         <button data-a="take">🪙 −1000</button>
+        <button data-a="setid">🆔</button>
         <button data-a="ban">🚫 طرد</button>
       </div></div>`);
   });
@@ -3184,8 +3178,8 @@ async function adminAction(uid, a) {
       const nid = v.trim();
       const dup = await db.collection('users').where('customId', '==', nid).get();
       if (!dup.empty && dup.docs[0].id !== uid) { toast('الـ ID ده مستخدم ❌'); return; }
-      await ref.set({ customId: nid }, { merge: true });
       if (inRoom) { try { await broadcast({ k: 'admincmd', t: String(uid), cid: nid }); } catch (e) {} }
+      try { await ref.set({ customId: nid }, { merge: true }); } catch (e) {}
       toast('اتحدّث الـ ID ✅');
     }
   } catch (e) { toast('فشل — راجع صلاحيات قاعدة البيانات'); }
@@ -3557,7 +3551,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.91';
+const APP_VERSION = 'v1.13.92';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
