@@ -218,7 +218,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.2</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.3</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -461,7 +461,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.8.2)';
+    p.textContent = '⚠️ ' + msg + ' (v1.8.3)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -655,7 +655,6 @@ async function cloudSave() {
       name: store.name || d.name || '',
       photo: store.photo || d.photo || '',
       coins: Math.max(store.coins, d.coins || 0),
-      diamonds: Math.max(store.diamonds || 0, d.diamonds || 0),
       streak: Math.max(store.streak, d.streak || 0),
       earned: Math.max(store.earned, d.earned || 0),
       spent: Math.max(store.spent, d.spent || 0),
@@ -912,7 +911,7 @@ async function tryVoice() {
         const from = m ? m.name : 'ضيف';
         if (g) { addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); showGiftFx(g, giftCombo(g.id));
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
-          if (seated2.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * (data.q || 1); refreshProfileUI(); cloudSave(); } }
+          if (seated2.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * (data.q || 1); refreshProfileUI(); } }
       }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
@@ -1102,7 +1101,7 @@ $('sendGiftBtn').addEventListener('click', async () => {
   showGiftFx(g, giftCombo(g.id));
   { const me = members.get(myUid); if (me && me.seat >= 0) { seatHearts[me.seat] = (seatHearts[me.seat] || 0) + giftQty; renderSeats(); } }
   { const seatedH = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seatedH.set(m.seat, uid); });
-    if (seatedH.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * giftQty; refreshProfileUI(); cloudSave(); } }
+    if (seatedH.get(0) === myUid) { store.diamonds = (store.diamonds || 0) + g.p * giftQty; refreshProfileUI(); } }
   await broadcast({ k: 'gift', g: g.id, q: giftQty });
   giftQty = 1; $('qtyVal').textContent = 1;
 });
@@ -1252,7 +1251,6 @@ document.querySelectorAll('.exbtn').forEach(b => b.addEventListener('click', () 
   store.diamonds -= d;
   store.coins += c;
   refreshProfileUI();
-  cloudSave();
   toast(`مبروك! بدلت 💎${d} بـ 🪙${c} 🎉`);
 }));
 $('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
@@ -1316,6 +1314,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.2</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.3</div>
 </body>
 </html>
