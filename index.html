@@ -1990,7 +1990,7 @@ async function broadcastHello() {
   setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400);
 }
 
-setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (coupleA !== null && coupleB !== null && String(myUid) === String(coupleA)) broadcast({ k: 'couple', a: coupleA, b: coupleB, an: coupleAN, bn: coupleBN, sync: 1 }); } } catch (e) {} }, 45000);
+setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (cpCanSync()) broadcast({ k: 'couple', a: coupleA, b: coupleB, an: coupleAN, bn: coupleBN, sync: 1 }); } } catch (e) {} }, 45000);
 
 let curRoomKey = null;
 function joinFlow(roomId, roomName, ownerUid) {
@@ -2042,6 +2042,13 @@ function healCouple() {
     try { db.collection('rooms').doc(CHANNEL).set({ couple: { a: a, b: b, an: coupleAN, bn: coupleBN, cts: now } }, { merge: true }); } catch (e) {}
     broadcast({ k: 'couple', a: a, b: b, an: coupleAN, bn: coupleBN, sync: 1 });
   }
+}
+function cpCanSync() {
+  if (coupleA === null || coupleB === null || !joined || !voiceOk) return false;
+  if (String(myUid) === String(coupleA)) return true;
+  let min = String(myUid);
+  members.forEach((m, uid) => { const u = String(uid); if (u < min) min = u; });
+  return String(myUid) === min;
 }
 function setCouple(a, b, an, bn, silent) {
   const isNew = String(coupleA) !== String(a) || String(coupleB) !== String(b);
@@ -2259,7 +2266,7 @@ async function tryVoice() {
   client.on('user-joined', (user) => {
     if (!members.has(user.uid)) members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
     renderSeats();
-    setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
+    setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (coupleA !== null && coupleB !== null) broadcast({ k: 'couple', a: coupleA, b: coupleB, an: coupleAN, bn: coupleBN, sync: 1 }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
   });
   client.on('user-left', (user) => {
     const m = members.get(user.uid);
@@ -3700,7 +3707,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.97';
+const APP_VERSION = 'v1.13.98';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
