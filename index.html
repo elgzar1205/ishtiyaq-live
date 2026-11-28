@@ -836,6 +836,7 @@
 <div class="modalwrap" id="adminModal" hidden>
   <div class="modal" style="max-height:82vh;overflow-y:auto;width:100%">
     <h3>👑 لوحة تحكم المالك</h3>
+    <input id="adminSearch" placeholder="🔍 ابحث بالاسم أو الـ ID" style="width:100%;margin-bottom:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
     <div id="adminList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
     <button class="btn-gold" id="adminClose" style="width:100%">إغلاق</button>
   </div>
@@ -1327,6 +1328,7 @@ try {
         localStorage.setItem('il_uid', u.uid);
       } catch (e) {}
       await cloudLoad();
+      try { watchUserDoc(); } catch (e) {}
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
       if (u.email === 'elgzar1205@gmail.com') {
@@ -1367,7 +1369,23 @@ try {
   });
 } catch (e) { console.warn('firebase init', e); }
 
-let lastCloudCoins = null, lastCloudDiamonds = null;
+let lastCloudCoins = null, lastCloudDiamonds = null, userDocUnsub = null;
+function watchUserDoc() {
+  if (!fbUser || !db) return;
+  try { if (userDocUnsub) userDocUnsub(); } catch (e) {}
+  try {
+    userDocUnsub = db.collection('users').doc(fbUser.uid).onSnapshot(snap => {
+      if (!snap.exists) return;
+      const d = snap.data() || {};
+      try { if (d.customId) { window.myCustomId = d.customId; refreshProfileUI(); } } catch (e) {}
+      if (d.banned && fbUser && fbUser.email !== 'elgzar1205@gmail.com') { try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} return; }
+      let changed = false;
+      if (lastCloudCoins !== null && typeof d.coins === 'number' && d.coins !== lastCloudCoins) { const dc = d.coins - lastCloudCoins; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + dc)); lastCloudCoins = d.coins; changed = true; }
+      if (lastCloudDiamonds !== null && typeof d.diamonds === 'number' && d.diamonds !== lastCloudDiamonds) { const dd2 = d.diamonds - lastCloudDiamonds; store.diamonds = Math.max(0, (store.diamonds || 0) + dd2); lastCloudDiamonds = d.diamonds; changed = true; }
+      if (changed) { refreshProfileUI(); toast('💰 الإدارة عدلت رصيدك'); }
+    }, () => {});
+  } catch (e) {}
+}
 async function cloudSave() {
   if (!fbUser || !db) return;
   try {
@@ -2065,6 +2083,11 @@ async function tryVoice() {
           const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState(); }
           if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); }
           if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; refreshProfileUI(); showDiamondPop(dn2); } }
+      }
+      if (data.k === 'admincmd' && String(data.t) === String(myUid)) {
+        if (typeof data.dc === 'number' && data.dc) { store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
+        if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
+        if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
       }
       if (data.k === 'giftall') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
@@ -2878,6 +2901,7 @@ $('rollBtn').addEventListener('click', async () => {
 function hideSplash() { const s = document.getElementById('splash'); if (s && !s.classList.contains('out')) { s.classList.add('out'); setTimeout(() => s.remove(), 600); } }
 window.addEventListener('load', hideSplash);
 setTimeout(hideSplash, 3200);
+try { if (localStorage.getItem('il_banned') === '1') { $('bannedModal').hidden = false; } } catch (e) {}
 
 $('fabBtn').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('fab: ' + (e.message || e)); } });
 $('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { showErr('mainroom: ' + (e.message || e)); } });
@@ -2887,26 +2911,51 @@ $('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); el
 function isOwner() { return fbUser && fbUser.email === 'elgzar1205@gmail.com'; }
 $('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); });
 $('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
+let adminUsersCache = [];
+function renderAdminList() {
+  const box = $('adminList');
+  const q = (($('adminSearch') || {}).value || '').trim();
+  let html = '';
+  const roomRows = [];
+  members.forEach((m, uid) => {
+    const nm = m.name || 'ضيف';
+    const cid = numericId(String(uid));
+    if (q && nm.indexOf(q) < 0 && cid.indexOf(q) < 0) return;
+    roomRows.push(`<div class="adrow" data-uid="${String(uid)}">
+      <div class="adinfo"><b>${esc(nm)} (في الغرفة)</b><small>ID: ${cid}</small></div>
+      <div class="adbtns">
+        <button data-a="give">🪙 +1000</button>
+        <button data-a="take">🪙 −1000</button>
+        <button data-a="ban">🚫 طرد</button>
+      </div></div>`);
+  });
+  if (roomRows.length) html += '<div style="font-size:12px;color:var(--gold2)">🎙️ الموجودون في الغرفة دلوقتي</div>' + roomRows.join('');
+  const regRows = adminUsersCache.map(r => {
+    if (q && (r.name || '').indexOf(q) < 0 && r.cid.indexOf(q) < 0) return '';
+    return `<div class="adrow" data-uid="${r.id}">
+      <div class="adinfo"><b>${esc(r.name)}</b><small>ID: ${r.cid}${r.banned ? ' · 🚫 محظور' : ''}</small><small>🪙 ${r.coins} · 💎 ${r.diamonds}</small></div>
+      <div class="adbtns">
+        <button data-a="give">🪙 +1000</button>
+        <button data-a="take">🪙 −1000</button>
+        <button data-a="setid">🆔 تغيير ID</button>
+        ${r.id === fbUser.uid ? '' : `<button data-a="ban">${r.banned ? '✅ فك الحظر' : '🚫 حظر'}</button>`}
+      </div></div>`;
+  }).join('');
+  if (regRows) html += '<div style="font-size:12px;color:var(--gold2);margin-top:6px">👥 المسجلون</div>' + regRows;
+  box.innerHTML = html || '<div style="text-align:center;color:var(--ink2);font-size:12px">لا يوجد نتائج</div>';
+  box.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => adminAction(b.closest('.adrow').dataset.uid, b.dataset.a)));
+}
 async function loadAdminUsers() {
   const box = $('adminList');
   box.innerHTML = '<div style="text-align:center;color:var(--ink2);font-size:12px">جاري التحميل...</div>';
   try {
     const snap = await db.collection('users').get();
-    let html = '';
-    snap.forEach(doc => {
-      const d = doc.data();
-      const cid = d.customId || numericId(doc.id);
-      html += `<div class="adrow" data-uid="${doc.id}">
-        <div class="adinfo"><b>${esc(d.name || 'مستخدم')}</b><small>ID: ${cid}${d.banned ? ' · 🚫 محظور' : ''}</small><small>🪙 ${d.coins || 0} · 💎 ${d.diamonds || 0}</small></div>
-        <div class="adbtns">
-          <button data-a="give">🪙 +1000</button>
-          <button data-a="take">🪙 −1000</button>
-          <button data-a="setid">🆔 تغيير ID</button>
-          ${doc.id === fbUser.uid ? '' : `<button data-a="ban">${d.banned ? '✅ فك الحظر' : '🚫 حظر'}</button>`}
-        </div></div>`;
-    });
-    box.innerHTML = html || '<div style="text-align:center;color:var(--ink2);font-size:12px">لا يوجد مستخدمون</div>';
-    box.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => adminAction(b.closest('.adrow').dataset.uid, b.dataset.a)));
+    adminUsersCache = [];
+    snap.forEach(doc => { const d = doc.data(); adminUsersCache.push({ id: doc.id, name: d.name || 'مستخدم', cid: d.customId || numericId(doc.id), coins: d.coins || 0, diamonds: d.diamonds || 0, banned: !!d.banned }); });
+    adminUsersCache.sort((a, b) => (b.coins - a.coins));
+    renderAdminList();
+    const si = $('adminSearch');
+    if (si && !si._bound) { si._bound = true; si.addEventListener('input', renderAdminList); }
   } catch (e) { box.innerHTML = '<div style="text-align:center;color:#f88;font-size:12px">فشل التحميل</div>'; }
 }
 function pairId(a, b) { return [a, b].sort().join('_'); }
@@ -2972,11 +3021,24 @@ async function sendDm() {
 $('dmClose').addEventListener('click', () => { $('dmModal').hidden = true; if (dmUnsub) { dmUnsub(); dmUnsub = null; } dmPair = null; });
 async function adminAction(uid, a) {
   if (!isOwner()) return;
+  const inRoom = members.has(uid) || members.has(String(uid)) || [...members.keys()].some(k => String(k) === String(uid));
   const ref = db.collection('users').doc(uid);
   try {
-    if (a === 'give') { await ref.set({ coins: firebase.firestore.FieldValue.increment(1000) }, { merge: true }); toast('اتضافت 🪙1000 ✅'); }
-    else if (a === 'take') { await ref.set({ coins: firebase.firestore.FieldValue.increment(-1000) }, { merge: true }); toast('اتخصمت 🪙1000 ✅'); }
-    else if (a === 'ban') { if (uid === fbUser.uid) { toast('مينفعش تحظر نفسك 🙂'); return; } const d = (await ref.get()).data() || {}; await ref.set({ banned: !d.banned }, { merge: true }); toast(d.banned ? 'اتفك الحظر ✅' : 'تم الحظر 🚫'); }
+    if (a === 'give' || a === 'take') {
+      const delta = a === 'give' ? 1000 : -1000;
+      if (inRoom) { try { await broadcast({ k: 'admincmd', t: String(uid), dc: delta }); } catch (e) {} }
+      try {
+        await ref.set({ coins: firebase.firestore.FieldValue.increment(delta) }, { merge: true });
+        const after = (await ref.get()).data() || {};
+        toast((delta > 0 ? 'اتضافت 🪙1000 ✅' : 'اتخصمت 🪙1000 ✅') + ' — الرصيد: 🪙' + (after.coins || 0));
+      } catch (e) { if (inRoom) toast('اتبعت للضيف ✅'); else throw e; }
+    }
+    else if (a === 'ban') {
+      if (uid === String(fbUser.uid)) { toast('مينفعش تحظر نفسك 🙂'); return; }
+      if (inRoom) { try { await broadcast({ k: 'admincmd', t: String(uid), ban: true }); } catch (e) {} }
+      try { const d = (await ref.get()).data() || {}; await ref.set({ banned: !d.banned }, { merge: true }); toast(d.banned ? 'اتفك الحظر ✅' : 'تم الحظر 🚫'); }
+      catch (e) { if (inRoom) toast('اتطرد من الغرفة 🚫'); else throw e; }
+    }
     else if (a === 'setid') {
       const v = prompt('اكتب الـ ID الجديد (أرقام بس):');
       if (!v || !/^\d{1,12}$/.test(v.trim())) { toast('ID غير صالح ❌'); return; }
@@ -2984,6 +3046,7 @@ async function adminAction(uid, a) {
       const dup = await db.collection('users').where('customId', '==', nid).get();
       if (!dup.empty && dup.docs[0].id !== uid) { toast('الـ ID ده مستخدم ❌'); return; }
       await ref.set({ customId: nid }, { merge: true });
+      if (inRoom) { try { await broadcast({ k: 'admincmd', t: String(uid), cid: nid }); } catch (e) {} }
       toast('اتحدّث الـ ID ✅');
     }
   } catch (e) { toast('فشل — راجع صلاحيات قاعدة البيانات'); }
@@ -3322,7 +3385,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.80';
+const APP_VERSION = 'v1.13.81';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
