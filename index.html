@@ -133,7 +133,8 @@
   .card2 button { width:100%; }
 
   /* ===== room ===== */
-  .roompage { background:linear-gradient(180deg,rgba(8,22,26,.22) 0%,rgba(8,26,30,.42) 38%,rgba(10,20,24,.78) 74%,rgba(12,14,18,.90) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #0a2e2a; border-radius:22px; border:1px solid rgba(212,175,55,.35); padding:14px 10px; position:relative; overflow:hidden; }
+  #roomPage { padding:0 0 96px; }
+  .roompage { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat #14061f; padding:14px 10px; position:relative; overflow:hidden; }
   .lanterns { display:flex; justify-content:space-around; margin:-2px 0 0; height:66px; pointer-events:none; }
   .lantern { position:relative; width:36px; }
   .lantern::before { content:''; display:block; width:2px; height:7px; background:rgba(212,175,55,.55); margin:0 auto; }
@@ -190,7 +191,8 @@
   .swid small { font-size:9px; color:var(--gold2); font-weight:800; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
-  .seat .avwrap .aframe { position:absolute; left:-12px; top:-12px; width:calc(100% + 24px); height:calc(100% + 24px); pointer-events:none; z-index:3; filter:drop-shadow(0 0 8px rgba(240,217,140,.55)) drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
+  .seat .avwrap .aframe { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3; filter:drop-shadow(0 0 6px rgba(240,217,140,.45)) drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
+  .seat.occupied .avatar { width:42px; height:42px; font-size:17px; }
   .avatar { position:relative; z-index:1; }
   .seatimg { width:56px; height:56px; object-fit:contain; filter:drop-shadow(0 4px 10px rgba(0,0,0,.65)); }
   .seat.empty .avatar { border:none; background:transparent; box-shadow:none; }
@@ -228,12 +230,12 @@
   .gift .ge { font-size:26px; }
   .gift .gn { font-size:10px; color:var(--ink); }
   .gift .gp { font-size:10px; color:var(--gold2); font-weight:700; }
-  .roompage { background:linear-gradient(180deg,#0d1f2d 0%,#12283a 45%,#1a1420 100%); min-height:calc(100dvh - 150px); }
+  .roompage { min-height:calc(100dvh - 150px); }
   .roompage > * { position:relative; z-index:1; }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
-  .seat .crown { position:absolute; top:-12px; font-size:14px; }
-  .seat .avwrap { position:relative; }
+  .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
+  .seat .avwrap { position:relative; width:56px; height:56px; display:flex; align-items:center; justify-content:center; flex:none; }
   .listeners { display:flex; flex-wrap:wrap; gap:6px; padding:4px 8px; font-size:11px; }
   .listeners .lchip { background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:999px; padding:3px 9px; cursor:pointer; }
   .ann { margin:6px 8px 0; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:12px; padding:7px 11px; font-size:12px; color:var(--gold2); cursor:pointer; }
@@ -571,7 +573,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.5 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.12.6 💜</div>
 </div>
 
 <nav class="bottomnav">
@@ -600,7 +602,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.12.5)';
+    p.textContent = '⚠️ ' + msg + ' (v1.12.6)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1696,6 +1698,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.5</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.12.6</div>
 </body>
 </html>
