@@ -2054,7 +2054,7 @@ async function tryVoice() {
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'emo') { emoFlyShow(data.e); }
+      if (data.k === 'emo') { emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
@@ -3218,15 +3218,25 @@ async function mp3Play(i) {
 // --- animated emojis ---
 const EMO_PICKS = ['😂', '❤️', '🔥', '👏', '🎉', '💜', '😍', '🤣', '👑', '🌹'];
 $('emoRow').innerHTML = EMO_PICKS.map(e => `<button class="btn-gold exbtn" style="font-size:24px; padding:8px 12px" data-e="${e}">${e}</button>`).join('');
-function emoFlyShow(e) {
+function emoFlyShow(e, seat) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
+    const roomRect = room.getBoundingClientRect();
+    let cx = null, by = null;
+    if (typeof seat === 'number' && seat >= 0) {
+      const seatEl = room.querySelector('.seat[data-seat="' + seat + '"]');
+      if (seatEl) { const r = seatEl.getBoundingClientRect(); cx = r.left - roomRect.left + r.width / 2; by = roomRect.bottom - r.top + 6; }
+    }
+    if (cx === null) {
+      const chat = $('msgs');
+      if (chat) { const r = chat.getBoundingClientRect(); cx = r.left - roomRect.left + r.width / 2; by = roomRect.bottom - r.top + 40; }
+    }
     for (let i = 0; i < 5; i++) {
       const el = document.createElement('div');
       el.className = 'emofly';
       el.textContent = e;
-      el.style.left = (8 + Math.random() * 80) + '%';
-      el.style.bottom = (90 + Math.random() * 120) + 'px';
+      if (cx !== null) { el.style.left = Math.max(4, Math.min(92, (cx / roomRect.width) * 100 + (Math.random() * 22 - 11))) + '%'; el.style.bottom = (by + Math.random() * 30) + 'px'; }
+      else { el.style.left = (8 + Math.random() * 80) + '%'; el.style.bottom = (90 + Math.random() * 120) + 'px'; }
       el.style.fontSize = (30 + Math.floor(Math.random() * 30)) + 'px';
       el.style.animationDelay = (i * 0.18) + 's';
       room.appendChild(el);
@@ -3236,8 +3246,10 @@ function emoFlyShow(e) {
 }
 document.querySelectorAll('#emoRow button').forEach(b => b.addEventListener('click', () => {
   const e = b.dataset.e;
-  emoFlyShow(e);
-  try { broadcast({ k: 'emo', e }); } catch (e2) {}
+  const me = members.get(myUid);
+  const mySeat = (me && me.seat >= 0) ? me.seat : -1;
+  emoFlyShow(e, mySeat);
+  try { broadcast({ k: 'emo', e, s: mySeat }); } catch (e2) {}
   closeSheets();
 }));
 $('bellBtn').addEventListener('click', () => navTo('notif'));
@@ -3301,7 +3313,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.77';
+const APP_VERSION = 'v1.13.78';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
