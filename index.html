@@ -100,7 +100,18 @@
   .entrybanner .ecn { color:#e8c96a; font-size:10px; margin-right:6px; }
   .giftbanner { position:absolute; top:52px; right:8px; left:8px; background:linear-gradient(90deg,rgba(212,175,55,.95),rgba(180,130,30,.95)); color:#241a10; font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; z-index:20; animation:gb 3.5s ease forwards; box-shadow:0 4px 16px rgba(212,175,55,.4); }
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
-  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px 4px; padding:16px 4px 8px; }
+  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 4px; padding:12px 4px 6px; }
+  .shearts { font-size:10px; color:#ff8fa3; font-weight:700; }
+  .throne { width:34px; height:34px; }
+  .hostmic { width:30px; height:30px; }
+  .chattabs { display:flex; gap:4px; justify-content:flex-end; font-size:11px; margin:4px 8px 0; }
+  .chattabs span { color:var(--ink2); padding:2px 10px; border-radius:999px; cursor:pointer; }
+  .chattabs span.on { color:var(--gold2); border-bottom:2px solid var(--gold); border-radius:0; }
+  .msgs.hide-sys .msg.sys, .msgs.hide-sys .msg.gift { display:none; }
+  .anncard { margin:6px 8px 0; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
+  .sidewidgets { position:absolute; left:6px; top:46%; display:flex; flex-direction:column; gap:12px; z-index:5; }
+  .swid { display:flex; flex-direction:column; align-items:center; font-size:26px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)); cursor:pointer; }
+  .swid small { font-size:9px; color:var(--gold2); font-weight:800; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
   .seat.empty .avatar { border-color:rgba(212,175,55,.55); color:rgba(240,217,140,.8); font-size:24px; background:rgba(6,40,36,.7); }
@@ -119,7 +130,8 @@
   .composer { display:flex; gap:8px; padding:6px 2px 0; }
   .composer input { flex:1; }
   .composer button { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; padding:10px 16px; font-size:14px; }
-  .ractions { display:flex; gap:10px; margin-top:12px; padding:0 4px; }
+  .ractions { display:flex; gap:6px; margin-top:12px; padding:0 4px; align-items:center; justify-content:space-between; }
+  .ractions .biggift { font-size:24px; background:linear-gradient(135deg,var(--gold),#b8912a); border-radius:50%; width:50px; height:50px; flex:none; padding:0; }
   .ractions button { flex:1; background:rgba(0,0,0,.3); border:1px solid var(--line); color:var(--ink); font-size:13px; padding:11px 6px; border-radius:14px; }
   .ractions button.off { background:#4a2730; color:#ffb4b4; }
   .status { text-align:center; color:var(--ink2); font-size:13px; margin:8px 0; min-height:18px; }
@@ -200,7 +212,7 @@
 </style>
 </head>
 <body>
-<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.7.2</div>
+<div id="bootNote" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a2c10;color:#e8c96a;text-align:center;font-size:12px;padding:6px">جاري التحميل… v1.8.0</div>
 
 <!-- HOME -->
 <div class="page" id="homePage">
@@ -304,7 +316,8 @@
         <path d="M180 80 Q215 20 250 80 Z"/><rect x="246" y="15" width="8" height="65"/>
         <path d="M300 80 Q320 45 340 80 Z"/><rect x="336" y="35" width="8" height="45"/>
       </g>
-      <g fill="#e8c96a" opacity=".8"><circle cx="40" cy="20" r="1.5"/><circle cx="150" cy="12" r="1.5"/><circle cx="260" cy="8" r="1.5"/><circle cx="350" cy="18" r="1.5"/><circle cx="310" cy="30" r="1"/></g>
+      <g fill="#e8c96a" opacity=".8"><circle cx="40" cy="20" r="1.5"/><circle cx="150" cy="12" r="1.5"/><circle cx="260" cy="8" r="1.5"/><circle cx="350" cy="18" r="1.5"/><circle cx="310" cy="30" r="1"/><circle cx="90" cy="34" r="1.2"/><circle cx="200" cy="40" r="1"/><circle cx="330" cy="10" r="1.3"/></g>
+      <path d="M355 38 a16 16 0 1 1 -12 -26 a12.5 12.5 0 1 0 12 26 Z" fill="#f0d98c" opacity=".9"/>
     </svg>
     <div class="rtop">
       <div class="rinfo"><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع</div></div>
@@ -314,19 +327,26 @@
     <div class="seats" id="seats"></div>
     <div class="listeners" id="listenersRow"></div>
     <div class="chat">
-      <div class="ann" id="annText">📢 أهلاً بكم في الغرفة، نورتونا 💛</div>
+      <div class="chattabs"><span class="on" id="tabAll">جميع</span><span id="tabChat">محادثة</span></div>
+      <div class="anncard" id="annText">📢 <b>إعلان الغرفة:</b> أهلاً بكم في الغرفة، نورتونا 💛</div>
       <div class="msgs" id="msgs"></div>
       <div class="composer">
         <input type="text" id="chatInput" maxlength="200" placeholder="اكتب رسالة…" autocomplete="off">
         <button id="sendBtn">إرسال</button>
       </div>
     </div>
+    <div class="sidewidgets">
+      <div class="swid" id="swRocket">🚀<small id="swLvlPct">0%</small></div>
+      <div class="swid" id="swFount">⛲</div>
+    </div>
     <div class="ractions">
-      <button id="micBtn">🎙️ اطلع المايك</button>
+      <button id="menuBtn">▦</button>
+      <button id="bellBtn">🔔</button>
+      <button id="gameBtn">🎮</button>
+      <button id="giftBtn" class="biggift">🎁</button>
+      <button id="micBtn">🎙️</button>
       <button id="emojiBtn">😊</button>
       <button id="chatBtn">💬</button>
-      <button id="giftBtn">🎁</button>
-      <button id="gameBtn">🎮</button>
     </div>
     <p class="status" id="roomStatus"></p>
   </div>
@@ -429,7 +449,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.7.2)';
+    p.textContent = '⚠️ ' + msg + ' (v1.8.0)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -753,12 +773,14 @@ function addMsg(html, cls) {
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
 
+const seatHearts = {};
 function renderSeats(speakingUids) {
   const seated = new Map();
   const listeners = [];
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push(m); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
+  try { $('swLvlPct').textContent = ((store.earned || 0) % 100) + '%'; } catch (e) {}
   let html = '';
   for (let i = 0; i < MAX_SEATS; i++) {
     const e = seated.get(i);
@@ -768,9 +790,13 @@ function renderSeats(speakingUids) {
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}" data-seat="${i}">
         <div class="avwrap">${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div></div>
-        <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
+        <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     } else {
-      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">🪑</div><div class="snum">No.${i + 1}</div></div>`;
+      const ico = i === 0
+        ? '<svg class="hostmic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#e8c96a" stroke="#8a6a1a"/><path d="M6 11a6 6 0 0 0 12 0" fill="none" stroke="#e8c96a" stroke-width="2"/><rect x="11" y="17" width="2" height="4" fill="#e8c96a"/><rect x="7" y="21" width="10" height="2" rx="1" fill="#e8c96a"/></svg>'
+        : '<svg class="throne" viewBox="0 0 24 24"><path d="M5 21 L5 6 L8 9 L12 4 L16 9 L19 6 L19 21 Z" fill="#d4af37" stroke="#8a6a1a" stroke-width="1"/><rect x="4" y="17" width="16" height="4" rx="1.5" fill="#b8912a"/><circle cx="5" cy="5" r="1.6" fill="#f0d98c"/><circle cx="12" cy="3.2" r="1.6" fill="#f0d98c"/><circle cx="19" cy="5" r="1.6" fill="#f0d98c"/></svg>';
+      const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
+      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">${seatHearts[i] || 0} ❤</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -998,6 +1024,8 @@ function renderGifts() {
   }));
 }
 document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
+$('tabAll').addEventListener('click', () => { $('tabAll').classList.add('on'); $('tabChat').classList.remove('on'); $('msgs').classList.remove('hide-sys'); });
+$('tabChat').addEventListener('click', () => { $('tabChat').classList.add('on'); $('tabAll').classList.remove('on'); $('msgs').classList.add('hide-sys'); });
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').textContent = giftQty; });
 $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').textContent = giftQty; });
 function openSheet(id) {
@@ -1038,6 +1066,7 @@ $('sendGiftBtn').addEventListener('click', async () => {
   $('giftSheet').hidden = true;
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${giftQty > 1 ? ' x' + giftQty : ''}${resultTxt}`, 'gift');
   showGiftBanner(myName, g, giftQty);
+  { const me = members.get(myUid); if (me && me.seat >= 0) { seatHearts[me.seat] = (seatHearts[me.seat] || 0) + giftQty; renderSeats(); } }
   await broadcast({ k: 'gift', g: g.id, q: giftQty });
   giftQty = 1; $('qtyVal').textContent = 1;
 });
@@ -1181,6 +1210,10 @@ $('obDone').addEventListener('click', () => { $('onboardModal').hidden = true; c
 $('editProfileBtn').addEventListener('click', () => { $('obName').value = store.name; obShow(2); });
 micBtn.addEventListener('click', toggleMic);
 $('emojiBtn').addEventListener('click', () => { chatInput.value += '😊'; chatInput.focus(); });
+$('menuBtn').addEventListener('click', () => toast('القائمة قريباً ✨'));
+$('bellBtn').addEventListener('click', () => toast('مفيش إشعارات جديدة 🔔'));
+$('swRocket').addEventListener('click', () => navTo('profile'));
+$('swFount').addEventListener('click', () => { try { renderGifts(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (e) { showErr('gifts: ' + (e.message || e)); } });
 $('chatBtn').addEventListener('click', () => chatInput.focus());
 $('myRoomBtn').addEventListener('click', async () => { try {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
@@ -1238,6 +1271,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.7.2</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.8.0</div>
 </body>
 </html>
