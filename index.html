@@ -285,6 +285,15 @@
   .pember { font-size:14px; animation:praise 1s ease-out infinite; animation-delay:calc(var(--d) * .4s); }
   .ppetal { font-size:16px; animation:pcry 1.6s ease-in infinite; animation-delay:calc(var(--d) * .7s); }
   .pwow { font-size:22px; animation:pflash 1s ease-out infinite; }
+  .e-kissr { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esKissR 1s .5s ease-in-out infinite; }
+  @keyframes esKissR { 0%,100% { transform:rotate(0) translateX(0); } 50% { transform:rotate(6deg) translateX(4px); } }
+  .e-kissl { animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards, esKissL 1s .5s ease-in-out infinite; }
+  @keyframes esKissL { 0%,100% { transform:scaleX(-1) rotate(0); } 50% { transform:scaleX(-1) rotate(6deg) translateX(4px); } }
+  .pkiss-r { font-size:20px; top:40%; animation:pkissr 1.2s ease-out infinite; animation-delay:calc(var(--d) * .5s); }
+  @keyframes pkissr { 0% { transform:translate(18px, 4px) scale(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translate(64px, -24px) scale(1.2) rotate(20deg); opacity:0; } }
+  .pkiss-l { font-size:20px; top:40%; animation:pkissl 1.2s ease-out infinite; animation-delay:calc(var(--d) * .5s); }
+  @keyframes pkissl { 0% { transform:translate(-18px, 4px) scale(.4); opacity:0; } 25% { opacity:1; } 100% { transform:translate(-64px, -24px) scale(1.2) rotate(-20deg); opacity:0; } }
+  .pkstatic { font-size:14px; font-style:normal; align-self:center; }
   @keyframes emofly { 0% { transform:translateY(0) rotate(-8deg) scale(.6); opacity:0; } 10% { opacity:1; } 100% { transform:translateY(-70vh) rotate(10deg) scale(1.4); opacity:0; } }
   #mp3List .menuitem { padding:10px 12px; }
   @keyframes fxpop { 0% { transform:scale(.2); opacity:0; } 15% { transform:scale(1.15); opacity:1; } 30% { transform:scale(1); } 75% { transform:scale(1) translateY(-8px); opacity:1; } 100% { transform:scale(.9) translateY(-90px); opacity:0; } }
@@ -3813,9 +3822,10 @@ mp3db.open().then(() => mp3db.all()).then(rows => {
 const EMO_ANIMS = [
   { e:'😂', a:'laugh' }, { e:'😭', a:'cry' }, { e:'👏', a:'clap' }, { e:'❤️', a:'love' },
   { e:'🔥', a:'fire' }, { e:'😍', a:'inlove' }, { e:'🎉', a:'party' }, { e:'🤣', a:'rofl' },
-  { e:'😮', a:'wow' }, { e:'👍', a:'like' }, { e:'👑', a:'crown' }, { e:'🌹', a:'rose' }
+  { e:'😮', a:'wow' }, { e:'👍', a:'like' }, { e:'👑', a:'crown' }, { e:'🌹', a:'rose' },
+  { e:'😘', a:'kissr' }, { e:'😘', a:'kissl' }
 ];
-$('emoRow').innerHTML = EMO_ANIMS.map(x => `<button class="btn-gold exbtn2" data-e="${x.e}" data-a="${x.a}"><span class="ese e-${x.a}">${x.e}</span></button>`).join('');
+$('emoRow').innerHTML = EMO_ANIMS.map(x => `<button class="btn-gold exbtn2" data-e="${x.e}" data-a="${x.a}">${x.a === 'kissl' ? '<i class="pkstatic">💋</i>' : ''}<span class="ese e-${x.a}">${x.e}</span>${x.a === 'kissr' ? '<i class="pkstatic">💋</i>' : ''}</button>`).join('');
 function emoParticles(a) {
   const mk = (cls, ch, n) => { let s = ''; for (let i = 0; i < n; i++) s += `<i class="${cls}" style="--d:${i}">${ch}</i>`; return s; };
   if (a === 'laugh') return mk('ptear', '💧', 2);
@@ -3827,6 +3837,8 @@ function emoParticles(a) {
   if (a === 'crown') return mk('pclap', '✨', 3);
   if (a === 'rose') return mk('ppetal', '🌸', 2);
   if (a === 'wow') return '<i class="pwow" style="--d:0">💥</i>';
+  if (a === 'kissr') return mk('pkiss-r', '💋', 2);
+  if (a === 'kissl') return mk('pkiss-l', '💋', 2);
   return '';
 }
 function emoStickShow(e, a, seat) {
@@ -3942,7 +3954,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.06';
+const APP_VERSION = 'v1.14.07';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
