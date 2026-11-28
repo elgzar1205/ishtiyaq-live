@@ -157,6 +157,33 @@
   .modal input[type=text] { width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px; color:var(--ink); font-size:14px; margin-bottom:12px; }
   .ownerframe { border:3px solid var(--gold) !important; box-shadow:0 0 0 4px rgba(212,175,55,.3), 0 0 24px rgba(212,175,55,.55) !important; }
   .ownerbadge { display:inline-block; background:linear-gradient(135deg,#e8c96a,#b8912a); color:#241a10; font-size:11px; font-weight:800; border-radius:999px; padding:2px 10px; margin-right:6px; }
+  .gsec { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+  .gcard { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 6px; text-align:center; font-size:11px; font-weight:700; color:var(--ink); cursor:pointer; }
+  .gcard .gce { font-size:28px; margin-bottom:6px; }
+  .gcard:active { border-color:var(--gold); }
+  .gstage { min-height:110px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .dicestage { font-size:56px; }
+  .wheelwrap { position:relative; width:180px; height:180px; }
+  .wheel { width:180px; height:180px; border-radius:50%; border:4px solid var(--gold); transition:transform 3s cubic-bezier(.17,.84,.34,1); position:relative; }
+  .wheel .wlab { position:absolute; left:50%; top:50%; font-size:12px; font-weight:800; color:#241a10; }
+  .wpointer { position:absolute; top:-10px; left:50%; transform:translateX(-50%); font-size:20px; color:var(--gold2); z-index:2; }
+  .reels { display:flex; gap:10px; }
+  .reel { width:64px; height:64px; background:var(--card); border:2px solid var(--gold); border-radius:14px; font-size:34px; display:flex; align-items:center; justify-content:center; }
+  .fliprow { display:flex; gap:10px; width:100%; }
+  .fbtn { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:700; padding:12px; border-radius:14px; }
+  .fbtn.sel { border-color:var(--gold); background:rgba(212,175,55,.2); color:var(--gold2); }
+  .viphero { margin:16px 14px; background:linear-gradient(135deg,#3a2c10,#241a20); border:1px solid var(--gold); border-radius:20px; padding:20px; text-align:center; }
+  .vbig { font-size:26px; font-weight:900; color:var(--gold2); margin-bottom:6px; }
+  .viphero p { font-size:12px; color:var(--ink2); margin-bottom:12px; }
+  .vprog { height:10px; background:var(--card); border-radius:999px; overflow:hidden; }
+  .vbar { height:100%; background:linear-gradient(90deg,#b8912a,#e8c96a); border-radius:999px; transition:width .4s; }
+  .vprogtext { font-size:11px; color:var(--ink2); margin-top:8px; }
+  .vtier { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 14px 8px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .vtier.cur { border-color:var(--gold); background:rgba(212,175,55,.12); }
+  .vtier.done { opacity:.7; }
+  .vtname { font-weight:800; color:var(--gold2); font-size:14px; white-space:nowrap; }
+  .vtier.done .vtname { color:var(--ink2); }
+  .vtperk { font-size:11px; color:var(--ink2); text-align:left; }
 </style>
 </head>
 <body>
@@ -180,6 +207,13 @@
     <p>ادخل كلم أصحابك صوت ودردش، على طول</p>
     <button class="btn-gold" id="quickJoinBtn">دخول مباشر</button>
     <div class="big">🫂</div>
+  </div>
+  <div class="sectitle">ألعاب الحظ 🍀</div>
+  <div class="gsec" id="gamesRow">
+    <div class="gcard" data-g="dice"><div class="gce">🎲</div><div>نرد الحظ</div></div>
+    <div class="gcard" data-g="wheel"><div class="gce">🎡</div><div>عجلة الحظ</div></div>
+    <div class="gcard" data-g="flip"><div class="gce">🪙</div><div>نقرة ولا كتابة</div></div>
+    <div class="gcard" data-g="slots"><div class="gce">🎰</div><div>سلوت الحظ</div></div>
   </div>
   <div class="sectitle">الغرف الصوتية</div>
   <div class="rooms" id="roomsGrid">
@@ -218,7 +252,7 @@
   <div class="wallet"><span>💰 المحفظة</span><b>🪙 <span id="walletVal">0</span></b></div>
   <div class="lvcards">
     <div class="lvcard"><b id="lvCard">LV.1</b><span>مستوى المستخدم</span></div>
-    <div class="lvcard"><b id="vipCard">VIP 0</b><span>مستوى VIP</span></div>
+    <div class="lvcard" id="vipCardWrap" style="cursor:pointer"><b id="vipCard">VIP 0</b><span>مستوى VIP ‹</span></div>
   </div>
 
   <div class="card2" style="padding:0">
@@ -235,6 +269,18 @@
 </div>
 
 <!-- ROOM -->
+<!-- VIP -->
+<div class="page" id="vipPage" hidden>
+  <div class="viphero">
+    <div class="vbig" id="vipBig">VIP 0</div>
+    <p>اجمع نقاط من الصرف والهدايا والألعاب عشان تطلع مستويات أعلى ✨</p>
+    <div class="vprog"><div class="vbar" id="vipBar" style="width:0%"></div></div>
+    <div class="vprogtext" id="vipProgText"></div>
+  </div>
+  <div id="vipTiers"></div>
+  <div style="padding:0 14px"><button class="btn-gold" id="vipBack" style="width:100%">رجوع</button></div>
+</div>
+
 <div class="page" id="roomPage" hidden>
   <div class="roompage">
     <svg class="mosque" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice">
@@ -286,8 +332,14 @@
 </div>
 
 <div class="gsheet" id="gameSheet" hidden>
-  <div class="gt"><span>🎲 تحدي النرد</span><span class="gbal">رصيدك: 🪙 <span id="betBal">0</span></span></div>
-  <p style="font-size:12px;color:var(--ink2);text-align:center">ارمي النرد ضد الغرفة — الأعلى يكسب الضعف، والتعادل يرجع رهانك 🎲</p>
+  <div class="gt"><span>🎮 ألعاب الحظ</span><span class="gbal">رصيدك: 🪙 <span id="betBal">0</span></span></div>
+  <div class="gtabs" id="gmTabs">
+    <button data-g="dice" class="active">🎲 نرد</button>
+    <button data-g="wheel">🎡 عجلة</button>
+    <button data-g="flip">🪙 نقرة</button>
+    <button data-g="slots">🎰 سلوت</button>
+  </div>
+  <div class="gstage" id="gameStage"></div>
   <div class="qtyrow"><button id="betMinus">−</button><b>🪙<span id="betVal">10</span></b><button id="betPlus">+</button></div>
   <div class="gempty" id="gameResult"></div>
   <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
@@ -428,6 +480,27 @@ function toast(t) {
   toast._t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
+const VIP_TIERS = [0, 500, 2000, 5000, 15000, 50000];
+const VIP_NAMES = ['VIP 0', 'VIP 1 🥉', 'VIP 2 🥈', 'VIP 3 🥇', 'VIP 4 💎', 'VIP 5 👑'];
+const VIP_PERKS = [
+  ['لسه في البداية', 'اصرف نقاطك عشان توصل VIP 1'],
+  ['إطار برونزي', 'مكافأة يومية إضافية 🪙50'],
+  ['إطار فضي', 'مكافأة يومية إضافية 🪙100'],
+  ['إطار ذهبي', 'شارة VIP مميزة + مكافأة يومية 🪙150'],
+  ['إطار ماسي', 'هيبة في كل الغرف + مكافأة يومية 🪙200'],
+  ['الإطار الملكي', 'لقب الملك + مكافأة يومية 🪙250'],
+];
+function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
+function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
+function currentVip() { return isOwnerUser() ? 5 : vipLevel(store.spent); }
+function renderVip() {
+  const vip = currentVip();
+  $('vipBig').textContent = isOwnerUser() ? 'VIP 5 👑 المالك' : VIP_NAMES[vip];
+  const next = VIP_TIERS[vip + 1];
+  if (next === undefined) { $('vipBar').style.width = '100%'; $('vipProgText').textContent = 'وصلت أعلى مستوى VIP 👑'; }
+  else { const prevT = VIP_TIERS[vip]; $('vipBar').style.width = Math.min(100, Math.round((store.spent - prevT) / (next - prevT) * 100)) + '%'; $('vipProgText').textContent = `صرفت 🪙${store.spent} — باقي 🪙${next - store.spent} للمستوى التالي`; }
+  $('vipTiers').innerHTML = VIP_NAMES.map((nm, i) => `<div class="vtier${i === vip ? ' cur' : ''}${i < vip ? ' done' : ''}"><span class="vtname">${nm}</span><span class="vtperk">${VIP_PERKS[i][0]} · ${VIP_PERKS[i][1]}</span></div>`).join('');
+}
 function refreshProfileUI() {
   const n = store.name, ph = store.photo;
   const isOwner = fbUser && fbUser.email === 'elgzar1205@gmail.com';
@@ -436,10 +509,10 @@ function refreshProfileUI() {
   $('pAvatar').innerHTML = av;
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
-  const ni = $('nameInput'); if (ni) ni.value = n;
+
   const lvl = Math.floor(store.earned / 100) + 1;
   const sp = store.spent;
-  const vip = sp >= 5000 ? 3 : sp >= 2000 ? 2 : sp >= 500 ? 1 : 0;
+  const vip = isOwner ? 5 : vipLevel(sp);
   $('coinsVal2').textContent = store.coins;
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = store.earned;
@@ -567,14 +640,15 @@ $('collectBtn').addEventListener('click', () => {
   const today = todayStr();
   const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const prev = store.lastCheckin === y ? store.streak : 0;
-  store.coins = store.coins + REWARDS[Math.min(prev, 6)];
-  store.earned = store.earned + REWARDS[Math.min(prev, 6)];
+  const vbonus = currentVip() * 50;
+  store.coins = store.coins + REWARDS[Math.min(prev, 6)] + vbonus;
+  store.earned = store.earned + REWARDS[Math.min(prev, 6)] + vbonus;
   store.streak = Math.min(prev + 1, 7);
   store.lastCheckin = today;
   cloudSave();
   $('checkinModal').hidden = true;
   refreshProfileUI();
-  toast('مبروك! استلمت نقاطك 🎁');
+  toast(vbonus ? `مبروك! استلمت نقاطك + مكافأة VIP 🪙${vbonus} 🎁` : 'مبروك! استلمت نقاطك 🎁');
 });
 
 // ---------- chips + search ----------
@@ -601,6 +675,7 @@ function showTab(tab) {
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
   roomPage.hidden = tab !== 'room';
+  vipPage.hidden = tab !== 'vip';
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
 function navTo(tab) { try { history.pushState({ t: tab }, ''); } catch (e) {} showTab(tab); }
@@ -612,6 +687,7 @@ document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEvent
 window.addEventListener('popstate', () => {
   const gs = $('giftSheet'), gm = $('gameSheet'), im = $('inviteModal');
   if (!gs.hidden || !gm.hidden || !im.hidden) { gs.hidden = true; gm.hidden = true; im.hidden = true; return; }
+  if (!vipPage.hidden) { showTab('profile'); return; }
   if (!roomPage.hidden) { leave(); return; }
   showTab('home');
 });
@@ -661,8 +737,8 @@ async function broadcast(obj) {
 }
 
 function joinFlow(roomId, roomName, ownerUid) {
-  myName = store.name;
-  if (!myName) { showTab('profile'); $('nameInput').focus(); toast('اكتب اسمك الأول 🙏'); return; }
+  myName = store.name || (fbUser && fbUser.displayName) || '';
+  if (!myName) { showTab('profile'); obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
@@ -884,30 +960,103 @@ $('sendGiftBtn').addEventListener('click', async () => {
   giftQty = 1; $('qtyVal').textContent = 1;
 });
 
-// ---------- dice game ----------
-let betVal = 10;
-$('gameBtn').addEventListener('click', () => {
+// ---------- lucky games ----------
+let betVal = 10, curGame = 'dice', flipSide = 'n', spinning = false;
+const WHEEL_MULTS = [0, 1, 2, 0, 3, 0, 1, 5];
+const SLOT_SYMS = ['🍒', '🍋', '🔔', '⭐', '7️⃣', '💎'];
+function renderStage() {
+  const st = $('gameStage');
+  if (curGame === 'wheel') {
+    st.innerHTML = '<div class="wheelwrap"><div class="wpointer">▼</div><div class="wheel" id="wheelEl">' +
+      WHEEL_MULTS.map((m, i) => `<span class="wlab" style="transform:rotate(${i * 45 + 22.5}deg) translateY(-72px) rotate(90deg)">x${m}</span>`).join('') +
+      '</div></div>';
+    $('wheelEl').style.background = 'conic-gradient(' + WHEEL_MULTS.map((m, i) => `${m ? '#e8c96a' : '#4a2f3d'} ${i * 45}deg ${i * 45 + 45}deg`).join(',') + ')';
+  } else if (curGame === 'slots') {
+    st.innerHTML = '<div class="reels"><span class="reel" id="r1">🍒</span><span class="reel" id="r2">🍋</span><span class="reel" id="r3">⭐</span></div>';
+  } else if (curGame === 'flip') {
+    st.innerHTML = '<div class="fliprow"><button class="fbtn' + (flipSide === 'n' ? ' sel' : '') + '" id="flipN">🪙 نقرة</button><button class="fbtn' + (flipSide === 'k' ? ' sel' : '') + '" id="flipK">👑 كتابة</button></div>';
+    $('flipN').addEventListener('click', () => { flipSide = 'n'; renderStage(); });
+    $('flipK').addEventListener('click', () => { flipSide = 'k'; renderStage(); });
+  } else {
+    st.innerHTML = '<div class="dicestage" id="diceStage">🎲</div>';
+  }
+  $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 🎰' }[curGame];
+}
+function openGames(g) {
+  curGame = g || 'dice';
   try { history.pushState({ t: 'game' }, ''); } catch (e) {}
   $('betBal').textContent = store.coins;
-  $('gameResult') && ($('gameResult').textContent = '');
+  $('gameResult').textContent = '';
+  document.querySelectorAll('#gmTabs button').forEach(b => b.classList.toggle('active', b.dataset.g === curGame));
+  renderStage();
   $('gameSheet').hidden = false;
   $('giftSheet').hidden = true;
-});
+}
+document.querySelectorAll('#gamesRow .gcard').forEach(c => c.addEventListener('click', () => openGames(c.dataset.g)));
+document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('click', () => { if (spinning) return; curGame = b.dataset.g; $('gameResult').textContent = ''; document.querySelectorAll('#gmTabs button').forEach(x => x.classList.toggle('active', x === b)); renderStage(); }));
+$('gameBtn').addEventListener('click', () => openGames(curGame));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, betVal - 5); $('betVal').textContent = betVal; });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, betVal + 5); $('betVal').textContent = betVal; });
-$('rollBtn').addEventListener('click', async () => {
-  if (store.coins < betVal) { toast('نقاطك مش كفاية 🪙'); return; }
-  store.coins = store.coins - betVal;
-  const me = 1 + Math.floor(Math.random() * 6), room = 1 + Math.floor(Math.random() * 6);
-  let res;
-  if (me > room) { store.coins += betVal * 2; store.earned += betVal * 2; store.spent += betVal; res = `🎲 رميت ${me} والغرفة ${room} — كسبت 🪙${betVal * 2}! 🎉`; }
-  else if (me === room) { store.coins += betVal; res = `🎲 رميت ${me} والغرفة ${room} — تعادل، رجعلك رهانك`; }
-  else { store.spent += betVal; res = `🎲 رميت ${me} والغرفة ${room} — خسرت 🪙${betVal} 😅`; }
+function gameSettle(res, win) {
+  store.coins = store.coins - betVal + win;
+  store.spent = store.spent + betVal;
+  if (win) store.earned = store.earned + win;
   refreshProfileUI();
   cloudSave();
   $('betBal').textContent = store.coins;
-  addMsg(`<b>${esc(myName)} (أنت):</b> ${res}`, 'gift');
-  broadcast({ k: 'game', t: res });
+  $('gameResult').textContent = res;
+  if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
+}
+$('rollBtn').addEventListener('click', async () => {
+  if (spinning) return;
+  if (store.coins < betVal) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
+  if (curGame === 'dice') {
+    const me = 1 + Math.floor(Math.random() * 6), room = 1 + Math.floor(Math.random() * 6);
+    const ds = $('diceStage'); if (ds) ds.textContent = '⚀⚁⚂⚃⚄⚅'[me - 1] + ' vs ' + '⚀⚁⚂⚃⚄⚅'[room - 1];
+    let res, win;
+    if (me > room) { win = betVal * 2; res = `🎲 رميت ${me} والغرفة ${room} — كسبت 🪙${win}! 🎉`; }
+    else if (me === room) { win = betVal; res = `🎲 رميت ${me} والغرفة ${room} — تعادل، رجعلك رهانك`; }
+    else { win = 0; res = `🎲 رميت ${me} والغرفة ${room} — خسرت 🪙${betVal} 😅`; }
+    gameSettle(res, win);
+  } else if (curGame === 'flip') {
+    const side = Math.random() < 0.5 ? 'n' : 'k';
+    const win = side === flipSide ? betVal * 2 : 0;
+    const sideName = side === 'n' ? 'نقرة 🪙' : 'كتابة 👑';
+    const res = win ? `🪙 طلعت ${sideName} — كسبت 🪙${win}! 🎉` : `🪙 طلعت ${sideName} — خسرت 🪙${betVal} 😅`;
+    gameSettle(res, win);
+  } else if (curGame === 'wheel') {
+    const idx = Math.floor(Math.random() * 8);
+    const w = $('wheelEl');
+    spinning = true;
+    if (w) { const cur = w._rot || 0; const target = cur + 1440 + (360 - (idx * 45 + 22.5)); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
+    setTimeout(() => {
+      spinning = false;
+      const mult = WHEEL_MULTS[idx], win = betVal * mult;
+      const res = win > betVal ? `🎡 العجلة وقفت على x${mult} — كسبت 🪙${win}! 🎉` : win > 0 ? `🎡 العجلة وقفت على x${mult} — رجعلك رهانك` : `🎡 العجلة وقفت على x0 — خسرت 🪙${betVal} 😅`;
+      gameSettle(res, win);
+    }, 3100);
+  } else if (curGame === 'slots') {
+    spinning = true;
+    const els = [$('r1'), $('r2'), $('r3')];
+    const finals = [0, 0, 0].map(() => Math.floor(Math.random() * SLOT_SYMS.length));
+    els.forEach((el, i) => {
+      if (!el) return;
+      let ticks = 0;
+      const iv = setInterval(() => {
+        el.textContent = SLOT_SYMS[Math.floor(Math.random() * SLOT_SYMS.length)];
+        if (++ticks > 8 + i * 5) { clearInterval(iv); el.textContent = SLOT_SYMS[finals[i]]; }
+      }, 90);
+    });
+    setTimeout(() => {
+      spinning = false;
+      const syms = finals.map(i => SLOT_SYMS[i]);
+      let win = 0, res;
+      if (syms[0] === syms[1] && syms[1] === syms[2]) { const mult = syms[0] === '💎' ? 25 : syms[0] === '7️⃣' ? 15 : 10; win = betVal * mult; res = `🎰 ${syms.join(' ')} — ثلاثة متشابهة! كسبت 🪙${win} 🎉`; }
+      else if (syms[0] === syms[1] || syms[1] === syms[2] || syms[0] === syms[2]) { win = betVal * 2; res = `🎰 ${syms.join(' ')} — زوج متشابه، كسبت 🪙${win}!`; }
+      else res = `🎰 ${syms.join(' ')} — خسرت 🪙${betVal} 😅`;
+      gameSettle(res, win);
+    }, 1400);
+  }
 });
 
 $('quickJoinBtn').addEventListener('click', joinFlow);
@@ -952,7 +1101,7 @@ $('chatBtn').addEventListener('click', () => chatInput.focus());
 $('myRoomBtn').addEventListener('click', async () => {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
   myName = store.name || fbUser.displayName || '';
-  if (!myName) { $('nameInput').focus(); toast('اكتب اسمك الأول 🙏'); return; }
+  if (!myName) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   const roomName = 'غرفة ' + myName;
   try { await db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes' } }, { merge: true }); } catch (e) { console.warn(e); }
   joinFlow('room_' + fbUser.uid, roomName + ' 🎙️', fbUser.uid);
@@ -963,6 +1112,8 @@ $('inviteBtn').addEventListener('click', () => {
   else { navigator.clipboard && navigator.clipboard.writeText(link); toast('تم نسخ رابط الدعوة 🔗'); }
 });
 document.querySelectorAll('.menuitem[data-soon]').forEach(el => el.addEventListener('click', () => toast('قريباً ✨')));
+$('vipCardWrap').addEventListener('click', () => { renderVip(); navTo('vip'); });
+$('vipBack').addEventListener('click', () => { try { history.back(); } catch (e) { showTab('profile'); } });
 $('copyUidBtn').addEventListener('click', () => {
   if (!fbUser) return;
   navigator.clipboard && navigator.clipboard.writeText(fbUser.email === 'elgzar1205@gmail.com' ? '1' : numericId(fbUser.uid));
@@ -994,8 +1145,12 @@ renderSeats();
 showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!swReloaded) { swReloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
+}
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.3</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.5.4</div>
 </body>
 </html>
