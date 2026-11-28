@@ -1881,15 +1881,17 @@ async function broadcastHello() {
   const q = eqGet();
   const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
-  if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); return; }
+  if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
     const chunks = []; for (let i = 0; i < ph.length; i += PH_CHUNK) chunks.push(ph.slice(i, i + PH_CHUNK));
     m.ph = chunks.length;
     await broadcast(m);
-    for (let i = 0; i < chunks.length; i++) { try { await broadcast({ k: 'ph', i, t: chunks.length, d: chunks[i] }); } catch (e) {} }
+    for (let i = 0; i < chunks.length; i++) { try { await broadcast({ k: 'ph', i, t: chunks.length, d: chunks[i], n: myName }); } catch (e) {} }
+    setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400);
     return;
   }
   await broadcast(m);
+  setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400);
 }
 
 setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }, 45000);
@@ -2115,7 +2117,7 @@ async function tryVoice() {
   client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
   client.on('connection-state-change', (cur) => { if (cur === 'DISCONNECTED' && joined && voiceOk) setTimeout(() => { if (joined && client && client.connectionState === 'DISCONNECTED') rejoinVoice(); }, 3000); });
   client.on('user-joined', (user) => {
-    members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
+    if (!members.has(user.uid)) members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
     renderSeats();
     setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
   });
@@ -2135,8 +2137,8 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { phBuf[uid] = []; } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
-      if (data.k === 'ph') { try { if (m) { phBuf[uid] = phBuf[uid] || []; phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} } }
+      if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -3555,7 +3557,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.90';
+const APP_VERSION = 'v1.13.91';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
