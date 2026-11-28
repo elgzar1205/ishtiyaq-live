@@ -286,6 +286,10 @@
   .ractions #micBtn.on { background:rgba(212,175,55,.25); border-color:var(--gold); }
   .rbadge { position:absolute; top:-4px; left:-4px; min-width:17px; height:17px; border-radius:999px; background:#e0245e; color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; padding:0 4px; border:1.5px solid #14061f; z-index:2; }
   .status { text-align:center; color:var(--ink2); font-size:13px; margin:8px 0; min-height:18px; }
+  .miniroom { position:fixed; bottom:76px; right:12px; z-index:120; display:flex; align-items:center; gap:8px; background:rgba(20,8,36,.94); border:1.5px solid var(--gold); border-radius:999px; padding:5px 8px 5px 5px; box-shadow:0 4px 18px rgba(0,0,0,.55); cursor:pointer; }
+  .miniroom .mav { width:36px; height:36px; border-radius:50%; background:#2a1545 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--gold2); font-size:16px; }
+  .miniroom .mnm { font-size:12px; font-weight:800; color:var(--gold2); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .miniroom .mx { background:rgba(224,36,94,.9); color:#fff; border:none; width:20px; height:20px; border-radius:50%; font-size:11px; line-height:1; padding:0; cursor:pointer; flex:none; }
 
   /* shop */
   .storebal { text-align:center; font-size:13px; color:var(--ink2); margin:6px 0 2px; }
@@ -701,6 +705,7 @@
       <div class="anncard" id="annText">📢 <b>إعلان الغرفة:</b> أهلاً بكم في الغرفة، نورتونا 💛</div>
       <div class="msgs" id="msgs"></div>
     </div>
+    <div class="miniroom" id="miniRoom" hidden><div class="mav" id="miniAv">🎙️</div><span class="mnm" id="miniName"></span><button class="mx" id="miniClose">✕</button></div>
     <div class="sidewidgets">
       <div class="swid rocketfill" id="swRocket">🚀<small id="swLvlPct">0%</small><span class="rfillbar"><i id="swLvlBar"></i></span></div>
       <div class="swid" id="swFount">⛲</div>
@@ -1390,6 +1395,7 @@ document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t &&
 // ---------- tabs ----------
 let joined = false;
 function showTab(tab) {
+  if (tab === 'room') { roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {} }
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
@@ -1414,7 +1420,7 @@ window.addEventListener('popstate', () => {
   if (!gs.hidden || !gm.hidden || !im.hidden) { gs.hidden = true; gm.hidden = true; im.hidden = true; return; }
   if (!vipPage.hidden) { showTab('profile'); return; }
   if (!$('storePage').hidden) { showTab('profile'); return; }
-  if (!roomPage.hidden) { leave(); return; }
+  if (!roomPage.hidden) { minimizeRoom(); return; }
   showTab('home');
 });
 
@@ -2090,9 +2096,23 @@ async function leave() {
   $('gameSheet').hidden = true;
   const ep = document.getElementById('errPanel'); if (ep) ep.style.display = 'none';
   micBtn.textContent = '🎙️'; micBtn.classList.remove('on'); micBtn.classList.remove('off');
+  roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {}
   renderSeats();
   showTab('home');
 }
+
+let roomMinimized = false;
+function minimizeRoom() {
+  if (!joined) { showTab('home'); return; }
+  roomMinimized = true;
+  try { $('miniName').textContent = $('roomTitle').textContent || ''; } catch (e) {}
+  try { const av = $('roomOwnerAv'); const b = $('miniAv'); if (av && av.src && !av.hidden) { b.style.backgroundImage = "url('" + av.src + "')"; b.textContent = ''; } else { b.style.backgroundImage = 'none'; b.textContent = '🎙️'; } } catch (e) {}
+  $('miniRoom').hidden = false;
+  showTab('home');
+}
+function returnToRoom() { roomMinimized = false; $('miniRoom').hidden = true; showTab('room'); }
+$('miniRoom').addEventListener('click', (e) => { if (e.target && e.target.id === 'miniClose') return; returnToRoom(); });
+$('miniClose').addEventListener('click', () => { roomMinimized = false; $('miniRoom').hidden = true; leave(); });
 
 // ---------- gifts ----------
 let selGift = null, giftTab = 'normal', giftQty = 1, rcpSeat = -1;
@@ -2897,7 +2917,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.55';
+const APP_VERSION = 'v1.13.56';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
