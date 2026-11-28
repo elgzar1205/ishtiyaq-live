@@ -3,54 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#251f21">
+<meta name="theme-color" content="#1c1518">
 <title>اشتياق لايف</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { --ink:#251f21; --ink2:#6e6567; --teal:#73a89a; --line:#eae9ea; }
+  :root { --bg:#1c1518; --bg2:#2a2126; --card:#2e242a; --gold:#d4af37; --gold2:#f0d98c; --ink:#f5efe8; --ink2:#b8a9ad; --line:#3d3138; }
   * { box-sizing: border-box; margin: 0; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; }
-  body { background:#f4efec; color:var(--ink); min-height:100vh; display:flex; flex-direction:column; }
-  .page { width:100%; max-width:480px; margin:0 auto; padding:20px; display:flex; flex-direction:column; flex:1; }
-  h1 { font-size:26px; text-align:center; margin:28px 0 6px; }
-  .sub { text-align:center; color:var(--ink2); font-size:14px; margin-bottom:28px; }
-  input[type=text] { width:100%; padding:14px; font-size:16px; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; background:#fff; color:var(--ink); }
-  button { font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-size:16px; font-weight:600; padding:14px 20px; }
-  .primary { background:var(--teal); color:#fff; width:100%; }
-  .primary:disabled { opacity:.5; }
-  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
-  .topbar h2 { font-size:19px; }
-  .leave { background:none; color:var(--ink2); font-size:14px; padding:8px 12px; border:1px solid var(--line); }
-  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 6px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 8px; }
-  .seat { display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .avatar { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#251f21; border:3px solid transparent; transition:border-color .3s; }
-  .seat.speaking .avatar { border-color:var(--teal); box-shadow:0 0 0 4px rgba(115,168,154,.25); }
+  body { background:var(--bg); color:var(--ink); min-height:100vh; }
+  .page { width:100%; max-width:480px; margin:0 auto; padding:16px 16px 90px; }
   [hidden]{display:none!important}
+  button { font-family:inherit; cursor:pointer; border:none; border-radius:14px; font-size:16px; font-weight:700; padding:14px 20px; }
+  input[type=text] { width:100%; padding:14px; font-size:16px; border:1px solid var(--line); border-radius:14px; background:var(--bg2); color:var(--ink); }
+  input[type=text]::placeholder { color:var(--ink2); }
+
+  /* header */
+  .tophead { display:flex; align-items:center; justify-content:space-between; margin:8px 0 18px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand img { width:44px; height:44px; border-radius:50%; border:2px solid var(--gold); }
+  .brand .t1 { font-size:18px; font-weight:800; color:var(--gold2); }
+  .brand .t2 { font-size:12px; color:var(--ink2); }
+  .coins { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; color:var(--gold2); font-weight:700; }
+
+  /* banner */
+  .banner { background:linear-gradient(135deg,#4a2f3d,#2a2126 60%); border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:20px; position:relative; overflow:hidden; }
+  .banner h2 { font-size:20px; margin-bottom:6px; color:var(--gold2); }
+  .banner p { font-size:13px; color:var(--ink2); margin-bottom:14px; }
+  .banner .big { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:52px; opacity:.9; }
+  .btn-gold { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; }
+
+  /* rooms grid */
+  .sectitle { font-size:16px; font-weight:800; margin:6px 0 12px; color:var(--ink); }
+  .rooms { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .roomcard { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px 14px; display:flex; flex-direction:column; gap:8px; text-align:center; align-items:center; }
+  .roomcard.live { border-color:var(--gold); }
+  .roomcard .ric { font-size:34px; }
+  .roomcard .rname { font-size:14px; font-weight:700; }
+  .roomcard .rmeta { font-size:11px; color:var(--ink2); }
+  .roomcard.locked { opacity:.55; }
+  .roomcard .cnt { font-size:11px; color:var(--gold2); }
+
+  /* bottom nav */
+  .bottomnav { position:fixed; bottom:0; right:0; left:0; background:#241c20; border-top:1px solid var(--line); display:flex; z-index:50; }
+  .bottomnav button { flex:1; background:none; color:var(--ink2); font-size:12px; font-weight:600; padding:10px 4px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; border-radius:0; }
+  .bottomnav button .ic { font-size:20px; }
+  .bottomnav button.active { color:var(--gold2); }
+
+  /* check-in modal */
+  .modalwrap { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
+  .modal { background:var(--bg2); border:1px solid var(--gold); border-radius:22px; padding:26px 22px; text-align:center; max-width:320px; width:100%; }
+  .modal .mic { font-size:46px; margin-bottom:8px; }
+  .modal h3 { color:var(--gold2); font-size:19px; margin-bottom:6px; }
+  .modal p { color:var(--ink2); font-size:13px; margin-bottom:16px; }
+  .days { display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
+  .day { width:34px; height:44px; border-radius:10px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:var(--ink2); }
+  .day.done { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; font-weight:800; }
+  .day b { font-size:13px; }
+
+  /* profile */
+  .profhead { display:flex; flex-direction:column; align-items:center; gap:10px; margin:16px 0 22px; }
+  .pavatar { width:88px; height:88px; border-radius:50%; border:3px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; color:#241a10; background:linear-gradient(135deg,var(--gold2),var(--gold)); }
+  .pname { font-size:20px; font-weight:800; }
+  .pnote { font-size:12px; color:var(--ink2); }
+  .statrow { display:flex; gap:12px; margin-bottom:18px; }
+  .stat { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; text-align:center; }
+  .stat b { display:block; font-size:20px; color:var(--gold2); }
+  .stat span { font-size:11px; color:var(--ink2); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+  .card label { font-size:13px; color:var(--ink2); display:block; margin-bottom:8px; }
+
+  /* room */
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin:6px 0 14px; }
+  .topbar h2 { font-size:18px; color:var(--gold2); }
+  .leave { background:var(--card); color:var(--ink2); font-size:13px; padding:9px 14px; border:1px solid var(--line); }
+  .seats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px 6px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px 8px; }
+  .seat { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .avatar { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#241a10; border:3px solid transparent; transition:border-color .3s; }
+  .seat.speaking .avatar { border-color:var(--gold); box-shadow:0 0 0 4px rgba(212,175,55,.25); }
   .sname { font-size:11px; color:var(--ink2); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .controls { display:flex; gap:10px; margin:14px 0; }
-  .controls button { flex:1; background:#fff; border:1px solid var(--line); color:var(--ink); }
-  .controls button.off { background:#fdecec; }
-  .chat { flex:1; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; min-height:180px; }
-  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:38vh; }
+  .controls button { flex:1; background:var(--card); border:1px solid var(--line); color:var(--ink); }
+  .controls button.off { background:#4a2730; color:#ffb4b4; }
+  .chat { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; min-height:180px; }
+  .msgs { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; max-height:34vh; }
   .msg { font-size:14px; line-height:1.5; }
-  .msg b { color:var(--teal); }
+  .msg b { color:var(--gold2); }
   .msg.sys { color:var(--ink2); font-size:12px; text-align:center; }
   .composer { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
   .composer input { flex:1; margin:0; }
-  .composer button { background:var(--teal); color:#fff; padding:10px 16px; font-size:14px; }
+  .composer button { background:linear-gradient(135deg,var(--gold),#b8912a); color:#241a10; padding:10px 16px; font-size:14px; }
   .status { text-align:center; color:var(--ink2); font-size:13px; margin:10px 0; min-height:18px; }
 </style>
 </head>
 <body>
-<div class="page" id="joinPage">
-  <h1>اشتياق لايف 🎙️</h1>
-  <p class="sub">غرفة صوتية تجريبية لك ولأصحابك</p>
-  <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
-  <button class="primary" id="joinBtn">ادخل الغرفة</button>
-  <p class="status" id="joinStatus"></p>
+
+<!-- HOME -->
+<div class="page" id="homePage">
+  <div class="tophead">
+    <div class="brand">
+      <img src="icon-192.png" alt="اشتياق لايف">
+      <div><div class="t1">اشتياق لايف</div><div class="t2" id="helloLine">أهلاً بيك 👋</div></div>
+    </div>
+    <div class="coins">🪙 <span id="coinsVal">0</span></div>
+  </div>
+  <div class="banner">
+    <h2>غرفة اشتياق مفتوحة 🎙️</h2>
+    <p>ادخل كلم أصحابك صوت ودردش، على طول وبدون تعقيد</p>
+    <button class="btn-gold" id="quickJoinBtn">دخول مباشر</button>
+    <div class="big">🫂</div>
+  </div>
+  <div class="sectitle">الغرف الصوتية</div>
+  <div class="rooms">
+    <div class="roomcard live" id="mainRoom">
+      <div class="ric">🎙️</div>
+      <div class="rname">غرفة اشتياق لايف</div>
+      <div class="cnt" id="roomCount">الغرفة العامة</div>
+      <div class="rmeta">اضغط للدخول</div>
+    </div>
+    <div class="roomcard locked"><div class="ric">💛</div><div class="rname">سوالف قبل النوم</div><div class="rmeta">قريباً ✨</div></div>
+    <div class="roomcard locked"><div class="ric">🎮</div><div class="rname">تحدي الألعاب</div><div class="rmeta">قريباً ✨</div></div>
+    <div class="roomcard locked"><div class="ric">🎶</div><div class="rname">طرب وليل</div><div class="rmeta">قريباً ✨</div></div>
+  </div>
 </div>
 
+<!-- PROFILE -->
+<div class="page" id="profilePage" hidden>
+  <div class="profhead">
+    <div class="pavatar" id="pAvatar">؟</div>
+    <div class="pname" id="pName">ضيف</div>
+    <div class="pnote">تسجيل الدخول بحساب جوجل قريباً ✨</div>
+  </div>
+  <div class="statrow">
+    <div class="stat"><b id="streakVal">0</b><span>يوم متتالي 🔥</span></div>
+    <div class="stat"><b id="coinsVal2">0</b><span>نقاط 🪙</span></div>
+    <div class="stat"><b>1</b><span>غرفة</span></div>
+  </div>
+  <div class="card">
+    <label>اسمك اللي يظهر في الغرفة</label>
+    <input type="text" id="nameInput" maxlength="20" placeholder="اكتب اسمك" autocomplete="off" style="margin-bottom:10px">
+    <button class="btn-gold" id="saveNameBtn" style="width:100%">حفظ</button>
+  </div>
+</div>
+
+<!-- ROOM -->
 <div class="page" id="roomPage" hidden>
   <div class="topbar">
     <h2>غرفة اشتياق لايف</h2>
@@ -70,6 +166,23 @@
   <p class="status" id="roomStatus"></p>
 </div>
 
+<!-- CHECK-IN MODAL -->
+<div class="modalwrap" id="checkinModal" hidden>
+  <div class="modal">
+    <div class="mic">🎁</div>
+    <h3>تسجيل الدخول اليومي</h3>
+    <p>استلم نقاطك كل يوم وكمل سلسلتك</p>
+    <div class="days" id="daysRow"></div>
+    <button class="btn-gold" id="collectBtn" style="width:100%">استلام 10 نقاط</button>
+  </div>
+</div>
+
+<nav class="bottomnav">
+  <button data-tab="home" class="active"><span class="ic">🏠</span>الرئيسية</button>
+  <button data-tab="room"><span class="ic">🎙️</span>الغرفة</button>
+  <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
 <script>
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
@@ -78,16 +191,73 @@ const CHANNEL = "ishtiyaq-live";
 const MAX_SEATS = 8;
 
 const $ = (id) => document.getElementById(id);
-const joinPage = $("joinPage"), roomPage = $("roomPage");
-const nameInput = $("nameInput"), joinBtn = $("joinBtn"), joinStatus = $("joinStatus");
+const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("roomPage");
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-let client = null, micTrack = null, myUid = null, myName = "", muted = false;
-const members = new Map(); // uid -> {name, muted}
+// ---------- profile state (local until Google sign-in lands) ----------
+const store = {
+  get name() { return localStorage.getItem('il_name') || ''; },
+  set name(v) { localStorage.setItem('il_name', v); },
+  get coins() { return +(localStorage.getItem('il_coins') || 0); },
+  set coins(v) { localStorage.setItem('il_coins', v); },
+  get streak() { return +(localStorage.getItem('il_streak') || 0); },
+  set streak(v) { localStorage.setItem('il_streak', v); },
+  get lastCheckin() { return localStorage.getItem('il_lastcheckin') || ''; },
+  set lastCheckin(v) { localStorage.setItem('il_lastcheckin', v); }
+};
 
-function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 82%)`; }
+function color(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 75%)`; }
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+function refreshProfileUI() {
+  const n = store.name;
+  $('pName').textContent = n || 'ضيف';
+  $('pAvatar').textContent = n ? n[0] : '؟';
+  $('helloLine').textContent = n ? ('أهلاً يا ' + n + ' 👋') : 'أهلاً بيك 👋';
+  $('nameInput').value = n;
+  $('coinsVal').textContent = store.coins;
+  $('coinsVal2').textContent = store.coins;
+  $('streakVal').textContent = store.streak;
+}
+
+// ---------- daily check-in ----------
+function showCheckinIfNeeded() {
+  const today = todayStr();
+  if (store.lastCheckin === today) return;
+  const row = $('daysRow');
+  row.innerHTML = '';
+  const done = Math.min(store.streak, 6);
+  for (let i = 0; i < 7; i++) row.innerHTML += `<div class="day${i < done ? ' done' : ''}">يوم<b>${i + 1}</b></div>`;
+  $('checkinModal').hidden = false;
+}
+$('collectBtn').addEventListener('click', () => {
+  const today = todayStr();
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  store.streak = (store.lastCheckin === y) ? store.streak + 1 : 1;
+  store.lastCheckin = today;
+  store.coins = store.coins + 10;
+  $('checkinModal').hidden = true;
+  refreshProfileUI();
+});
+
+// ---------- tabs ----------
+let joined = false;
+function showTab(tab) {
+  homePage.hidden = tab !== 'home';
+  profilePage.hidden = tab !== 'profile';
+  roomPage.hidden = tab !== 'room';
+  document.querySelectorAll('.bottomnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+}
+document.querySelectorAll('.bottomnav button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'room' && !joined) { showTab('home'); joinFlow(); return; }
+  showTab(b.dataset.tab);
+}));
+
+// ---------- agora room ----------
+let client = null, micTrack = null, myUid = null, myName = "", muted = false;
+const members = new Map();
 
 function addMsg(html, sys) {
   const div = document.createElement('div');
@@ -109,7 +279,7 @@ function renderSeats(speakingUids) {
         <div class="avatar" style="background:${color(m.name)}">${esc(m.name[0] || '؟')}</div>
         <div class="sname">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div></div>`;
     } else {
-      html += `<div class="seat"><div class="avatar" style="background:#f4efec;color:#a99">·</div><div class="sname">فاضي</div></div>`;
+      html += `<div class="seat"><div class="avatar" style="background:#241c20;color:#5a4a52">·</div><div class="sname">فاضي</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -119,11 +289,19 @@ async function broadcast(obj) {
   try { await client.sendStreamMessage(JSON.stringify(obj)); } catch (e) { console.warn(e); }
 }
 
+function joinFlow() {
+  myName = store.name;
+  if (!myName) {
+    showTab('profile');
+    $('nameInput').focus();
+    return;
+  }
+  join();
+}
+
 async function join() {
-  myName = nameInput.value.trim();
-  if (!myName) { joinStatus.textContent = 'اكتب اسمك الأول 🙏'; return; }
-  joinBtn.disabled = true;
-  joinStatus.textContent = 'جاري الدخول…';
+  roomStatus.textContent = 'جاري الدخول…';
+  showTab('room');
   try {
     client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
@@ -147,8 +325,7 @@ async function join() {
         if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`);
         if (data.k === 'hello') { if (m) { m.name = data.n; renderSeats(); } }
         if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
-      } catch (e) { console.warn(e);
-      }
+      } catch (e) { console.warn(e); }
     });
     client.on('volume-indicator', (vols) => {
       const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
@@ -156,20 +333,20 @@ async function join() {
     });
 
     myUid = await client.join(APP_ID, CHANNEL, TOKEN, null);
+    joined = true;
     members.set(myUid, { name: myName, muted: false });
     micTrack = await AgoraRTC.createMicrophoneAudioTrack();
     await client.publish([micTrack]);
     client.enableAudioVolumeIndicator();
 
-    joinPage.hidden = true;
-    roomPage.hidden = false;
     renderSeats();
+    roomStatus.textContent = '';
     addMsg('دخلت الغرفة، أهلاً بك 👋', true);
     await broadcast({ k: 'hello', n: myName });
   } catch (e) {
     console.error(e);
-    joinStatus.textContent = 'حصل خطأ: ' + (e.message || e) + ' — جرب تاني';
-    joinBtn.disabled = false;
+    joined = false;
+    roomStatus.textContent = 'حصل خطأ: ' + (e.message || e) + ' — جرب تاني';
   }
 }
 
@@ -199,22 +376,29 @@ async function leave() {
     if (client) await client.leave();
   } catch (e) { console.warn(e); }
   members.clear();
-  roomPage.hidden = true;
-  joinPage.hidden = false;
-  joinBtn.disabled = false;
-  joinStatus.textContent = '';
+  joined = false;
   msgsEl.innerHTML = '';
+  roomStatus.textContent = '';
+  showTab('home');
 }
 
-joinBtn.addEventListener('click', join);
+$('quickJoinBtn').addEventListener('click', joinFlow);
+$('mainRoom').addEventListener('click', joinFlow);
+$('saveNameBtn').addEventListener('click', () => {
+  const v = $('nameInput').value.trim();
+  if (v) store.name = v;
+  refreshProfileUI();
+});
 micBtn.addEventListener('click', toggleMic);
 sendBtn.addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
 leaveBtn.addEventListener('click', leave);
-window.addEventListener('beforeunload', leave);
+window.addEventListener('beforeunload', () => { if (joined) leave(); });
 
+refreshProfileUI();
+showCheckinIfNeeded();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-<div id="build-version" style="position:fixed;bottom:4px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.0.3</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.1.0</div>
 </body>
 </html>
