@@ -2267,8 +2267,8 @@ async function sendChat() {
   await broadcast({ k: 'chat', t, u: q.u });
 }
 
-async function leave() {
-  try { localStorage.removeItem('il_room_last'); localStorage.removeItem('il_room_seat'); } catch (e) {}
+async function leave(keepSaved) {
+  if (!keepSaved) { try { localStorage.removeItem('il_room_last'); localStorage.removeItem('il_room_seat'); } catch (e) {} }
   try { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } } catch (e) {}
   try {
     if (micTrack) { micTrack.stop(); micTrack.close(); micTrack = null; }
@@ -2302,22 +2302,35 @@ $('miniRoom').addEventListener('click', (e) => { if (e.target && e.target.id ===
 $('miniClose').addEventListener('click', () => { roomMinimized = false; $('miniRoom').hidden = true; leave(); });
 
 // ---------- gifts ----------
-let selGift = null, giftTab = 'normal', giftQty = 1, rcpSeat = -1;
+let selGift = null, giftTab = 'normal', giftQty = 1, rcpSeat = -1, rcpAll = false;
 const COMBO_MS = 4000;
 const comboState = { giftId: null, n: 0, deadline: 0, raf: 0 };
 function seatOccupants() { const m = new Map(); members.forEach((mm, uid) => { if (mm.seat >= 0) m.set(mm.seat, [uid, mm]); }); return m; }
+function updateSendBtn() {
+  const btn = $('sendGiftBtn'); if (!btn) return;
+  const g = ALL_GIFTS.find(x => x.id === selGift);
+  if (!g) { btn.textContent = 'تقديم 🎁'; return; }
+  const occ = seatOccupants();
+  const n = (rcpAll && occ.size > 1) ? occ.size : 1;
+  const total = g.p * (giftQty || 1) * n;
+  btn.textContent = (n > 1 ? `تقديم 🎁 للكل (${n}) — 🪙${kFmt(total)}` : `تقديم 🎁 — 🪙${kFmt(total)}`);
+}
 function renderRcps() {
   const row = $('rcpRow'); if (!row) return;
   const occ = seatOccupants();
-  if (!occ.size) { row.innerHTML = ''; rcpSeat = -1; return; }
+  if (!occ.size) { row.innerHTML = ''; rcpSeat = -1; rcpAll = false; updateSendBtn(); return; }
   const me = members.get(myUid);
   if (rcpSeat < 0 || !occ.has(rcpSeat)) rcpSeat = (me && me.seat >= 0 && occ.has(me.seat)) ? me.seat : (occ.has(0) ? 0 : [...occ.keys()][0]);
-  row.innerHTML = '<span style="flex:none;font-size:11px;color:var(--ink2);align-self:center">إلى:</span>' + [...occ.entries()].sort((a, b) => a[0] - b[0]).map(([s, e2]) => {
-    const [uid, m] = e2;
-    const av = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0] || '؟');
-    return `<div class="rcpchip${s === rcpSeat ? ' sel' : ''}" data-seat="${s}"><span class="rav" style="background:${color(m.name)}">${av}</span><small>${esc(m.name)}${uid === myUid ? ' (أنا)' : ''}</small></div>`;
-  }).join('');
-  row.querySelectorAll('.rcpchip').forEach(c => c.addEventListener('click', () => { rcpSeat = +c.dataset.seat; renderRcps(); }));
+  const allSel = rcpAll && occ.size > 1;
+  row.innerHTML = '<span style="flex:none;font-size:11px;color:var(--ink2);align-self:center">إلى:</span>' +
+    (occ.size > 1 ? `<div class="rcpchip${allSel ? ' sel' : ''}" data-all="1"><span class="rav" style="background:linear-gradient(135deg,#e8c96a,#b8860b)">🎁</span><small>الكل</small></div>` : '') +
+    [...occ.entries()].sort((a, b) => a[0] - b[0]).map(([s, e2]) => {
+      const [uid, m] = e2;
+      const av = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0] || '؟');
+      return `<div class="rcpchip${s === rcpSeat && !allSel ? ' sel' : ''}" data-seat="${s}"><span class="rav" style="background:${color(m.name)}">${av}</span><small>${esc(m.name)}${uid === myUid ? ' (أنا)' : ''}</small></div>`;
+    }).join('');
+  row.querySelectorAll('.rcpchip').forEach(c => c.addEventListener('click', () => { if (c.dataset.all) { rcpAll = true; } else { rcpAll = false; rcpSeat = +c.dataset.seat; } renderRcps(); }));
+  updateSendBtn();
 }
 function showDiamondPop(n) {
   const pops = document.querySelectorAll('.diapop');
@@ -2406,13 +2419,14 @@ function renderGifts() {
   document.querySelectorAll('.gift').forEach(el => el.addEventListener('click', () => {
     selGift = el.dataset.g;
     renderGifts();
+    updateSendBtn();
   }));
 }
 document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
 $('tabAll').addEventListener('click', () => { $('tabAll').classList.add('on'); $('tabChat').classList.remove('on'); $('msgs').classList.remove('hide-sys'); });
 $('tabChat').addEventListener('click', () => { $('tabChat').classList.add('on'); $('tabAll').classList.remove('on'); $('msgs').classList.add('hide-sys'); });
-$('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; });
-$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; });
+$('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; updateSendBtn(); });
+$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; updateSendBtn(); });
 function openSheet(id) {
   const el = $(id);
   el.hidden = false;
@@ -2435,6 +2449,15 @@ $('giftBtn').addEventListener('click', () => {
 $('sendGiftBtn').addEventListener('click', async () => {
   const g = ALL_GIFTS.find(x => x.id === selGift);
   if (!g) { toast('اختار هدية الأول 🎁'); return; }
+  const occ = seatOccupants();
+  if (rcpAll && occ.size > 1) {
+    const total = g.p * (giftQty || 1) * occ.size;
+    if (store.coins < total) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return; }
+    let sent = 0;
+    for (const s of [...occ.keys()]) { const ok = await doSendGift(g, giftQty, s); if (!ok) break; sent++; }
+    if (sent > 0) { $('giftSheet').hidden = true; rcpAll = false; }
+    return;
+  }
   const ok = await doSendGift(g, giftQty, rcpSeat);
   if (ok) { $('giftSheet').hidden = true; }
 });
@@ -2594,7 +2617,7 @@ function gameSettle(res, win) {
   if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
-$('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; });
+$('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; updateSendBtn(); });
 function runRoulette(auto) {
     if (spinning) return;
     const total = Object.values(roulBets).reduce((a, x) => a + x, 0);
@@ -3206,7 +3229,7 @@ async function loadRooms() {
 sendBtn.addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
 leaveBtn.addEventListener('click', leave);
-window.addEventListener('beforeunload', () => { if (joined) leave(); });
+window.addEventListener('beforeunload', () => { if (joined) leave(true); });
 
 refreshProfileUI();
 renderSeats();
@@ -3215,7 +3238,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.13.74';
+const APP_VERSION = 'v1.13.75';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
