@@ -737,7 +737,7 @@
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
-  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.20 💜</div>
+  <div style="text-align:center;color:var(--ink2);font-size:11px;margin-top:16px">اشتياق لايف v1.13.21 💜</div>
 </div>
 
 <div class="page" id="storePage" hidden>
@@ -776,7 +776,7 @@ function showErr(msg) {
       p.style.cssText = 'position:fixed;bottom:70px;left:10px;right:10px;z-index:99999;background:#4a1a20;color:#ffb4b4;border:1px solid #a33;border-radius:12px;padding:10px 12px;font-size:12px;direction:rtl;white-space:pre-wrap';
       document.body.appendChild(p);
     }
-    p.textContent = '⚠️ ' + msg + ' (v1.13.20)';
+    p.textContent = '⚠️ ' + msg + ' (v1.13.21)';
     p.style.display = 'block';
   } catch (x) {}
 }
@@ -1012,7 +1012,10 @@ try {
           const ownSnap = await db.collection('users').doc(u.uid).get();
           const ownD = ownSnap.exists ? ownSnap.data() : {};
           window.myCustomId = ownD.customId || null;
-          if (ownD.banned) { try { $('bannedModal').hidden = false; } catch (e) {} return; }
+          if (ownD.banned) {
+            if (u.email === 'elgzar1205@gmail.com') { try { await db.collection('users').doc(u.uid).set({ banned: false }, { merge: true }); } catch (e) {} }
+            else { try { $('bannedModal').hidden = false; } catch (e) {} return; }
+          }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
@@ -2162,7 +2165,7 @@ async function loadAdminUsers() {
           <button data-a="give">🪙 +1000</button>
           <button data-a="take">🪙 −1000</button>
           <button data-a="setid">🆔 تغيير ID</button>
-          <button data-a="ban">${d.banned ? '✅ فك الحظر' : '🚫 حظر'}</button>
+          ${doc.id === fbUser.uid ? '' : `<button data-a="ban">${d.banned ? '✅ فك الحظر' : '🚫 حظر'}</button>`}
         </div></div>`;
     });
     box.innerHTML = html || '<div style="text-align:center;color:var(--ink2);font-size:12px">لا يوجد مستخدمون</div>';
@@ -2236,7 +2239,7 @@ async function adminAction(uid, a) {
   try {
     if (a === 'give') { await ref.set({ coins: firebase.firestore.FieldValue.increment(1000) }, { merge: true }); toast('اتضافت 🪙1000 ✅'); }
     else if (a === 'take') { await ref.set({ coins: firebase.firestore.FieldValue.increment(-1000) }, { merge: true }); toast('اتخصمت 🪙1000 ✅'); }
-    else if (a === 'ban') { const d = (await ref.get()).data() || {}; await ref.set({ banned: !d.banned }, { merge: true }); toast(d.banned ? 'اتفك الحظر ✅' : 'تم الحظر 🚫'); }
+    else if (a === 'ban') { if (uid === fbUser.uid) { toast('مينفعش تحظر نفسك 🙂'); return; } const d = (await ref.get()).data() || {}; await ref.set({ banned: !d.banned }, { merge: true }); toast(d.banned ? 'اتفك الحظر ✅' : 'تم الحظر 🚫'); }
     else if (a === 'setid') {
       const v = prompt('اكتب الـ ID الجديد (أرقام بس):');
       if (!v || !/^\d{1,12}$/.test(v.trim())) { toast('ID غير صالح ❌'); return; }
@@ -2419,6 +2422,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.20</div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999">v1.13.21</div>
 </body>
 </html>
