@@ -1,0 +1,19 @@
+name: hotfix v14168
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/1hym1e60.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/wiq94x1l.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/qqppofbz.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.66 mic flow: minimal bar before seat, chair seats, seat action sheet" || echo no-changes
+          git push
