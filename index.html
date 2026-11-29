@@ -4096,7 +4096,13 @@ $('minBtn').addEventListener('click', () => {
   try {
     const av = $('roomOwnerAv');
     const old = b.querySelector('img.rbimg'); if (old) old.remove();
-    if (av && !av.hidden && av.src) { const im = document.createElement('img'); im.className = 'rbimg'; im.alt = ''; im.src = av.src; b.prepend(im); $('rbAvatar').style.display = 'none'; } else { $('rbAvatar').style.display = ''; }
+    const rbA = $('rbAvatar'); rbA.style.display = '';
+    if (av && !av.hidden && av.getAttribute('src')) {
+      const im = document.createElement('img'); im.className = 'rbimg'; im.alt = '';
+      im.onerror = () => { im.remove(); rbA.style.display = ''; };
+      im.onload = () => { rbA.style.display = 'none'; };
+      im.src = av.src; b.prepend(im);
+    }
   } catch (e) {}
   b.classList.add('on'); b.hidden = false;
 });
@@ -4124,7 +4130,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.15';
+const APP_VERSION = 'v1.14.16';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
