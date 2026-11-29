@@ -419,7 +419,9 @@
   .anncard_old { margin:6px 8px 0 58px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
 
   /* room black-gold redesign step 1 */
-  .roompage { overflow:clip; }
+  body:has(#roomPage:not([hidden])) #build-version { display:none; }
+  .roompage { overflow:clip; padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .roompage .sidewidgets { bottom:calc(168px + env(safe-area-inset-bottom, 0px)) !important; }
   .rtop { position:sticky; top:0; z-index:96; margin:-14px -10px 6px; padding:calc(10px + env(safe-area-inset-top, 0px)) 14px 6px; background:linear-gradient(180deg,rgba(8,3,16,.92),rgba(8,3,16,.55)); }
   .rtop { flex-wrap:wrap; row-gap:8px; }
   .rtop .rinfo { order:1; }
@@ -4750,7 +4752,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.40';
+const APP_VERSION = 'v1.14.41';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
