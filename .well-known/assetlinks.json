@@ -1,13 +1,12 @@
 [
   {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
+    "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.elgzar1205.twa",
       "sha256_cert_fingerprints": [
-        "95:62:10:BB:A8:4A:0F:BC:9C:82:C3:66:D4:36:8E:88:C4:87:1E:E1:EB:CD:55:1A:61:76:6D:AA:FD:E1:4B:2E"
+        "95:62:10:BB:A8:4A:0F:BC:9C:82:C3:66:D4:36:8E:88:C4:87:1E:E1:EB:CD:55:1A:61:76:6D:AA:FD:E1:4B:2E",
+        "CD:E0:74:D0:CC:DC:6B:8D:88:43:36:B0:94:40:A5:CA:46:B8:1D:1E:2E:E8:94:55:36:91:BD:01:8E:4A:CF:38"
       ]
     }
   }
