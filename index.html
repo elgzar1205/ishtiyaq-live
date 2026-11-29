@@ -764,6 +764,66 @@
   #rndLive .rl-row em { font-style:normal; font-weight:800; color:#ffe08a; white-space:nowrap; }
   #rndLive .rl-row.won em { color:#7dffb0; }
   #rndLive .rl-row.me { background:rgba(255,214,90,.12); border-radius:6px; }
+  /* ---- Sky Palace slot ---- */
+  #skyGame { position:fixed; top:0; bottom:0; left:50%; width:min(100vw,480px); transform:translateX(-50%); z-index:420; display:flex; flex-direction:column; align-items:center; overflow:hidden; color:#fff; direction:rtl; font-family:inherit; background:#0a0830; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  #skyGame[hidden] { display:none; }
+  #skyGame .sk-bg { position:absolute; inset:0; z-index:0; background:
+    radial-gradient(circle at 80% 12%, rgba(255,236,170,.95) 0 3.2%, rgba(255,214,110,.35) 3.5% 9%, transparent 10%),
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 30% 9%, #ffe9a8 50%, transparent 52%), radial-gradient(1px 1px at 55% 22%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 70% 6%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 90% 30%, #ffe9a8 50%, transparent 52%), radial-gradient(1px 1px at 8% 40%, #fff 50%, transparent 52%), radial-gradient(1.5px 1.5px at 44% 38%, #fff 50%, transparent 52%),
+    linear-gradient(180deg,#0a0a3a 0%,#2a1766 34%,#7a2f7e 62%,#e0793a 86%,#ffcf6b 100%); }
+  #skyGame .sk-pal { position:absolute; left:0; right:0; bottom:0; height:34%; z-index:0; opacity:.9; background-repeat:no-repeat; background-position:center bottom; background-size:100% 100%; }
+  #skyGame > *:not(.sk-bg):not(.sk-pal) { position:relative; z-index:2; }
+  .sk-top { width:100%; display:flex; align-items:center; gap:8px; padding:max(8px,env(safe-area-inset-top)) 10px 4px; }
+  .sk-top button { width:34px; height:34px; border-radius:50%; border:2px solid #f2c75a; background:rgba(20,10,60,.7); color:#ffe9a8; font-size:16px; font-weight:900; }
+  .sk-bal { background:linear-gradient(180deg,rgba(40,20,90,.85),rgba(20,10,50,.9)); border:2px solid #f2c75a; border-radius:999px; padding:5px 12px; font-weight:900; font-size:14px; color:#ffe9a8; min-width:96px; direction:ltr; text-align:center; }
+  .sk-title { flex:1; text-align:center; font-weight:900; font-size:20px; color:#ffd45a; text-shadow:0 2px 0 #7a4a00,0 0 14px rgba(255,200,60,.7); }
+  .sk-banner { width:calc(100% - 24px); margin-top:6px; padding:6px 10px; border-radius:12px; border:2px solid #f2c75a; background:linear-gradient(90deg,rgba(80,30,120,.92),rgba(150,60,160,.92),rgba(80,30,120,.92)); text-align:center; font-weight:900; font-size:14px; color:#fff3c0; display:flex; justify-content:center; gap:14px; align-items:center; min-height:36px; }
+  .sk-banner b { color:#ffd45a; font-size:18px; }
+  .sk-frame { position:relative; margin-top:10px; padding:7px; border-radius:18px; border:3px solid #f2c75a; background:linear-gradient(180deg,rgba(25,12,70,.88),rgba(60,25,100,.88)); box-shadow:0 0 0 2px #7a4a00, 0 8px 24px rgba(0,0,0,.55), inset 0 0 18px rgba(255,200,80,.25); }
+  .sk-grid { display:grid; grid-template-columns:repeat(6,var(--cs,52px)); grid-template-rows:repeat(5,var(--cs,52px)); gap:2px; direction:ltr; overflow:hidden; }
+  .skc { width:var(--cs,52px); height:var(--cs,52px); position:relative; background-size:84% 84%; background-position:center; background-repeat:no-repeat; will-change:transform; }
+  .skc.dr { animation:skdrop .38s cubic-bezier(.3,.9,.4,1) both; animation-delay:var(--dl,0s); }
+  .skc.hit { animation:skhit .5s ease-in-out 1; z-index:2; }
+  .skc.pop { animation:skpop .24s ease-in forwards; }
+  .skc.fl { animation:skfl .5s ease-in-out 2; z-index:3; }
+  @keyframes skdrop { 0% { transform:translateY(calc(var(--d,1) * -108%)); opacity:.2; } 70% { opacity:1; } 100% { transform:translateY(0); opacity:1; } }
+  @keyframes skhit { 0%,100% { transform:scale(1); } 50% { transform:scale(1.18); } }
+  @keyframes skpop { to { transform:scale(0); opacity:0; } }
+  @keyframes skfl { 0%,100% { transform:scale(1); } 50% { transform:scale(1.25); } }
+  .skc.s0 { background-image:var(--g0); } .skc.s1 { background-image:var(--g1); } .skc.s2 { background-image:var(--g2); } .skc.s3 { background-image:var(--g3); } .skc.s4 { background-image:var(--g4); } .skc.s5 { background-image:var(--g5); } .skc.s6 { background-image:var(--g6); } .skc.s7 { background-image:var(--g7); }
+  .skc.s8 { background:none; display:flex; align-items:center; justify-content:center; }
+  .skc.s8 i { font-style:normal; width:78%; height:78%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:calc(var(--cs,52px) * .3); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.7); background:radial-gradient(circle at 35% 30%,#fff7c8 0,#ffb42e 28%,#c2185b 70%,#5a0a50 100%); border:2px solid #ffe9a8; box-shadow:0 0 10px rgba(255,200,60,.9); }
+  .sk-ov { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(10,5,40,.78); border-radius:15px; z-index:6; font-weight:900; color:#ffe9a8; padding:10px; gap:8px; }
+  .sk-ov[hidden] { display:none; }
+  .sk-ov .big { font-size:34px; color:#ffd45a; text-shadow:0 2px 0 #7a4a00,0 0 18px rgba(255,200,60,.8); }
+  .sk-ov .sub { font-size:15px; }
+  .sk-ov button { margin-top:4px; padding:9px 22px; border-radius:999px; border:2px solid #fff3b0; background:linear-gradient(180deg,#ffd45a,#d9941a); color:#4a2a00; font-weight:900; font-size:15px; }
+  .sk-ov button.no { background:rgba(255,255,255,.12); color:#ffe9a8; border-color:rgba(255,233,168,.4); }
+  .sk-win { margin-top:8px; min-height:30px; font-size:20px; font-weight:900; color:#ffd45a; text-shadow:0 2px 0 #7a4a00,0 0 12px rgba(255,200,60,.6); text-align:center; }
+  .sk-bar { width:100%; margin-top:auto; padding:8px 10px max(10px,env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(15,8,50,.0),rgba(15,8,50,.88) 30%); display:flex; flex-direction:column; gap:6px; align-items:center; }
+  .sk-row { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; }
+  .sk-bet { display:flex; align-items:center; gap:8px; background:rgba(20,10,60,.85); border:2px solid #f2c75a; border-radius:999px; padding:3px 6px; direction:ltr; }
+  .sk-bet button { width:34px; height:34px; border-radius:50%; border:2px solid #fff3b0; background:linear-gradient(180deg,#ffd45a,#d9941a); color:#4a2a00; font-size:20px; font-weight:900; line-height:1; }
+  .sk-bet span { min-width:92px; text-align:center; font-weight:900; color:#ffe9a8; font-size:15px; }
+  .sk-spin { width:76px; height:76px; border-radius:50%; border:4px solid #fff3b0; background:radial-gradient(circle at 35% 30%,#fff2a8,#ffc43a 45%,#c27a10 100%); color:#5a3000; font-size:34px; font-weight:900; box-shadow:0 0 0 3px #7a4a00,0 0 22px rgba(255,200,60,.8); display:flex; align-items:center; justify-content:center; }
+  .sk-spin:active { transform:scale(.94); }
+  .sk-spin.busy { filter:grayscale(.5) brightness(.8); }
+  .sk-side { min-width:70px; padding:8px 8px; border-radius:14px; border:2px solid #f2c75a; background:rgba(20,10,60,.85); color:#ffe9a8; font-weight:900; font-size:13px; text-align:center; line-height:1.15; }
+  .sk-side.on { background:linear-gradient(180deg,#ffd45a,#d9941a); color:#4a2a00; }
+  .sk-side small { display:block; font-size:10px; opacity:.85; }
+  .sk-load { position:absolute; inset:0; z-index:10 !important; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(180deg,#0a0a3a,#3a1a70 55%,#e0793a); }
+  .sk-load[hidden] { display:none; }
+  .sk-ltitle { font-size:46px; font-weight:900; color:#ffd45a; text-shadow:0 3px 0 #7a4a00,0 0 26px rgba(255,200,60,.8); }
+  .sk-lsub { letter-spacing:6px; font-size:14px; color:#ffe9a8; font-weight:800; direction:ltr; }
+  .sk-lbar { width:70%; height:16px; border-radius:999px; border:2px solid #f2c75a; background:rgba(0,0,0,.4); overflow:hidden; direction:ltr; }
+  .sk-lbar i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffb42e,#fff3b0); transition:width .12s linear; }
+  #skLpct { font-weight:900; color:#ffe9a8; direction:ltr; }
+  .sk-info { position:absolute; inset:0; z-index:9 !important; background:rgba(8,4,34,.96); padding:16px 14px; overflow-y:auto; font-size:13px; line-height:1.6; }
+  .sk-info[hidden] { display:none; }
+  .sk-info h3 { color:#ffd45a; margin:6px 0; font-size:17px; }
+  .sk-info table { width:100%; border-collapse:collapse; direction:ltr; margin:4px 0 8px; }
+  .sk-info td, .sk-info th { border:1px solid rgba(242,199,90,.4); padding:3px 6px; text-align:center; font-size:12px; }
+  .sk-info .ic { display:inline-block; width:26px; height:26px; background-size:contain; background-repeat:no-repeat; vertical-align:middle; }
   .rwheel { position:absolute; inset:0; border-radius:50%; background-image:url(wheel-roulette.webp); background-size:cover; box-shadow:0 8px 24px rgba(0,0,0,.6); transition:transform 3.6s cubic-bezier(.12,.72,.08,1); }
   .rball2 { position:absolute; top:10px; left:50%; width:13px; height:13px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#b0bec5); box-shadow:0 1px 4px rgba(0,0,0,.7); z-index:2; }
   .rspots { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; width:100%; margin-top:8px; }
@@ -1150,6 +1210,7 @@
     <div class="gcard" data-g="roulette"><div class="gce">🎯</div><div>روليت</div></div>
     <div class="gcard" data-g="dt"><div class="gce">🐉</div><div>تنين ونمر</div></div>
     <div class="gcard" data-g="rocket"><div class="gce">🚀</div><div>صاروخ</div></div>
+    <div class="gcard" data-g="sky"><div class="gce">🌙</div><div>قصر السماء</div></div>
     <div class="gcard" data-g="fwheel"><div class="gce">🍉</div><div>عجلة الفواكه</div></div>
   </div>
 
@@ -1361,6 +1422,24 @@
   </div>
 </div>
 
+<div id="skyGame" hidden>
+  <div class="sk-bg"></div><div class="sk-pal"></div>
+  <div class="sk-top"><button id="skClose" aria-label="إغلاق">✕</button><div class="sk-bal">🪙 <span id="skBal">0</span></div><div class="sk-title">قصر السماء</div><button id="skInfoB" aria-label="شرح">؟</button></div>
+  <div class="sk-banner" id="skBanner"></div>
+  <div class="sk-frame"><div class="sk-grid" id="skGrid"></div><div class="sk-ov" id="skOv" hidden></div></div>
+  <div class="sk-win" id="skWin">حظاً سعيداً</div>
+  <div class="sk-bar">
+    <div class="sk-row"><div class="sk-bet"><button id="skMinus" type="button">−</button><span id="skBetV">🪙 100</span><button id="skPlus" type="button">+</button></div></div>
+    <div class="sk-row">
+      <button class="sk-side" id="skBuy" type="button">شراء لفات<small id="skBuyP">🪙0</small></button>
+      <button class="sk-side" id="skTurbo" type="button">⚡ تيربو</button>
+      <button class="sk-spin" id="skSpin" type="button" aria-label="لف">⟳</button>
+      <button class="sk-side" id="skAuto" type="button"><span id="skAutoN">تلقائي</span></button>
+    </div>
+  </div>
+  <div class="sk-info" id="skInfo" hidden><button id="skInfoX" style="position:sticky;top:0;float:left;width:34px;height:34px;border-radius:50%;border:2px solid #f2c75a;background:#1a0a50;color:#ffe9a8;font-weight:900">✕</button><div id="skInfoBody"></div></div>
+  <div class="sk-load" id="skLoad" hidden><div class="sk-ltitle">قصر السماء</div><div class="sk-lsub">SKY PALACE</div><div class="sk-lbar"><i id="skLfill"></i></div><div id="skLpct">0%</div></div>
+</div>
 <div class="gsheet" id="gameSheet" hidden>
   <div class="gt"><span>🎮 لعبة سريعة</span><span style="display:flex;align-items:center;gap:8px"><span class="gbal">رصيدك: 🪙 <span id="betBal">0</span></span><button class="gx" aria-label="إغلاق">✕</button></span></div>
   <div class="marquee"><div class="mq" id="mqText">🎉 تهانينا الى ضيفنا الحصول على 🪙500000 كنزات في فورتشن جيمز 👑</div></div>
@@ -1374,6 +1453,7 @@
     <button data-g="dt"><span class="ge2">🐉</span><span>تنين ونمر</span></button>
     <button data-g="rocket"><span class="ge2">🚀</span><span>صاروخ</span></button>
     <button data-g="fwheel"><span class="ge2">🍉</span><span>عجلة الفواكه</span></button>
+    <button data-g="sky"><span class="ge2">🌙</span><span>قصر السماء</span></button>
   </div>
   <div class="gstage" id="gameStage"></div>
   <div class="gfoot">
@@ -4187,6 +4267,7 @@ setInterval(() => {
 }, 9500);
 
 const GSVG = {
+  sky: () => `<svg viewBox="0 0 64 64"><defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1060"/><stop offset=".6" stop-color="#7a2f7e"/><stop offset="1" stop-color="#ffb04a"/></linearGradient></defs><rect width="64" height="64" fill="url(#skg)"/><path d="M40 10a15 15 0 1 0 0 30 12 12 0 1 1 0-30Z" fill="#ffd45a"/><path d="M4 64V50h6v-8l3-6 3 6v8h8V46c0-5 5-9 9-11 4 2 9 6 9 11v18Z" fill="#1a0a40"/><path d="M32 64V52h8v-6l3-5 3 5v6h8V50l4-6 4 6v14Z" fill="#1a0a40"/><circle cx="13" cy="34" r="1.6" fill="#ffd45a"/><circle cx="22" cy="14" r="1.2" fill="#fff"/><circle cx="52" cy="26" r="1.2" fill="#fff"/></svg>`,
   wheel: () => { const cols=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#b388ff','#ff9f1c','#ff4d6d','#ffd23f']; let p=''; for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,b=(i+1)*Math.PI/4-Math.PI/2;p+=`<path d="M32 32 L${32+27*Math.cos(a)} ${32+27*Math.sin(a)} A27 27 0 0 1 ${32+27*Math.cos(b)} ${32+27*Math.sin(b)}Z" fill="${cols[i]}" stroke="#fff" stroke-width="1"/>`;} return `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a1a6e"/>${p}<circle cx="32" cy="32" r="7" fill="#fff" stroke="#c77800" stroke-width="2"/><path d="M32 2 L37 10 L27 10Z" fill="#fff"/></svg>`; },
   dice: () => `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#12b5a6"/><g transform="rotate(-12 32 32)"><rect x="11" y="11" width="42" height="42" rx="9" fill="#fff" stroke="#cfd8dc" stroke-width="2"/><g fill="#e53935"><circle cx="22" cy="22" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="22" cy="42" r="4"/><circle cx="42" cy="42" r="4"/></g></g></svg>`,
   flip: () => `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2f6fe4"/><circle cx="32" cy="34" r="22" fill="#b56f00"/><circle cx="32" cy="31" r="22" fill="#ffd54a" stroke="#fff3b0" stroke-width="2"/><circle cx="32" cy="31" r="16" fill="none" stroke="#e5a800" stroke-width="2"/><path d="M32 19 l3.5 8 8.5.8-6.4 5.6 2 8.4-7.6-4.5-7.6 4.5 2-8.4-6.4-5.6 8.5-.8z" fill="#e58a00"/></svg>`,
@@ -4203,6 +4284,290 @@ const GSVG = {
     else if (em) { const k = b.dataset.g; wrap.innerHTML = GSVG[k] ? GSVG[k]() : em.outerHTML; b.insertBefore(wrap, em); em.remove(); }
   });
 })();
+/* SKY engine: 6x5 pay-anywhere tumble slot, multiplier orbs, free spins. Units = multiples of bet. */
+const SKYE = (function () {
+  const COLS = 6, ROWS = 5, SCAT = 7, ORB = 8, MAXX = 5000;
+  const CFG = {
+    gemW: [18, 17, 16, 15, 14, 12, 10],
+    pScat: 0.016, pScatFree: 0.02, pOrb: 0.012, pOrbFree: 0.022,
+    pay: [[0.2, 0.5, 1.5], [0.3, 0.7, 2.5], [0.4, 0.9, 3.5], [0.6, 1.4, 6], [1, 2.5, 10], [1.6, 5, 22], [2.5, 10, 50]].map(r => r.map(x => +(x * 0.34).toFixed(3))),
+    orbV: [[2, 30], [3, 24], [4, 18], [5, 12], [6, 8], [8, 6], [10, 4], [12, 3], [15, 2], [20, 1.5], [25, 1], [50, 0.5], [100, 0.2], [250, 0.05], [500, 0.015], [1000, 0.004]],
+    buyCost: 70
+  };
+  function wsum(a) { let t = 0; for (const x of a) t += x; return t; }
+  let GW = 0, OW = 0;
+  function prep() { GW = wsum(CFG.gemW); OW = 0; for (const o of CFG.orbV) OW += o[1]; }
+  prep();
+  function orbValue(rng) { let r = rng() * OW; for (const o of CFG.orbV) { r -= o[1]; if (r <= 0) return o[0]; } return 2; }
+  function newCell(rng, free) {
+    const r = rng();
+    const po = free ? CFG.pOrbFree : CFG.pOrb, ps = free ? CFG.pScatFree : CFG.pScat;
+    if (r < po) return { s: ORB, v: orbValue(rng) };
+    if (r < po + ps) return { s: SCAT };
+    let g = rng() * GW; for (let i = 0; i < CFG.gemW.length; i++) { g -= CFG.gemW[i]; if (g <= 0) return { s: i }; }
+    return { s: 0 };
+  }
+  function genGrid(rng, free) { const g = []; for (let c = 0; c < COLS; c++) { const col = []; for (let r = 0; r < ROWS; r++) col.push(newCell(rng, free)); g.push(col); } return g; }
+  function clone(g, withD) { return g.map(col => col.map(x => ({ s: x.s, v: x.v, d: withD ? (x.d || 0) : 0 }))); }
+  function bucket(n) { return n >= 12 ? 2 : n >= 10 ? 1 : 0; }
+  function findWins(g) {
+    const pos = [[], [], [], [], [], [], []];
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { const s = g[c][r].s; if (s < 7) pos[s].push([c, r]); }
+    const wins = [];
+    for (let s = 0; s < 7; s++) if (pos[s].length >= 8) wins.push({ s, cells: pos[s], n: pos[s].length, pay: CFG.pay[s][bucket(pos[s].length)] });
+    return wins;
+  }
+  function countSym(g, s) { let n = 0; for (const col of g) for (const x of col) if (x.s === s) n++; return n; }
+  // one spin. opts.free (bool), opts.fm (running free multiplier, orbs add to it)
+  function spin(rng, opts) {
+    opts = opts || {}; const free = !!opts.free; let fm = opts.fm || 0;
+    let g = genGrid(rng, free);
+    const first = clone(g, false); first.forEach(col => col.forEach((x, i) => { x.d = ROWS + 1; }));
+    const steps = []; let base = 0, guard = 0;
+    for (;;) {
+      const wins = findWins(g);
+      if (!wins.length || guard++ > 40) break;
+      let sw = 0; wins.forEach(w => { sw += w.pay; });
+      base += sw;
+      const rem = new Set(); wins.forEach(w => w.cells.forEach(p => rem.add(p[0] * 10 + p[1])));
+      const ng = [];
+      for (let c = 0; c < COLS; c++) {
+        const keep = []; for (let r = 0; r < ROWS; r++) if (!rem.has(c * 10 + r)) keep.push({ s: g[c][r].s, v: g[c][r].v, d: 0, from: r });
+        const miss = ROWS - keep.length; const col = [];
+        for (let i = 0; i < miss; i++) { const nc = newCell(rng, free); nc.d = miss + 0; nc.nw = 1; col.push(nc); }
+        keep.forEach((k, i) => { const nr = miss + i; k.d = nr - k.from; col.push(k); });
+        ng.push(col);
+      }
+      steps.push({ wins: wins.map(w => ({ s: w.s, cells: w.cells, n: w.n, pay: w.pay })), sw, before: clone(g, false), after: clone(ng, true) });
+      g = ng.map(col => col.map(x => ({ s: x.s, v: x.v })));
+    }
+    // orbs on final grid
+    let orbSum = 0; const orbs = []; for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (g[c][r].s === ORB) { orbSum += g[c][r].v; orbs.push([c, r, g[c][r].v]); }
+    let mult = 1, win = base;
+    if (free) { fm += orbSum; if (base > 0 && fm > 0) mult = fm; } else { if (base > 0 && orbSum > 0) mult = orbSum; }
+    win = base * mult;
+    let capped = false; if (win > MAXX) { win = MAXX; capped = true; }
+    const sc = countSym(g, SCAT);
+    let trig = 0; if (!free && sc >= 4) trig = 10 + 2 * Math.min(2, sc - 4); if (free && sc >= 3) trig = 5;
+    return { first, steps, final: clone(g, false), base, orbSum, orbs, mult, win, capped, scat: sc, trig, fm };
+  }
+  // full round incl. free spins (for simulation / buy)
+  function round(rng, forceTrig) {
+    let r = spin(rng, { free: false }), total = r.win, spins = 1, fsp = 0;
+    if (forceTrig && !r.trig) { r.trig = 10; }
+    if (r.trig) {
+      let left = r.trig, fm = 0; fsp = 0;
+      while (left > 0 && fsp < 60) { left--; fsp++; const f = spin(rng, { free: true, fm }); fm = f.fm; total += f.win; if (f.trig) left += f.trig; }
+    }
+    return { total, fsp, trig: !!r.trig };
+  }
+  return { COLS, ROWS, SCAT, ORB, CFG, spin, round, findWins, prep, MAXX };
+})();
+
+
+/* ---- Sky Palace UI ---- */
+const SKY_GEM = [
+  ['M20 6h24l14 14v24L44 58H20L6 44V20Z', '#ff6b7d', '#a8102e'],
+  ['M16 8h32l8 8v32l-8 8H16l-8-8V16Z', '#6cc4ff', '#1450b8'],
+  ['M32 4 57 18v28L32 60 7 46V18Z', '#6bf0a0', '#0e8a4a'],
+  ['M32 4C44 22 56 32 56 42a24 24 0 0 1-48 0C8 32 20 22 32 4Z', '#ffd36b', '#d2620a'],
+  ['M32 3 60 32 32 61 4 32Z', '#d9a0ff', '#6a1fb0'],
+  ['M32 6a26 26 0 1 0 .01 0Z', '#ffffff', '#c9a4c8'],
+  ['M8 46 4 18l14 12 14-20 14 20 14-12-4 28ZM8 50h48v8H8Z', '#fff0a0', '#d08a10']
+];
+function skyGemUri(i) {
+  const d = SKY_GEM[i];
+  const extra = i === 6 ? '<circle cx="32" cy="36" r="5" fill="#e0245a"/><circle cx="16" cy="38" r="3.5" fill="#2a8cff"/><circle cx="48" cy="38" r="3.5" fill="#2ad07a"/>' : '<path d="M32 12 50 30 32 50 14 30Z" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>';
+  const hl = i === 6 ? '' : '<ellipse cx="22" cy="18" rx="11" ry="6" fill="#fff" fill-opacity=".45" transform="rotate(-30 22 18)"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + d[1] + '"/><stop offset="1" stop-color="' + d[2] + '"/></linearGradient></defs><path d="' + d[0] + '" fill="url(#a)" stroke="#fff6c8" stroke-width="2.5" stroke-linejoin="round"/>' + extra + hl + '</svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function skyScatUri() {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="b" cx="40%" cy="35%"><stop offset="0" stop-color="#5a3ad8"/><stop offset="1" stop-color="#14084a"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="url(#b)" stroke="#ffd45a" stroke-width="3.5"/><path d="M38 12a20 20 0 1 0 0 40 16 16 0 1 1 0-40Z" fill="#ffd45a" stroke="#fff3b0" stroke-width="1.5"/><path d="m46 26 2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7Z" fill="#fff3b0" stroke="#d9941a" stroke-width="1"/></svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function skyPalUri() {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" preserveAspectRatio="none"><g fill="#1a0a40" fill-opacity=".92"><path d="M0 140V100h30V70l6-14 6 14v30h24V88c0-14 14-26 26-34 12 8 26 20 26 34v12h20V60l5-18 5 18v40h30V74c0-22 22-44 40-52 18 8 40 30 40 52v26h30V56l5-20 5 20v44h24V84c0-14 14-26 26-34 12 8 26 20 26 34v16h26V70l6-14 6 14v30h24v40Z"/></g><g fill="#ffd45a" fill-opacity=".9"><circle cx="36" cy="54" r="2.5"/><circle cx="224" cy="20" r="3.5"/><circle cx="276" cy="34" r="2.5"/><circle cx="340" cy="54" r="2.5"/></g></svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+const SKY_BETS = [10, 50, 100, 500, 1e3, 5e3, 1e4, 5e4, 1e5, 5e5, 1e6, 5e6, 1e7, 5e7, 1e8, 5e8, 1e9, 5e9, 1e10, 5e10, 1e11];
+const sky = { bi: 2, busy: false, auto: 0, turbo: false, free: 0, fm: 0, inited: false, loaded: false, sWin: 0 };
+function skSleep(ms) { return new Promise(r => setTimeout(r, Math.max(16, ms * (sky.turbo ? 0.35 : 1)))); }
+function skBet() { return SKY_BETS[sky.bi]; }
+function skRefreshBal() { const e = $('skBal'); if (e) e.textContent = kFmt(store.coins || 0); }
+function skLayout() {
+  const W = Math.min(window.innerWidth, 480), H = window.innerHeight;
+  const cs = Math.max(34, Math.floor(Math.min((W - 40) / 6, (H * 0.43) / 5)));
+  $('skyGame').style.setProperty('--cs', cs + 'px');
+}
+function skInit() {
+  if (sky.inited) return; sky.inited = true;
+  const el = $('skyGame');
+  for (let i = 0; i < 7; i++) el.style.setProperty('--g' + i, skyGemUri(i));
+  el.style.setProperty('--g7', skyScatUri());
+  el.querySelector('.sk-pal').style.backgroundImage = skyPalUri();
+  $('skClose').addEventListener('click', skClose);
+  $('skMinus').addEventListener('click', () => { if (sky.busy) return; sky.bi = Math.max(0, sky.bi - 1); skUpdBet(); });
+  $('skPlus').addEventListener('click', () => { if (sky.busy) return; sky.bi = Math.min(SKY_BETS.length - 1, sky.bi + 1); skUpdBet(); });
+  $('skSpin').addEventListener('click', () => { if (sky.busy) { return; } sky.auto = 0; skUpdSide(); skRun(); });
+  $('skTurbo').addEventListener('click', () => { sky.turbo = !sky.turbo; skUpdSide(); });
+  $('skAuto').addEventListener('click', () => {
+    if (sky.auto > 0) { sky.auto = 0; skUpdSide(); return; }
+    sky.auto = 25; skUpdSide(); if (!sky.busy) skRun();
+  });
+  $('skBuy').addEventListener('click', () => { if (sky.busy) return; skOverlay('buy'); });
+  $('skInfoB').addEventListener('click', () => { skBuildInfo(); $('skInfo').hidden = false; });
+  $('skInfoX').addEventListener('click', () => { $('skInfo').hidden = true; });
+  window.addEventListener('resize', skLayout);
+}
+function skUpdBet() { $('skBetV').textContent = '🪙 ' + kFmt(skBet()); $('skBuyP').textContent = '🪙' + kFmt(skBet() * SKYE.CFG.buyCost); }
+function skUpdSide() {
+  $('skTurbo').classList.toggle('on', sky.turbo);
+  $('skAuto').classList.toggle('on', sky.auto > 0);
+  $('skAutoN').textContent = sky.auto > 0 ? ('إيقاف ' + sky.auto) : 'تلقائي';
+  $('skSpin').classList.toggle('busy', sky.busy);
+}
+function skBanner(html) { $('skBanner').innerHTML = html; }
+function skMsg(t) { $('skWin').textContent = t; }
+function skOverlay(kind, data) {
+  const ov = $('skOv'); ov.hidden = false;
+  if (kind === 'buy') {
+    const cost = skBet() * SKYE.CFG.buyCost;
+    ov.innerHTML = '<div class="big">لفات مجانية</div><div class="sub">اشتري 10 لفات مجانية بـ 🪙' + kFmt(cost) + '</div><div style="display:flex;gap:10px"><button id="skBuyYes">شراء</button><button class="no" id="skBuyNo">إلغاء</button></div>';
+    $('skBuyNo').onclick = () => { ov.hidden = true; };
+    $('skBuyYes').onclick = () => { ov.hidden = true; skBuy(); };
+  } else if (kind === 'trig') {
+    ov.innerHTML = '<div class="big">🌙 ' + data + ' لفات مجانية!</div><div class="sub">المضاعفات تتجمع وتزيد كل ربح</div>';
+  } else if (kind === 'end') {
+    ov.innerHTML = '<div class="big">انتهت اللفات المجانية</div><div class="sub">إجمالي الفوز</div><div class="big">🪙' + kFmt(data) + '</div>';
+  }
+}
+function skHideOv() { $('skOv').hidden = true; }
+function skRender(grid, anim, dels) {
+  const g = $('skGrid'); let h = '';
+  for (let r = 0; r < SKYE.ROWS; r++) for (let c = 0; c < SKYE.COLS; c++) {
+    const x = grid[c][r], d = anim ? (x.d || 0) : 0;
+    const cls = 'skc s' + x.s + (d > 0 ? ' dr' : '');
+    const st = d > 0 ? ' style="--d:' + d + ';--dl:' + ((c * 0.02) + (sky.turbo ? 0 : 0)).toFixed(2) + 's"' : '';
+    h += '<div class="' + cls + '" data-c="' + c + '" data-r="' + r + '"' + st + '>' + (x.s === 8 ? '<i>x' + x.v + '</i>' : '') + '</div>';
+  }
+  g.innerHTML = h;
+}
+function skCells(list) { const out = []; list.forEach(p => { const e = $('skGrid').children[p[1] * SKYE.COLS + p[0]]; if (e) out.push(e); }); return out; }
+function skBuildInfo() {
+  const P = SKYE.CFG.pay; let t = '<table><tr><th></th><th>8-9</th><th>10-11</th><th>12+</th></tr>';
+  for (let i = 6; i >= 0; i--) t += '<tr><td><span class="ic" style="background-image:' + skyGemUri(i) + '"></span></td><td>x' + P[i][0] + '</td><td>x' + P[i][1] + '</td><td>x' + P[i][2] + '</td></tr>';
+  t += '</table>';
+  $('skInfoBody').innerHTML = '<h3>قصر السماء</h3><div>اجمع 8 أحجار متشابهة أو أكثر في أي مكان على الشبكة. الأحجار الرابحة تختفي وتنزل أحجار جديدة (تتابع)، وتستمر الأرباح حتى ما يبقى فوز.</div><h3>جدول الدفع (× الرهان)</h3>' + t +
+    '<h3>الكرات المضاعِفة</h3><div>كرات x2 حتى x1000 تنزل عشوائياً. في نهاية التتابع تتجمع قيمها وتضرب مجموع الربح.</div>' +
+    '<h3>اللفات المجانية</h3><div>4 رموز 🌙 أو أكثر = 10 لفات مجانية. في اللفات المجانية المضاعفات تتراكم وتبقى لحد آخر اللفات. 3 رموز 🌙 أثناء اللفات = 5 لفات إضافية.</div>' +
+    '<h3>شراء اللفات</h3><div>تكلفتها ' + SKYE.CFG.buyCost + ' ضعف الرهان.</div>' +
+    '<h3>العوائد</h3><div>الربح = الرهان × المضاعف (مع الرهان). أقصى ربح x' + SKYE.MAXX + ' من الرهان. عملات لعب مجانية فقط. العائد النظري حوالي 93%.</div>';
+}
+async function skLoading() {
+  if (sky.loaded) { $('skLoad').hidden = true; return; }
+  const L = $('skLoad'); L.hidden = false;
+  for (let p = 0; p <= 100; p += 4) { $('skLfill').style.width = p + '%'; $('skLpct').textContent = p + '%'; await new Promise(r => setTimeout(r, 38)); }
+  sky.loaded = true; L.hidden = true;
+}
+async function openSky() {
+  try { closeSheet('gameSheet'); closeSheet('giftSheet'); } catch (e) {}
+  skInit(); const el = $('skyGame'); el.hidden = false; skLayout();
+  skUpdBet(); skUpdSide(); skRefreshBal(); skHideOv(); $('skInfo').hidden = true;
+  skMsg('حظاً سعيداً'); skBanner('<span>🌙 اجمع 4 للفات مجانية</span>');
+  if (!sky.busy) skRender(SKYE.spin(Math.random, {}).final.map(col => col.map(x => ({ s: x.s === 8 ? 0 : x.s, v: x.v, d: 0 }))), false);
+  await skLoading();
+}
+function skClose() {
+  if (sky.busy) { toast('استنى اللفة تخلص'); return; }
+  sky.auto = 0; $('skyGame').hidden = true;
+}
+function skCredit(win) {
+  win = Math.min(Math.floor(win), MAX_WIN);
+  store.coins = Math.min(MAX_COINS, store.coins + win);
+  if (win > 0) store.earned = store.earned + win;
+  refreshProfileUI(); cloudSave(); skRefreshBal();
+  return win;
+}
+async function skPlaySpin(free) {
+  const bet = skBet();
+  const r = SKYE.spin(Math.random, { free, fm: sky.fm });
+  skRender(r.first, true);
+  await skSleep(520);
+  let run = 0;
+  for (const st of r.steps) {
+    skCells(st.wins.flatMap(w => w.cells)).forEach(e => e.classList.add('hit'));
+    await skSleep(520);
+    run += st.sw;
+    skMsg('الفوز: 🪙' + kFmt(Math.floor(run * bet)));
+    skCells(st.wins.flatMap(w => w.cells)).forEach(e => e.classList.add('pop'));
+    await skSleep(260);
+    skRender(st.after, true);
+    try { fxNote(520 + Math.min(8, st.wins.length) * 90, 0, 0.12, 'triangle', 0.12); } catch (e) {}
+    await skSleep(560);
+  }
+  if (r.orbs.length) {
+    skCells(r.orbs.map(o => [o[0], o[1]])).forEach(e => e.classList.add('fl'));
+    if (free) { sky.fm = r.fm; skBanner('<span>لفات مجانية: <b>' + sky.free + '</b></span><span>المضاعف <b>x' + sky.fm + '</b></span>'); }
+    else if (r.base > 0) skBanner('<span>مضاعفات <b>x' + r.orbSum + '</b></span>');
+    await skSleep(850);
+  } else if (free) { sky.fm = r.fm; }
+  const win = skCredit(r.win * bet);
+  if (win > 0) {
+    skMsg('🪙 ' + kFmt(win) + (r.mult > 1 ? '  (x' + r.mult + ' مضاعف)' : '') + (r.capped ? ' — الحد الأقصى' : ''));
+    if (r.win >= 50) { try { announceBigWin(myName, win, 'قصر السماء 🌙', Math.round(r.win)); } catch (e) {} }
+  } else if (!free) skMsg('حظاً سعيداً');
+  return { r, win };
+}
+async function skFreeLoop(first) {
+  let total = first || 0;
+  skOverlay('trig', sky.free); await skSleep(1700); skHideOv();
+  while (sky.free > 0) {
+    sky.free--;
+    skBanner('<span>لفات مجانية: <b>' + sky.free + '</b></span><span>المضاعف <b>x' + sky.fm + '</b></span>');
+    const o = await skPlaySpin(true);
+    total += o.win;
+    if (o.r.trig) { sky.free += o.r.trig; skBanner('<span>+' + o.r.trig + ' لفات!</span><span>المضاعف <b>x' + sky.fm + '</b></span>'); await skSleep(700); }
+    await skSleep(250);
+  }
+  skOverlay('end', total); await skSleep(2200); skHideOv();
+  sky.fm = 0; skBanner('<span>🌙 اجمع 4 للفات مجانية</span>');
+  return total;
+}
+async function skRun() {
+  if (sky.busy) return;
+  const bet = skBet();
+  if (store.coins < bet) { toast('رصيدك مش كفاية 🪙'); sky.auto = 0; skUpdSide(); return; }
+  sky.busy = true; skUpdSide(); skHideOv();
+  try {
+    store.coins -= bet; store.spent = store.spent + bet; skRefreshBal();
+    skMsg('...'); skBanner('<span>🌙 اجمع 4 للفات مجانية</span>');
+    const o = await skPlaySpin(false);
+    if (o.r.trig) { sky.free = o.r.trig; sky.fm = 0; await skFreeLoop(o.win); }
+  } catch (e) { console.warn('sky', e); }
+  sky.busy = false;
+  if (sky.auto > 0 && !$('skyGame').hidden) { sky.auto--; skUpdSide(); if (sky.auto > 0) { await skSleep(450); skRun(); return; } }
+  skUpdSide();
+}
+async function skBuy() {
+  if (sky.busy) return;
+  const cost = skBet() * SKYE.CFG.buyCost;
+  if (store.coins < cost) { toast('رصيدك مش كفاية 🪙'); return; }
+  sky.busy = true; skUpdSide();
+  try {
+    store.coins -= cost; store.spent = store.spent + cost; skRefreshBal();
+    sky.free = 10; sky.fm = 0;
+    await skFreeLoop(0);
+  } catch (e) { console.warn('sky buy', e); }
+  sky.busy = false; skUpdSide();
+}
+(function () {
+  const open = e => { const t = e.target.closest && e.target.closest('[data-g="sky"]'); if (t) { e.stopPropagation(); e.preventDefault(); openSky(); } };
+  const a = $('gamesRow'), b = $('gmTabs');
+  if (a) a.addEventListener('click', open, true);
+  if (b) b.addEventListener('click', open, true);
+})();
+
 function openGames(g, lobby) {
   try {
     curGame = g || 'dice';
@@ -5241,7 +5606,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.69';
+const APP_VERSION = 'v1.14.70';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
