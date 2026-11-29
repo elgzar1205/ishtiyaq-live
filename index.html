@@ -1434,6 +1434,9 @@
     <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button><button type="button" id="rsBgCustomBtn" class="rsbg rbg-custom">📷 من موبايلك</button></div>
     <input type="file" id="rsBgFile" accept="image/*" hidden>
     <div style="font-size:10px;color:var(--ink2);margin-top:6px">الخلفية المخصصة مجانية — بتظهر لكل الموجودين في الروم 🖼️</div>
+    <div class="rslabel">💓 السي بي المحفوظ</div>
+    <button type="button" class="btn-gold exbtn" id="rsCpRestore" style="width:100%">🔄 عرض واسترجاع السي بي من السيرفر</button>
+    <div id="rsCpInfo" style="font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.7"></div>
     <div id="rsLockBox" hidden>
       <div class="rslabel">🔐 قفل الغرفة بكلمة سر (4 أرقام)</div>
       <div style="display:flex;gap:6px;align-items:center"><input id="rsPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" style="width:90px;text-align:center;letter-spacing:6px;padding:9px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.35);color:#fff;font-size:16px"><button type="button" class="btn-gold exbtn" id="rsPinSet">🔒 تفعيل</button><button type="button" class="btn-gold exbtn" id="rsPinOff" style="background:linear-gradient(135deg,#5b6b8c,#3a4560)">🔓 إلغاء القفل</button></div>
@@ -5933,6 +5936,22 @@ function joinFlow(roomId, roomName, ownerUid) {
   }
   return joinFlowReal(roomId, roomName, ownerUid);
 }
+$('rsCpRestore').addEventListener('click', async () => {
+  const info = $('rsCpInfo'); info.textContent = '⏳ بنقرا من السيرفر...';
+  if (!iAmRoomOwner()) { info.textContent = 'للمالك بس 👑'; return; }
+  if (!fbUser || !db) { info.textContent = 'لازم تكون مسجل دخول بجوجل'; return; }
+  try {
+    const rid = curRoomKey || CHANNEL;
+    const sn = await db.collection('rooms').doc(rid).get();
+    const dd = sn.exists ? sn.data() : null;
+    const cs = dd && ((dd.couple && dd.couple.pairs && dd.couple.pairs.length) ? dd.couple.pairs : (dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null));
+    if (!cs || !cs.length) { info.textContent = '❌ مفيش سي بي محفوظ على السيرفر للغرفة دي (' + String(rid) + ')'; return; }
+    const pairs = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' }));
+    info.innerHTML = '✅ لقينا ' + pairs.length + ' سي بي محفوظ:<br>' + pairs.map(p => esc(p.an || '؟') + ' 💓 ' + esc(p.bn || '؟')).join('<br>') + '<br><small>بيظهروا على الكراسي لما الاتنين يكونوا في الغرفة.</small>';
+    couples = pairs; try { healCouple(); } catch (e) {} renderSeats();
+    try { if (joined) broadcast({ k: 'couple', pairs: couples, sync: 1 }); } catch (e) {}
+  } catch (e) { info.textContent = 'تعذر القراءة: ' + ((e && e.message) || e); }
+});
 $('rsCloseRoom').addEventListener('click', async () => {
   const b = $('rsCloseRoom');
   if (!fbUser || !db || String(curRoomKey) !== 'room_' + fbUser.uid) return;
@@ -6052,7 +6071,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.86';
+const APP_VERSION = 'v1.14.87';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
