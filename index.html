@@ -145,7 +145,7 @@
   .pnote { font-size:12px; color:var(--ink2); }
   .statrow { display:flex; gap:10px; margin-bottom:16px; }
 
-  #profilePage { background:linear-gradient(180deg,#ffe9d0 0%,#fff4e6 30%,#fffaf4 100%); color:#3a2a1a; border-radius:0 0 0 0; padding-bottom:110px; --card:#ffffff; --line:#f0e0cc; --ink:#3a2a1a; --ink2:#8a7560; --gold2:#d9830a; }
+  #profilePage { background:linear-gradient(180deg,#ffe9d0 0%,#fff4e6 30%,#fffaf4 100%); color:#3a2a1a; border-radius:0 0 0 0; padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px)); --card:#ffffff; --line:#f0e0cc; --ink:#3a2a1a; --ink2:#8a7560; --gold2:#d9830a; }
   #profilePage .pf-head { display:flex; align-items:center; gap:12px; margin:8px 0 6px; position:relative; }
   #profilePage .pf-icons { position:absolute; left:0; top:0; }
   #profilePage .pgear { position:static; background:#fff; border:1px solid #f0e0cc; box-shadow:0 2px 6px rgba(150,100,40,.15); }
@@ -590,7 +590,8 @@
   .gsheet { position:fixed; bottom:0; right:0; left:0; background:#1c0b2e; border-top:2px solid var(--gold); border-radius:22px 22px 0 0; z-index:110; padding:14px 12px 18px; max-width:480px; margin:0 auto; max-height:66vh; display:flex; flex-direction:column; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .gsheet > .gifts, .gsheet > .gstage, .gsheet .gifts, .gsheet .gstage, #msgs, .page { overscroll-behavior:contain; }
   #menuSheet, #roomSetSheet, #seatSheet, #micInvSheet, #listenersSheet, #userCardSheet, #emoSheet { padding-bottom:calc(36px + env(safe-area-inset-bottom, 0px)); max-height:80dvh; }
-  html.sheet-open, html.sheet-open body { overflow:hidden; overscroll-behavior:none; }
+  #sheetBackdrop { touch-action:none; overscroll-behavior:none; }
+  .gsheet { touch-action:pan-y; }
   .gsheet > * { flex:none; }
   .gsheet > .gifts, .gsheet > .gstage { flex:1 1 auto; min-height:70px; }
   .gsheet .gfoot { padding-top:8px; background:linear-gradient(180deg,rgba(28,11,46,0),#1c0b2e 35%); }
@@ -1787,8 +1788,8 @@ function refreshProfileUI() {
   $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = kFmt(store.earned);
-  $('walletVal').textContent = store.coins;
-  try { $('diamondsVal').textContent = store.diamonds || 0; } catch (e) {}
+  $('walletVal').textContent = kFmt(store.coins);
+  try { $('diamondsVal').textContent = kFmt(store.diamonds || 0); } catch (e) {}
   $('pLvl').textContent = 'LV.' + lvl;
   $('lvCard').textContent = 'LV.' + lvl;
   $('vipCard').textContent = 'VIP ' + vip; try { $('pfVipChip').textContent = 'VIP ' + vip; } catch (e) {}
@@ -3457,16 +3458,8 @@ $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >
 function anySheetOpen() { return [...document.querySelectorAll('.gsheet')].some(s => !s.hidden); }
 function visEl(e) { return e && !e.hidden && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0; }
 function lockActive() { try { return [...document.querySelectorAll('.gsheet, [id$="Modal"]')].some(visEl); } catch (e) { return false; } }
-function updateSheetBackdrop() { const bd = $('sheetBackdrop'); if (bd) bd.hidden = !anySheetOpen(); document.documentElement.classList.toggle('sheet-open', lockActive()); }
-(function() {
-  document.addEventListener('touchmove', e => {
-    if (!lockActive()) return;
-    const t = e.target;
-    if (t && t.closest && t.closest('.gsheet, [id$="Modal"]')) return;
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
-  setInterval(() => { document.documentElement.classList.toggle('sheet-open', lockActive()); }, 700);
-})();
+function updateSheetBackdrop() { const bd = $('sheetBackdrop'); if (bd) bd.hidden = !anySheetOpen(); }
+/* no global touch handler: page scroll must never be blocked */
 function openSheet(id) {
   const el = $(id);
   el.hidden = false;
@@ -4278,7 +4271,7 @@ function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.h
     const sh = $(id); if (!sh) return;
     let y = null;
     sh.addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
-    sh.addEventListener('touchend', (e) => { if (y !== null && e.changedTouches[0].clientY - y > 60) closeSheet(id); y = null; }, { passive: true });
+    sh.addEventListener('touchend', (e) => { if (y !== null && e.changedTouches[0].clientY - y > 60 && sh.scrollTop <= 0) closeSheet(id); y = null; }, { passive: true });
   });
 })();
 document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', () => { const sh = x.closest('.gsheet'); if (sh) closeSheet(sh.id); }));
@@ -4680,7 +4673,7 @@ document.querySelectorAll('#profilePage .pf-grid button').forEach(b => b.addEven
 }));
 $('pfBanner').addEventListener('click', () => { try { const m = $('checkinModal'); showCheckinIfNeeded(); if (m.hidden) toast('استلمت هديتك النهارده ✅ ارجع بكرة'); } catch (e) {} });
 $('pfDiaCard').addEventListener('click', () => { const d = $('diamondEx'); d.hidden = !d.hidden; });
-$('pfCoinCard').addEventListener('click', () => toast('رصيدك 🪙 ' + $('walletVal').textContent));
+$('pfCoinCard').addEventListener('click', () => toast('رصيدك 🪙 ' + store.coins));
 $('vipBack').addEventListener('click', () => { try { history.back(); } catch (e) { showTab('profile'); } });
 $('copyUidBtn').addEventListener('click', () => {
   if (!fbUser) return;
@@ -4752,7 +4745,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.41';
+const APP_VERSION = 'v1.14.42';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
