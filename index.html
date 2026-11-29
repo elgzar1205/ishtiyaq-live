@@ -745,6 +745,20 @@
   #gameSheet.g-deli .chips, #gameSheet.g-roul .chips { justify-content:center; gap:8px; padding:2px 0 4px; margin:0; }
   #gameSheet.g-deli .chip, #gameSheet.g-roul .chip { width:62px; height:50px; border-radius:12px 12px 8px 8px; border:3px solid #ffe08a; background:linear-gradient(180deg,#ffcf4a,#e18a00); color:#7a2a00; font-size:15px; font-weight:900; text-shadow:0 1px 0 rgba(255,255,255,.5); box-shadow:0 4px 0 #8a4a00; flex:none; position:relative; }
   #gameSheet.g-deli .chip.sel, #gameSheet.g-roul .chip.sel { transform:translateY(-4px); box-shadow:0 0 0 3px #7dffb0, 0 8px 0 #8a4a00; background:linear-gradient(180deg,#ffee90,#ffb81c); }
+  .dpod.hotb::after { content:'HOT'; position:absolute; top:-9px; left:-6px; background:linear-gradient(180deg,#ff7043,#d32f2f); color:#fff; font-size:10px; font-weight:900; padding:1px 7px; border-radius:8px; border:2px solid #fff3e0; transform:rotate(-8deg); z-index:3; }
+  .dpod.eaten { filter:grayscale(1) brightness(.5); transition:filter .4s; }
+  .dres .dmyh { margin-inline-start:auto; border:0; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:800; color:#4a2408; background:linear-gradient(180deg,#fff1c9,#ffd27a); min-width:0; }
+  .dgl { position:relative; }
+  .de-ov { position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:rgba(20,0,10,.62); }
+  .de-card { position:relative; width:84%; max-height:84%; overflow-y:auto; padding:12px; border-radius:18px; background:linear-gradient(180deg,#7b1330,#3d0818); border:2px solid #ffd27a; color:#fff; text-align:center; direction:rtl; font-size:13px; }
+  .de-card .de-x { position:absolute; top:6px; left:8px; border:0; background:rgba(255,255,255,.2); color:#fff; border-radius:50%; width:26px; height:26px; min-width:0; padding:0; }
+  .de-t, .de-rk { font-weight:900; color:#ffe08a; margin:2px 0 6px; }
+  .de-big { font-size:58px; line-height:1.1; filter:drop-shadow(0 4px 8px rgba(255,200,0,.6)); }
+  .de-big small { display:block; font-size:16px; font-weight:900; color:#ffd54f; }
+  .de-line { display:flex; justify-content:space-between; padding:3px 6px; font-weight:800; }
+  .de-row { display:flex; gap:8px; justify-content:space-between; padding:3px 4px; border-top:1px solid rgba(255,255,255,.12); }
+  .de-row.won b, .de-row.me b { color:#7dffb0; }
+  .de-empty { opacity:.7; padding:6px; }
   .dauto { display:block; width:100%; margin:4px 0 0; padding:9px; border-radius:999px; border:3px solid #eaffb0; background:linear-gradient(180deg,#8bf23a,#2fb41f); color:#fff; font-size:19px; font-weight:900; text-shadow:0 2px 0 rgba(0,0,0,.35); box-shadow:0 5px 0 #17700f, 0 8px 14px rgba(0,0,0,.35); }
   .dauto.on { background:linear-gradient(180deg,#ffd54f,#ff9800); border-color:#fff3b8; box-shadow:0 5px 0 #9a5a00; }
   .dauto:active { transform:translateY(3px); box-shadow:0 2px 0 #17700f; }
@@ -3922,7 +3936,10 @@ const WHEEL_MULTS = [0, 1, 2, 0, 2, 0, 1, 4];
 const SLOT_SYMS = ['🍒', '🍋', '🔔', '⭐', '7️⃣', '💎'];
 const GEM_SYMS = [{ e: '💎', m: 12 }, { e: '🔴', m: 7 }, { e: '🔵', m: 5 }, { e: '🟢', m: 4 }, { e: '⭐', m: 3 }, { e: '👑', m: 30 }];
 const ROUL_NUMS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
-const DELI_ITEMS = [{ e: '🍓', m: 4 }, { e: '🍗', m: 25 }, { e: '🐙', m: 15 }, { e: '🐟', m: 10 }, { e: '🥩', m: 8 }, { e: '🍇', m: 4 }, { e: '🌽', m: 4 }, { e: '🍕', m: 8 }];
+const DELI_ITEMS = [{ e: '🍗', m: 45 }, { e: '🐙', m: 25 }, { e: '🐟', m: 15 }, { e: '🥩', m: 10 }, { e: '🍇', m: 5 }, { e: '🥬', m: 5 }, { e: '🌽', m: 5 }, { e: '🍓', m: 5 }];
+const DELI_ALL = DELI_ITEMS.concat([{ e: '🦁', m: 0 }]);
+const DELI_RTP = 0.94;
+const DELI_CUM = (() => { let c = 0; return DELI_ITEMS.map(d => (c += DELI_RTP / d.m)); })();
 let deliPick = 0;
 let deliHist = [], deliRound = 1500 + Math.floor(Math.random() * 300), deliAuto = false, deliLast = {};
 function renderStage() {
@@ -3966,10 +3983,10 @@ function renderStage() {
       '<div class="dpods" id="deliWheel">' +
       DELI_ITEMS.map((d, k) => `<button class="dpod dfood" data-p="${k}" id="dpod${k}" style="left:${DPOS[k][0]}%;top:${DPOS[k][1]}%"><span class="pool" id="dp-${k}"></span><span class="de">${d.e}</span><span class="dm">x${d.m}</span></button>`).join('') +
       '<div class="dhub"><div class="dlionimg"></div><div class="dcnt" id="dCnt">🦁</div></div></div>' +
-      '<div class="dpanel"><div class="dres"><b>النتائج</b>' + deliHist.slice(0, 8).map(x => `<span class="r">${DELI_ITEMS[x].e}</span>`).join('') + (deliHist.length ? '' : '<span style="color:#ffd9d2;font-size:11px">لسه مفيش</span>') + '</div></div>' +
+      '<div class="dpanel"><div class="dres"><b>النتائج</b>' + deliHist.slice(0, 8).map(x => `<span class="r">${DELI_ALL[x].e}</span>`).join('') + (deliHist.length ? '' : '<span style="color:#ffd9d2;font-size:11px">لسه مفيش</span>') + '</div></div>' +
       '</div>';
     try { $('dBack').addEventListener('click', () => { try { closeSheet('gameSheet'); } catch (e) {} }); } catch (e) {}
-    try { const ab = document.createElement('button'); ab.className = 'dauto' + (deliAuto ? ' on' : ''); ab.id = 'dAuto'; ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; ab.addEventListener('click', () => { deliAuto = !deliAuto; ab.classList.toggle('on', deliAuto); ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; if (deliAuto) toast('هيكرر رهانك الأخير كل جولة 🔁'); }); st.querySelector('.dpanel').appendChild(ab); } catch (e) {}
+    try { const ab = document.createElement('button'); ab.className = 'dauto' + (deliAuto ? ' on' : ''); ab.id = 'dAuto'; ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; ab.addEventListener('click', () => { deliAuto = !deliAuto; ab.classList.toggle('on', deliAuto); ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; if (deliAuto) toast('هيكرر رهانك الأخير كل جولة 🔁'); }); st.querySelector('.dpanel').appendChild(ab); const mh = document.createElement('button'); mh.className = 'dmyh'; mh.textContent = '📜 سجلي'; mh.addEventListener('click', deMyHistory); st.querySelector('.dres').appendChild(mh); } catch (e) {}
     if (deliAuto && Object.keys(deliLast).length) { let tt = 0; Object.keys(deliLast).forEach(k => { if (tt + deliLast[k] <= store.coins) { deliBets[k] = deliLast[k]; tt += deliLast[k]; const pe = $('dp-' + k); if (pe) pe.textContent = kFmt(deliLast[k]); } }); }
     st.querySelectorAll('.dfood').forEach(b => b.addEventListener('click', () => {
       const p = +b.dataset.p, t = Object.values(deliBets).reduce((a, x) => a + x, 0);
@@ -4027,7 +4044,7 @@ function rInfo(g) {
 function rHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rRand(g, id) { let a = (rHash(g + ':' + id + ':ishtiyaq-live') + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 function rlResultK(id) { return Math.floor(rRand('roulette', id) * 37); }
-function deResultIdx(id) { return Math.floor(rRand('delicious', id) * DELI_ITEMS.length); }
+function deResultIdx(id) { const r = rRand('delicious', id); for (let i = 0; i < DELI_CUM.length; i++) if (r < DELI_CUM[i]) return i; return DELI_ITEMS.length; }
 function rlHistList() { const inf = rInfo('roulette'); const cur = (inf.phase === 'draw' && inf.drawInto > 3.9) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => RL_ORDER[rlResultK(cur - i)]); }
 function deHistList() { const inf = rInfo('delicious'); const cur = (inf.phase === 'draw' && inf.drawInto > 5) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => deResultIdx(cur - i)); }
 let rndPend = {};
@@ -4051,8 +4068,8 @@ function rlOutcome(n, bets) {
   return { n, col, hits, total, win, res };
 }
 function deOutcome(idx, bets) {
-  const d = DELI_ITEMS[idx], total = Object.values(bets).reduce((a, x) => a + x, 0), win = bets[idx] ? bets[idx] * d.m : 0;
-  const res = win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
+  const d = DELI_ALL[idx], total = Object.values(bets).reduce((a, x) => a + x, 0), win = bets[idx] ? bets[idx] * d.m : 0;
+  const res = idx === DELI_ITEMS.length ? `🦁 الأسد أكل كل الأكل — خسرت 🪙${kFmt(total)} 😅` : win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
   return { idx, total, win, res, hits: [String(idx)] };
 }
 function rndSettle(g, o) {
@@ -4203,7 +4220,7 @@ function rndOutcomeFor(g, r, bets) {
 }
 function rbCellLbl(g, c) {
   if (g === 'fwheel') return { w: '🍉', s: '77', p: '🟣' }[c] || c;
-  if (g === 'delicious') return (DELI_ITEMS[c] || {}).e || c;
+  if (g === 'delicious') return (DELI_ALL[c] || {}).e || c;
   const rc = RL_CELLS.find(x => x.p === c); return rc ? rc.n : c;
 }
 function rndLiveRender(g) {
@@ -4251,12 +4268,13 @@ function rndTick() {
       if (open) {
         if (rndUiRound[g] !== inf.id && inf.phase === 'bet' && !spinning) { rndUiRound[g] = inf.id; renderStage(); }
         else updRoundUI();
+        if (g === 'delicious') { const ce = $('dCnt'); if (ce && !spinning) ce.textContent = inf.phase === 'bet' ? Math.ceil(inf.left) : '🎯'; deHot(); }
       }
     } catch (e) { console.warn('rnd', e); }
   });
 }
 function rndPaint(g) {
-  if (g === 'fwheel') { fwRefresh(); } else if (g === 'roulette') { rlRefresh(); } else { DELI_ITEMS.forEach((d, k) => { const pe = $('dp-' + k); if (pe) pe.textContent = deliBets[k] ? kFmt(deliBets[k]) : ''; }); }
+  if (g === 'fwheel') { fwRefresh(); } else if (g === 'roulette') { rlRefresh(); } else { DELI_ITEMS.forEach((d, k) => { const pe = $('dp-' + k); if (pe) pe.textContent = deliBets[k] ? kFmt(deliBets[k]) : ''; }); deHot(); }
 }
 function clearRoundTimer() {}
 function updRoundUI() {
@@ -4710,12 +4728,44 @@ function rlPlay(id) {
     setTimeout(() => { if (pop.parentNode) pop.remove(); }, 3200);
   }, 3700);
 }
+
+/* ---- lion wheel extras: my history, hot badge, result popup ---- */
+let deHist2 = []; try { deHist2 = JSON.parse(localStorage.getItem('ish_dh_v1') || '[]') || []; } catch (e) { deHist2 = []; }
+function deRecord(id, idx, bet, win) { if (!bet) return; deHist2.unshift({ r: 1000 + (id % 9000), i: idx, b: bet, w: win, t: Date.now() }); deHist2 = deHist2.slice(0, 30); try { localStorage.setItem('ish_dh_v1', JSON.stringify(deHist2)); } catch (e) {} }
+function deMyHistory() {
+  const gl = document.querySelector('.dgl'); if (!gl) return;
+  let o = $('deMyH'); if (o) { o.remove(); return; }
+  o = document.createElement('div'); o.id = 'deMyH'; o.className = 'de-ov';
+  o.innerHTML = '<div class="de-card"><button class="de-x" id="deMyHx">✕</button><div class="de-t">📜 سجلي</div>' + (deHist2.length ? deHist2.map(x => '<div class="de-row' + (x.w ? ' won' : '') + '"><span>جولة ' + x.r + '</span><span>' + DELI_ALL[x.i].e + '</span><span>رهان ' + kFmt(x.b) + '</span><b>' + (x.w ? '+' + kFmt(x.w) : '0') + '</b></div>').join('') : '<div class="de-empty">لسه مفيش جولات</div>') + '</div>';
+  gl.appendChild(o); $('deMyHx').addEventListener('click', () => o.remove());
+}
+function deShowPopup(id, idx, bet, win) {
+  if (!rndOpen('delicious')) return;
+  const gl = document.querySelector('.dgl'); if (!gl) return;
+  const old = $('dePop'); if (old) old.remove();
+  const st = rbStore.delicious[id] || {};
+  const rows = Object.keys(st).map(k => { const e = st[k], o = deOutcome(idx, e.b), w = rndScale(o.win, Math.min(o.total, MAX_BET)); return { n: k === 'me' ? (myName || 'أنا') : e.n, w, me: k === 'me' }; }).filter(x => x.w > 0).sort((a, b) => b.w - a.w).slice(0, 3);
+  const p = document.createElement('div'); p.id = 'dePop'; p.className = 'de-ov pop';
+  p.innerHTML = '<div class="de-card pop"><div class="de-big">' + DELI_ALL[idx].e + (DELI_ALL[idx].m ? '<small>x' + DELI_ALL[idx].m + '</small>' : '<small>الأسد أكل الكل</small>') + '</div>' +
+    '<div class="de-line">نتيجة الجولة ' + (1000 + (id % 9000)) + '</div><div class="de-line"><span>أرباحك</span><b>🪙 ' + kFmt(win) + '</b></div><div class="de-line"><span>رهانك</span><b>🪙 ' + kFmt(bet) + '</b></div>' +
+    '<div class="de-rk">🏆 ترتيب الجولة</div>' + (rows.length ? rows.map((x, i) => '<div class="de-row' + (x.me ? ' me' : '') + '"><span>' + (i + 1) + '</span><span>' + esc(x.n) + '</span><b>🪙 ' + kFmt(x.w) + '</b></div>').join('') : '<div class="de-empty">مفيش فايزين الجولة دي</div>') + '</div>';
+  gl.appendChild(p);
+  setTimeout(() => { if (p.parentNode) p.remove(); }, 4200);
+}
+function deHot() {
+  try {
+    const inf = rInfo('delicious'), t = rbTotals('delicious', inf.id);
+    Object.keys(deliBets).forEach(k => { t[k] = (t[k] || 0) + deliBets[k]; });
+    let best = -1, bv = 0; Object.keys(t).forEach(k => { if (t[k] > bv) { bv = t[k]; best = +k; } });
+    DELI_ITEMS.forEach((d, k) => { const pe = $('dpod' + k); if (pe) pe.classList.toggle('hotb', k === best && bv > 0); });
+  } catch (e) {}
+}
 function runDelicious() { toast('السحب تلقائي كل جولة 🎯'); }
 function deliPlay(id) {
   const idx = deResultIdx(id), p = rndPend.delicious, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
   spinning = true;
   if (Object.keys(bets).length) deliLast = Object.assign({}, bets);
-  const N = DELI_ITEMS.length, steps = N * 3 + idx;
+  const N = DELI_ITEMS.length, lion = idx >= N, steps = N * 3 + (lion ? (id % N) : idx);
   let stp = 0;
   const chase = () => {
     document.querySelectorAll('.dpod').forEach(q => q.classList.remove('hot'));
@@ -4727,11 +4777,13 @@ function deliPlay(id) {
   const finishDeli = () => {
     spinning = false;
     document.querySelectorAll('.dpod').forEach(q => q.classList.remove('hot'));
-    const bk = $('dpod' + idx); if (bk) bk.classList.add('win');
+    const bk = $('dpod' + idx); if (bk && !lion) bk.classList.add('win');
+    if (lion) { document.querySelectorAll('.dpod').forEach(q => q.classList.add('eaten')); setTimeout(() => document.querySelectorAll('.dpod').forEach(q => q.classList.remove('eaten')), 3800); }
     const o = deOutcome(idx, bets);
-    if (o.total) rndSettle('delicious', o);
+    let shown = 0; if (o.total) { const sc = rndSettle('delicious', o); if (sc !== null && sc !== undefined) shown = sc; }
+    try { deRecord(id, idx, o.total, shown); deShowPopup(id, idx, o.total, shown); } catch (e) { console.warn('depop', e); }
     rndDone('delicious');
-    try { const dr = document.querySelector('.dres'); if (dr) { dr.innerHTML = '<b>النتائج</b>' + deHistList().slice(0, 8).map(x => `<span class="r">${DELI_ITEMS[x].e}</span>`).join(''); } } catch (e) {}
+    try { const dr = document.querySelector('.dres'); if (dr) { dr.innerHTML = '<b>النتائج</b>' + deHistList().slice(0, 8).map(x => `<span class="r">${DELI_ALL[x].e}</span>`).join(''); } } catch (e) {}
   };
   chase();
 }
@@ -5290,7 +5342,7 @@ function ownerCtlRender() {
   };
   mk('🎡 عجلة الفواكه', 'fwheel', id => { const k = fwResultK(id); const h = fwSlot(k); return (h === 's' ? '77' : h === 'w' ? '🍉' : '🫐') + ' (خانة ' + (k + 1) + ')'; });
   mk('🎰 الروليت', 'roulette', id => rlLbl(rlResultK(id)));
-  mk('🦁 الأسد الجشع', 'delicious', id => { const it = DELI_ITEMS[deResultIdx(id)]; return it.e + ' x' + it.m; });
+  mk('🦁 الأسد الجشع', 'delicious', id => { const it = DELI_ALL[deResultIdx(id)]; return it.e + (it.m ? ' x' + it.m : ' (الأسد يأكل الكل)'); });
   $('ownerCtlBody').innerHTML = '<div style="font-size:11px;opacity:.75;margin-bottom:10px">أداة للمالك فقط للمعاينة والاختبار. بتعرض النتيجة فقط، ومبتغيرش أي نتيجة ولا بتأثر على اللاعبين. كوينز وهمية مجانية.</div>' + rows.join('');
 }
 $('mCtlBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} ownerCtlRender(); openSheet('ownerCtlSheet'); clearInterval(ownerCtlT); ownerCtlT = setInterval(() => { const sh = $('ownerCtlSheet'); if (!sh || sh.hidden) { clearInterval(ownerCtlT); return; } ownerCtlRender(); }, 1000); });
@@ -5636,7 +5688,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.73';
+const APP_VERSION = 'v1.14.74';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
