@@ -2370,20 +2370,36 @@ document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEvent
 }));
 function pushBase() { try { history.pushState({ base: 1 }, ''); } catch (e) {} }
 let lastHomeBackAt = 0;
-window.addEventListener('popstate', () => {
+const CAPAPP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
+// returns true when something in-app handled the Back press
+function backAction() {
   const im = $('inviteModal');
-  if (anySheetOpen()) { closeSheets(); pushBase(); return; }
-  if (im && !im.hidden) { im.hidden = true; pushBase(); return; }
-  if (!vipPage.hidden) { showTab('profile'); pushBase(); return; }
-  if (!$('storePage').hidden) { showTab('profile'); pushBase(); return; }
-  if (!roomPage.hidden) { minimizeRoom(); pushBase(); return; }
-  if (homePage.hidden) { showTab('home'); pushBase(); return; }
+  if (anySheetOpen()) { closeSheets(); return true; }
+  const openMods = ['dmModal', 'checkinModal', 'adminModal', 'inviteModal'].map($).filter(m => m && !m.hidden);
+  if (openMods.length) { openMods.forEach(m => { m.hidden = true; }); return true; }
+  const ov = document.querySelector('.de-ov:not([hidden])'); if (ov && ov.offsetParent !== null) { try { ov.remove(); } catch (e) {} return true; }
+  if (!vipPage.hidden) { showTab('profile'); return true; }
+  if (!$('storePage').hidden) { showTab('profile'); return true; }
+  if (!roomPage.hidden) { minimizeRoom(); return true; }
+  if (homePage.hidden) { showTab('home'); return true; }
+  return false;
+}
+window.addEventListener('popstate', () => {
+  if (backAction()) { pushBase(); return; }
   if (Date.now() - lastHomeBackAt < 2500) { lastHomeBackAt = 0; try { history.back(); } catch (e) {} return; }
   lastHomeBackAt = Date.now();
   try { toast('اضغط رجوع تاني للخروج 🚪'); } catch (e) {}
   pushBase();
 });
 pushBase();
+if (CAPAPP && CAPAPP.addListener) {
+  CAPAPP.addListener('backButton', () => {
+    if (backAction()) return;
+    if (Date.now() - lastHomeBackAt < 2500) { lastHomeBackAt = 0; try { CAPAPP.exitApp(); } catch (e) {} return; }
+    lastHomeBackAt = Date.now();
+    try { toast('اضغط رجوع تاني للخروج 🚪'); } catch (e) {}
+  });
+}
 
 // ---------- shop ----------
 const SHOP = {
@@ -5807,7 +5823,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.77';
+const APP_VERSION = 'v1.14.78';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
