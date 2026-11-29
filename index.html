@@ -144,8 +144,8 @@
   .pname { font-size:20px; font-weight:800; }
   .pnote { font-size:12px; color:var(--ink2); }
   .statrow { display:flex; gap:10px; margin-bottom:16px; }
-  .stat { flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px; text-align:center; }
-  .stat b { display:block; font-size:19px; color:var(--gold2); }
+  .stat { flex:1 1 0; min-width:0; overflow:hidden; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px; text-align:center; }
+  .stat b { display:block; font-size:clamp(14px,4.6vw,19px); color:var(--gold2); word-break:break-all; line-height:1.25; }
   .stat span { font-size:11px; color:var(--ink2); }
   .card2 { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
   .card2 label { display:block; font-size:13px; color:var(--ink2); margin-bottom:8px; }
@@ -569,7 +569,7 @@
   #gameSheet.g-fw .marquee { display:none; }
   #gameSheet.g-fw .gstage { scrollbar-width:none; }
   #gameSheet.g-fw .gfoot { background:linear-gradient(180deg,#4a1a8a,#2a0c5a); margin:0 -12px -18px; padding:6px 12px 14px; }
-  #gameSheet.g-fw .chips { justify-content:center; gap:8px; padding:2px 0 4px; margin:0; }
+  #gameSheet.g-fw .chips { justify-content:center; gap:8px; padding:6px 0 4px; margin:0; overflow:visible; direction:ltr; }
   #gameSheet.g-fw .chip { width:60px; height:50px; border-radius:50%; border:3px solid #ffe08a; background:linear-gradient(180deg,#8a4ae0,#5a22b0); color:#fff; font-size:14px; font-weight:900; flex:none; box-shadow:0 4px 0 #2a0c5a; }
   #gameSheet.g-fw .chip:nth-child(2) { background:linear-gradient(180deg,#ffb25a,#e17a00); }
   #gameSheet.g-fw .chip:nth-child(3) { background:linear-gradient(180deg,#5adf9a,#1a9a5a); }
@@ -581,7 +581,7 @@
   .fw { display:flex; flex-direction:column; gap:8px; width:100%; }
   .fw-top { display:flex; align-items:center; gap:6px; }
   .fw-rd { color:#fff; font-weight:900; font-size:13px; }
-  .fw-ib { width:34px; height:34px; border-radius:50%; border:2px solid #fff; background:linear-gradient(180deg,#b47aff,#6a2fc8); color:#fff; font-size:15px; font-weight:900; box-shadow:0 3px 0 #3a1580; }
+  .fw-ib { width:34px; height:34px; min-width:34px; padding:0; line-height:1; display:flex; align-items:center; justify-content:center; flex:none; border-radius:50%; border:2px solid #fff; background:linear-gradient(180deg,#b47aff,#6a2fc8); color:#fff; font-size:15px; font-weight:900; box-shadow:0 3px 0 #3a1580; }
   .fw-wheelbox { position:relative; width:min(70vw,34dvh,290px); aspect-ratio:1; margin:6px auto 0; }
   .fw-wheel { position:absolute; inset:0; transition:transform 3.6s cubic-bezier(.12,.6,.1,1); filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
   .fw-ptr { position:absolute; left:50%; top:-8px; transform:translateX(-50%); width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-top:26px solid #b24bff; z-index:3; filter:drop-shadow(0 2px 0 #fff); }
@@ -1697,7 +1697,7 @@ function refreshProfileUI() {
   const lvl = Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1);
   const sp = store.spent;
   const vip = isOwner ? 9 : vipLevel(sp);
-  $('coinsVal2').textContent = store.coins;
+  $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = store.earned;
   $('walletVal').textContent = store.coins;
@@ -3365,24 +3365,14 @@ $('tabChat').addEventListener('click', () => { $('tabChat').classList.add('on');
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; updateSendBtn(); });
 $('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; updateSendBtn(); });
 function anySheetOpen() { return [...document.querySelectorAll('.gsheet')].some(s => !s.hidden); }
-function lockActive() { try { return anySheetOpen() || [...document.querySelectorAll('[id$="Modal"]')].some(e => !e.hidden && getComputedStyle(e).display !== 'none'); } catch (e) { return false; } }
+function visEl(e) { return e && !e.hidden && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0; }
+function lockActive() { try { return [...document.querySelectorAll('.gsheet, [id$="Modal"]')].some(visEl); } catch (e) { return false; } }
 function updateSheetBackdrop() { const bd = $('sheetBackdrop'); if (bd) bd.hidden = !anySheetOpen(); document.documentElement.classList.toggle('sheet-open', lockActive()); }
 (function() {
-  let sy = 0;
-  document.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => {
     if (!lockActive()) return;
-    const dy = e.touches[0].clientY - sy;
-    let n = e.target;
-    while (n && n !== document.body && n.nodeType === 1) {
-      const cs = getComputedStyle(n), oy = cs.overflowY;
-      if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) {
-        const atTop = n.scrollTop <= 0, atBot = n.scrollTop + n.clientHeight >= n.scrollHeight - 1;
-        if ((dy > 0 && atTop) || (dy < 0 && atBot)) break;
-        return;
-      }
-      n = n.parentNode;
-    }
+    const t = e.target;
+    if (t && t.closest && t.closest('.gsheet, [id$="Modal"]')) return;
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
   setInterval(() => { document.documentElement.classList.toggle('sheet-open', lockActive()); }, 700);
@@ -4662,7 +4652,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.33';
+const APP_VERSION = 'v1.14.35';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
