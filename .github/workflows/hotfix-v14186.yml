@@ -1,0 +1,20 @@
+name: hotfix v14186
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/g71621ju.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/urcml4qp.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/8g75fzrl.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.82 room announcement strip + cover" || echo no-changes
+          git pull --rebase || true
+          git push || (sleep 5; git pull --rebase; git push)
