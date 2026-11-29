@@ -1055,6 +1055,7 @@
   #roomBubble::before { content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:2; background:repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 5px, rgba(0,0,0,.28) 5px 6px); }
   #roomBubble::after { content:''; position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#1c0b2e; border:2px solid #f6d878; z-index:3; pointer-events:none; }
   #roomBubble .livedot { z-index:4; }
+  #roomBubble .livedot#rbClose { background:#e5484d; color:#fff; width:22px; height:22px; padding:0; font-size:12px; line-height:20px; text-align:center; bottom:-6px; right:-6px; box-shadow:0 2px 6px rgba(0,0,0,.5); border:1.5px solid #fff; }
   @keyframes rbspin { to { transform:rotate(360deg); } }
   .lstack { display:inline-flex; margin-inline-end:6px; vertical-align:middle; }
   .lstack i { width:22px; height:22px; border-radius:50%; border:1.5px solid #ffc94a; margin-inline-start:-8px; background-size:cover; background-position:center; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:800; color:#fff; }
@@ -1573,7 +1574,7 @@
   <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
 </div>
 <div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999"></div>
-<div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot">لايف</span></div>
+<div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot" id="rbClose" role="button" aria-label="إغلاق الغرفة">✕</span></div>
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2012,6 +2013,7 @@ function watchUserDoc() {
   try {
     userDocUnsub = db.collection('users').doc(fbUser.uid).onSnapshot(snap => {
       if (!snap.exists) return;
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; // echo of our own write: not an admin change
       const d = snap.data() || {};
       try { if (d.customId && window.myCustomId !== d.customId) { window.myCustomId = d.customId; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} } } catch (e) {}
       if (d.banned && fbUser && fbUser.email !== 'elgzar1205@gmail.com') { try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} return; }
@@ -2455,7 +2457,7 @@ function renderSeats(speakingUids) {
     members.forEach((m) => { const k = keyOf(m); if (m.seat < 0 && !seenK.has(k) && m.name) { seenK.add(k); if (arr.length < 3) arr.push(m); } });
     $('roomCount2').textContent = uniq.size;
     $('lstack').innerHTML = arr.map(m => m.photo && typeof m.photo === 'string' ? `<i style="background-image:url('${String(m.photo).replace(/'/g, '%27')}')"></i>` : `<i style="background:${color(m.name || '?')}">${esc(((m.name || '?').trim()[0]) || '?')}</i>`).join('');
-    const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + numericId(rk);
+    const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + (rk === CHANNEL ? '666' : numericId(rk));
   } catch (e) {}
   try { let _h = 0; for (const k in seatHearts) _h += (seatHearts[k] || 0); $('heatTop').textContent = '+' + kFmt(_h); } catch (e) {}
   try { updateRocketUI(); } catch (e) {}
@@ -2767,7 +2769,6 @@ function rocketBoom() {
   store.coins = (store.coins || 0) + bonus; store.earned = (store.earned || 0) + bonus;
   refreshProfileUI(); try { cloudSave(); } catch (e) {}
   addMsg(`🚀💥 <b>الصاروخ انفجر!</b> مطر كوينز على الغرفة — نصيبك 🪙${bonus}`, 'sys');
-  toast(`🚀 الصاروخ انفجر! كسبت 🪙${bonus}`);
 }
 // ---------- big win banners (room + global) ----------
 const winsBoot = Date.now();
@@ -3505,10 +3506,11 @@ function updateSendBtn() {
   const g = ALL_GIFTS.find(x => x.id === selGift);
   try { $('qtyShow').textContent = giftQty || 1; } catch (e) {}
   if (!g) { btn.textContent = 'إرسال'; return; }
+  const _fmt = (lbl, tot) => { btn.innerHTML = lbl + ' <bdi dir="ltr" style="unicode-bidi:isolate">' + kFmt(tot) + '</bdi>'; };
   const others = [...members.keys()].filter(u => String(u) !== String(myUid)).length;
   const n = (rcpAll && others > 0) ? members.size : 1;
   const total = g.p * (giftQty || 1) * n;
-  btn.textContent = (rcpAll && others > 0 ? `إرسال للكل (${n}) · ${kFmt(total)}` : `إرسال · ${kFmt(total)}`);
+  (rcpAll && others > 0) ? _fmt('إرسال للكل (' + n + ')', total) : _fmt('إرسال', total);
 }
 function renderRcps() {
   const row = $('rcpRow'); if (!row) return;
@@ -3614,13 +3616,13 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   roomCoinEvent(myName, g.p * qty);
   refreshProfileUI();
   cloudSave();
-  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''}${tm && String(tuid) !== String(myUid) ? ' لـ' + esc(tm.name) : ''}${resultTxt}`, 'gift');
+  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''}${tm ? ' ← ' + esc(tm.name) : ''}`, 'gift');
   showGiftBanner(myName, g, qty);
   armCombo(g);
   flyGiftToSeat(g, qty, comboState.n, ts);
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
-  if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); setTimeout(() => toast('💎 +' + dn), 1300); }
-  pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}`, 'gift');
+  if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); }
+  pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
@@ -3656,11 +3658,11 @@ async function doSendGiftAll(g, qty) {
   roomCoinEvent(myName, cost);
   refreshProfileUI();
   cloudSave();
-  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''} للكل (${recips.length})${resultTxt}`, 'gift');
+  addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''} للكل (${recips.length})`, 'gift');
   showGiftBanner(myName, g, qty);
   armCombo(g);
   flyGiftAll(g, qty, comboState.n, seatUids);
-  pushNotif(g.e, `أرسلت ${g.n} للكل (${recips.length})`, 'gift');
+  pushNotif(g.e, `أرسلت ${g.n} للكل (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
@@ -5078,6 +5080,21 @@ $('minBtn').addEventListener('click', () => {
   b.classList.add('on'); b.hidden = false;
 });
 (function() {
+  const rc = $('rbClose');
+  if (rc) {
+    rc.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    rc.addEventListener('pointerup', (e) => { e.stopPropagation(); });
+    rc.addEventListener('click', async (e) => {
+      e.stopPropagation(); e.preventDefault();
+      const b = $('roomBubble');
+      try { b.classList.remove('on'); b.hidden = true; } catch (er) {}
+      try { await leave(); } catch (er) {}
+      try { b.classList.remove('on'); b.hidden = true; $('miniRoom').hidden = true; } catch (er) {}
+      try { showTab('home'); } catch (er) {}
+    });
+  }
+})();
+(function() {
   const b = $('roomBubble');
   let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, dragging = false;
   b.addEventListener('pointerdown', (e) => { dragging = true; moved = false; sx = e.clientX; sy = e.clientY; const r = b.getBoundingClientRect(); ox = r.left; oy = r.top; b.setPointerCapture(e.pointerId); });
@@ -5101,7 +5118,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.63';
+const APP_VERSION = 'v1.14.65';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
