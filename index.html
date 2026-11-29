@@ -996,6 +996,14 @@
   #gameSheet.g-fw .chip:nth-child(4n+3) { background:linear-gradient(180deg,#5adf9a,#1a9a5a); }
   #gameSheet.g-fw .chip:nth-child(4n+4) { background:linear-gradient(180deg,#5ab0ff,#1a5ae0); }
   #gameSheet.g-fw .chip, #gameSheet.g-deli .chip, #gameSheet.g-roul .chip { min-width:60px; font-size:13px; }
+  #roomBubble { width:62px; height:62px; transition:transform .18s ease-out, box-shadow .18s; transform:scale(calc(1 + var(--lv, 0) * 0.22)); }
+  #roomBubble.talk { box-shadow:0 0 0 3px rgba(34,197,94,.55), 0 0 18px rgba(255,200,90,.6), 0 4px 18px rgba(0,0,0,.55); }
+  #roomBubble img.rbimg, #roomBubble #rbAvatar { animation:rbspin 2.6s linear infinite; animation-play-state:paused; }
+  #roomBubble.talk img.rbimg, #roomBubble.talk #rbAvatar { animation-play-state:running; }
+  #roomBubble::before { content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:2; background:repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 5px, rgba(0,0,0,.28) 5px 6px); }
+  #roomBubble::after { content:''; position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#1c0b2e; border:2px solid #f6d878; z-index:3; pointer-events:none; }
+  #roomBubble .livedot { z-index:4; }
+  @keyframes rbspin { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -2924,6 +2932,7 @@ async function tryVoice() {
   client.on('volume-indicator', (vols) => {
     const speaking = new Set(vols.filter(v => v.level > 12).map(v => String(v.uid)));
     renderSeats(speaking);
+    try { let mx = 0; vols.forEach(v => { if (v.level > mx) mx = v.level; }); const rb = $('roomBubble'); const on = mx > 12; rb.classList.toggle('talk', on); rb.style.setProperty('--lv', on ? Math.min(1, mx / 120).toFixed(2) : '0'); } catch (e) {}
   });
   let joinRes;
   try {
@@ -3363,6 +3372,7 @@ async function leave(keepSaved) {
 let roomMinimized = false;
 function minimizeRoom() {
   if (!joined) { showTab('home'); return; }
+  try { $('minBtn').click(); return; } catch (e) {}
   roomMinimized = true;
   try { $('miniName').textContent = $('roomTitle').textContent || ''; } catch (e) {}
   try { const av = $('roomOwnerAv'); const b = $('miniAv'); if (av && av.src && !av.hidden) { b.style.backgroundImage = "url('" + av.src + "')"; b.textContent = ''; } else { b.style.backgroundImage = 'none'; b.textContent = '🎙️'; } } catch (e) {}
@@ -4874,7 +4884,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.50';
+const APP_VERSION = 'v1.14.51';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
