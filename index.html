@@ -802,7 +802,7 @@
   #giftSheet.gsheet { max-height:78dvh; height:auto; padding:8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg,#14233f 0%,#0d1230 40%,#0a0a22 100%); border-top:2px solid rgba(96,225,214,.55); overflow:hidden; }
   #giftSheet .gp-grab { position:relative; height:18px; display:flex; justify-content:center; margin-bottom:2px; }
   #giftSheet .gp-grab::before { content:''; width:44px; height:4px; border-radius:4px; background:rgba(255,255,255,.28); margin-top:4px; }
-  #giftSheet .gp-grab .gx { position:absolute; left:0; top:-4px; width:26px; height:26px; font-size:12px; }
+  #giftSheet .gp-grab .gx { position:absolute; left:2px; top:-2px; width:26px; height:26px; min-width:0; padding:0; border-radius:50%; background:rgba(255,255,255,.12); color:#cfe; border:0; font-size:12px; line-height:26px; display:flex; align-items:center; justify-content:center; }
   #giftSheet .rcpRow { padding:4px 2px 8px; gap:10px; }
   #giftSheet .rcpchip { border:0; background:none; padding:0; box-shadow:none; position:relative; }
   #giftSheet .rcpchip .rav { width:44px; height:44px; border:2px solid rgba(255,255,255,.25); box-shadow:0 0 0 0 transparent; font-size:16px; }
@@ -830,7 +830,7 @@
   .gift .gp::before, .gp-coin::before { content:''; display:inline-block; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff3b0, #e8a800 70%); box-shadow:0 0 0 1px #8a5a00 inset; }
   .gift .gpro { position:absolute; top:2px; left:4px; z-index:2; font-size:8px; font-weight:900; color:#fff; background:linear-gradient(135deg,#ff5fa8,#a23cff); border-radius:6px; padding:1px 5px; letter-spacing:.3px; }
   @keyframes gorbspin { to { transform:rotate(360deg); } }
-  .gp-dots { display:flex; gap:5px; justify-content:center; padding:4px 0 6px; min-height:14px; }
+  .gp-dots { direction:ltr; display:flex; gap:5px; justify-content:center; padding:4px 0 6px; min-height:14px; }
   .gp-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.25); }
   .gp-dots i.on { background:#44e0d0; width:14px; border-radius:4px; }
   #giftSheet .gp-foot { display:flex; align-items:center; gap:10px; background:none; padding-top:2px; direction:ltr; position:relative; }
@@ -5101,7 +5101,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.62';
+const APP_VERSION = 'v1.14.63';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
