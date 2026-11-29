@@ -1,10 +1,13 @@
 name: build-apk
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -35,9 +38,9 @@ jobs:
             "iconUrl": "https://elgzar1205.github.io/ishtiyaq-live/icon-512.png",
             "maskableIconUrl": "https://elgzar1205.github.io/ishtiyaq-live/icon-maskable-512.png",
             "webManifestUrl": "https://elgzar1205.github.io/ishtiyaq-live/manifest.webmanifest",
-            "appVersion": "1.0.0",
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
+            "appVersion": "1.1.0",
+            "appVersionName": "1.1.0",
+            "appVersionCode": 2,
             "shortcuts": [],
             "signingKey": { "path": "./android.keystore", "alias": "android" },
             "fallbackType": "customtabs",
@@ -73,3 +76,12 @@ jobs:
           path: |
             twa/app-release-signed.apk
             twa/app-release-bundle.aab
+      - name: Commit APK to repo
+        run: |
+          cp twa/app-release-signed.apk ishtiyaq-live.apk
+          git config user.email "bot@example.com"
+          git config user.name "apk bot"
+          git add ishtiyaq-live.apk
+          git commit -m "APK 1.1.0 rebuild" || echo no-changes
+          git pull --rebase origin main
+          git push
