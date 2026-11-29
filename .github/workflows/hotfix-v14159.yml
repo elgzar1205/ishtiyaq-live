@@ -1,0 +1,19 @@
+name: hotfix v14159
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/5puerrst.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/n5cuk9j1.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/qxfat4p9.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.59 seat medals inline, contributors popup close and tap" || echo no-changes
+          git push
