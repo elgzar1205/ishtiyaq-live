@@ -797,6 +797,53 @@
   .biggems .gemcell { font-size:30px; background:linear-gradient(160deg,#3a2a5e,#1d1038); border:2px solid #d4af37; border-radius:12px; display:flex; align-items:center; justify-content:center; aspect-ratio:1; box-shadow:0 3px 8px rgba(0,0,0,.5); }
   .gsheet .gt { font-size:15px; font-weight:800; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
   .gsheet .gbal { font-size:12px; color:var(--ink2); }
+
+  /* gift panel v2 (original art) */
+  #giftSheet.gsheet { max-height:78dvh; height:auto; padding:8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg,#14233f 0%,#0d1230 40%,#0a0a22 100%); border-top:2px solid rgba(96,225,214,.55); overflow:hidden; }
+  #giftSheet .gp-grab { position:relative; height:18px; display:flex; justify-content:center; margin-bottom:2px; }
+  #giftSheet .gp-grab::before { content:''; width:44px; height:4px; border-radius:4px; background:rgba(255,255,255,.28); margin-top:4px; }
+  #giftSheet .gp-grab .gx { position:absolute; left:0; top:-4px; width:26px; height:26px; font-size:12px; }
+  #giftSheet .rcpRow { padding:4px 2px 8px; gap:10px; }
+  #giftSheet .rcpchip { border:0; background:none; padding:0; box-shadow:none; position:relative; }
+  #giftSheet .rcpchip .rav { width:44px; height:44px; border:2px solid rgba(255,255,255,.25); box-shadow:0 0 0 0 transparent; font-size:16px; }
+  #giftSheet .rcpchip.sel .rav { border-color:#44e0d0; box-shadow:0 0 0 3px rgba(68,224,208,.35), 0 0 14px rgba(68,224,208,.6); }
+  #giftSheet .rcpchip.sel::after { content:'✓'; position:absolute; top:28px; right:-2px; width:16px; height:16px; border-radius:50%; background:#44e0d0; color:#06322e; font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  #giftSheet .rcpchip small { color:#b9c6e6; font-size:9px; }
+  .gp-main { display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; scrollbar-width:none; }
+  .gp-main::-webkit-scrollbar, .gp-sub::-webkit-scrollbar { display:none; }
+  .gp-main button { flex:none; background:rgba(255,255,255,.07); color:#c9d3ee; border:1px solid rgba(255,255,255,.12); border-radius:999px; padding:6px 14px; font-size:12px; font-weight:800; }
+  .gp-main button.on { background:linear-gradient(180deg,#46e6d6,#16a99b); color:#042a27; border-color:#8ff5ea; box-shadow:0 0 10px rgba(70,230,214,.45); }
+  #giftSheet .gp-sub { display:flex; gap:6px; overflow-x:auto; margin:0 0 6px; padding:0; scrollbar-width:none; }
+  #giftSheet .gp-sub button { flex:none; background:rgba(255,255,255,.05); color:#9fb0d8; border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:4px 12px; font-size:11px; font-weight:700; }
+  #giftSheet .gp-sub button.active { background:rgba(70,230,214,.18); color:#7ff3e6; border-color:rgba(70,230,214,.7); }
+  .gp-pages { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; direction:ltr; }
+  .gp-pages::-webkit-scrollbar { display:none; }
+  .gp-page { flex:0 0 100%; scroll-snap-align:start; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,auto); gap:8px 6px; padding:2px 0; direction:rtl; align-content:start; }
+  #giftSheet .gift { background:none; border:1.5px solid transparent; border-radius:14px; padding:6px 2px 4px; position:relative; gap:2px; }
+  #giftSheet .gift.sel { border-color:#44e0d0; background:rgba(70,230,214,.1); box-shadow:0 0 14px rgba(70,230,214,.35) inset; }
+  .gift .gorb { position:relative; width:54px; height:54px; display:flex; align-items:center; justify-content:center; margin:0 auto; }
+  .gift .gorb::before { content:''; position:absolute; inset:2px; border-radius:50%; background:radial-gradient(circle at 35% 30%, var(--o1,#b79bff), var(--o2,#4a2a9a) 70%, transparent 72%); opacity:.9; }
+  .gift .gorb::after { content:''; position:absolute; inset:-3px; border-radius:50%; background:conic-gradient(from 0deg, transparent 0 70%, var(--o1,#b79bff) 85%, transparent 100%); filter:blur(3px); opacity:.7; animation:gorbspin 4s linear infinite; }
+  .gift .ge { position:relative; z-index:1; font-size:28px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .gift .gn { font-size:10px; color:#e8eeff; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
+  .gift .gp { font-size:10px; color:#ffe08a; font-weight:800; display:flex; align-items:center; gap:3px; justify-content:center; }
+  .gift .gp::before, .gp-coin::before { content:''; display:inline-block; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff3b0, #e8a800 70%); box-shadow:0 0 0 1px #8a5a00 inset; }
+  .gift .gpro { position:absolute; top:2px; left:4px; z-index:2; font-size:8px; font-weight:900; color:#fff; background:linear-gradient(135deg,#ff5fa8,#a23cff); border-radius:6px; padding:1px 5px; letter-spacing:.3px; }
+  @keyframes gorbspin { to { transform:rotate(360deg); } }
+  .gp-dots { display:flex; gap:5px; justify-content:center; padding:4px 0 6px; min-height:14px; }
+  .gp-dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.25); }
+  .gp-dots i.on { background:#44e0d0; width:14px; border-radius:4px; }
+  #giftSheet .gp-foot { display:flex; align-items:center; gap:10px; background:none; padding-top:2px; direction:ltr; position:relative; }
+  .gp-bal { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:800; color:#ffe9a8; flex:none; min-width:80px; }
+  .gp-qty { position:relative; flex:none; }
+  .gp-qbtn { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.08); border:1.5px solid rgba(70,230,214,.7); color:#e9fffc; border-radius:999px; padding:7px 14px; font-weight:800; }
+  .gp-qbtn i { font-style:normal; font-size:10px; color:#44e0d0; }
+  .gp-qpop { position:absolute; bottom:46px; left:0; background:#101a38; border:1.5px solid rgba(70,230,214,.6); border-radius:14px; padding:8px; z-index:5; width:230px; box-shadow:0 8px 24px rgba(0,0,0,.6); }
+  .gp-qpre { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:8px; }
+  .gp-qpre button { background:rgba(255,255,255,.08); color:#e9fffc; border:1px solid rgba(255,255,255,.15); border-radius:999px; padding:5px 11px; font-weight:800; font-size:12px; }
+  .gp-qpop .qtyrow { margin-bottom:0; gap:10px; }
+  .gp-send { flex:1 1 auto; min-width:0; background:linear-gradient(180deg,#46e6d6,#13a193); color:#042a27; border:0; border-radius:999px; padding:12px 14px; font-size:14px; font-weight:900; box-shadow:0 4px 0 #0b6b61, 0 6px 14px rgba(0,0,0,.4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gp-send:active { transform:translateY(2px); box-shadow:0 2px 0 #0b6b61; }
   .gifts { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:10px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .gift { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:5px 2px; display:flex; flex-direction:column; align-items:center; gap:1px; cursor:pointer; }
   .gift.sel { border-color:var(--gold); background:rgba(212,175,55,.12); }
@@ -1286,22 +1333,20 @@
   <div id="emoRow" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:14px 6px"></div>
 </div>
 <div class="gsheet" id="giftSheet" hidden>
-  <div class="gt"><span>ابعت هدية 🎁</span><span style="display:flex;align-items:center;gap:8px"><span class="gbal">رصيدك: 🪙 <span id="gBal">0</span></span><button class="gx" aria-label="إغلاق">✕</button></span></div>
-  <div class="gtabs" id="gTabs">
-    <button data-t="celeb">🌟 المشاهير</button>
-    <button data-t="normal" class="active">الشخصية</button>
-    <button data-t="family">عائلة</button>
-    <button data-t="intl">الدولية</button>
-    <button data-t="lucky">🍀 هدايا الحظ</button>
-    <button data-t="vip">👑 VIP</button>
-    <button data-t="lux">✨ فخمة</button>
-    <button data-t="love">❤️ حب</button>
-  </div>
+  <div class="gp-grab"><button class="gx" aria-label="إغلاق">✕</button></div>
   <div class="rcpRow" id="rcpRow"></div>
-  <div class="gifts" id="giftsGrid"></div>
-  <div class="gfoot">
-    <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
-    <button class="btn-gold" id="sendGiftBtn" style="width:100%">تقديم 🎁</button>
+  <div class="gp-main" id="gMain"></div>
+  <div class="gtabs gp-sub" id="gTabs"></div>
+  <div class="gp-pages" id="giftsGrid"></div>
+  <div class="gp-dots" id="gDots"></div>
+  <div class="gfoot gp-foot">
+    <span class="gbal gp-bal"><span class="gp-coin"></span><span id="gBal">0</span></span>
+    <div class="gp-qty"><button class="gp-qbtn" id="qtyBtn" aria-label="الكمية"><i>▲</i><b id="qtyShow">1</b></button>
+      <div class="gp-qpop" id="qtyPop" hidden>
+        <div class="gp-qpre"><button data-q="1">1</button><button data-q="5">5</button><button data-q="10">10</button><button data-q="20">20</button><button data-q="50">50</button><button data-q="100">100</button><button data-q="250">250</button></div>
+        <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
+      </div></div>
+    <button class="gp-send" id="sendGiftBtn">إرسال</button>
   </div>
 </div>
 
@@ -3458,11 +3503,12 @@ function seatOccupants() { const m = new Map(); members.forEach((mm, uid) => { i
 function updateSendBtn() {
   const btn = $('sendGiftBtn'); if (!btn) return;
   const g = ALL_GIFTS.find(x => x.id === selGift);
-  if (!g) { btn.textContent = 'تقديم 🎁'; return; }
+  try { $('qtyShow').textContent = giftQty || 1; } catch (e) {}
+  if (!g) { btn.textContent = 'إرسال'; return; }
   const others = [...members.keys()].filter(u => String(u) !== String(myUid)).length;
   const n = (rcpAll && others > 0) ? members.size : 1;
   const total = g.p * (giftQty || 1) * n;
-  btn.textContent = (rcpAll && others > 0 ? `تقديم 🎁 للكل (${n}) — 🪙${kFmt(total)}` : `تقديم 🎁 — 🪙${kFmt(total)}`);
+  btn.textContent = (rcpAll && others > 0 ? `إرسال للكل (${n}) · ${kFmt(total)}` : `إرسال · ${kFmt(total)}`);
 }
 function renderRcps() {
   const row = $('rcpRow'); if (!row) return;
@@ -3473,7 +3519,7 @@ function renderRcps() {
   if (!rcpUid && (rcpSeat < 0 || !occ.has(rcpSeat))) rcpSeat = (me && me.seat >= 0 && occ.has(me.seat)) ? me.seat : (occ.has(0) ? 0 : -1);
   const others = members.size - (members.has(myUid) ? 1 : 0);
   const allSel = rcpAll && others > 0;
-  let html = '<span style="flex:none;font-size:11px;color:var(--ink2);align-self:center">إلى:</span>';
+  let html = '';
   if (others > 0) html += `<div class="rcpchip${allSel ? ' sel' : ''}" data-all="1"><span class="rav" style="background:linear-gradient(135deg,#e8c96a,#b8860b)">🎁</span><small>الكل</small></div>`;
   const chips = [...occ.entries()].sort((a, b) => a[0] - b[0]).map(([s, e2]) => ({ seat: s, uid: e2[0], m: e2[1] }))
     .concat([...members.entries()].filter(([, m]) => m.seat < 0).map(([u, m]) => ({ seat: -1, uid: u, m })));
@@ -3618,20 +3664,43 @@ async function doSendGiftAll(g, qty) {
   await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
+const GIFT_GROUPS = [
+  { k: 'g1', n: 'عادية', tabs: ['normal', 'family', 'intl', 'love'] },
+  { k: 'g2', n: '🍀 الحظ', tabs: ['lucky'] },
+  { k: 'g3', n: '✨ فخمة', tabs: ['lux', 'vip'] },
+  { k: 'g4', n: '🌟 المشاهير', tabs: ['celeb'] }
+];
+const GIFT_TAB_NAMES = { normal: 'الشخصية', family: 'عائلة', intl: 'الدولية', love: '❤️ حب', lucky: 'هدايا الحظ', lux: 'فخمة', vip: '👑 VIP', celeb: 'المشاهير' };
+const GORB = [['#9fe6ff', '#1c5a9a'], ['#ffb7d5', '#a02a63'], ['#c9b3ff', '#4a2a9a'], ['#ffe08a', '#a86a00'], ['#9dffc4', '#1a7a4a'], ['#ffc29a', '#a84a1a']];
+function gorbCol(g) { let h = 0; for (const c of g.id) h = (h * 31 + c.charCodeAt(0)) | 0; return GORB[Math.abs(h) % GORB.length]; }
 function renderGifts() {
-  $('gBal').textContent = store.coins;
-  document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === giftTab));
+  $('gBal').textContent = kFmt(store.coins);
+  const grp = GIFT_GROUPS.find(x => x.tabs.indexOf(giftTab) >= 0) || GIFT_GROUPS[0];
+  $('gMain').innerHTML = GIFT_GROUPS.map(x => `<button data-k="${x.k}" class="${x === grp ? 'on' : ''}">${x.n}</button>`).join('');
+  $('gMain').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const g2 = GIFT_GROUPS.find(x => x.k === b.dataset.k); giftTab = g2.tabs[0]; renderGifts(); }));
+  $('gTabs').style.display = grp.tabs.length > 1 ? 'flex' : 'none';
+  $('gTabs').innerHTML = grp.tabs.map(t => `<button data-t="${t}" class="${t === giftTab ? 'active' : ''}">${GIFT_TAB_NAMES[t] || t}</button>`).join('');
+  $('gTabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
   const list = GIFT_TABS[giftTab] || [];
-  $('giftsGrid').innerHTML = list.length ? list.map(g =>
-    `<div class="gift${selGift === g.id ? ' sel' : ''}" data-g="${g.id}"><div class="ge">${g.e}</div><div class="gn">${g.n}</div><div class="gp">🪙${kFmt(g.p)}</div></div>`).join('')
-    : '<div class="gempty" style="grid-column:1/-1">لا توجد هدايا هنا حالياً ✨</div>';
-  document.querySelectorAll('.gift').forEach(el => el.addEventListener('click', () => {
+  const PER = 8, pages = Math.max(1, Math.ceil(list.length / PER));
+  let html = '';
+  if (!list.length) html = '<div class="gp-page"><div class="gempty" style="grid-column:1/-1">لا توجد هدايا هنا حالياً ✨</div></div>';
+  for (let k = 0; k < pages && list.length; k++) {
+    html += '<div class="gp-page">' + list.slice(k * PER, (k + 1) * PER).map(g => { const c = gorbCol(g); return `<div class="gift${selGift === g.id ? ' sel' : ''}" data-g="${g.id}">${g.p >= 50000 ? '<span class="gpro">Pro</span>' : ''}<div class="gorb" style="--o1:${c[0]};--o2:${c[1]}"><div class="ge">${g.e}</div></div><div class="gn">${g.n}</div><div class="gp">${kFmt(g.p)}</div></div>`; }).join('') + '</div>';
+  }
+  const gr = $('giftsGrid'); gr.innerHTML = html;
+  const dots = $('gDots');
+  const paintDots = () => { const w = gr.clientWidth || 1; const cur = Math.round(Math.abs(gr.scrollLeft) / w); dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('') : ''; };
+  paintDots(); gr.onscroll = paintDots;
+  gr.querySelectorAll('.gift').forEach(el => el.addEventListener('click', () => {
     selGift = el.dataset.g;
-    renderGifts();
+    gr.querySelectorAll('.gift').forEach(x => x.classList.toggle('sel', x === el));
     updateSendBtn();
   }));
 }
-document.querySelectorAll('#gTabs button').forEach(b => b.addEventListener('click', () => { giftTab = b.dataset.t; renderGifts(); }));
+$('qtyBtn').addEventListener('click', (e) => { e.stopPropagation(); $('qtyPop').hidden = !$('qtyPop').hidden; });
+$('qtyPop').addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-q]'); if (b) { giftQty = +b.dataset.q; $('qtyVal').value = giftQty; updateSendBtn(); $('qtyPop').hidden = true; } });
+$('giftSheet').addEventListener('click', (e) => { if (!e.target.closest('.gp-qty')) $('qtyPop').hidden = true; });
 const _tabs = ['tabAll', 'tabChat', 'tabGift'];
 function setChatTab(t) { _tabs.forEach(x => $(x).classList.toggle('on', x === t)); const m = $('msgs'); m.classList.toggle('hide-sys', t === 'tabChat'); m.classList.toggle('only-gift', t === 'tabGift'); }
 $('tabAll').addEventListener('click', () => setChatTab('tabAll'));
@@ -5032,7 +5101,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.61';
+const APP_VERSION = 'v1.14.62';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
