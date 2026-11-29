@@ -1165,6 +1165,19 @@
   .medbtn { font-family:inherit; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid rgba(255,200,90,.6); background:rgba(0,0,0,.35); color:#ffe9a8; }
   .medbtn.buy { background:linear-gradient(180deg,#ffd45a,#e0a020); color:#3a2300; border-color:#ffe08a; }
   .medbtn.on { background:#22a55a; color:#fff; border-color:#7dffb0; }
+
+  /* v1.14.76: room is exactly screen-height, page never scrolls, only chat scrolls */
+  html:has(#roomPage:not([hidden])), body:has(#roomPage:not([hidden])) { overflow:hidden !important; height:100dvh; overscroll-behavior:none; }
+  body:has(#roomPage:not([hidden])) #roomPage { height:100dvh; padding:0 !important; overflow:hidden; }
+  body:has(#roomPage:not([hidden])) .roompage { height:100dvh; min-height:0 !important; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden; }
+  body:has(#roomPage:not([hidden])) .roompage > * { flex:0 0 auto; }
+  body:has(#roomPage:not([hidden])) .roompage > .chat { flex:1 1 auto; min-height:0 !important; margin-top:2px; }
+  body:has(#roomPage:not([hidden])) .roompage .chat .msgs { flex:1 1 auto; min-height:0; max-height:none !important; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; padding-bottom:12px; }
+  body:has(#roomPage:not([hidden])) .roompage > .sidewidgets, body:has(#roomPage:not([hidden])) .roompage > .miniroom { flex:none; }
+  @media (max-height:700px) {
+    body:has(#roomPage:not([hidden])) .lanterns { display:none; }
+    body:has(#roomPage:not([hidden])) .roompage .status { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -5716,7 +5729,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.75';
+const APP_VERSION = 'v1.14.76';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
