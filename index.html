@@ -991,7 +991,6 @@
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="cpstrip" id="cpStrip" hidden></div>
     <div class="seats" id="seats"></div>
-    <button class="swipehint" id="swipeHint">🎁 اضغط للهدايا</button>
     <div class="ractions">
       <button id="menuBtn">▦</button>
       <button id="bellBtn">🔔<span class="rbadge" id="roomBellBadge" hidden>1</span></button>
@@ -2726,6 +2725,7 @@ async function tryVoice() {
       if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
+      if (data.k === 'gwin') { addMsg(`🏆 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'gift'); }
       if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
     } catch (e) { console.warn(e); }
   });
@@ -3513,7 +3513,14 @@ function gameSettle(res, win) {
   $('gameResult').textContent = res;
   pushNotif('🎮', res, 'system');
   if (win >= 250) announceBigWin(myName, win, curGame);
-  if (joined) { addMsg(`<b>${esc(myName || 'أنت')}:</b> ${esc(res)}`, 'gift'); broadcast({ k: 'game', t: res }); }
+  if (joined && win > 0) {
+    const GN = { roulette: 'الروليت', delicious: 'جشع ليون', slots: 'فورتشن جيمز', dice: 'النرد', wheel: 'عجلة الحظ', flip: 'النقرة', dt: 'التنين والنمر', rocket: 'الصاروخ', fruit: 'الفواكه' };
+    const gname = GN[curGame] || 'الألعاب';
+    const title = (win >= 100000 ? 'بطل ' : 'نجم ') + gname;
+    const txt = `فاز في لعبة ${gname} وحصل على 🪙${kFmt(win)} وأصبح ${title}`;
+    addMsg(`🏆 <b>${esc(myName || 'أنت')}</b> ${esc(txt)}`, 'gift');
+    broadcast({ k: 'gwin', t: txt });
+  }
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
 $('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; updateSendBtn(); });
@@ -3943,7 +3950,7 @@ function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.h
 })();
 document.querySelectorAll('.gsheet .gx').forEach(x => x.addEventListener('click', () => { const sh = x.closest('.gsheet'); if (sh) closeSheet(sh.id); }));
 $('sheetBackdrop').addEventListener('click', closeSheets);
-$('swipeHint').addEventListener('click', () => { try { renderGifts(); renderRcps(); } catch (e) {} openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); });
+if ($('swipeHint')) $('swipeHint').addEventListener('click', () => { try { renderGifts(); renderRcps(); } catch (e) {} openSheet('giftSheet'); closeSheet('gameSheet'); closeSheet('seatSheet'); });
 $('gearBtn').addEventListener('click', () => navTo('settings'));
 $('settingsMenuBtn').addEventListener('click', () => navTo('settings'));
 $('notifMenuBtn').addEventListener('click', () => navTo('notif'));
@@ -4314,7 +4321,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.26';
+const APP_VERSION = 'v1.14.27';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
