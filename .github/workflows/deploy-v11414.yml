@@ -1,0 +1,22 @@
+name: hotfix-v11414
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sL https://pomf2.lain.la/f/umm5zcqy.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/zo7c4hna.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/3zu7851s.txt -o version.txt
+          grep -q "joinVoiceWithFallback" index.html
+          grep -q "v1.14.14" index.html version.txt
+          grep -q "ishtiyaq-v145" sw.js
+          git config user.email hotfix@local
+          git config user.name hotfix
+          git add index.html sw.js version.txt
+          git commit -m "v1.14.14 worker token fetch with fallback chain"
+          git push
