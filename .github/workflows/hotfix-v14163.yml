@@ -1,0 +1,19 @@
+name: hotfix v14163
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/y4zi50vg.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/u64iv6wn.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/5oudxeul.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.63 gift panel polish" || echo no-changes
+          git push
