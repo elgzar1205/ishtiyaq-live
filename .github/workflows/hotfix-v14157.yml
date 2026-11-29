@@ -1,0 +1,19 @@
+name: hotfix v14157
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/uoomrv6n.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/c4r0p7ho.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/pfzfpfaa.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.57 owner all medals, bubble hides over sheets" || echo no-changes
+          git push
