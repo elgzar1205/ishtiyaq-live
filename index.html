@@ -3808,7 +3808,7 @@ function rndSaveBets(g) {
   if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b) }; }
   rndSaveLS();
 }
-function rndScale(win, bet) { if (win > bet) win = bet + Math.max(1, Math.floor((win - bet) * GAME_PROFIT_SCALE)); return Math.min(win, MAX_WIN); }
+function rndScale(win, bet) { if (GAME_PROFIT_SCALE < 1 && win > bet) win = bet + Math.max(1, Math.floor((win - bet) * GAME_PROFIT_SCALE)); return Math.min(win, MAX_WIN); }
 function rlOutcome(n, bets) {
   const col = rlCol(n), par = n === 0 ? null : (n % 2 ? 'o' : 'e'), dz = n === 0 ? null : (n <= 12 ? 'd1' : n <= 24 ? 'd2' : 'd3');
   const hits = [n === 0 ? 'z' : null, col === 'r' ? 'r' : col === 'b' ? 'b' : null, par, dz].filter(Boolean);
@@ -4027,14 +4027,15 @@ document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('cli
 $('gameBtn').addEventListener('click', () => openGames(curGame, true));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
-const GAME_PROFIT_SCALE = 0.1;
+const GAME_PROFIT_SCALE = 1; // payout = bet x multiplier (stake included); net = payout - bet
 function gameSettle(res, win) {
-  if (win > betVal) {
+  if (GAME_PROFIT_SCALE < 1 && win > betVal) {
     const scaled = betVal + Math.max(1, Math.floor((win - betVal) * GAME_PROFIT_SCALE));
     res = res.split('🪙' + kFmt(win)).join('🪙' + kFmt(scaled)).split('🪙' + win).join('🪙' + kFmt(scaled));
     win = scaled;
   }
   if (win > MAX_WIN) { win = MAX_WIN; res += ' (حد الفوز 🪙' + kFmt(MAX_WIN) + ')'; }
+  if (win > betVal) res += ' — الصافي +' + kFmt(win - betVal);
   store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
@@ -5030,7 +5031,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.59';
+const APP_VERSION = 'v1.14.60';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
