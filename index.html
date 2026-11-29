@@ -1801,7 +1801,7 @@ document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t &&
 let joined = false;
 function showTab(tab) {
   if (tab === 'room') { roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {} }
-  else if (joined) { roomMinimized = true; try { $('miniRoom').hidden = false; } catch (e) {} }
+  else if (joined) { roomMinimized = true; try { const rb = $('roomBubble'); $('miniRoom').hidden = !!(rb && rb.classList.contains('on')); } catch (e) {} }
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
@@ -4093,7 +4093,6 @@ leaveBtn.addEventListener('click', leave);
 $('listenersBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} openSheet('listenersSheet'); });
 $('minBtn').addEventListener('click', () => {
   try { closeSheets(); } catch (e) {}
-  $('roomPage').hidden = true;
   const b = $('roomBubble');
   try {
     const av = $('roomOwnerAv');
@@ -4106,6 +4105,8 @@ $('minBtn').addEventListener('click', () => {
       im.src = av.src; b.prepend(im);
     }
   } catch (e) {}
+  try { showTab('home'); } catch (e) { $('roomPage').hidden = true; }
+  try { $('miniRoom').hidden = true; } catch (e) {}
   b.classList.add('on'); b.hidden = false;
 });
 (function() {
@@ -4120,7 +4121,7 @@ $('minBtn').addEventListener('click', () => {
   });
   b.addEventListener('pointerup', () => {
     dragging = false;
-    if (!moved) { b.classList.remove('on'); b.hidden = true; $('roomPage').hidden = false; }
+    if (!moved) { b.classList.remove('on'); b.hidden = true; try { showTab('room'); } catch (e) { $('roomPage').hidden = false; } }
   });
 })();
 window.addEventListener('beforeunload', () => { if (joined) leave(true); });
@@ -4132,7 +4133,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.17';
+const APP_VERSION = 'v1.14.18';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
