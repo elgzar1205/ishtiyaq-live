@@ -654,7 +654,7 @@
   #gameSheet.g-fw .chip.sel { transform:translateY(-4px); box-shadow:0 0 0 3px #ffe27a, 0 8px 0 #2a0c5a; }
   #gameSheet.g-fw #gmTabs { display:none; }
   #gameSheet.g-fw .gt { margin-bottom:2px; }
-  #gameSheet.g-fw .chip:nth-child(n+5) { display:none; }
+
   .fw { display:flex; flex-direction:column; gap:8px; width:100%; }
   .fw-top { display:flex; align-items:center; gap:6px; }
   .fw-rd { color:#fff; font-weight:900; font-size:13px; }
@@ -989,6 +989,13 @@
   .lanterns .lantern img { max-height:34px; width:auto; }
   .seats, .seats.many { gap:6px 2px !important; padding:2px 4px 2px !important; }
   .seat { gap:1px !important; }
+  #gameSheet.g-fw .chips, #gameSheet.g-deli .chips, #gameSheet.g-roul .chips { justify-content:flex-start !important; overflow-x:auto !important; overflow-y:hidden; padding:8px 10px 10px !important; -webkit-overflow-scrolling:touch; scrollbar-width:none; touch-action:pan-x; }
+  #gameSheet.g-fw .chips::-webkit-scrollbar, #gameSheet.g-deli .chips::-webkit-scrollbar, #gameSheet.g-roul .chips::-webkit-scrollbar { display:none; }
+  #gameSheet.g-fw .chip:nth-child(4n+1) { background:linear-gradient(180deg,#8a4ae0,#5a22b0); }
+  #gameSheet.g-fw .chip:nth-child(4n+2) { background:linear-gradient(180deg,#ffb25a,#e17a00); }
+  #gameSheet.g-fw .chip:nth-child(4n+3) { background:linear-gradient(180deg,#5adf9a,#1a9a5a); }
+  #gameSheet.g-fw .chip:nth-child(4n+4) { background:linear-gradient(180deg,#5ab0ff,#1a5ae0); }
+  #gameSheet.g-fw .chip, #gameSheet.g-deli .chip, #gameSheet.g-roul .chip { min-width:60px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -1664,7 +1671,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 10000000000, MAX_WIN = 1000000000000, MAX_COINS = 9000000000000000;
+const MAX_BET = 100000000000000, MAX_WIN = 1000000000000000, MAX_COINS = 9000000000000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -3687,11 +3694,12 @@ function renderStage() {
   const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini'); try { $('gameSheet').classList.remove('lobby'); } catch (e) {}
 }
-const CHIPS = [100, 1000, 10000, 100000, 1000000, 5000000, 10000000, 50000000, 100000000, 500000000, 1000000000];
+const CHIPS = [100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000, 10000000000000];
+function chipLbl(c) { return c >= 1e12 ? (c / 1e12) + 'T' : c >= 1e9 ? (c / 1e9) + 'B' : c >= 1e6 ? (c / 1e6) + 'M' : c >= 1e3 ? (c / 1e3) + 'K' : String(c); }
 let chipVal = 100, roulBets = {}, deliBets = {}, fwBets = {}, fwLast = {};
 const QBETS = [1000000, 5000000, 10000000, 50000000, 100000000, 500000000, 1000000000];
 function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000000 ? (c / 1000000000) + 'B' : (c / 1000000) + 'M'}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
-function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000000 ? (c / 1000000000) + 'B' : c >= 1000000 ? (c / 1000000) + 'M' : c >= 1000 ? (c / 1000) + 'K' : c}</button>`).join('') + '</div>'; }
+function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${chipLbl(c)}</button>`).join('') + '</div>'; }
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
 let roundT = 0, roundIv = null;
@@ -4842,7 +4850,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.48';
+const APP_VERSION = 'v1.14.49';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
