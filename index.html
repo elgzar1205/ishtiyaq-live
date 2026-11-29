@@ -5581,27 +5581,25 @@ function mp3Remove(i) {
   mp3Render();
 }
 async function mp3AddOne(f) {
-  const t = { id: null, name: f.name.replace(/\.[^.]+$/, ''), file: f };
-  try { t.id = await mp3db.add(t); } catch (er) {}
-  mp3Tracks.push(t); return t;
+  const t = { id: null, name: (f.name || 'أغنية').replace(/\.[^.]+$/, ''), file: f };
+  mp3Tracks.push(t); mp3Render();
+  try { t.id = await Promise.race([mp3db.add(t), new Promise(r => setTimeout(() => r(null), 5000))]); } catch (er) {}
+  return t;
 }
 $('mp3File').addEventListener('change', async (e) => {
-  const files = [...e.target.files].filter(f => !f.type || /^audio|video\/(mp4|ogg)|octet/.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus|flac|wma|amr)$/i.test(f.name)); e.target.value = '';
+  const files = [...(e.target.files || [])]; try { e.target.value = ''; } catch (er) {}
   if (!files.length) return;
-  let done = 0;
+  let done = 0, fail = 0;
   for (const f of files) {
-    if (files.length > 1) toast('⏳ جاري إضافة الأغاني ' + (done + 1) + '/' + files.length);
-    await mp3AddOne(f); done++;
-    if (done % 3 === 0) mp3Render();
-    await new Promise(r => setTimeout(r, 0));
+    try { await mp3AddOne(f); done++; } catch (er) { fail++; }
   }
   mp3Render();
-  toast('✅ تمت إضافة ' + done + (done === 1 ? ' أغنية' : ' أغاني'));
+  toast(done ? '✅ تمت إضافة ' + done + (done === 1 ? ' أغنية' : ' أغاني') : '⚠️ ماتضافتش');
 });
 // ---- native phone audio library (APK only) with Select All ----
 const AUDLIB = (() => { try { const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return C.registerPlugin ? C.registerPlugin('AudioLib') : (C.Plugins && C.Plugins.AudioLib); } catch (e) { return null; } })();
 let audItems = [], audSel = new Set(), audBusy = false;
-if (AUDLIB) { try { $('audLibBtn').hidden = false; } catch (e) {} }
+try { if (AUDLIB && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable('AudioLib')) $('audLibBtn').hidden = false; } catch (e) {}
 function audFmt(it) { const m = Math.floor(it.dur / 60000), sc = String(Math.floor(it.dur / 1000) % 60).padStart(2, '0'); return m + ':' + sc + ' · ' + (it.size / 1048576).toFixed(1) + ' MB'; }
 function audShown() { const q = ($('audSearch').value || '').trim().toLowerCase(); return audItems.filter(i => !q || (i.name || '').toLowerCase().includes(q)); }
 function audRender() {
@@ -5619,7 +5617,7 @@ $('audLibBtn').addEventListener('click', async () => {
     audItems = (r && r.items) || []; audSel = new Set();
     closeSheets(); openSheet('audSheet'); audRender();
     if (!audItems.length) toast('مفيش أغاني على الهاتف');
-  } catch (e) { toast('محتاج تسمح للتطبيق بالوصول للأغاني 🎵'); }
+  } catch (e) { toast(/denied/i.test((e && e.message) || '') ? 'محتاج تسمح للتطبيق بالوصول للأغاني 🎵' : 'تعذر قراءة أغاني الهاتف'); }
 });
 $('audSearch').addEventListener('input', audRender);
 $('audAll').addEventListener('click', () => { audShown().forEach(i => audSel.add(i.id)); audRender(); });
@@ -5902,7 +5900,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.80';
+const APP_VERSION = 'v1.14.81';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
