@@ -568,6 +568,10 @@
   .rl-timer { min-width:46px; height:30px; padding:0 6px; border-radius:8px; background:#0c1f2e; border:2px solid #7fd6ff; color:#bff0ff; font-weight:900; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }
   .rl-tot { display:flex; gap:14px; font-size:11px; color:#e8ffe8; font-weight:800; }
   .rl-tot b { color:#ffe08a; }
+  .rl-ring { --p:100%; width:44px; height:44px; border-radius:50%; background:conic-gradient(#7fd6ff var(--p),rgba(255,255,255,.18) 0); display:flex; align-items:center; justify-content:center; flex:none; position:relative; box-shadow:0 0 8px rgba(127,214,255,.5); }
+  .rl-ring::before { content:''; position:absolute; inset:4px; border-radius:50%; background:#0c1f2e; }
+  .rl-ring span { position:relative; color:#bff0ff; font-weight:900; font-size:15px; }
+  .rl-ring.draw { background:conic-gradient(#ffd45a 100%,#ffd45a 0); }
   .rl-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; width:100%; }
   .rl-cell { position:relative; min-height:56px; border-radius:8px; border:2px solid rgba(180,255,200,.55); background:linear-gradient(180deg,#1f8a4a,#176a38); color:#eafff0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:15px; line-height:1.1; padding:2px; overflow:hidden; }
   .rl-cell small { font-size:11px; opacity:.8; font-weight:800; }
@@ -3365,14 +3369,14 @@ function renderStage() {
     $('flipK').addEventListener('click', () => { flipSide = 'k'; renderStage(); });
   } else if (curGame === 'roulette') {
     st.innerHTML = '<div class="rl"><div class="rl-wheelbox"><div class="rl-ptr"></div><div class="rl-wheel" id="roulWheel">' + rlWheelSVG() + '</div><div class="rl-ballwrap" id="rlBall"><i class="rl-ball"></i></div></div>' +
-      '<div class="rl-bar"><button class="rl-ibtn" id="rlHelp">؟</button><div class="rl-hist"><b>النتائج</b><span id="rlHist" style="display:flex;gap:4px">' + rlHistHTML() + '</span></div><div class="rl-timer" id="roundNum">' + ROUND_SECS + '</div><button class="rl-ibtn" id="rlClear">↺</button></div>' +
-      '<div class="rl-tot"><span>إجمالي رهانك: <b id="rlTot">0</b></span><span id="roundLab" style="display:none"></span><div class="rtimerbar" style="width:70px;align-self:center"><i id="roundBar"></i></div></div>' +
+      '<div class="rl-bar"><button class="rl-ibtn" id="rlHelp">؟</button><div class="rl-hist"><b>النتائج</b><span id="rlHist" style="display:flex;gap:4px">' + rlHistHTML() + '</span></div><div class="rl-ring" id="roundRing"><span id="roundNum">' + ROUND_SECS + '</span></div><button class="rl-ibtn" id="rlClear">↺</button></div>' +
+      '<div class="rl-tot"><span>إجمالي رهانك: <b id="rlTot">0</b></span><span id="roundLab" style="display:none"></span></div>' +
       '<div class="rl-grid">' + RL_CELLS.map(c => `<button class="rl-cell ${c.cls}" data-p="${c.p}"><span class="mine" id="rm-${c.p}"></span><span class="stack" id="rs-${c.p}"></span><b>${c.n}</b><small>x${c.m}</small></button>`).join('') + '</div></div>';
     rlRefresh();
     $('rlHelp').addEventListener('click', () => toast('اختار خانات وحط شيبس قبل ما الوقت يخلص. صفر x36، الدزينات x3، أحمر/أسود/فردي/زوجي x2'));
-    $('rlClear').addEventListener('click', () => { if (spinning) return; roulBets = {}; rlRefresh(); });
+    $('rlClear').addEventListener('click', () => { if (spinning || rInfo('roulette').phase !== 'bet') return; roulBets = {}; rlRefresh(); });
     st.querySelectorAll('.rl-cell').forEach(b => b.addEventListener('click', () => {
-      if (spinning) { toast('السحب شغال، استنى الجولة الجاية'); return; }
+      if (spinning || rInfo('roulette').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
       const p = b.dataset.p, t = Object.values(roulBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
       if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
@@ -3381,6 +3385,7 @@ function renderStage() {
     }));
     startRoundTimer();
   } else if (curGame === 'delicious') {
+    deliRound = 1000 + (rInfo('delicious').id % 9000); deliHist = deHistList();
     const DPOS = [[50,10],[79,22],[90,50],[79,78],[50,90],[21,78],[10,50],[21,22]];
     st.innerHTML = '<div class="dgl"><div class="dhud"><button class="dback" id="dBack">➜</button><span class="dround">🦁 جولة ' + (deliRound) + '</span><div class="rtimerbar"><i id="roundBar"></i></div><span id="roundLab" style="font-size:11px;color:#fff;font-weight:800">⏱️</span></div>' +
       '<div class="dpods" id="deliWheel">' +
@@ -3395,7 +3400,8 @@ function renderStage() {
       const p = +b.dataset.p, t = Object.values(deliBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
       if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
-      deliBets[p] = (deliBets[p] || 0) + chipVal;
+      if (spinning || rInfo('delicious').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
+      deliBets[p] = (deliBets[p] || 0) + chipVal; rndSaveBets('delicious');
       const el = $('dp-' + p); if (el) el.textContent = kFmt(deliBets[p]);
     }));
     startRoundTimer();
@@ -3430,20 +3436,109 @@ function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button 
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
 let roundT = 0, roundIv = null;
-function clearRoundTimer() { if (roundIv) { clearInterval(roundIv); roundIv = null; } }
-function updRoundUI() { const l = $('roundLab'), b = $('roundBar'), rn = $('roundNum'); if (rn) rn.textContent = roundT; if (l) l.textContent = '⏱️ السحب بعد ' + roundT; if (b) b.style.width = (roundT / ROUND_SECS * 100) + '%'; }
-function startRoundTimer() {
-  clearRoundTimer();
-  roundT = ROUND_SECS; updRoundUI();
-  roundIv = setInterval(() => {
-    if (curGame !== 'roulette' && curGame !== 'delicious') { clearRoundTimer(); return; }
-    const gs = $('gameSheet'); if (gs && gs.hidden) { clearRoundTimer(); return; }
-    if (spinning) return;
-    roundT--;
-    if (roundT <= 0) { clearRoundTimer(); if (curGame === 'roulette') runRoulette(true); else runDelicious(true); return; }
-    updRoundUI();
-  }, 1000);
+const RND_CFG = { roulette: { bet: 25, draw: 8 }, delicious: { bet: 25, draw: 8 } };
+let clockOff = 0;
+function nowMs() { return Date.now() + clockOff; }
+async function syncClock() {
+  try { const t0 = Date.now(); const r = await fetch(location.pathname + '?clk=' + t0, { method: 'HEAD', cache: 'no-store' }); const t1 = Date.now(); const d = r.headers.get('date'); if (d) { const off = Date.parse(d) - (t0 + t1) / 2; if (isFinite(off) && Math.abs(off) < 86400000 * 3) clockOff = off; } } catch (e) {}
 }
+function rInfo(g) {
+  const c = RND_CFG[g], P = (c.bet + c.draw) * 1000, t = nowMs(), id = Math.floor(t / P), into = (t % P) / 1000;
+  return { id, into, left: Math.max(0, c.bet - into), phase: into < c.bet ? 'bet' : 'draw', drawInto: into - c.bet, bet: c.bet };
+}
+function rHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rRand(g, id) { let a = (rHash(g + ':' + id + ':ishtiyaq-live') + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rlResultK(id) { return Math.floor(rRand('roulette', id) * 37); }
+function deResultIdx(id) { return Math.floor(rRand('delicious', id) * DELI_ITEMS.length); }
+function rlHistList() { const inf = rInfo('roulette'); const cur = (inf.phase === 'draw' && inf.drawInto > 3.9) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => RL_ORDER[rlResultK(cur - i)]); }
+function deHistList() { const inf = rInfo('delicious'); const cur = (inf.phase === 'draw' && inf.drawInto > 5) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => deResultIdx(cur - i)); }
+let rndPend = {};
+try { rndPend = JSON.parse(localStorage.getItem('ish_rnd_v1') || '{}') || {}; } catch (e) { rndPend = {}; }
+function rndSaveLS() { try { localStorage.setItem('ish_rnd_v1', JSON.stringify(rndPend)); } catch (e) {} }
+function rndBetsOf(g) { return g === 'roulette' ? roulBets : deliBets; }
+function rndSaveBets(g) {
+  const b = rndBetsOf(g);
+  if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b) }; }
+  rndSaveLS();
+}
+function rndScale(win, bet) { if (win > bet) win = bet + Math.max(1, Math.floor((win - bet) * GAME_PROFIT_SCALE)); return Math.min(win, MAX_WIN); }
+function rlOutcome(n, bets) {
+  const col = rlCol(n), par = n === 0 ? null : (n % 2 ? 'o' : 'e'), dz = n === 0 ? null : (n <= 12 ? 'd1' : n <= 24 ? 'd2' : 'd3');
+  const hits = [n === 0 ? 'z' : null, col === 'r' ? 'r' : col === 'b' ? 'b' : null, par, dz].filter(Boolean);
+  const total = Object.values(bets).reduce((a, x) => a + x, 0);
+  let win = 0; RL_CELLS.forEach(c => { if (hits.includes(c.p) && bets[c.p]) win += bets[c.p] * c.m; });
+  const colName = col === 'r' ? '🔴 أحمر' : col === 'b' ? '⚫ أسود' : '🟢 صفر';
+  const res = win ? `🎯 طلع ${n} ${colName} — كسبت 🪙${kFmt(win)}! 🎉` : `🎯 طلع ${n} ${colName} — خسرت 🪙${kFmt(total)} 😅`;
+  return { n, col, hits, total, win, res };
+}
+function deOutcome(idx, bets) {
+  const d = DELI_ITEMS[idx], total = Object.values(bets).reduce((a, x) => a + x, 0), win = bets[idx] ? bets[idx] * d.m : 0;
+  const res = win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
+  return { idx, total, win, res, hits: [String(idx)] };
+}
+function rndSettle(g, o) {
+  if (!o || !o.total) return null;
+  if (store.coins < o.total) { toast('رجّعنا رهانك — رصيدك ما كفاش وقت السحب'); return null; }
+  const sc = curGame, sb = betVal;
+  curGame = g; betVal = Math.min(o.total, MAX_BET);
+  try { gameSettle(o.res, o.win); } finally { curGame = sc; betVal = sb; try { $('betVal').value = sb; } catch (e) {} }
+  return rndScale(o.win, Math.min(o.total, MAX_BET));
+}
+function rndDone(g) {
+  delete rndPend[g]; rndSaveLS();
+  if (g === 'roulette') roulBets = {}; else deliBets = {};
+}
+function rndSilent(g, p) {
+  const o = g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(p.id)], p.bets) : deOutcome(deResultIdx(p.id), p.bets);
+  if (o.total && store.coins < o.total && (rInfo(g).id - p.id) < 120) return;
+  const sc = rndSettle(g, o);
+  rndDone(g);
+  if (sc !== null && sc !== undefined) toast((g === 'roulette' ? 'الروليت' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
+}
+let rndAnim = { roulette: 0, delicious: 0 }, rndUiRound = { roulette: null, delicious: null };
+function rndOpen(g) { const gs = $('gameSheet'); return curGame === g && gs && !gs.hidden; }
+function rndTick() {
+  ['roulette', 'delicious'].forEach(g => {
+    try {
+      const inf = rInfo(g), p = rndPend[g], open = rndOpen(g);
+      if (p && p.id < inf.id) { rndSilent(g, p); if (open) rndPaint(g); }
+      if (inf.phase === 'draw' && rndAnim[g] !== inf.id) {
+        rndAnim[g] = inf.id;
+        const cp = rndPend[g];
+        if (open && inf.drawInto < 3 && !spinning) { if (g === 'roulette') rlPlay(inf.id); else deliPlay(inf.id); }
+        else if (cp && cp.id === inf.id) { rndSilent(g, cp); if (open) rndPaint(g); }
+      }
+      if (open) {
+        if (rndUiRound[g] !== inf.id && inf.phase === 'bet' && !spinning) { rndUiRound[g] = inf.id; renderStage(); }
+        else updRoundUI();
+      }
+    } catch (e) { console.warn('rnd', e); }
+  });
+}
+function rndPaint(g) {
+  if (g === 'roulette') { rlRefresh(); } else { DELI_ITEMS.forEach((d, k) => { const pe = $('dp-' + k); if (pe) pe.textContent = deliBets[k] ? kFmt(deliBets[k]) : ''; }); }
+}
+function clearRoundTimer() {}
+function updRoundUI() {
+  const g = curGame; if (!RND_CFG[g]) return;
+  const inf = rInfo(g); roundT = Math.ceil(inf.left);
+  const l = $('roundLab'), b = $('roundBar'), rn = $('roundNum'), rg = $('roundRing');
+  const txt = inf.phase === 'bet' ? String(roundT) : '⏳';
+  if (rn) rn.textContent = txt;
+  if (rg) { rg.style.setProperty('--p', (inf.left / inf.bet * 100).toFixed(1) + '%'); rg.classList.toggle('draw', inf.phase !== 'bet'); }
+  if (l) l.textContent = inf.phase === 'bet' ? '⏱️ السحب بعد ' + roundT : '🎲 جاري السحب';
+  if (b) b.style.width = (inf.left / inf.bet * 100) + '%';
+}
+function startRoundTimer() {
+  const g = curGame, inf = rInfo(g); rndUiRound[g] = inf.id;
+  const p = rndPend[g];
+  if (p && p.id === inf.id) { if (g === 'roulette') roulBets = Object.assign({}, p.bets); else deliBets = Object.assign({}, p.bets); }
+  else if (Object.keys(rndBetsOf(g)).length && inf.phase === 'bet') { rndSaveBets(g); }
+  else { if (g === 'roulette') roulBets = {}; else deliBets = {}; }
+  rndPaint(g); updRoundUI();
+}
+setInterval(rndTick, 500);
+syncClock(); setInterval(syncClock, 600000);
 function showGameSplash(img, cb) {
   const sp = $('gameSplash'); if (!sp) { cb && cb(); return; }
   sp.style.backgroundImage = `url(${img})`; sp.hidden = false;
@@ -3529,7 +3624,7 @@ const RL_REDS = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const RL_CELLS = [{p:'z',n:'0',m:36,cls:''},{p:'d1',n:'1-12',m:3,cls:''},{p:'d2',n:'13-24',m:3,cls:''},{p:'d3',n:'25-36',m:3,cls:''},{p:'r',n:'أحمر',m:2,cls:'red'},{p:'b',n:'أسود',m:2,cls:'black'},{p:'o',n:'فردي',m:2,cls:''},{p:'e',n:'زوجي',m:2,cls:''}];
 let rlHist = [];
 function rlCol(n) { return n === 0 ? 'z' : (RL_REDS.includes(n) ? 'r' : 'b'); }
-function rlHistHTML() { return rlHist.slice(0, 8).map(n => `<span class="rl-n ${rlCol(n)}">${n}</span>`).join('') || '<span style="font-size:10px;color:#cfe">لسه مفيش</span>'; }
+function rlHistHTML() { return rlHistList().slice(0, 8).map(n => `<span class="rl-n ${rlCol(n)}">${n}</span>`).join('') || '<span style="font-size:10px;color:#cfe">لسه مفيش</span>'; }
 function rlWheelSVG() {
   const N = 37, st = 360 / N, R = 100, r1 = 70, r0 = 48;
   const pt = (rad, deg) => { const a = (deg - 90) * Math.PI / 180; return [(100 + rad * Math.cos(a)).toFixed(2), (100 + rad * Math.sin(a)).toFixed(2)]; };
@@ -3549,6 +3644,7 @@ function rlWheelSVG() {
 }
 const RL_CHIPCOL = [[100,'#4fc3f7'],[1000,'#aeea00'],[10000,'#ffb74d'],[100000,'#f06292'],[1000000,'#ba68c8'],[10000000,'#ef5350'],[50000000,'#26a69a'],[100000000,'#ffd54f']];
 function rlRefresh(pulse) {
+  if (rInfo('roulette').phase === 'bet' && !spinning) rndSaveBets('roulette');
   const tot = Object.values(roulBets).reduce((a, x) => a + x, 0);
   const te = $('rlTot'); if (te) te.textContent = kFmt(tot);
   RL_CELLS.forEach(c => {
@@ -3563,77 +3659,54 @@ function rlRefresh(pulse) {
     }
   });
 }
-function runRoulette(auto) {
-    if (spinning) return;
-    const total = Object.values(roulBets).reduce((a, x) => a + x, 0);
-    if (!total && !auto) { toast('حط رهانك على خانة الأول 🎯'); return; }
-    if (total && store.coins < total) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); roulBets = {}; if (auto) setTimeout(() => { if (curGame === 'roulette') renderStage(); }, 800); return; }
-    if (total) { betVal = Math.min(total, MAX_BET); $('betVal').value = betVal; }
-    const k = Math.floor(Math.random() * 37), n = RL_ORDER[k], step = 360 / 37;
-    spinning = true;
-    const stg = $('gameStage'); const ov = document.createElement('div'); ov.className = 'rl-over'; ov.innerHTML = '<span>⏳ جاري السحب... وقف الرهان</span>'; if (stg && stg.firstChild) stg.firstChild.appendChild(ov);
-    const w = $('roulWheel'), bw = $('rlBall');
-    if (w) { const cur = w._rot || 0; const target = cur + 1800 + (360 - ((k * step) % 360)) - (cur % 360); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
-    if (bw) { const cb = (bw._rot || 0); const t2 = cb - 2160; bw._rot = t2 - (t2 % 360); bw.style.transform = `rotate(${bw._rot}deg)`; }
-    setTimeout(() => {
-      spinning = false;
-      const col = rlCol(n), par = n === 0 ? null : (n % 2 ? 'o' : 'e'), dz = n === 0 ? null : (n <= 12 ? 'd1' : n <= 24 ? 'd2' : 'd3');
-      const hits = [n === 0 ? 'z' : null, col === 'r' ? 'r' : col === 'b' ? 'b' : null, par, dz].filter(Boolean);
-      hits.forEach(p => { const c = document.querySelector(`.rl-cell[data-p="${p}"]`); if (c) { c.classList.add('win'); setTimeout(() => c.classList.remove('win'), 2600); } });
-      if (ov.parentNode) ov.remove();
-      rlHist.unshift(n); rlHist = rlHist.slice(0, 12); const he = $('rlHist'); if (he) he.innerHTML = rlHistHTML();
-      let win = 0;
-      if (total) {
-        RL_CELLS.forEach(c => { if (hits.includes(c.p) && roulBets[c.p]) win += roulBets[c.p] * c.m; });
-        const colName = col === 'r' ? '🔴 أحمر' : col === 'b' ? '⚫ أسود' : '🟢 صفر';
-        const res = win ? `🎯 طلع ${n} ${colName} — كسبت 🪙${kFmt(win)}! 🎉` : `🎯 طلع ${n} ${colName} — خسرت 🪙${kFmt(total)} 😅`;
-        roulBets = {};
-        gameSettle(res, win);
-      } else {
-        $('gameResult').textContent = `🎯 طلع ${n} — ما كانش ليك رهان الجولة دي`;
-      }
-      const pop = document.createElement('div'); pop.className = 'rl-pop';
-      pop.innerHTML = `<div class="num">الرقم <span class="rl-n ${col}">${n}</span></div><div>رهانك: <b>${kFmt(total)}</b></div><div>مكسبك: <b>${kFmt(win)}</b></div>`;
-      if (stg && stg.firstChild) stg.firstChild.appendChild(pop);
-      setTimeout(() => { if (pop.parentNode) pop.remove(); }, 2600);
-      setTimeout(() => { if (curGame === 'roulette') renderStage(); }, 2700);
-    }, 3700);
+function runRoulette() { toast('السحب تلقائي كل جولة 🎯'); }
+function rlPlay(id) {
+  const k = rlResultK(id), n = RL_ORDER[k], step = 360 / 37;
+  const p = rndPend.roulette, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  spinning = true;
+  const stg = $('gameStage'); const ov = document.createElement('div'); ov.className = 'rl-over'; ov.innerHTML = '<span>⏳ جاري السحب... وقف الرهان</span>'; if (stg && stg.firstChild) stg.firstChild.appendChild(ov);
+  const w = $('roulWheel'), bw = $('rlBall');
+  if (w) { const cur = w._rot || 0; const target = cur + 1800 + (360 - ((k * step) % 360)) - (cur % 360); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
+  if (bw) { const t2 = (bw._rot || 0) - 2160; bw._rot = t2 - (t2 % 360); bw.style.transform = `rotate(${bw._rot}deg)`; }
+  setTimeout(() => {
+    spinning = false;
+    const o = rlOutcome(n, bets);
+    o.hits.forEach(h => { const c = document.querySelector(`.rl-cell[data-p="${h}"]`); if (c) { c.classList.add('win'); } });
+    if (ov.parentNode) ov.remove();
+    const he = $('rlHist'); if (he) he.innerHTML = rlHistHTML();
+    let shown = 0;
+    if (o.total) { const sc = rndSettle('roulette', o); if (sc !== null && sc !== undefined) shown = sc; }
+    rndDone('roulette');
+    const pop = document.createElement('div'); pop.className = 'rl-pop';
+    pop.innerHTML = `<div class="num">الرقم <span class="rl-n ${o.col}">${n}</span></div><div>رهانك: <b>${kFmt(o.total)}</b></div><div>مكسبك: <b>${kFmt(shown)}</b></div>`;
+    if (rndOpen('roulette') && stg && stg.firstChild) stg.firstChild.appendChild(pop);
+    setTimeout(() => { if (pop.parentNode) pop.remove(); }, 3200);
+  }, 3700);
 }
-function runDelicious(auto) {
-    if (spinning) return;
-    const total = Object.values(deliBets).reduce((a, x) => a + x, 0);
-    if (!total && !auto) { toast('حط رهانك على أكلتك الأول 🍽️'); return; }
-    if (total && store.coins < total) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); deliBets = {}; if (auto) setTimeout(() => { if (curGame === 'delicious') renderStage(); }, 800); return; }
-    if (total) { betVal = Math.min(total, MAX_BET); $('betVal').value = betVal; }
-    const idx = Math.floor(Math.random() * DELI_ITEMS.length);
-    spinning = true;
-    if (total) deliLast = Object.assign({}, deliBets);
-    const N = DELI_ITEMS.length, steps = N * 3 + idx;
-    let stp = 0;
-    const chase = () => {
-      document.querySelectorAll('.dpod').forEach(p => p.classList.remove('hot'));
-      const pe = $('dpod' + (stp % N)); if (pe) pe.classList.add('hot');
-      if (stp >= steps) { finishDeli(); return; }
-      stp++;
-      setTimeout(chase, 55 + Math.pow(stp / steps, 3) * 330);
-    };
-    const finishDeli = () => {
-      spinning = false;
-      const d = DELI_ITEMS[idx];
-      document.querySelectorAll('.dpod').forEach(p => p.classList.remove('hot'));
-      const bk = $('dpod' + idx); if (bk) bk.classList.add('win');
-      deliHist.unshift(idx); deliHist = deliHist.slice(0, 12); deliRound++;
-      if (total) {
-        const win = deliBets[idx] ? deliBets[idx] * d.m : 0;
-        const res = win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
-        deliBets = {};
-        gameSettle(res, win);
-      } else {
-        $('gameResult').textContent = `🍽️ وقفت العجلة على ${d.e} — ما كانش ليك رهان الجولة دي`;
-      }
-      setTimeout(() => { if (curGame === 'delicious') renderStage(); }, 2700);
-    };
-    chase();
+function runDelicious() { toast('السحب تلقائي كل جولة 🎯'); }
+function deliPlay(id) {
+  const idx = deResultIdx(id), p = rndPend.delicious, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  spinning = true;
+  if (Object.keys(bets).length) deliLast = Object.assign({}, bets);
+  const N = DELI_ITEMS.length, steps = N * 3 + idx;
+  let stp = 0;
+  const chase = () => {
+    document.querySelectorAll('.dpod').forEach(q => q.classList.remove('hot'));
+    const pe = $('dpod' + (stp % N)); if (pe) pe.classList.add('hot');
+    if (stp >= steps) { finishDeli(); return; }
+    stp++;
+    setTimeout(chase, 55 + Math.pow(stp / steps, 3) * 330);
+  };
+  const finishDeli = () => {
+    spinning = false;
+    document.querySelectorAll('.dpod').forEach(q => q.classList.remove('hot'));
+    const bk = $('dpod' + idx); if (bk) bk.classList.add('win');
+    const o = deOutcome(idx, bets);
+    if (o.total) rndSettle('delicious', o);
+    rndDone('delicious');
+    try { const dr = document.querySelector('.dres'); if (dr) { dr.innerHTML = '<b>النتائج</b>' + deHistList().slice(0, 8).map(x => `<span class="r">${DELI_ITEMS[x].e}</span>`).join(''); } } catch (e) {}
+  };
+  chase();
 }
 $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
@@ -3707,7 +3780,7 @@ $('rollBtn').addEventListener('click', async () => {
         gameSettle(res, 0);
       }
     }, 1500);
-  } else if (curGame === 'roulette') { runRoulette(false);
+  } else if (curGame === 'roulette') { runRoulette();
   } else if (curGame === 'delicious') { runDelicious(false);
   } else if (curGame === 'dt') {
     const d = 1 + Math.floor(Math.random() * 13), t = 1 + Math.floor(Math.random() * 13);
@@ -4321,7 +4394,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.27';
+const APP_VERSION = 'v1.14.28';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
