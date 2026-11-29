@@ -759,6 +759,8 @@
   .de-row { display:flex; gap:8px; justify-content:space-between; padding:3px 4px; border-top:1px solid rgba(255,255,255,.12); }
   .de-row.won b, .de-row.me b { color:#7dffb0; }
   .de-empty { opacity:.7; padding:6px; }
+  .rl-hl { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+  .rl-pop .rk { margin-top:4px; font-size:11px; color:#ffe9a8; }
   .dauto { display:block; width:100%; margin:4px 0 0; padding:9px; border-radius:999px; border:3px solid #eaffb0; background:linear-gradient(180deg,#8bf23a,#2fb41f); color:#fff; font-size:19px; font-weight:900; text-shadow:0 2px 0 rgba(0,0,0,.35); box-shadow:0 5px 0 #17700f, 0 8px 14px rgba(0,0,0,.35); }
   .dauto.on { background:linear-gradient(180deg,#ffd54f,#ff9800); border-color:#fff3b8; box-shadow:0 5px 0 #9a5a00; }
   .dauto:active { transform:translateY(3px); box-shadow:0 2px 0 #17700f; }
@@ -3961,11 +3963,12 @@ function renderStage() {
     $('flipK').addEventListener('click', () => { flipSide = 'k'; renderStage(); });
   } else if (curGame === 'roulette') {
     st.innerHTML = '<div class="rl"><div class="rl-wheelbox"><div class="rl-ptr"></div><div class="rl-wheel" id="roulWheel">' + rlWheelSVG() + '</div><div class="rl-ballwrap" id="rlBall"><i class="rl-ball"></i></div></div>' +
-      '<div class="rl-bar"><button class="rl-ibtn" id="rlHelp">؟</button><div class="rl-hist"><b>النتائج</b><span id="rlHist" style="display:flex;gap:4px">' + rlHistHTML() + '</span></div><div class="rl-ring" id="roundRing"><span id="roundNum">' + ROUND_SECS + '</span></div><button class="rl-ibtn" id="rlClear">↺</button></div>' +
-      '<div class="rl-tot"><span>إجمالي رهانك: <b id="rlTot">0</b></span><span id="roundLab" style="display:none"></span></div>' +
+      '<div class="rl-bar"><button class="rl-ibtn" id="rlHelp">؟</button><div class="rl-hist"><b>النتائج</b><span id="rlHist" style="display:flex;gap:4px">' + rlHistHTML() + '</span></div><div class="rl-ring" id="roundRing"><span id="roundNum">' + ROUND_SECS + '</span></div><button class="rl-ibtn" id="rlPlayers">👥</button><button class="rl-ibtn" id="rlHistBtn">🕘</button><button class="rl-ibtn" id="rlClear">↺</button></div>' +
+      '<div class="rl-tot"><span>إجمالي الرهان: <b id="rlAll">0</b></span><span>رهانك: <b id="rlTot">0</b></span><span id="roundLab" style="display:none"></span></div>' +
       '<div class="rl-grid">' + RL_CELLS.map(c => `<button class="rl-cell ${c.cls}" data-p="${c.p}"><span class="mine" id="rm-${c.p}"></span><span class="stack" id="rs-${c.p}"></span><b>${c.n}</b><small>x${c.m}</small></button>`).join('') + '</div></div>';
     rlRefresh();
     $('rlHelp').addEventListener('click', () => toast('اختار خانات وحط شيبس قبل ما الوقت يخلص. صفر x36، الدزينات x3، أحمر/أسود/فردي/زوجي x2'));
+    $('rlPlayers').addEventListener('click', rlPlayersOv); $('rlHistBtn').addEventListener('click', rlHistOv);
     $('rlClear').addEventListener('click', () => { if (spinning || rInfo('roulette').phase !== 'bet') return; roulBets = {}; rlRefresh(); });
     st.querySelectorAll('.rl-cell').forEach(b => b.addEventListener('click', () => {
       if (spinning || rInfo('roulette').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
@@ -4692,9 +4695,12 @@ function rlRefresh(pulse) {
   if (rInfo('roulette').phase === 'bet' && !spinning) rndSaveBets('roulette');
   const tot = Object.values(roulBets).reduce((a, x) => a + x, 0);
   const te = $('rlTot'); if (te) te.textContent = kFmt(tot);
+  const allT = rbTotals('roulette', rInfo('roulette').id); let allSum = 0;
+  RL_CELLS.forEach(c => { allT[c.p] = Math.max(allT[c.p] || 0, roulBets[c.p] || 0); allSum += allT[c.p]; });
+  const ae = $('rlAll'); if (ae) ae.textContent = kFmt(allSum);
   RL_CELLS.forEach(c => {
-    const v = roulBets[c.p] || 0, m = $('rm-' + c.p), s = $('rs-' + c.p);
-    if (m) m.textContent = v ? kFmt(v) : '';
+    const mine = roulBets[c.p] || 0, v = allT[c.p] || 0, m = $('rm-' + c.p), s = $('rs-' + c.p);
+    if (m) m.textContent = kFmt(mine) + '/' + kFmt(v);
     if (s) {
       const n = v ? Math.min(7, 1 + Math.floor(Math.log10(v / 100 + 1) * 1.6) + (v >= 100 ? 0 : 0)) : 0;
       let col = '#4fc3f7'; RL_CHIPCOL.forEach(([t, cc]) => { if (v >= t) col = cc; });
@@ -4703,6 +4709,26 @@ function rlRefresh(pulse) {
       }
     }
   });
+}
+
+/* ---- roulette extras: players list, history, my rounds ---- */
+let rlMine = []; try { rlMine = JSON.parse(localStorage.getItem('ish_rh_v1') || '[]') || []; } catch (e) { rlMine = []; }
+function rlRecord(id, n, bet, win) { if (!bet) return; rlMine.unshift({ r: id, n: n, b: bet, w: win }); rlMine = rlMine.slice(0, 30); try { localStorage.setItem('ish_rh_v1', JSON.stringify(rlMine)); } catch (e) {} }
+function rlOv(html) {
+  const box = document.querySelector('.rl'); if (!box) return;
+  const old = $('rlOv'); if (old) { old.remove(); return; }
+  const o = document.createElement('div'); o.id = 'rlOv'; o.className = 'de-ov';
+  o.innerHTML = '<div class="de-card"><button class="de-x" id="rlOvx">✕</button>' + html + '</div>';
+  box.style.position = 'relative'; box.appendChild(o); $('rlOvx').addEventListener('click', () => o.remove());
+}
+function rlHistOv() {
+  const last = rlHistList().slice(0, 20);
+  rlOv('<div class="de-t">🕘 آخر النتائج</div><div class="rl-hl">' + last.map(n => '<span class="rl-n ' + rlCol(n) + '">' + n + '</span>').join('') + '</div><div class="de-t" style="margin-top:8px">📜 جولاتي</div>' +
+    (rlMine.length ? rlMine.map(x => '<div class="de-row' + (x.w ? ' won' : '') + '"><span class="rl-n ' + rlCol(x.n) + '">' + x.n + '</span><span>رهان ' + kFmt(x.b) + '</span><b>' + (x.w ? '+' + kFmt(x.w) : '0') + '</b></div>').join('') : '<div class="de-empty">لسه مفيش جولات</div>'));
+}
+function rlPlayersOv() {
+  const inf = rInfo('roulette'), st = rbStore.roulette[inf.id] || {}, keys = Object.keys(st);
+  rlOv('<div class="de-t">👥 اللاعبين (' + keys.length + ')</div>' + (keys.length ? keys.map(k => { const e = st[k], tot = Object.values(e.b).reduce((a, x) => a + x, 0); return '<div class="de-row' + (k === 'me' ? ' me' : '') + '"><span>' + esc(k === 'me' ? (myName || 'أنا') : e.n) + '</span><b>🪙 ' + kFmt(tot) + '</b></div>'; }).join('') : '<div class="de-empty">لسه محدش راهن الجولة دي</div>'));
 }
 function runRoulette() { toast('السحب تلقائي كل جولة 🎯'); }
 function rlPlay(id) {
@@ -4723,7 +4749,9 @@ function rlPlay(id) {
     if (o.total) { const sc = rndSettle('roulette', o); if (sc !== null && sc !== undefined) shown = sc; }
     rndDone('roulette');
     const pop = document.createElement('div'); pop.className = 'rl-pop';
-    pop.innerHTML = `<div class="num">الرقم <span class="rl-n ${o.col}">${n}</span></div><div>رهانك: <b>${kFmt(o.total)}</b></div><div>مكسبك: <b>${kFmt(shown)}</b></div>`;
+    try { rlRecord(id, n, o.total, shown); } catch (e) {}
+    let rk = ''; try { const st2 = rbStore.roulette[id] || {}; const rows = Object.keys(st2).map(kk => { const e = st2[kk], oo = rlOutcome(n, e.b), w = rndScale(oo.win, Math.min(oo.total, MAX_BET)); return { nm: kk === 'me' ? (myName || 'أنا') : e.n, w }; }).filter(x => x.w > 0).sort((a, b) => b.w - a.w).slice(0, 3); if (rows.length) rk = '<div class="rk">🏆 ' + rows.map(x => esc(x.nm) + ' ' + kFmt(x.w)).join(' · ') + '</div>'; } catch (e) {}
+    pop.innerHTML = `<div class="num">الرقم <span class="rl-n ${o.col}">${n}</span></div><div>رهانك: <b>${kFmt(o.total)}</b></div><div>مكسبك: <b>${kFmt(shown)}</b></div>` + rk;
     if (rndOpen('roulette') && stg && stg.firstChild) stg.firstChild.appendChild(pop);
     setTimeout(() => { if (pop.parentNode) pop.remove(); }, 3200);
   }, 3700);
@@ -5688,7 +5716,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.74';
+const APP_VERSION = 'v1.14.75';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
