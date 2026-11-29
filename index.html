@@ -663,7 +663,7 @@
   .fw-top { display:flex; align-items:center; gap:6px; }
   .fw-rd { color:#fff; font-weight:900; font-size:13px; }
   .fw-ib { width:34px; height:34px; min-width:34px; padding:0; line-height:1; display:flex; align-items:center; justify-content:center; flex:none; border-radius:50%; border:2px solid #fff; background:linear-gradient(180deg,#b47aff,#6a2fc8); color:#fff; font-size:15px; font-weight:900; box-shadow:0 3px 0 #3a1580; }
-  .fw-wheelbox { position:relative; width:min(70vw,34dvh,290px); aspect-ratio:1; margin:6px auto 0; }
+  .fw-wheelbox { position:relative; width:min(66vw,27dvh,250px); aspect-ratio:1; margin:4px auto 0; }
   .fw-wheel { position:absolute; inset:0; transition:transform 3.6s cubic-bezier(.12,.6,.1,1); filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
   .fw-ptr { position:absolute; left:50%; top:-8px; transform:translateX(-50%); width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-top:26px solid #b24bff; z-index:3; filter:drop-shadow(0 2px 0 #fff); }
   .fw-hub { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:26%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#ffe27a,#c8860a); display:flex; align-items:center; justify-content:center; z-index:2; box-shadow:0 0 0 3px #7a4a08; }
@@ -5214,7 +5214,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.67';
+const APP_VERSION = 'v1.14.68';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
