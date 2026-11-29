@@ -771,6 +771,7 @@
   .sc-btn { flex:none; min-width:0 !important; padding:7px 10px !important; border-radius:999px; border:0; font-weight:800; font-size:12px; color:#3a1c00; background:linear-gradient(180deg,#ffe08a,#f2b233); }
   .sc-btn.alt { color:#fff; background:linear-gradient(180deg,#8a4ae0,#5a22b0); }
   .sc-empty { text-align:center; padding:22px 8px; color:#cdb; font-size:13px; }
+  #annText.on { display:block !important; margin:4px 8px 0; padding:5px 10px; border-radius:10px; font-size:11px; line-height:1.5; color:#ffe9a8; background:rgba(0,0,0,.42); border:1px solid rgba(255,214,90,.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; flex:none; }
   .dauto { display:block; width:100%; margin:4px 0 0; padding:9px; border-radius:999px; border:3px solid #eaffb0; background:linear-gradient(180deg,#8bf23a,#2fb41f); color:#fff; font-size:19px; font-weight:900; text-shadow:0 2px 0 rgba(0,0,0,.35); box-shadow:0 5px 0 #17700f, 0 8px 14px rgba(0,0,0,.35); }
   .dauto.on { background:linear-gradient(180deg,#ffd54f,#ff9800); border-color:#fff3b8; box-shadow:0 5px 0 #9a5a00; }
   .dauto:active { transform:translateY(3px); box-shadow:0 2px 0 #17700f; }
@@ -3175,8 +3176,8 @@ async function join(roomId, roomName, ownerUid) {
       $('roomOwnerInit').textContent = _init;
       const _img = $('roomOwnerAv');
       const _setAv = (ph) => { if (ph) { _img.src = ph; _img.hidden = false; } else { _img.hidden = true; } };
-      if (ownerUid && fbUser && ownerUid === fbUser.uid) _setAv(store.photo);
-      else if (ownerUid && typeof db !== 'undefined' && db) { db.collection('users').doc(ownerUid).get().then(d => { const dd = d.exists ? d.data() : {}; _setAv(dd.photo || (dd.room && dd.room.photo) || ''); }).catch(() => _setAv('')); }
+      if (ownerUid && fbUser && ownerUid === fbUser.uid) _setAv(localStorage.getItem('il_roomcover') || store.photo);
+      else if (ownerUid && typeof db !== 'undefined' && db) { db.collection('users').doc(ownerUid).get().then(d => { const dd = d.exists ? d.data() : {}; _setAv((dd.room && (dd.room.cover || dd.room.photo)) || dd.photo || ''); }).catch(() => _setAv('')); }
       else _setAv(store.photo || '');
     } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
@@ -3267,7 +3268,7 @@ async function tryVoice() {
         else if (isOwn) endCouple(false);
       }
       if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
-      if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
+      if (data.k === 'ann' && m && m.own) { roomSettings = Object.assign({}, roomSettings, { ann: String(data.t || '').slice(0, 140) }); applyRoomSettings(); }
       if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
       if (data.k === 'gwin') { addMsg(`🏆 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'gwin'); }
       if (data.k === 'bag') { showBag({ id: data.id, total: data.total, shares: data.shares, cts: data.cts }); }
@@ -3612,9 +3613,8 @@ $('inviteYes').addEventListener('click', () => {
 });
 $('inviteNo').addEventListener('click', () => { $('inviteModal').hidden = true; });
 $('annText').addEventListener('click', () => {
-  if (!curRoomOwner || curRoomOwner !== (fbUser && fbUser.uid)) return;
-  const t = prompt('اكتب إعلان الغرفة:', '');
-  if (t) { $('annText').textContent = '📢 ' + t; broadcast({ k: 'ann', t }); }
+  if (iAmRoomOwner()) { try { applyRoomSettings(); closeSheets(); openSheet('roomSetSheet'); } catch (e) {} return; }
+  try { showRoomAnn(curRoomName); } catch (e) {}
 });
 
 let handRaised = false;
@@ -3697,6 +3697,7 @@ function applyRoomSettings() {
     const cb = document.getElementById('rsBgCustomBtn');
     if (cb) cb.style.backgroundImage = roomSettings.bgImg ? 'url("' + roomSettings.bgImg + '")' : '';
   } catch (e) {}
+  try { const an = $('annText'), at = (roomSettings.ann || '').trim(); if (at) { an.textContent = '📢 ' + at; an.classList.add('on'); } else { an.classList.remove('on'); } } catch (e) {}
   try { const sg = document.getElementById('seats'); if (sg) sg.classList.toggle('many', seatCount() > 12); } catch (e) {}
   try { renderSeats(); } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
@@ -5517,6 +5518,7 @@ $('rsCoverFile').addEventListener('change', async (e) => {
     const d = c.toDataURL('image/jpeg', 0.78);
     try { localStorage.setItem('il_roomcover', d); } catch (e2) {}
     const btn = $('rsCoverBtn'); if (btn) btn.style.backgroundImage = 'url("' + d + '")';
+    try { const hv = $('roomOwnerAv'); hv.src = d; hv.hidden = false; } catch (e3) {}
     if (fbUser && db) {
       const room = { photo: d, cover: d };
       if (isOwnerUser() && (curRoomKey || CHANNEL) === CHANNEL) room.mainCover = d;
@@ -5900,7 +5902,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.81';
+const APP_VERSION = 'v1.14.82';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
