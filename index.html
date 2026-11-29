@@ -363,7 +363,12 @@
   .chattabs span { color:var(--ink2); padding:2px 10px; border-radius:999px; cursor:pointer; }
   .chattabs span.on { color:var(--gold2); border-bottom:2px solid var(--gold); border-radius:0; }
   .msgs.hide-sys .msg.sys, .msgs.hide-sys .msg.gift { display:none; }
-  .anncard { margin:6px 8px 0 58px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
+  .anncard { display:none !important; }
+  .annpop { position:absolute; left:12px; right:12px; top:34%; z-index:80; margin:0 auto; max-width:420px; text-align:center; background:linear-gradient(180deg,rgba(40,12,60,.94),rgba(20,6,31,.94)); border:1.5px solid #ffd76a; border-radius:16px; padding:12px 16px; color:#fff4c9; font-size:14px; font-weight:800; line-height:1.6; box-shadow:0 8px 30px rgba(0,0,0,.55); animation:annIn .4s ease-out, annOut .8s ease-in 5.2s forwards; pointer-events:none; }
+  .annpop small { display:block; color:#ffd76a; font-size:11px; margin-bottom:3px; }
+  @keyframes annIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:none; } }
+  @keyframes annOut { to { opacity:0; transform:translateY(-10px); } }
+  .anncard_old { margin:6px 8px 0 58px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
   .roompage .sidewidgets { position:absolute !important; left:8px; right:auto; bottom:112px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; z-index:60; width:44px; }
   .swid.rocketfill { position:relative; }
   .swid .rfillbar { width:34px; height:5px; border-radius:99px; background:rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.4); overflow:hidden; margin-top:2px; }
@@ -401,6 +406,8 @@
   .msg b { color:var(--gold2); }
   .msg.sys { color:var(--gold2); font-size:11px; text-align:center; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; align-self:center; }
   .ann { border:1px solid rgba(212,175,55,.5); border-radius:999px; padding:6px 12px; font-size:11px; color:var(--gold2); background:rgba(0,0,0,.35); margin:4px 2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .msg.gwin { align-self:stretch; max-width:100%; font-size:10.5px; line-height:1.45; padding:3px 10px; border-radius:999px; text-align:center; background:linear-gradient(90deg,rgba(212,175,55,.22),rgba(157,78,221,.28)); border:1px solid rgba(255,215,106,.55); color:#fff4c9; }
+  .msg.gwin b { color:#ffd76a; }
   .msg.gift { background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.4); }
   .composer { display:flex; gap:8px; padding:6px 2px 0; }
   .composer input { flex:1; }
@@ -1044,7 +1051,12 @@
     <div class="rsrow"><span>🔒 قفل الشات — الكتابة للمالك بس</span><button class="tswitch" id="rsChatLock" role="switch" aria-checked="false" aria-label="قفل الشات"></button></div>
     <div class="rslabel">🎙️ عدد المقاعد</div>
     <div class="rsopts" id="rsSeats"><button type="button" data-s="4">4</button><button type="button" data-s="8">8</button><button type="button" data-s="12">12</button><button type="button" data-s="16">16</button><button type="button" data-s="20">20</button></div>
-    <div class="rslabel">🖼️ خلفية الروم</div>
+    <div class="rslabel">📢 إعلان الغرفة (يظهر لكل واحد يدخل)</div>
+    <div style="display:flex;gap:6px;align-items:center"><input id="rsAnn" maxlength="140" placeholder="اكتب إعلان الغرفة هنا…" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.35);color:#fff;font-size:13px"><button type="button" id="rsAnnSave" class="rsbg" style="flex:none;padding:9px 14px">حفظ</button></div>
+    <div class="rslabel">🏞️ غلاف الغرفة (الصورة اللي بتظهر برا في القايمة)</div>
+    <div class="rsbgs"><button type="button" id="rsCoverBtn" class="rsbg rbg-custom">📷 اختار غلاف</button></div>
+    <input type="file" id="rsCoverFile" accept="image/*" hidden>
+    <div class="rslabel">🖼️ خلفية جوه الروم</div>
     <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button><button type="button" id="rsBgCustomBtn" class="rsbg rbg-custom">📷 من موبايلك</button></div>
     <input type="file" id="rsBgFile" accept="image/*" hidden>
     <div style="font-size:10px;color:var(--ink2);margin-top:6px">الخلفية المخصصة مجانية — بتظهر لكل الموجودين في الروم 🖼️</div>
@@ -2647,6 +2659,7 @@ async function join(roomId, roomName, ownerUid) {
     } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
     joined = true;
+    setTimeout(() => { try { showRoomAnn(roomName); } catch (e) {} }, 3200);
     try { localStorage.setItem('il_room_last', JSON.stringify({ room: curRoom, name: curRoomName, owner: curRoomOwner, ts: Date.now() })); } catch (e) {}
     voiceOk = false;
     myUid = 'local_' + Date.now();
@@ -2688,7 +2701,7 @@ async function tryVoice() {
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
       if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
@@ -2729,7 +2742,7 @@ async function tryVoice() {
       if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
-      if (data.k === 'gwin') { addMsg(`🏆 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'gift'); }
+      if (data.k === 'gwin') { addMsg(`🏆 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'gwin'); }
       if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
     } catch (e) { console.warn(e); }
   });
@@ -3013,8 +3026,14 @@ function takeMicFirstFree() {
   toggleHand();
 }
 
+function showRoomAnn(rn) {
+  const t = (roomSettings.ann || '').trim() || ('أهلاً بكم في ' + (rn || curRoomName || 'الغرفة') + ' 💛');
+  const rp = document.querySelector('#roomPage .roompage') || document.body;
+  const el = document.createElement('div'); el.className = 'annpop'; el.innerHTML = '<small>📢 إعلان الغرفة</small>' + esc(t);
+  rp.appendChild(el); setTimeout(() => el.remove(), 6200);
+}
 async function broadcastRoomset() {
-  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0 };
+  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '' };
   try { await broadcast(meta); } catch (e) {}
   if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
     const d = roomSettings.bgImg;
@@ -3053,6 +3072,7 @@ function applyRoomSettings() {
   const locked = !!roomSettings.chat && !iAmRoomOwner();
   try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
   try {
+    try { const ai = $('rsAnn'); if (ai && document.activeElement !== ai) ai.value = roomSettings.ann || ''; } catch (e3) {}
     $('rsChatLock').classList.toggle('on', !!roomSettings.chat);
     $('rsChatLock').setAttribute('aria-checked', roomSettings.chat ? 'true' : 'false');
     document.querySelectorAll('#rsSeats button').forEach(b => b.classList.toggle('on', +b.dataset.s === seatCount()));
@@ -3613,7 +3633,7 @@ function gameSettle(res, win) {
     const gname = GN[curGame] || 'الألعاب';
     const title = (win >= 100000 ? 'بطل ' : 'نجم ') + gname;
     const txt = `فاز في لعبة ${gname} وحصل على 🪙${kFmt(win)} وأصبح ${title}`;
-    addMsg(`🏆 <b>${esc(myName || 'أنت')}</b> ${esc(txt)}`, 'gift');
+    addMsg(`🏆 <b>${esc(myName || 'أنت')}</b> ${esc(txt)}`, 'gwin');
     broadcast({ k: 'gwin', t: txt });
   }
 }
@@ -4118,6 +4138,30 @@ $('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { 
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
 $('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
 $('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rsBgCustomBtn') { try { $('rsBgFile').click(); } catch (e2) {} return; } setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); });
+$('rsAnnSave').addEventListener('click', () => { const v = ($('rsAnn').value || '').trim().slice(0, 140); setRoomSettings({ ann: v }); toast(v ? 'اتحفظ إعلان الغرفة 📢' : 'اتمسح الإعلان'); });
+$('rsCoverBtn').addEventListener('click', () => { try { $('rsCoverFile').click(); } catch (e) {} });
+$('rsCoverFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!iAmRoomOwner()) { toast('للمالك بس 👑'); return; }
+  try {
+    toast('الغلاف بيتجهز... ⏳');
+    const url = URL.createObjectURL(f); const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const sz = 300, c = document.createElement('canvas'); c.width = sz; c.height = sz;
+    const m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = (img.height - m) / 2;
+    c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, sz, sz); URL.revokeObjectURL(url);
+    const d = c.toDataURL('image/jpeg', 0.78);
+    try { localStorage.setItem('il_roomcover', d); } catch (e2) {}
+    const btn = $('rsCoverBtn'); if (btn) btn.style.backgroundImage = 'url("' + d + '")';
+    if (fbUser && db) {
+      const room = { photo: d, cover: d };
+      if (isOwnerUser() && (curRoomKey || CHANNEL) === CHANNEL) room.mainCover = d;
+      await db.collection('users').doc(fbUser.uid).set({ room }, { merge: true });
+      toast('اتغير غلاف الغرفة 🏞️ هيظهر في القايمة');
+    } else toast('سجّل دخول جوجل عشان الغلاف يتحفظ 🔐');
+  } catch (e2) { showErr('cover: ' + (e2.message || e2)); }
+});
 $('rsBgFile').addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -4313,7 +4357,7 @@ $('myRoomBtn').addEventListener('click', async () => { try {
   myName = store.name || fbUser.displayName || '';
   if (!myName) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   const roomName = 'غرفة ' + myName;
-  try { db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes', photo: store.photo || '' } }, { merge: true }).catch(e => console.warn(e)); } catch (e) { console.warn(e); }
+  try { db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes', photo: (function () { try { return localStorage.getItem('il_roomcover') || ''; } catch (e) { return ''; } })() || store.photo || '' } }, { merge: true }).catch(e => console.warn(e)); } catch (e) { console.warn(e); }
   joinFlow('room_' + fbUser.uid, roomName + ' 🎙️', fbUser.uid);
   } catch (e) { showErr('myroom: ' + (e.message || e)); }
 });
@@ -4336,6 +4380,7 @@ async function loadRooms() {
     const grid = $('roomsGrid');
     snap.forEach(doc => {
       const d = doc.data();
+      if (d.room && d.room.mainCover) { try { const mc = document.querySelector('#mainRoom .cover'); if (mc) { mc.style.background = "linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('" + d.room.mainCover + "') center/cover no-repeat"; mc.firstChild && mc.firstChild.nodeType === 3 && (mc.firstChild.textContent = ''); } } catch (e) {} }
       if (!d.room || !d.room.name) return;
       const div = document.createElement('div');
       div.className = 'roomcard';
@@ -4394,7 +4439,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.28';
+const APP_VERSION = 'v1.14.29';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
