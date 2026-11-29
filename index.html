@@ -976,6 +976,15 @@
 .socrow{display:flex;gap:6px;margin:8px 12px 4px}
 .socrow button{flex:1;background:#fff8ea;border:1px solid #f0dcb0;border-radius:12px;padding:8px 2px;color:#5a4320;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
 .socrow b{font-size:16px;font-weight:800}.socrow span{font-size:11px;opacity:.8}
+  .rtop #heatChip { order:8; background:rgba(0,0,0,.5); border-color:rgba(255,200,90,.55); }
+  .rtop .rinfo { flex-direction:row; }
+  .rtop .rinfo .rid { color:#d9c9a0; font-size:11px; letter-spacing:.2px; }
+  .rtop .rinfo .rn { text-shadow:0 1px 6px rgba(0,0,0,.7); }
+  .msg.gwin { border-radius:14px; padding:8px 12px; font-size:13px; line-height:1.55; text-align:right; background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(60,40,10,.5)); border:1px solid rgba(255,215,106,.4); box-shadow:inset 0 0 14px rgba(255,200,90,.12); color:#fff; }
+  .msg.gwin b { color:#ffd76a; }
+  .msg.sys { background:rgba(0,0,0,.35); border:1px solid rgba(255,215,106,.3); border-radius:14px; padding:5px 12px; }
+  .rtop { background:linear-gradient(180deg,rgba(8,3,16,.5),rgba(8,3,16,0)) !important; }
+  .roompage[data-bg="custom"]::before { background-image:linear-gradient(180deg,rgba(20,6,31,.12) 0%,rgba(20,6,31,.22) 50%,rgba(20,6,31,.62) 100%), var(--rbgimg, radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #14061f 70%)); background-size:cover; background-position:center center; background-repeat:no-repeat; }
 </style>
 </head>
 <body>
@@ -1135,6 +1144,7 @@
     <div class="rtop">
       <div class="rinfo"><span class="rowner" id="roomOwnerAvWrap"><img id="roomOwnerAv" alt="" hidden><span id="roomOwnerInit">🎙️</span></span><div><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
       <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
+      <button class="cupchip" id="heatChip" type="button" title="الحرارة">🔥 <span id="heatTop">0</span></button>
       <button class="rround" id="listenersBtn" title="المستمعون">👂<span class="lcnt" id="listenersCount">0</span></button>
       <span class="rspacer"></span><button class="rleave rcirc" id="minBtn" title="تصغير">➖</button>
       <button class="rleave rcirc" id="leaveBtn" title="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd45a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><span class="rbreak"></span>
@@ -2336,6 +2346,7 @@ function renderSeats(speakingUids) {
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push([uid, m]); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
+  try { let _h = 0; for (const k in seatHearts) _h += (seatHearts[k] || 0); $('heatTop').textContent = '+' + kFmt(_h); } catch (e) {}
   try { updateRocketUI(); } catch (e) {}
   try { healCouple(); } catch (e) {}
   const cseats = new Set();
@@ -2482,6 +2493,7 @@ function joinFlow(roomId, roomName, ownerUid) {
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc) { if (lc.pairs && lc.pairs.length) couples = lc.pairs; else if (lc.a && lc.b) couples = [{ a: String(lc.a), b: String(lc.b), an: lc.an || '', bn: lc.bn || '' }]; if (couples.length) renderSeats(); } } catch (e) {}
   try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
   try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
+  try { setTimeout(() => { try { loadRS(); } catch (e) {} }, 1500); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque', bgImg: '', bgt: 0 }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } else { couples = []; try { localStorage.removeItem('il_couple_' + (roomId || CHANNEL)); } catch (e) {} renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
@@ -2602,7 +2614,7 @@ function saveRoomState() {
   clearTimeout(roomStateT);
   roomStateT = setTimeout(() => {
     try { localStorage.setItem('il_cup_' + (curRoomKey || CHANNEL), JSON.stringify(Object.fromEntries(contribs))); } catch (e) {}
-    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs), roomset: roomSettings }, { merge: true }).catch(() => {}); } catch (e) {}
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs) }, { merge: true }).catch(() => {}); } catch (e) {}
   }, 2000);
 }
 function roomCoinEvent(name, cost) {
@@ -3230,12 +3242,12 @@ function fileToBgDataURL(file) {
     const img = new Image();
     img.onload = () => {
       try {
-        const scale = Math.min(1, 640 / img.width);
+        const scale = Math.min(1, 900 / img.width);
         const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
         const c = document.createElement('canvas'); c.width = w; c.height = h;
         c.getContext('2d').drawImage(img, 0, 0, w, h);
         URL.revokeObjectURL(url);
-        res(c.toDataURL('image/jpeg', 0.72));
+        let q = 0.82, o = c.toDataURL('image/jpeg', q); while (o.length > 460000 && q > 0.45) { q -= 0.08; o = c.toDataURL('image/jpeg', q); } res(o);
       } catch (e) { rej(e); }
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
@@ -3262,12 +3274,43 @@ function applyRoomSettings() {
     document.querySelectorAll('#rsBgs button').forEach(b => b.classList.toggle('on', b.dataset.bg === (roomSettings.bg || 'mosque')));
   } catch (e) {}
 }
+// ---------- room settings persistence (local + IndexedDB + owner's user doc) ----------
+function rsKeyName() { return String(curRoomKey || CHANNEL).replace(/[^A-Za-z0-9_]/g, '_'); }
+function rsIdb(mode, key, val) {
+  return new Promise((res) => { try {
+    const r = indexedDB.open('il_rs', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };
+    r.onerror = () => res(null);
+    r.onsuccess = () => { try { const tx = r.result.transaction('kv', mode === 'set' ? 'readwrite' : 'readonly'); const st = tx.objectStore('kv'); if (mode === 'set') { st.put(val, key); tx.oncomplete = () => res(true); } else { const g = st.get(key); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); } tx.onerror = () => res(null); } catch (e) { res(null); } };
+  } catch (e) { res(null); } });
+}
+async function persistRS() {
+  const k = rsKeyName(); const v = Object.assign({}, roomSettings, { _t: Date.now() });
+  try { localStorage.setItem('il_rset_' + k, JSON.stringify(v)); } catch (e) {}
+  try { await rsIdb('set', 'rset_' + k, v); } catch (e) {}
+  try { if (fbUser && db && iAmRoomOwner()) await db.collection('users').doc(fbUser.uid).set({ roomSets: { [k]: v } }, { merge: true }); } catch (e) { console.warn('persistRS', e); }
+}
+async function loadRS() {
+  if (!iAmRoomOwner()) return;
+  const k = rsKeyName(); let best = null;
+  const take = (v) => { if (v && typeof v === 'object' && (!best || (v._t || 0) > (best._t || 0))) best = v; };
+  try { take(JSON.parse(localStorage.getItem('il_rset_' + k) || 'null')); } catch (e) {}
+  try { take(await rsIdb('get', 'rset_' + k)); } catch (e) {}
+  try { if (fbUser && db) { const d = await db.collection('users').doc(fbUser.uid).get(); const m = d.exists && d.data().roomSets; if (m) take(m[k]); } } catch (e) {}
+  if (best) {
+    const v = Object.assign({}, best); delete v._t;
+    roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque' }, roomSettings, v);
+    applyRoomSettings();
+    try { if (joined) broadcastRoomset(); } catch (e) {}
+  }
+}
 function setRoomSettings(patch) {
   roomSettings = Object.assign({}, roomSettings, patch);
   if (patch && patch.ann !== undefined) { try { localStorage.setItem('il_ann_' + (curRoomKey || CHANNEL), patch.ann || ''); } catch (e) {} }
   applyRoomSettings();
   try { broadcastRoomset(); } catch (e) {}
   try { saveRoomState(); } catch (e) {}
+  try { persistRS(); } catch (e) {}
 }
 async function sendChat() {
   const t = chatInput.value.trim();
@@ -4514,10 +4557,11 @@ $('rsBgFile').addEventListener('change', async (e) => {
   try {
     toast('الصورة بتتجهز... ⏳');
     const durl = await fileToBgDataURL(f);
-    if (durl.length > 420000) { toast('الصورة كبيرة قوي، جرب صورة أصغر 🙏'); return; }
+    if (durl.length > 520000) { toast('الصورة كبيرة قوي، جرب صورة أصغر 🙏'); return; }
     roomSettings = Object.assign({}, roomSettings, { bg: 'custom', bgImg: durl, bgt: Date.now() % 1000000 });
     applyRoomSettings();
     try { saveRoomState(); } catch (e2) {}
+    try { persistRS(); } catch (e2) {}
     try { await broadcastRoomset(); } catch (e2) {}
     addMsg('🖼️ المالك حط خلفية مخصصة للروم', 'sys');
   } catch (e2) { showErr('bgimg: ' + (e2.message || e2)); }
@@ -4794,7 +4838,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.44';
+const APP_VERSION = 'v1.14.47';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
