@@ -1428,9 +1428,23 @@
     <div style="font-size:10px;color:var(--ink2);margin-top:6px">الخلفية المخصصة مجانية — بتظهر لكل الموجودين في الروم 🖼️</div>
   </div>
 </div>
+<div class="gsheet" id="audSheet" hidden>
+  <div class="gt"><span>📱 أغاني الهاتف</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="padding:4px 4px 6px">
+    <input id="audSearch" placeholder="🔍 بحث..." style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px;margin-bottom:6px">
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <button class="btn-gold exbtn" id="audAll" type="button" style="flex:1">☑️ تحديد الكل</button>
+      <button class="btn-gold exbtn" id="audNone" type="button" style="flex:1">⬜ إلغاء التحديد</button>
+    </div>
+    <div id="audList" class="soclist" style="max-height:42dvh"></div>
+    <button class="btn-gold" id="audAdd" type="button" style="width:100%;margin-top:8px">➕ إضافة المحدد (0)</button>
+    <div id="audProg" style="font-size:12px;color:var(--ink2);text-align:center;margin-top:6px"></div>
+  </div>
+</div>
 <div class="gsheet" id="mp3Sheet" hidden>
   <div class="gt"><span>🎵 مشغل الأغاني</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="padding:10px 4px; overflow-y:auto">
+    <button class="btn-gold exbtn" id="audLibBtn" type="button" hidden style="width:100%;margin-bottom:8px">📱 مكتبة الهاتف (تحديد الكل)</button>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:4px">📂 اختار أكتر من أغنية مرة واحدة (علّم على كل أغنية ثم «تم»)</div>
     <input type="file" id="mp3File" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
     <div id="mp3List"></div>
@@ -5566,20 +5580,78 @@ function mp3Remove(i) {
   if (t.id != null) mp3db.del(t.id);
   mp3Render();
 }
+async function mp3AddOne(f) {
+  const t = { id: null, name: f.name.replace(/\.[^.]+$/, ''), file: f };
+  try { t.id = await mp3db.add(t); } catch (er) {}
+  mp3Tracks.push(t); return t;
+}
 $('mp3File').addEventListener('change', async (e) => {
   const files = [...e.target.files].filter(f => !f.type || /^audio|video\/(mp4|ogg)|octet/.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus|flac|wma|amr)$/i.test(f.name)); e.target.value = '';
   if (!files.length) return;
   let done = 0;
   for (const f of files) {
     if (files.length > 1) toast('⏳ جاري إضافة الأغاني ' + (done + 1) + '/' + files.length);
-    const t = { id: null, name: f.name.replace(/\.[^.]+$/, ''), file: f };
-    try { t.id = await mp3db.add(t); } catch (er) {}
-    mp3Tracks.push(t); done++;
+    await mp3AddOne(f); done++;
     if (done % 3 === 0) mp3Render();
     await new Promise(r => setTimeout(r, 0));
   }
   mp3Render();
   toast('✅ تمت إضافة ' + done + (done === 1 ? ' أغنية' : ' أغاني'));
+});
+// ---- native phone audio library (APK only) with Select All ----
+const AUDLIB = (() => { try { const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return C.registerPlugin ? C.registerPlugin('AudioLib') : (C.Plugins && C.Plugins.AudioLib); } catch (e) { return null; } })();
+let audItems = [], audSel = new Set(), audBusy = false;
+if (AUDLIB) { try { $('audLibBtn').hidden = false; } catch (e) {} }
+function audFmt(it) { const m = Math.floor(it.dur / 60000), sc = String(Math.floor(it.dur / 1000) % 60).padStart(2, '0'); return m + ':' + sc + ' · ' + (it.size / 1048576).toFixed(1) + ' MB'; }
+function audShown() { const q = ($('audSearch').value || '').trim().toLowerCase(); return audItems.filter(i => !q || (i.name || '').toLowerCase().includes(q)); }
+function audRender() {
+  const sh = audShown();
+  $('audList').innerHTML = sh.length ? sh.map(i => '<label class="sc-row" style="cursor:pointer"><input type="checkbox" data-id="' + i.id + '"' + (audSel.has(i.id) ? ' checked' : '') + ' style="width:20px;height:20px;flex:none"><div class="sc-nm"><b>' + esc((i.name || '').replace(/\.[^.]+$/, '')) + '</b><small>' + audFmt(i) + '</small></div></label>').join('') : '<div class="sc-empty">مفيش أغاني</div>';
+  $('audList').querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => { const id = +cb.dataset.id; if (cb.checked) audSel.add(id); else audSel.delete(id); audCount(); }));
+  audCount();
+}
+function audCount() { $('audAdd').textContent = audBusy ? '⏳ جاري الإضافة...' : '➕ إضافة المحدد (' + audSel.size + ')'; }
+$('audLibBtn').addEventListener('click', async () => {
+  if (!AUDLIB) return;
+  try {
+    $('audProg').textContent = '';
+    const r = await AUDLIB.list();
+    audItems = (r && r.items) || []; audSel = new Set();
+    closeSheets(); openSheet('audSheet'); audRender();
+    if (!audItems.length) toast('مفيش أغاني على الهاتف');
+  } catch (e) { toast('محتاج تسمح للتطبيق بالوصول للأغاني 🎵'); }
+});
+$('audSearch').addEventListener('input', audRender);
+$('audAll').addEventListener('click', () => { audShown().forEach(i => audSel.add(i.id)); audRender(); });
+$('audNone').addEventListener('click', () => { audSel.clear(); audRender(); });
+async function audReadFile(it) {
+  const CH = 1536 * 1024, parts = []; let off = 0;
+  while (off < it.size) {
+    const r = await AUDLIB.readChunk({ id: it.id, offset: off, length: CH });
+    if (!r || !r.n) break;
+    const bin = atob(r.data), u8 = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    parts.push(u8); off += r.n;
+  }
+  const ext = ((it.name || '').split('.').pop() || '').toLowerCase();
+  const mime = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' }[ext] || 'audio/mpeg';
+  return new File(parts, it.name || ('song' + it.id), { type: mime });
+}
+$('audAdd').addEventListener('click', async () => {
+  if (audBusy || !audSel.size) { if (!audSel.size) toast('اختار أغاني الأول'); return; }
+  audBusy = true; audCount();
+  const todo = audItems.filter(i => audSel.has(i.id)); let ok = 0, skip = 0, fail = 0;
+  for (let k = 0; k < todo.length; k++) {
+    const it = todo[k], nm = (it.name || '').replace(/\.[^.]+$/, '');
+    $('audProg').textContent = '⏳ ' + (k + 1) + '/' + todo.length + ' — ' + nm;
+    if (mp3Tracks.some(t => t.name === nm)) { skip++; continue; }
+    try { const f = await audReadFile(it); await mp3AddOne(f); ok++; } catch (e) { fail++; }
+    if (ok % 3 === 0) mp3Render();
+  }
+  audBusy = false; mp3Render(); audCount();
+  $('audProg').textContent = '✅ تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : '');
+  toast('✅ تمت إضافة ' + ok + ' أغنية');
+  audSel.clear(); audRender();
 });
 async function mp3Stop(notify) {
   try { mp3El.pause(); } catch (e) {}
@@ -5830,7 +5902,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.79';
+const APP_VERSION = 'v1.14.80';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
