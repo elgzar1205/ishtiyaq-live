@@ -972,6 +972,9 @@
   #roomBubble.on { display:flex; }
   #roomBubble img.rbimg { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
   #roomBubble .livedot { position:absolute; bottom:-5px; right:-5px; background:#22c55e; color:#062b14; font-size:8px; font-weight:800; padding:2px 6px; border-radius:999px; border:1px solid rgba(0,0,0,.4); }
+.socrow{display:flex;gap:6px;margin:8px 12px 4px}
+.socrow button{flex:1;background:#fff8ea;border:1px solid #f0dcb0;border-radius:12px;padding:8px 2px;color:#5a4320;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
+.socrow b{font-size:16px;font-weight:800}.socrow span{font-size:11px;opacity:.8}
 </style>
 </head>
 <body>
@@ -1053,7 +1056,13 @@
     </div>
     <div class="pavatar" id="pAvatar">؟</div>
   </div>
-  <div class="pnote" id="pNote">سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨</div>
+  <div class="pnote" id="pNote" style="display:none !important">سجل دخولك بجوجل عشان تحفظ نقاطك واسمك ✨</div>
+  <div class="socrow" id="socRow">
+    <button type="button" data-soc="friends"><b id="socFriends">0</b><span>أصدقاء</span></button>
+    <button type="button" data-soc="followers"><b id="socFollowers">0</b><span>متابعون</span></button>
+    <button type="button" data-soc="following"><b id="socFollowing">0</b><span>أتابعهم</span></button>
+    <button type="button" data-soc="fans"><b id="socFans">0</b><span>معجبون</span></button>
+  </div>
   <div class="statrow pf-stats">
     <div class="stat"><b id="coinsVal2">0</b><span>نقاط 🪙</span></div>
     <div class="stat"><b id="streakVal">0</b><span>يوم متتالي 🔥</span></div>
@@ -1295,6 +1304,7 @@
     <div id="ucWallet" style="font-size:13px; color:var(--ink2); margin:4px 0 10px" hidden></div>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px">
       <button class="btn-gold exbtn" id="ucGiftBtn" type="button">🎁 هدية</button>
+      <button class="btn-gold exbtn" id="ucFollowBtn" type="button">➕ متابعة</button>
       <button class="btn-gold exbtn" id="ucMentionBtn" type="button">🗣 منشن</button>
       <button class="btn-gold exbtn" id="ucInviteBtn" type="button" style="display:none">🎙️ دعوة للمايك</button>
       <button class="btn-gold exbtn" id="ucCpBtn" type="button" style="display:none">💔 إنهاء السي بي</button>
@@ -1865,6 +1875,7 @@ try {
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
         try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
+        try { loadSocial(); } catch (e) {}
       }
       refreshProfileUI();
       cloudSave();
@@ -2443,7 +2454,7 @@ const phBuf = {};
 const rbgBuf = {};
 async function broadcastHello() {
   const q = eqGet();
-  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
+  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -2828,7 +2839,7 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
@@ -3035,9 +3046,46 @@ async function openUserCard(uid) {
   $('ucMentionBtn').style.display = isMe ? 'none' : '';
   $('ucGiftBtn').style.display = isMe ? 'none' : '';
   $('ucInviteBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
+  try { const fb = $('ucFollowBtn'); fb.style.display = (isMe || !m.fu) ? 'none' : ''; if (m.fu) updFollowBtn(m.fu); } catch (e) {}
   closeSheets();
   openSheet('userCardSheet');
 }
+// ---------- follow / friends (stored in users/<uid>.following, free) ----------
+let socFollowing = [], socFollowers = [];
+async function loadSocial() {
+  if (!fbUser || !db) { socFollowing = []; socFollowers = []; renderSocial(); return; }
+  try {
+    const me = await db.collection('users').doc(fbUser.uid).get();
+    socFollowing = (me.exists && Array.isArray(me.data().following)) ? me.data().following : [];
+  } catch (e) {}
+  try {
+    const q = await db.collection('users').where('following', 'array-contains', fbUser.uid).get();
+    socFollowers = q.docs.map(d => d.id);
+  } catch (e) {}
+  renderSocial();
+}
+function renderSocial() {
+  const fr = socFollowing.filter(u => socFollowers.indexOf(u) >= 0).length;
+  const set = (id, v) => { try { $(id).textContent = kFmt(v); } catch (e) {} };
+  set('socFriends', fr); set('socFollowers', socFollowers.length); set('socFollowing', socFollowing.length); set('socFans', socFollowers.length - fr);
+}
+function updFollowBtn(fu) {
+  const b = $('ucFollowBtn'); if (!b) return;
+  const f = socFollowing.indexOf(fu) >= 0, back = socFollowers.indexOf(fu) >= 0;
+  b.textContent = f ? (back ? '🤝 أصدقاء' : '✔ تتابعه') : (back ? '➕ رد المتابعة' : '➕ متابعة');
+}
+$('ucFollowBtn').addEventListener('click', async () => {
+  const m = members.get(ucTargetUid) || members.get(String(ucTargetUid)); if (!m || !m.fu) return;
+  if (!fbUser || !db) { toast('سجل دخول بجوجل أولاً عشان تتابع'); return; }
+  const f = socFollowing.indexOf(m.fu) >= 0;
+  try {
+    await db.collection('users').doc(fbUser.uid).set({ following: f ? firebase.firestore.FieldValue.arrayRemove(m.fu) : firebase.firestore.FieldValue.arrayUnion(m.fu) }, { merge: true });
+    if (f) socFollowing = socFollowing.filter(x => x !== m.fu); else socFollowing.push(m.fu);
+    renderSocial(); updFollowBtn(m.fu);
+    toast(f ? 'تم إلغاء المتابعة' : '✅ تمت المتابعة');
+  } catch (e) { toast('تعذر تنفيذ المتابعة'); }
+});
+document.querySelectorAll('#socRow button').forEach(b => b.addEventListener('click', () => { loadSocial(); toast('📊 ' + b.textContent.replace(/\d+/, m => m + ' ')); }));
 $('ucGiftBtn').addEventListener('click', () => {
   const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
   setRcpAll(false); rcpUid = String(uid); rcpSeat = -1;
@@ -4745,7 +4793,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.42';
+const APP_VERSION = 'v1.14.43';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
