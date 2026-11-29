@@ -735,6 +735,13 @@
   .vtname { font-weight:800; color:var(--gold2); font-size:14px; white-space:nowrap; }
   .vtier.done .vtname { color:var(--ink2); }
   .vtperk { font-size:11px; color:var(--ink2); text-align:left; }
+
+  .rround { position:relative; width:38px; height:38px; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:16px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .rround .lcnt { position:absolute; bottom:-4px; left:-4px; background:var(--gold); color:#1c0b2e; font-size:9px; font-weight:800; min-width:15px; height:15px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 3px; }
+  #roomBubble { position:fixed; bottom:96px; left:14px; width:56px; height:56px; border-radius:50%; z-index:400; border:2px solid var(--gold); background:#1c0b2e; display:none; align-items:center; justify-content:center; box-shadow:0 4px 18px rgba(0,0,0,.55); cursor:pointer; touch-action:none; font-size:26px; overflow:visible; }
+  #roomBubble.on { display:flex; }
+  #roomBubble img.rbimg { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  #roomBubble .livedot { position:absolute; bottom:-5px; right:-5px; background:#22c55e; color:#062b14; font-size:8px; font-weight:800; padding:2px 6px; border-radius:999px; border:1px solid rgba(0,0,0,.4); }
 </style>
 </head>
 <body>
@@ -876,13 +883,14 @@
     <div class="rtop">
       <div class="rinfo"><span class="rowner" id="roomOwnerAvWrap"><img id="roomOwnerAv" alt="" hidden><span id="roomOwnerInit">🎙️</span></span><div><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
       <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
+      <button class="rround" id="listenersBtn" title="المستمعون">👂<span class="lcnt" id="listenersCount">0</span></button>
+      <button class="rleave" id="minBtn">➖ تصغير</button>
       <button class="rleave" id="leaveBtn">خروج</button>
     </div>
     <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="cpstrip" id="cpStrip" hidden></div>
     <div class="seats" id="seats"></div>
-    <div class="listeners" id="listenersRow"></div>
     <button class="swipehint" id="swipeHint">🎁 اضغط للهدايا</button>
     <div class="ractions">
       <button id="menuBtn">▦</button>
@@ -1018,6 +1026,10 @@
     <button class="btn-gold" id="miSit" type="button">🪑 اجلس على المايك بنفسك</button>
     <div id="miList" style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto"></div>
   </div>
+</div>
+<div class="gsheet" id="listenersSheet" hidden>
+  <div class="gt"><span>👂 المستمعون (<span id="lsCount">0</span>)</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div id="lsList" style="display:flex;flex-wrap:wrap;gap:6px;max-height:50vh;overflow-y:auto;padding:4px 2px;align-content:flex-start"></div>
 </div>
 <div class="gsheet" id="userCardSheet" hidden>
   <div class="gt"><span>👤 بروفايل</span><button class="gx" aria-label="إغلاق">✕</button></div>
@@ -2093,9 +2105,13 @@ function renderSeats(speakingUids) {
   seatsEl.innerHTML = html;
   drawCpLink(seated);
   renderCpStrip();
-  const lr = $('listenersRow');
-  lr.innerHTML = listeners.length ? '👂 المستمعون: ' + listeners.map(([uid, m]) => { const isCp = !!cpPairOf(uid); return `<span class="lchip${m.hand ? ' hand' : ''}${isCp ? ' cp' : ''}" data-uid="${esc(String(uid))}">${isCp ? '💓 ' : ''}${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`; }).join('') : '';
-  lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid)));
+  const lr = $('lsList');
+  if (lr) {
+    lr.innerHTML = listeners.length ? listeners.map(([uid, m]) => { const isCp = !!cpPairOf(uid); return `<span class="lchip${m.hand ? ' hand' : ''}${isCp ? ' cp' : ''}" data-uid="${esc(String(uid))}">${isCp ? '💓 ' : ''}${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`; }).join('') : '<div style="color:var(--ink2);font-size:12px;padding:10px;text-align:center;width:100%">مفيش مستمعين دلوقتي 👂</div>';
+    lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid)));
+  }
+  const lc = $('listenersCount'); if (lc) lc.textContent = listeners.length;
+  const lc2 = $('lsCount'); if (lc2) lc2.textContent = listeners.length;
   seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
 }
 
@@ -4072,6 +4088,33 @@ async function loadRooms() {
 sendBtn.addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
 leaveBtn.addEventListener('click', leave);
+$('listenersBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} openSheet('listenersSheet'); });
+$('minBtn').addEventListener('click', () => {
+  try { closeSheets(); } catch (e) {}
+  $('roomPage').hidden = true;
+  const b = $('roomBubble');
+  try {
+    const av = $('roomOwnerAv');
+    const old = b.querySelector('img.rbimg'); if (old) old.remove();
+    if (av && !av.hidden && av.src) { const im = document.createElement('img'); im.className = 'rbimg'; im.alt = ''; im.src = av.src; b.prepend(im); $('rbAvatar').style.display = 'none'; } else { $('rbAvatar').style.display = ''; }
+  } catch (e) {}
+  b.classList.add('on'); b.hidden = false;
+});
+(function() {
+  const b = $('roomBubble');
+  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, dragging = false;
+  b.addEventListener('pointerdown', (e) => { dragging = true; moved = false; sx = e.clientX; sy = e.clientY; const r = b.getBoundingClientRect(); ox = r.left; oy = r.top; b.setPointerCapture(e.pointerId); });
+  b.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+    if (moved) { b.style.left = Math.max(4, Math.min(innerWidth - 60, ox + dx)) + 'px'; b.style.top = Math.max(4, Math.min(innerHeight - 60, oy + dy)) + 'px'; b.style.bottom = 'auto'; }
+  });
+  b.addEventListener('pointerup', () => {
+    dragging = false;
+    if (!moved) { b.classList.remove('on'); b.hidden = true; $('roomPage').hidden = false; }
+  });
+})();
 window.addEventListener('beforeunload', () => { if (joined) leave(true); });
 
 refreshProfileUI();
@@ -4081,7 +4124,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.14';
+const APP_VERSION = 'v1.14.15';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -4112,5 +4155,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999"></div>
+
+<div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot">لايف</span></div>
 </body>
 </html>
