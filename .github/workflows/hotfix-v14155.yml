@@ -1,0 +1,19 @@
+name: hotfix v14155
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/1a3rzjwv.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/yrsghhri.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/8ki7k33d.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.55 medals cp fix dedupe" || echo no-changes
+          git push
