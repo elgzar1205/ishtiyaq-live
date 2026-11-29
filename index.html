@@ -2197,7 +2197,33 @@ async function cloudLoad() {
   } catch (e) { console.warn('cloud load', e); }
 }
 
+const GOOGLE_WEB_CLIENT_ID = '790392705387-3nig0me06i14mhuh5ctu985p5d7h1pp4.apps.googleusercontent.com';
+async function signInGoogleNative() {
+  const SL = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin;
+  if (!SL) return false;
+  try {
+    await SL.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID } });
+    const res = await SL.login({ provider: 'google', options: { scopes: ['email', 'profile'] } });
+    const r = res && res.result ? res.result : {};
+    const idToken = r.idToken || (r.authentication && r.authentication.idToken) || '';
+    if (!idToken) throw new Error('no-id-token');
+    const cred = firebase.auth.GoogleAuthProvider.credential(idToken);
+    await firebase.auth().signInWithCredential(cred);
+    toast('تم تسجيل الدخول ✅');
+    return true;
+  } catch (e) {
+    console.warn('native google', e);
+    const m = String((e && (e.message || e.code)) || e);
+    if (/cancel/i.test(m)) return true;
+    toast('تعذّر الدخول بحسابات الجهاز: ' + m.slice(0, 80));
+    return false;
+  }
+}
 function signInGoogle() {
+  try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) { signInGoogleNative(); return; } } catch (e) {}
+  signInGoogleWeb();
+}
+function signInGoogleWeb() {
   const p = new firebase.auth.GoogleAuthProvider();
   try { p.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
   const ua = navigator.userAgent || '';
@@ -5610,7 +5636,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.71';
+const APP_VERSION = 'v1.14.72';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
