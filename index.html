@@ -364,6 +364,10 @@
   .chattabs span.on { color:var(--gold2); border-bottom:2px solid var(--gold); border-radius:0; }
   .msgs.hide-sys .msg.sys, .msgs.hide-sys .msg.gift { display:none; }
   .anncard { display:none !important; }
+  .bagfab { position:fixed; right:14px; top:34%; z-index:230; width:92px; text-align:center; cursor:pointer; animation:bagBob 1.4s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  .bagfab .bi { width:76px; height:76px; margin:0 auto; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a21c 60%,#a86a08); border:3px solid #fff3c4; display:flex; align-items:center; justify-content:center; font-size:40px; box-shadow:0 0 22px 6px rgba(255,200,60,.65); }
+  .bagfab .bt { margin-top:4px; background:rgba(0,0,0,.72); color:#ffe08a; border-radius:999px; padding:2px 8px; font-size:10.5px; font-weight:900; border:1px solid #ffd76a; }
+  @keyframes bagBob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-10px) rotate(4deg); } }
   .annpop { position:absolute; left:12px; right:12px; top:34%; z-index:80; margin:0 auto; max-width:420px; text-align:center; background:linear-gradient(180deg,rgba(40,12,60,.94),rgba(20,6,31,.94)); border:1.5px solid #ffd76a; border-radius:16px; padding:12px 16px; color:#fff4c9; font-size:14px; font-weight:800; line-height:1.6; box-shadow:0 8px 30px rgba(0,0,0,.55); animation:annIn .4s ease-out, annOut .8s ease-in 5.2s forwards; pointer-events:none; }
   .annpop small { display:block; color:#ffd76a; font-size:11px; margin-bottom:3px; }
   @keyframes annIn { from { opacity:0; transform:translateY(14px) scale(.96); } to { opacity:1; transform:none; } }
@@ -1042,6 +1046,7 @@
     <div class="menuitem" id="mGiftBtn"><span>🎁 الهدايا</span><span>‹</span></div>
     <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
     <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
+    <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
   </div>
 </div>
@@ -1691,7 +1696,7 @@ try {
   try {
     db.collection('wins').orderBy('cts', 'desc').limit(1).onSnapshot(snap => {
       snap.docChanges().forEach(ch => {
-        if (ch.type === 'added') { const w = ch.doc.data(); if (w.cts > winsBoot && w.n !== myName) showWinBanner(w); }
+        if (ch.type === 'added') { const w = ch.doc.data(); if (w.game === 'bag') { if (w.cts > winsBoot - 60000) { const pp = String(w.n).split('|'); showBag({ id: pp[1], total: w.win, shares: w.mult, cts: w.cts }); } } else if (w.cts > winsBoot && w.n !== myName) showWinBanner(w); }
       });
     }, () => {});
   } catch (e) {}
@@ -1731,7 +1736,7 @@ try {
           }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
-        try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
+        try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
       }
       refreshProfileUI();
@@ -2659,7 +2664,7 @@ async function join(roomId, roomName, ownerUid) {
     } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
     joined = true;
-    setTimeout(() => { try { showRoomAnn(roomName); } catch (e) {} }, 3200);
+    setTimeout(() => { try { if (iAmRoomOwner() && !roomSettings.ann) { const la = localStorage.getItem('il_ann_' + (curRoomKey || CHANNEL)); if (la) roomSettings.ann = la; } showRoomAnn(roomName); } catch (e) {} }, 3200);
     try { localStorage.setItem('il_room_last', JSON.stringify({ room: curRoom, name: curRoomName, owner: curRoomOwner, ts: Date.now() })); } catch (e) {}
     voiceOk = false;
     myUid = 'local_' + Date.now();
@@ -2743,6 +2748,8 @@ async function tryVoice() {
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
       if (data.k === 'gwin') { addMsg(`🏆 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'gwin'); }
+      if (data.k === 'bag') { showBag({ id: data.id, total: data.total, shares: data.shares, cts: data.cts }); }
+      if (data.k === 'bagclaim') { addMsg(`💰 <b>${esc(m ? m.name : 'ضيف')}</b> استلم 🪙${kFmt(+data.a || 0)} من الكيس`, 'sys'); }
       if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
     } catch (e) { console.warn(e); }
   });
@@ -3081,6 +3088,7 @@ function applyRoomSettings() {
 }
 function setRoomSettings(patch) {
   roomSettings = Object.assign({}, roomSettings, patch);
+  if (patch && patch.ann !== undefined) { try { localStorage.setItem('il_ann_' + (curRoomKey || CHANNEL), patch.ann || ''); } catch (e) {} }
   applyRoomSettings();
   try { broadcastRoomset(); } catch (e) {}
   try { saveRoomState(); } catch (e) {}
@@ -4134,6 +4142,69 @@ document.querySelectorAll('.exbtn[data-c]').forEach(b => b.addEventListener('cli
 }));
 $('menuBtn').addEventListener('click', () => { closeSheet('giftSheet'); closeSheet('gameSheet'); openSheet('menuSheet'); });
 try { $('mRoomSetBtn').style.display = iAmRoomOwner() ? '' : 'none'; } catch (e) {}
+
+// ---------- coin bag drop (owner drops, everyone signed in can claim a share) ----------
+const bagSeen = new Set(); let bagEl = null;
+function showBag(b) {
+  try {
+    if (!b || !b.id || bagSeen.has(b.id)) return;
+    if (Date.now() - (b.cts || Date.now()) > 90000) return;
+    bagSeen.add(b.id);
+    if (bagEl) bagEl.remove();
+    const el = document.createElement('div'); el.className = 'bagfab';
+    el.innerHTML = '<div class="bi">💰</div><div class="bt">كيس كوينز! اضغط</div>';
+    el.addEventListener('click', () => claimBag(b, el));
+    document.body.appendChild(el); bagEl = el;
+    setTimeout(() => { if (el.parentNode) el.remove(); if (bagEl === el) bagEl = null; }, Math.max(5000, 90000 - (Date.now() - (b.cts || Date.now()))));
+    toast('💰 نزل كيس كوينز! اضغط عليه تستلم نصيبك');
+  } catch (e) { console.warn('bag', e); }
+}
+async function claimBag(b, el) {
+  if (!fbUser || !db) { toast('سجّل دخول جوجل عشان تستلم من الكيس 🔐'); return; }
+  const ref = db.collection('rooms').doc('bag_' + b.id);
+  try {
+    const amt = await db.runTransaction(async tx => {
+      const d = await tx.get(ref); const cup = (d.exists && d.data().cup) || {};
+      if (cup[fbUser.uid]) throw new Error('dup');
+      const n = Object.keys(cup).length; if (n >= b.shares) throw new Error('empty');
+      const spent = Object.values(cup).reduce((a, x) => a + (+x || 0), 0), left = b.total - spent, slots = b.shares - n;
+      let a;
+      if (slots <= 1) a = left; else { a = Math.max(1, Math.floor(left / slots * (0.5 + Math.random()))); a = Math.min(a, left - (slots - 1)); }
+      if (a < 1) throw new Error('empty');
+      tx.set(ref, { cup: { [fbUser.uid]: a } }, { merge: true });
+      return a;
+    });
+    store.coins = Math.min(MAX_COINS, (store.coins || 0) + amt); store.earned = (store.earned || 0) + amt;
+    refreshProfileUI(); try { cloudSave(); } catch (e) {}
+    if (el && el.parentNode) el.remove(); if (bagEl === el) bagEl = null;
+    toast('💰 استلمت 🪙' + kFmt(amt) + ' من الكيس!');
+    try { pushNotif('💰', 'استلمت 🪙' + kFmt(amt) + ' من كيس الكوينز', 'system'); } catch (e) {}
+    if (joined) { addMsg(`💰 <b>${esc(myName || 'أنت')}</b> استلم 🪙${kFmt(amt)} من الكيس`, 'sys'); try { broadcast({ k: 'bagclaim', a: amt }); } catch (e) {} }
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (m.includes('dup')) { toast('انت استلمت من الكيس ده قبل كده 😉'); if (el && el.parentNode) el.remove(); }
+    else if (m.includes('empty')) { toast('الكيس خلص 😅 حظ أوفر المرة الجاية'); if (el && el.parentNode) el.remove(); }
+    else toast('مقدرتش أستلم دلوقتي، جرب تاني 🙏');
+  }
+}
+async function dropBag() {
+  if (!isOwnerUser() || !fbUser || !db) { toast('نزول الكيس للمالك بس 👑'); return; }
+  const t = parseInt(String(prompt('كام كوينز جوه الكيس؟', '100000') || '').replace(/[^0-9]/g, ''), 10);
+  if (!t || t < 10) return;
+  const total = Math.min(t, 1000000000);
+  const def = Math.max(5, Math.min(50, members.size));
+  let shares = parseInt(String(prompt('كام واحد يقدر يستلم من الكيس؟', String(def)) || '').replace(/[^0-9]/g, ''), 10) || def;
+  shares = Math.max(1, Math.min(100, shares, total));
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cts = Date.now();
+  try {
+    await db.collection('wins').add({ n: 'bag|' + id + '|' + (myName || 'المالك'), win: total, game: 'bag', mult: shares, cts });
+  } catch (e) { toast('مقدرتش أنزّل الكيس دلوقتي 🙏'); return; }
+  try { broadcast({ k: 'bag', id, total, shares, cts, n: myName || '' }); } catch (e) {}
+  showBag({ id, total, shares, cts });
+  if (joined) addMsg(`💰 <b>${esc(myName || 'المالك')}</b> نزّل كيس كوينز 🪙${kFmt(total)} للكل!`, 'sys');
+  toast('نزّلت الكيس 💰 بيظهر لكل الغرف');
+}
+$('mBagBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} dropBag(); });
 $('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); openSheet('roomSetSheet'); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
 $('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
@@ -4439,7 +4510,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.29';
+const APP_VERSION = 'v1.14.30';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
