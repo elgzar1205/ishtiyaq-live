@@ -551,7 +551,9 @@
   .dhub { position:absolute; left:50%; top:50%; width:30%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a21a 60%,#a56b00); border:4px solid #fff3b8; box-shadow:0 6px 0 #7a4a00, 0 10px 18px rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:2; }
   .dhub .dlionimg { width:82%; height:82%; border-radius:50%; background:url(splash-lion.webp) center 18%/cover; border:2px solid #fff; }
   .dhub .dcnt { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); min-width:26px; text-align:center; background:linear-gradient(180deg,#ff5a4f,#c4160f); color:#fff; font-weight:900; font-size:14px; border-radius:999px; border:2px solid #fff; padding:0 6px; }
-  .dpod { position:absolute; width:25%; aspect-ratio:1/1.08; transform:translate(-50%,-50%); border-radius:16px 16px 10px 10px; background:linear-gradient(180deg,#fff6df,#f0cf94 70%,#d9a560); border:3px solid #b57a2d; box-shadow:0 4px 0 #7c4d14, 0 8px 12px rgba(0,0,0,.3); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; color:#7a3a05; }
+  .dpod.dfood, .dpod { position:absolute !important; width:25%; aspect-ratio:1/1.08; transform:translate(-50%,-50%); border-radius:16px 16px 10px 10px; background:linear-gradient(180deg,#fff6df,#f0cf94 70%,#d9a560); border:3px solid #b57a2d; box-shadow:0 4px 0 #7c4d14, 0 8px 12px rgba(0,0,0,.3); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; color:#7a3a05; }
+  .dpod.dfood { background:linear-gradient(180deg,#fff6df,#f0cf94 70%,#d9a560); border:3px solid #b57a2d; border-radius:16px 16px 10px 10px; padding:0; color:#7a3a05; font-size:14px; min-height:0; }
+  .dpod.dfood .pool { top:auto; inset-inline-start:auto; bottom:-9px; left:50%; padding:0 7px; font-size:10px; background:linear-gradient(180deg,#ffd54f,#ff9f1c); }
   .dpod .de { font-size:28px; line-height:1; filter:drop-shadow(0 2px 1px rgba(0,0,0,.3)); }
   .dpod .dm { font-size:15px; font-weight:900; color:#e35400; text-shadow:0 1px 0 #fff; font-style:italic; }
   .dpod .pool { position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); background:linear-gradient(180deg,#ffd54f,#ff9f1c); color:#4a2408; font-size:10px; font-weight:900; border-radius:999px; padding:0 7px; border:1.5px solid #fff; min-width:18px; text-align:center; }
@@ -4227,7 +4229,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.21';
+const APP_VERSION = 'v1.14.22';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
