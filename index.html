@@ -1008,6 +1008,15 @@
   .lstack { display:inline-flex; margin-inline-end:6px; vertical-align:middle; }
   .lstack i { width:22px; height:22px; border-radius:50%; border:1.5px solid #ffc94a; margin-inline-start:-8px; background-size:cover; background-position:center; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:800; color:#fff; }
   .lstack i:first-child { margin-inline-start:0; }
+  .medrow { display:inline-flex; gap:2px; vertical-align:middle; margin-inline-start:4px; }
+  .medrow .medal { filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+  .medgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:4px 8px 16px; overflow-y:auto; }
+  .medcard { display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px 8px; border-radius:14px; background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12); }
+  .medcard.eq { border-color:#ffc94a; background:rgba(255,200,90,.14); }
+  .medcard small { font-size:11px; color:var(--ink2); }
+  .medbtn { font-family:inherit; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid rgba(255,200,90,.6); background:rgba(0,0,0,.35); color:#ffe9a8; }
+  .medbtn.buy { background:linear-gradient(180deg,#ffd45a,#e0a020); color:#3a2300; border-color:#ffe08a; }
+  .medbtn.on { background:#22a55a; color:#fff; border-color:#7dffb0; }
 </style>
 </head>
 <body>
@@ -1137,7 +1146,7 @@
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
-    <div class="menuitem" data-soon="1"><span>🏅 ميداليات الشرف</span><span>قريباً</span></div>
+    <div class="menuitem" id="medalsBtn"><span>🏅 ميداليات الشرف</span><span>‹</span></div>
     <div class="menuitem" id="menuStore"><span>🛍️ المتجر</span><span>‹</span></div>
     <div class="menuitem" data-soon="1"><span>👨‍👩‍👧 عائلة</span><span>قريباً</span></div>
     <div class="menuitem" data-soon="1"><span>🎨 مركز التخصيص</span><span>قريباً</span></div>
@@ -1220,6 +1229,11 @@
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
   </div>
+</div>
+<div class="gsheet" id="medalSheet" hidden>
+  <div class="gt"><span>🏅 ميداليات الشرف</span><span style="display:flex;align-items:center;gap:8px"><span class="gbal">رصيدك: 🪙 <span id="medBal">0</span></span><button class="gx" aria-label="إغلاق">✕</button></span></div>
+  <div style="font-size:11px;opacity:.75;padding:2px 10px 6px">اشتري ميداليات بالكوينز والبس لحد 3 تظهر جنب اسمك في البروفايل والغرف.</div>
+  <div id="medGrid" class="medgrid"></div>
 </div>
 <div class="gsheet" id="ownerCtlSheet" hidden>
   <div class="gt"><span>🛠 أداة المالك: معاينة النتائج</span><button class="gx" aria-label="إغلاق">✕</button></div>
@@ -1813,7 +1827,7 @@ function renderVip() {
 function refreshProfileUI() {
   const n = store.name, ph = store.photo;
   const isOwner = fbUser && fbUser.email === 'elgzar1205@gmail.com';
-  $('pName').innerHTML = (isOwner ? '<span class="ownerbadge">👑 المالك</span>' : '') + esc(n || 'ضيف');
+  $('pName').innerHTML = (isOwner ? '<span class="ownerbadge">👑 المالك</span>' : '') + esc(n || 'ضيف') + ' ' + medalsHtml(medalsGet().eq, 18);
   const av = ph ? `<img src="${esc(ph)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<img src="logo.webp" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
   let frOv = '';
   try {
@@ -1975,6 +1989,7 @@ async function cloudSave() {
       diamonds: _newD,
       lastCheckin: (store.lastCheckin || '') > (d.lastCheckin || '') ? store.lastCheckin : (d.lastCheckin || ''),
       shop: (() => { const s = {}; const o = shopGet(); SHOP_KINDS.forEach(k => { s[k] = [...new Set([...((d.shop && d.shop[k]) || []), ...o[k]])]; }); return s; })(),
+      medals: (() => { const o = medalsGet(); const r = d.medals || {}; const own = [...new Set([...(r.own || []), ...o.own])]; const eq = (o.eq.length ? o.eq : (r.eq || [])).filter(i => own.indexOf(i) >= 0).slice(0, 3); return { own, eq }; })(),
       shopexp: (() => { const m = { ...((d.shopexp) || {}) }; const b = shopexpGet(); for (const k in b) { if (!m[k] || b[k] > m[k]) m[k] = b[k]; } return m; })(),
       eq: eqGet(),
       updated: firebase.firestore.FieldValue.serverTimestamp()
@@ -2010,6 +2025,7 @@ async function cloudLoad() {
         SHOP_KINDS.forEach(k => { o[k] = [...new Set([...(o[k] || []), ...(d.shop[k] || [])])]; });
         localStorage.setItem('il_shop', JSON.stringify(o));
       }
+      if (d.medals) { try { medalsMerge(d.medals); } catch (e) {} }
       if (d.shopexp) {
         const m = shopexpGet(); let ch = false;
         for (const k in d.shopexp) { if (!m[k] || d.shopexp[k] > m[k]) { m[k] = d.shopexp[k]; ch = true; } }
@@ -2371,12 +2387,18 @@ const seatHearts = {};
 function renderSeats(speakingUids) {
   const seated = new Map();
   const listeners = [];
-  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
-  members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push([uid, m]); });
+  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
+  members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); });
+  try { const sk = new Set(); const kf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || ''); seated.forEach(([u, m]) => sk.add(kf(m))); members.forEach((m, uid) => { if (m.seat >= 0) return; const k = kf(m); if (sk.has(k) && m.name) return; sk.add(k); listeners.push([uid, m]); }); } catch (e) { members.forEach((m, uid) => { if (m.seat < 0) listeners.push([uid, m]); }); }
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
   try {
-    const arr = []; members.forEach((m) => { if (arr.length < 3) arr.push(m); });
+    const seenK = new Set(), arr = [];
+    const keyOf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || '');
+    members.forEach((m) => { if (m.seat >= 0) seenK.add(keyOf(m)); });
+    let uniq = new Set(); members.forEach((m) => { uniq.add(keyOf(m)); });
+    members.forEach((m) => { const k = keyOf(m); if (m.seat < 0 && !seenK.has(k) && m.name) { seenK.add(k); if (arr.length < 3) arr.push(m); } });
+    $('roomCount2').textContent = uniq.size;
     $('lstack').innerHTML = arr.map(m => m.photo && typeof m.photo === 'string' ? `<i style="background-image:url('${String(m.photo).replace(/'/g, '%27')}')"></i>` : `<i style="background:${color(m.name || '?')}">${esc(((m.name || '?').trim()[0]) || '?')}</i>`).join('');
     const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + numericId(rk);
   } catch (e) {}
@@ -2399,7 +2421,7 @@ function renderSeats(speakingUids) {
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
         <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
-        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml(m.md, 11)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
     } else {
       const ico = i === 0
         ? '<span class="seatring host">🎙️</span>'
@@ -2500,7 +2522,7 @@ const phBuf = {};
 const rbgBuf = {};
 async function broadcastHello() {
   const q = eqGet();
-  const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
+  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -2529,7 +2551,7 @@ function joinFlow(roomId, roomName, ownerUid) {
   try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
   try { setTimeout(() => { try { loadRS(); } catch (e) {} }, 1500); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque', bgImg: '', bgt: 0 }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
-  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } else { couples = []; try { localStorage.removeItem('il_couple_' + (roomId || CHANNEL)); } catch (e) {} renderSeats(); } }).catch(() => {}); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couple && dd.couple.pairs && dd.couple.pairs.length) ? dd.couple.pairs : (dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
@@ -2554,7 +2576,7 @@ function cpPairsOf(uid) { const u = String(uid); return couples.filter(p => Stri
 function cpPartnerName(p, uid) { return String(p.a) === String(uid) ? (p.bn || '') : (p.an || ''); }
 function cpPersist(skipCloud) {
   try { localStorage.setItem('il_couple_' + CHANNEL, JSON.stringify({ pairs: couples })); } catch (e) {}
-  if (!skipCloud) { try { db.collection('rooms').doc(CHANNEL).set({ couples: couples, couple: null }, { merge: true }); } catch (e) {} }
+  if (!skipCloud) { try { db.collection('rooms').doc(CHANNEL).set({ couple: { pairs: couples } }, { merge: true }); } catch (e) {} }
 }
 function cpFindByName(nm) { let f = null; members.forEach((m, uid) => { if (f === null && m.name === nm) f = String(uid); }); return f; }
 function healCouple() {
@@ -2569,7 +2591,7 @@ function healCouple() {
   const now = Date.now();
   if (now - cpHealAt > 15000) {
     cpHealAt = now;
-    try { db.collection('rooms').doc(CHANNEL).set({ couples: couples, couple: null }, { merge: true }); } catch (e) {}
+    try { db.collection('rooms').doc(CHANNEL).set({ couple: { pairs: couples } }, { merge: true }); } catch (e) {}
     broadcast({ k: 'couple', pairs: couples, sync: 1 });
   }
 }
@@ -2600,6 +2622,21 @@ function cpAnnounce(p, silent) {
 function receiveCouple(a, b, an, bn, sync) {
   const p = addCouple(a, b, an, bn);
   if (p) { cpPersist(true); renderSeats(); cpAnnounce(p, !!sync); }
+}
+function mergeCouples(pairs) {
+  let ch = false;
+  (pairs || []).forEach(q => {
+    const p = { a: String(q.a), b: String(q.b), an: q.an || '', bn: q.bn || '' };
+    if (!cpMember(p.a) && p.an) { const f = cpFindByName(p.an); if (f !== null) p.a = f; }
+    if (!cpMember(p.b) && p.bn) { const f = cpFindByName(p.bn); if (f !== null) p.b = f; }
+    if (!cpMember(p.a) || !cpMember(p.b) || p.a === p.b) return;
+    const k = cpKey(p);
+    if (couples.some(x => cpKey(x) === k)) return;
+    const same = couples.find(x => p.an && p.bn && ((x.an === p.an && x.bn === p.bn) || (x.an === p.bn && x.bn === p.an)));
+    if (same) { same.a = p.a; same.b = p.b; same.an = p.an; same.bn = p.bn; ch = true; return; }
+    couples.push(p); ch = true; cpAnnounce(p, true);
+  });
+  if (ch) { try { localStorage.setItem('il_couple_' + CHANNEL, JSON.stringify({ pairs: couples })); } catch (e) {} renderSeats(); }
 }
 function setCouples(pairs, silent) {
   const oldKeys = couples.map(cpKey);
@@ -2886,7 +2923,7 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
@@ -2927,8 +2964,13 @@ async function tryVoice() {
           flyGiftToSeat(g, q2, giftCombo(g.id), fs2);
         }
       }
-      if (data.k === 'couple') { if (data.pairs) setCouples(data.pairs, !!data.sync); else if (data.a != null && String(data.a) !== String(myUid)) receiveCouple(data.a, data.b, data.an, data.bn, !!data.sync); }
-      if (data.k === 'uncouple') { if (data.a != null && data.b != null) endCouple(false, data.a, data.b); else endCouple(false); }
+      if (data.k === 'couple') { if (data.pairs) mergeCouples(data.pairs); else if (data.a != null && String(data.a) !== String(myUid)) receiveCouple(data.a, data.b, data.an, data.bn, !!data.sync); }
+      if (data.k === 'uncouple') {
+        const inPair = data.a != null && data.b != null && (String(data.a) === String(uid) || String(data.b) === String(uid));
+        const isOwn = !!(m && m.own);
+        if (data.a != null && data.b != null) { if (inPair || isOwn) endCouple(false, data.a, data.b); }
+        else if (isOwn) endCouple(false);
+      }
       if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
       if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
@@ -3076,7 +3118,7 @@ async function openUserCard(uid) {
   const isMe = String(uid) === String(myUid);
   const avInner = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<div class="avatar" style="width:84px;height:84px;background:${color(m.name)};display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%">${esc(m.name[0] || '؟')}</div>`;
   try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none'); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
-  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span>`;
+  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
   $('ucId').textContent = '🆔 ' + (isMe ? displayId() : (m.cid || numericId(String(uid))));
   const _lv = isMe ? Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1) : m.lv;
   $('ucLvl').textContent = _lv != null ? 'LV.' + _lv : '—';
@@ -4558,6 +4600,75 @@ async function dropBag() {
   if (joined) addMsg(`💰 <b>${esc(myName || 'المالك')}</b> نزّل كيس كوينز 🪙${kFmt(total)} للكل!`, 'sys');
   toast('نزّلت الكيس 💰 بيظهر لكل الغرف');
 }
+// ---------- honor medals (original SVG art, bought with free play coins) ----------
+const MEDAL_SHAPES = [
+  { k: 'circle', n: 'دائرة', p: '<circle cx="20" cy="20" r="17"/>' },
+  { k: 'star', n: 'نجمة', p: '<polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14"/>' },
+  { k: 'shield', n: 'درع', p: '<path d="M20 3 L35 9 V21 C35 30 28 36 20 38 C12 36 5 30 5 21 V9 Z"/>' },
+  { k: 'hex', n: 'سداسي', p: '<polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5"/>' },
+  { k: 'diamond', n: 'ماسة', p: '<polygon points="20,2 36,20 20,38 4,20"/>' },
+  { k: 'heart', n: 'قلب', p: '<path d="M20 36 C6 26 3 18 3 13 C3 7 8 4 12 4 C16 4 19 7 20 10 C21 7 24 4 28 4 C32 4 37 7 37 13 C37 18 34 26 20 36 Z"/>' },
+  { k: 'oct', n: 'ثماني', p: '<polygon points="13,3 27,3 37,13 37,27 27,37 13,37 3,27 3,13"/>' },
+  { k: 'sun', n: 'شمس', p: '<polygon points="20,2 23,8 29,4 29,11 36,11 33,17 39,20 33,23 36,29 29,29 29,36 23,32 20,38 17,32 11,36 11,29 4,29 7,23 1,20 7,17 4,11 11,11 11,4 17,8"/>' }
+];
+const MEDAL_PALS = [
+  { n: 'برونز', a: '#f0b27a', b: '#a0522d', r: '#5c2e0e' },
+  { n: 'فضة', a: '#f4f6f8', b: '#8e9aa6', r: '#4a5560' },
+  { n: 'ذهب', a: '#fff0a0', b: '#e0a020', r: '#7a5000' },
+  { n: 'ياقوت', a: '#ff9aa8', b: '#d0213f', r: '#6a0a1e' },
+  { n: 'زمرد', a: '#9af0c0', b: '#14a055', r: '#04502a' },
+  { n: 'ملكي', a: '#d8b0ff', b: '#7a2fd0', r: '#38106e' }
+];
+const MEDAL_PRICES = [10000, 20000, 40000, 80000, 150000, 300000, 600000, 1000000, 2000000, 4000000, 8000000, 15000000, 30000000, 60000000, 120000000, 250000000, 500000000, 1000000000, 2500000000, 5000000000, 10000000000, 25000000000, 50000000000, 100000000000];
+const MEDALS = [];
+for (let i = 0; i < 24; i++) {
+  const sh = MEDAL_SHAPES[i % 8], pl = MEDAL_PALS[Math.min(5, Math.floor(i / 4))];
+  MEDALS.push({ id: 'md' + (i + 1), sh, pl, p: MEDAL_PRICES[i], n: sh.n + ' ' + pl.n });
+}
+function medalSvg(id, px) {
+  const m = MEDALS.find(x => x.id === id); if (!m) return '';
+  const g = 'mg_' + id, s = px || 18;
+  return `<svg class="medal" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.pl.a}"/><stop offset="1" stop-color="${m.pl.b}"/></linearGradient></defs><g fill="url(#${g})" stroke="${m.pl.r}" stroke-width="1.6" stroke-linejoin="round">${m.sh.p}</g><circle cx="20" cy="20" r="8" fill="none" stroke="${m.pl.r}" stroke-opacity=".55" stroke-width="1.4"/><polygon points="20,13.5 21.9,18 26.5,18.3 23,21.3 24.2,26 20,23.4 15.8,26 17,21.3 13.5,18.3 18.1,18" fill="#fff" fill-opacity=".92"/></svg>`;
+}
+function medalsGet() { try { const o = JSON.parse(localStorage.getItem('il_medals') || '{}'); return { own: Array.isArray(o.own) ? o.own : [], eq: Array.isArray(o.eq) ? o.eq : [] }; } catch (e) { return { own: [], eq: [] }; } }
+function medalsSet(o) { try { localStorage.setItem('il_medals', JSON.stringify(o)); } catch (e) {} }
+function medalsHtml(ids, px) { try { return medalsHtml0(ids, px); } catch (e) { return ''; } }
+function medalsHtml0(ids, px) { return (ids && ids.length) ? '<span class="medrow">' + ids.slice(0, 3).map(i => medalSvg(i, px)).join('') + '</span>' : ''; }
+function medalsMerge(d) { // d: remote {own, eq}
+  if (!d || typeof d !== 'object') return;
+  const o = medalsGet(); let ch = false;
+  (d.own || []).forEach(i => { if (o.own.indexOf(i) < 0) { o.own.push(i); ch = true; } });
+  if (!o.eq.length && Array.isArray(d.eq) && d.eq.length) { o.eq = d.eq.filter(i => o.own.indexOf(i) >= 0).slice(0, 3); ch = true; }
+  if (ch) medalsSet(o);
+}
+function medalsRender() {
+  const o = medalsGet();
+  try { $('medBal').textContent = kFmt(store.coins); } catch (e) {}
+  $('medGrid').innerHTML = MEDALS.map(m => {
+    const own = o.own.indexOf(m.id) >= 0, eq = o.eq.indexOf(m.id) >= 0;
+    const btn = own ? (eq ? '<button class="medbtn on" data-a="un">✔ لابسها</button>' : '<button class="medbtn" data-a="eq">لبس</button>') : '<button class="medbtn buy" data-a="buy">🪙 ' + kFmt(m.p) + '</button>';
+    return `<div class="medcard${eq ? ' eq' : ''}" data-id="${m.id}">${medalSvg(m.id, 46)}<small>${m.n}</small>${btn}</div>`;
+  }).join('');
+  $('medGrid').querySelectorAll('.medbtn').forEach(b => b.addEventListener('click', () => medalAct(b.closest('.medcard').dataset.id, b.dataset.a)));
+}
+function medalAct(id, a) {
+  const m = MEDALS.find(x => x.id === id); if (!m) return;
+  const o = medalsGet();
+  if (a === 'buy') {
+    if (o.own.indexOf(id) >= 0) return;
+    if (store.coins < m.p) { toast('رصيدك لا يكفي 🪙 العب واكسب كوينز'); return; }
+    store.coins = store.coins - m.p; store.spent = (store.spent || 0) + m.p;
+    o.own.push(id); if (o.eq.length < 3) o.eq.push(id);
+    medalsSet(o); try { cloudSave(); } catch (e) {}
+    refreshProfileUI(); toast('اشتريت ميدالية ' + m.n + ' ✅');
+  } else if (a === 'eq') {
+    if (o.own.indexOf(id) < 0) return;
+    if (o.eq.length >= 3) { toast('تقدر تلبس 3 ميداليات بس، نزّل واحدة الأول'); return; }
+    o.eq.push(id); medalsSet(o); try { cloudSave(); } catch (e) {}
+  } else if (a === 'un') { o.eq = o.eq.filter(x => x !== id); medalsSet(o); try { cloudSave(); } catch (e) {} }
+  medalsRender(); refreshProfileUI(); try { if (joined) { broadcastHello(); renderSeats(); } } catch (e) {}
+}
+$('medalsBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} medalsRender(); openSheet('medalSheet'); });
 // ---------- owner-only read-only preview of upcoming game results (testing tool) ----------
 let ownerCtlT = null;
 function rlLbl(k) { const n = RL_ORDER[k]; return (n === 0 ? '🟢' : (RL_REDS.indexOf(n) >= 0 ? '🔴' : '⚫')) + ' ' + n; }
@@ -4893,7 +5004,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.53';
+const APP_VERSION = 'v1.14.55';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
