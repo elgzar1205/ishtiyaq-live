@@ -1005,6 +1005,9 @@
   #roomBubble::after { content:''; position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#1c0b2e; border:2px solid #f6d878; z-index:3; pointer-events:none; }
   #roomBubble .livedot { z-index:4; }
   @keyframes rbspin { to { transform:rotate(360deg); } }
+  .lstack { display:inline-flex; margin-inline-end:6px; vertical-align:middle; }
+  .lstack i { width:22px; height:22px; border-radius:50%; border:1.5px solid #ffc94a; margin-inline-start:-8px; background-size:cover; background-position:center; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:800; color:#fff; }
+  .lstack i:first-child { margin-inline-start:0; }
 </style>
 </head>
 <body>
@@ -1162,10 +1165,10 @@
 <div class="page" id="roomPage" hidden>
   <div class="roompage">
     <div class="rtop">
-      <div class="rinfo"><span class="rowner" id="roomOwnerAvWrap"><img id="roomOwnerAv" alt="" hidden><span id="roomOwnerInit">🎙️</span></span><div><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid">🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
+      <div class="rinfo"><span class="rowner" id="roomOwnerAvWrap"><img id="roomOwnerAv" alt="" hidden><span id="roomOwnerInit">🎙️</span></span><div><div class="rn" id="roomTitle">غرفة اشتياق لايف 🎙️</div><div class="rid"><span id="roomIdTxt">ID:</span> · 🎧 <span id="roomCount2">0</span> مستمع <span class="wave" title="لايف"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
       <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
       <button class="cupchip" id="heatChip" type="button" title="الحرارة">🔥 <span id="heatTop">0</span></button>
-      <button class="rround" id="listenersBtn" title="المستمعون">👂<span class="lcnt" id="listenersCount">0</span></button>
+      <button class="rround" id="listenersBtn" title="المستمعون"><span id="lstack" class="lstack"></span>👂<span class="lcnt" id="listenersCount">0</span></button>
       <span class="rspacer"></span><button class="rleave rcirc" id="minBtn" title="تصغير">➖</button>
       <button class="rleave rcirc" id="leaveBtn" title="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd45a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><span class="rbreak"></span>
     </div>
@@ -2372,6 +2375,11 @@ function renderSeats(speakingUids) {
   members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); else listeners.push([uid, m]); });
   $('roomCount').textContent = members.size;
   $('roomCount2').textContent = members.size;
+  try {
+    const arr = []; members.forEach((m) => { if (arr.length < 3) arr.push(m); });
+    $('lstack').innerHTML = arr.map(m => m.photo && typeof m.photo === 'string' ? `<i style="background-image:url('${String(m.photo).replace(/'/g, '%27')}')"></i>` : `<i style="background:${color(m.name || '?')}">${esc(((m.name || '?').trim()[0]) || '?')}</i>`).join('');
+    const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + numericId(rk);
+  } catch (e) {}
   try { let _h = 0; for (const k in seatHearts) _h += (seatHearts[k] || 0); $('heatTop').textContent = '+' + kFmt(_h); } catch (e) {}
   try { updateRocketUI(); } catch (e) {}
   try { healCouple(); } catch (e) {}
@@ -4885,7 +4893,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.52';
+const APP_VERSION = 'v1.14.53';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
