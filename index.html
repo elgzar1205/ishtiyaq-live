@@ -755,6 +755,15 @@
   .rfelt { flex:1; margin:4px 0 8px; border-radius:20px 20px 14px 14px; background:radial-gradient(ellipse at 50% 0%,#2e8b57 0%,#14512e 60%,#0b3420 100%); border:3px solid #6b4a1f; box-shadow:inset 0 0 40px rgba(0,0,0,.55); display:flex; flex-direction:column; align-items:center; padding:6px 8px; overflow:hidden; }
   .rwheelwrap { position:relative; width:150px; height:150px; margin-top:2px; flex:none; }
   .rptr { position:absolute; top:-7px; left:50%; transform:translateX(-50%); z-index:3; color:#ffd54f; font-size:18px; text-shadow:0 2px 4px #000; }
+  #rndLive { margin:8px 4px 0; padding:6px 8px; border-radius:12px; background:rgba(0,0,0,.35); border:1px solid rgba(255,214,90,.35); max-height:96px; overflow-y:auto; font-size:12px; color:#fff; direction:rtl; }
+  #rndLive .rl-h { font-weight:800; color:#ffe08a; margin-bottom:3px; }
+  #rndLive .rl-empty { opacity:.7; text-align:center; }
+  #rndLive .rl-row { display:flex; gap:8px; align-items:center; padding:2px 0; border-top:1px solid rgba(255,255,255,.08); }
+  #rndLive .rl-row b { max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rndLive .rl-row span { flex:1; opacity:.85; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #rndLive .rl-row em { font-style:normal; font-weight:800; color:#ffe08a; white-space:nowrap; }
+  #rndLive .rl-row.won em { color:#7dffb0; }
+  #rndLive .rl-row.me { background:rgba(255,214,90,.12); border-radius:6px; }
   .rwheel { position:absolute; inset:0; border-radius:50%; background-image:url(wheel-roulette.webp); background-size:cover; box-shadow:0 8px 24px rgba(0,0,0,.6); transition:transform 3.6s cubic-bezier(.12,.72,.08,1); }
   .rball2 { position:absolute; top:10px; left:50%; width:13px; height:13px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#b0bec5); box-shadow:0 1px 4px rgba(0,0,0,.7); z-index:2; }
   .rspots { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; width:100%; margin-top:8px; }
@@ -852,6 +861,12 @@
   .gift .gp { font-size:9px; color:var(--gold2); font-weight:700; }
   .roompage { min-height:calc(100dvh - 150px); }
   .roompage > *:not(.ractions):not(.entrybanner):not(.winbanner):not(.giftbanner):not(.cuppop):not(.swipehint) { position:relative; z-index:1; }
+  .ractions.noseat #micBtn, .ractions.noseat #emojiBtn { display:none; }
+  .seat.empty .seatring { background:none; border:0; box-shadow:none; }
+  .seat.empty .seatring .chairsvg { width:46px; height:46px; }
+  .seats.many .seat.empty .seatring .chairsvg { width:40px; height:40px; }
+  .seat.empty .seatring.host { filter:drop-shadow(0 0 8px rgba(255,210,80,.8)); }
+  .seat.empty .seatring .chairsvg { filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
   .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
@@ -1386,10 +1401,12 @@
   </div>
 </div>
 <div class="gsheet" id="micInvSheet" hidden>
-  <div class="gt"><span>🎙️ دعوة مستمع للمايك</span><button class="gx" aria-label="إغلاق">✕</button></div>
-  <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0">
-    <button class="btn-gold" id="miSit" type="button">🪑 اجلس على المايك بنفسك</button>
-    <div id="miList" style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto"></div>
+  <div class="gt"><span>🪑 المقعد</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:6px;padding:6px 0">
+    <button class="btn-gold" id="miInv" type="button" style="background:rgba(255,255,255,.07);color:#ffe9a8;border:1px solid rgba(240,217,140,.35)">🎙️ الدعوة على الميك</button>
+    <div id="miList" style="display:none;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto"></div>
+    <button class="btn-gold" id="miSit" type="button">🪑 أخذ الميك بنفسي</button>
+    <button class="btn-gold" id="miCancel" type="button" style="background:rgba(255,255,255,.07);color:#cfc;border:1px solid rgba(255,255,255,.2)">إلغاء</button>
   </div>
 </div>
 <div class="gsheet" id="listenersSheet" hidden>
@@ -2481,13 +2498,14 @@ function renderSeats(speakingUids) {
         <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
     } else {
       const ico = i === 0
-        ? '<span class="seatring host">🎙️</span>'
-        : '<span class="seatring">🎙️</span>';
+        ? '<span class="seatring host"><svg class="chairsvg" viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9780a"/></linearGradient></defs><path d="M12 8 Q24 2 36 8 L38 26 L10 26Z" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><path d="M16 12 Q24 8 32 12 L33 24 L15 24Z" fill="#7a2a1a" opacity=".85"/><rect x="6" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="34" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="10" y="26" width="28" height="9" rx="3" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><rect x="12" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/><rect x="32" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/></svg></span>'
+        : '<span class="seatring"><svg class="chairsvg" viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9780a"/></linearGradient></defs><path d="M12 8 Q24 2 36 8 L38 26 L10 26Z" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><path d="M16 12 Q24 8 32 12 L33 24 L15 24Z" fill="#7a2a1a" opacity=".85"/><rect x="6" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="34" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="10" y="26" width="28" height="9" rx="3" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><rect x="12" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/><rect x="32" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/></svg></span>';
       const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
       html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">0 ❤</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
+  try { const ra = document.querySelector('.ractions'); if (ra) ra.classList.toggle('noseat', !(mySeat >= 0)); } catch (e) {}
   drawCpLink(seated);
   renderCpStrip();
   const lr = $('lsList');
@@ -2986,6 +3004,7 @@ async function tryVoice() {
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
+      if (data.k === 'rb') { try { rbRecv(uid, data, m); } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
@@ -3144,7 +3163,8 @@ function seatTap(i) {
 let micInvTarget = -1;
 function openMicInvite(i) {
   micInvTarget = i;
-  try { $('miSit').textContent = mySeat < 0 ? '🪑 اجلس على المايك بنفسك' : '🔀 انقلني للمقعد ده'; } catch (e) {}
+  try { $('miList').style.display = 'none'; } catch (e) {}
+  try { $('miSit').textContent = mySeat < 0 ? '🪑 أخذ الميك بنفسي' : '🔀 انقلني للمقعد ده'; } catch (e) {}
   const list = [];
   members.forEach((m, uid) => { if (m && m.seat < 0 && String(uid) !== String(myUid)) list.push([uid, m]); });
   list.sort((a, b) => (b[1].hand ? 1 : 0) - (a[1].hand ? 1 : 0));
@@ -3163,6 +3183,8 @@ function openMicInvite(i) {
   closeSheets();
   openSheet('micInvSheet');
 }
+$('miInv').addEventListener('click', () => { const l = $('miList'); l.style.display = l.style.display === 'none' ? 'flex' : 'none'; });
+$('miCancel').addEventListener('click', () => closeSheet('micInvSheet'));
 $('miSit').addEventListener('click', async () => { const t = micInvTarget; closeSheet('micInvSheet'); if (t >= 0) { if (mySeat < 0) await takeMic(t); else await moveSeat(t); } });
 
 function inviteListenerToSeat(name, seat) {
@@ -3879,6 +3901,7 @@ function rndSaveBets(g) {
   const b = rndBetsOf(g);
   if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b) }; }
   rndSaveLS();
+  try { rbSchedule(g); } catch (e) {}
 }
 function rndScale(win, bet) { if (GAME_PROFIT_SCALE < 1 && win > bet) win = bet + Math.max(1, Math.floor((win - bet) * GAME_PROFIT_SCALE)); return Math.min(win, MAX_WIN); }
 function rlOutcome(n, bets) {
@@ -3953,7 +3976,7 @@ function fwRefresh(pulse) {
   ['w', 's', 'p'].forEach(t => {
     const m = $('fwm-' + t), tt = $('fwt-' + t);
     if (m) m.textContent = kFmt(fwBets[t] || 0);
-    if (tt) tt.textContent = kFmt(fwCrowd(t) + (fwBets[t] || 0));
+    if (tt) tt.textContent = kFmt((rbTotals('fwheel', rInfo('fwheel').id)[t]) || 0);
   });
   const he = $('fwHist'); if (he) he.innerHTML = fwHistHTML();
 }
@@ -4004,6 +4027,77 @@ function fwPlay(id) {
   }, 3700);
 }
 function rndOpen(g) { const gs = $('gameSheet'); return curGame === g && gs && !gs.hidden; }
+
+/* ---- multiplayer round bets (Agora broadcast, no Firestore) ---- */
+const rbStore = { roulette: {}, delicious: {}, fwheel: {} };
+let rbSendT = 0, rbLastSent = '';
+function rbMyFu() { try { return fbUser ? fbUser.uid : ''; } catch (e) { return ''; } }
+function rbPrune(g) { const inf = rInfo(g), st = rbStore[g]; Object.keys(st).forEach(r => { if (+r < inf.id - 2) delete st[r]; }); }
+function rbSet(g, r, key, n, b) {
+  const st = rbStore[g]; if (!st[r]) st[r] = {};
+  if (!b || !Object.keys(b).length) delete st[r][key]; else st[r][key] = { n: n, b: b };
+  rbPrune(g);
+}
+function rbSendNow(g) {
+  try {
+    const inf = rInfo(g), b = rndBetsOf(g);
+    const mine = Object.keys(b).length ? b : null;
+    const sig = g + inf.id + JSON.stringify(mine || {});
+    rbSet(g, inf.id, 'me', myName, mine ? Object.assign({}, mine) : null);
+    broadcast({ k: 'rb', g: g, r: inf.id, fu: rbMyFu(), n: myName, b: mine || {} });
+    rbLastSent = sig;
+  } catch (e) {}
+}
+function rbSchedule(g) { const now = Date.now(); if (now - rbSendT < 900) { setTimeout(() => rbSendNow(g), 950); return; } rbSendT = now; rbSendNow(g); }
+function rbRecv(uid, data, m) {
+  const g = data.g; if (!rbStore[g] || typeof data.r !== 'number') return;
+  const inf = rInfo(g); if (data.r < inf.id - 2 || data.r > inf.id + 1) return;
+  const fu = data.fu || ''; if (fu && fu === rbMyFu()) return;
+  const key = fu ? 'f:' + fu : 'n:' + (data.n || (m && m.name) || uid);
+  if (!fu && data.n && data.n === myName) return;
+  const b = {}; let n = 0;
+  if (data.b && typeof data.b === 'object') Object.keys(data.b).forEach(k => { const v = Math.floor(+data.b[k]); if (v > 0 && v <= MAX_BET && n < 40) { b[k] = v; n++; } });
+  rbSet(g, data.r, key, String(data.n || (m && m.name) || 'ضيف').slice(0, 20), b);
+  if (rndOpen(g)) { try { rndPaint(g); rndLiveRender(g); } catch (e) {} }
+}
+function rbTotals(g, r) { const t = {}; const st = rbStore[g][r] || {}; Object.keys(st).forEach(k => Object.keys(st[k].b).forEach(c => { t[c] = (t[c] || 0) + st[k].b[c]; })); return t; }
+function rndOutcomeFor(g, r, bets) {
+  return g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(r)], bets) : g === 'fwheel' ? fwOutcome(fwResultK(r), bets) : deOutcome(deResultIdx(r), bets);
+}
+function rbCellLbl(g, c) {
+  if (g === 'fwheel') return { w: '🍉', s: '77', p: '🟣' }[c] || c;
+  if (g === 'delicious') return (DELI_ITEMS[c] || {}).e || c;
+  const rc = RL_CELLS.find(x => x.p === c); return rc ? rc.n : c;
+}
+function rndLiveRender(g) {
+  if (!RND_CFG[g] || !rndOpen(g)) return;
+  let box = $('rndLive');
+  if (!box) {
+    const stg = $('gameStage'); if (!stg || !stg.firstChild) return;
+    box = document.createElement('div'); box.id = 'rndLive';
+    stg.firstChild.appendChild(box);
+  }
+  const inf = rInfo(g);
+  let r = inf.id, mode = 'bets';
+  if (inf.phase === 'draw') { if (inf.drawInto >= 6) mode = 'win'; }
+  else if (inf.into < 12 && rbStore[g][inf.id - 1] && Object.keys(rbStore[g][inf.id - 1]).length) { r = inf.id - 1; mode = 'win'; }
+  const st = rbStore[g][r] || {}, keys = Object.keys(st);
+  let h = '';
+  if (!keys.length) { h = '<div class="rl-empty">' + (mode === 'win' ? 'مفيش لاعبين الجولة دي' : 'لسه محدش راهن الجولة دي') + '</div>'; }
+  else if (mode === 'bets') {
+    h = '<div class="rl-h">👥 الرهانات (' + keys.length + ')</div>' + keys.sort((a, b) => (a === 'me' ? -1 : b === 'me' ? 1 : 0)).map(k => {
+      const e = st[k], tot = Object.values(e.b).reduce((a, x) => a + x, 0);
+      return '<div class="rl-row' + (k === 'me' ? ' me' : '') + '"><b>' + esc(k === 'me' ? (myName || 'أنا') : e.n) + '</b><span>' + Object.keys(e.b).map(c => rbCellLbl(g, c) + ' ' + kFmt(e.b[c])).join(' · ') + '</span><em>🪙' + kFmt(tot) + '</em></div>';
+    }).join('');
+  } else {
+    const rows = keys.map(k => { const e = st[k], o = rndOutcomeFor(g, r, e.b), w = rndScale(o.win, Math.min(o.total, MAX_BET)); return { k, e, tot: o.total, w }; }).sort((a, b) => b.w - a.w);
+    h = '<div class="rl-h">🏆 نتيجة الجولة</div>' + rows.map(x => {
+      const net = x.w - x.tot;
+      return '<div class="rl-row' + (x.k === 'me' ? ' me' : '') + (x.w ? ' won' : '') + '"><b>' + esc(x.k === 'me' ? (myName || 'أنا') : x.e.n) + '</b><span>رهان 🪙' + kFmt(x.tot) + '</span><em>' + (x.w ? 'ربح 🪙' + kFmt(x.w) + ' (' + (net >= 0 ? '+' : '-') + kFmt(Math.abs(net)) + ')' : 'خسر') + '</em></div>';
+    }).join('');
+  }
+  if (box._h !== h) { box.innerHTML = h; box._h = h; }
+}
 function rndTick() {
   ['roulette', 'delicious', 'fwheel'].forEach(g => {
     try {
@@ -4015,6 +4109,8 @@ function rndTick() {
         if (open && inf.drawInto < 3 && !spinning) { if (g === 'roulette') rlPlay(inf.id); else if (g === 'fwheel') fwPlay(inf.id); else deliPlay(inf.id); }
         else if (cp && cp.id === inf.id) { rndSilent(g, cp); if (open) rndPaint(g); }
       }
+      if (inf.phase === 'bet' && Object.keys(rndBetsOf(g)).length && Date.now() - (rbStore[g]._ls || 0) > 4000) { rbStore[g]._ls = Date.now(); rbSendNow(g); }
+      if (open) rndLiveRender(g);
       if (open) {
         if (rndUiRound[g] !== inf.id && inf.phase === 'bet' && !spinning) { rndUiRound[g] = inf.id; renderStage(); }
         else updRoundUI();
@@ -5118,7 +5214,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.65';
+const APP_VERSION = 'v1.14.67';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
