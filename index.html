@@ -2773,7 +2773,12 @@ function fxRain(emoji) {
     }
   } catch (e) {}
 }
-function flyGiftToSeat(g, qty, combo, seat) {
+function flyGiftAll(g, qty, combo, uids) {
+  const seats = []; (uids || []).forEach(u => { const mm = members.get(u) || members.get(Number(u)); if (mm && mm.seat >= 0 && seats.indexOf(mm.seat) < 0) seats.push(mm.seat); });
+  if (!seats.length) { flyGiftToSeat(g, qty, combo, -1); return; }
+  seats.forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
+}
+function flyGiftToSeat(g, qty, combo, seat, nofx) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
     const rb = room.getBoundingClientRect();
@@ -2791,7 +2796,7 @@ function flyGiftToSeat(g, qty, combo, seat) {
     requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1)`; });
     setTimeout(() => { el.style.opacity = '0'; }, 1500);
     setTimeout(() => { try { el.remove(); } catch (e) {} }, 2000);
-    if (g.fx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : g.fx === 'ultra' ? '💎' : g.fx === 'hamo' ? '🌟' : '✨'); } catch (e) {} }
+    if (g.fx && !nofx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : g.fx === 'ultra' ? '💎' : g.fx === 'hamo' ? '🌟' : '✨'); } catch (e) {} }
   } catch (e) {}
 }
 let hamoAudio = null;
@@ -2960,8 +2965,7 @@ async function tryVoice() {
           (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + g.p * q2; });
           renderSeats(); saveRoomState();
           if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = g.p * q2; store.diamonds = (store.diamonds || 0) + dn3; refreshProfileUI(); showDiamondPop(dn3); }
-          let fs2 = -1; if ((data.seats || []).length) { members.forEach((mm, u2) => { if (fs2 < 0 && String(u2) === String(data.seats[0])) fs2 = mm.seat; }); }
-          flyGiftToSeat(g, q2, giftCombo(g.id), fs2);
+          flyGiftAll(g, q2, giftCombo(g.id), data.seats || []);
         }
       }
       if (data.k === 'couple') { if (data.pairs) mergeCouples(data.pairs); else if (data.a != null && String(data.a) !== String(myUid)) receiveCouple(data.a, data.b, data.an, data.bn, !!data.sync); }
@@ -3599,7 +3603,7 @@ async function doSendGiftAll(g, qty) {
   addMsg(`🎁 <b>${esc(myName)} (أنت)</b> أرسلت ${g.e} ${g.n}${qty > 1 ? ' x' + qty : ''} للكل (${recips.length})${resultTxt}`, 'gift');
   showGiftBanner(myName, g, qty);
   armCombo(g);
-  flyGiftToSeat(g, qty, comboState.n, seatUids.length ? (members.get(seatUids[0]) || { seat: -1 }).seat : -1);
+  flyGiftAll(g, qty, comboState.n, seatUids);
   pushNotif(g.e, `أرسلت ${g.n} للكل (${recips.length})`, 'gift');
   await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
@@ -5004,7 +5008,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.55';
+const APP_VERSION = 'v1.14.56';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
