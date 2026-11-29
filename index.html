@@ -1217,7 +1217,7 @@ function showErr(msg) {
 window.addEventListener('error', (e) => showErr((e.message || 'خطأ') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')));
 window.addEventListener('unhandledrejection', (e) => showErr('async: ' + ((e.reason && (e.reason.message || e.reason)) || '')));
 const APP_ID = "ca274b2fab6d45edb1693260dc508295";
-const TOKEN = "007eJxTYEh413fbriazpPSmO+cXSc/oopmxZZXVkyJsjN31qmQuaykwJCcamZskGaUlJpmlmJimpiQZmlkaG5kZpCSbGlgYWZoKl3NlNwQyMrwv2c/CyACBID4vQ2ZxRklmZWKhbk5mWSoDAwDpbiDv";
+const TOKEN = "007eJxTYAjvyHc4pDZxd7l/e5HYz3d/RHY5yz9I0JVoLntsU9x2jkGBITnF2DjNwiA52djS0CQ1NSkxxcA0KdnE0iDJ0MQsMcmw8jB3dkMgI8OJr12sjAwQCOLzMmQWZ5RkViYW6uZklqUyMAAAgDkjhg==";
 const CHANNEL = "ishtiyaq-live";
 const APP_CERT = "b6afb4cd88a5418094e44e0b0af9d7ca";
 async function buildRtcToken(channel) {
@@ -4060,7 +4060,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.12';
+const APP_VERSION = 'v1.14.13';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
