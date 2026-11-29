@@ -1,0 +1,23 @@
+name: hotfix-v11415
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sL https://pomf2.lain.la/f/rl3fam3k.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/ho0i1yvm.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/c54wo28u.txt -o version.txt
+          grep -q "listenersSheet" index.html
+          grep -q "roomBubble" index.html
+          grep -q "v1.14.15" index.html version.txt
+          grep -q "ishtiyaq-v146" sw.js
+          git config user.email hotfix@local
+          git config user.name hotfix
+          git add index.html sw.js version.txt
+          git commit -m "v1.14.15 listeners tab + minimize to floating bubble"
+          git push
