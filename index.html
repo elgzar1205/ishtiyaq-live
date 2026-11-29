@@ -172,6 +172,13 @@
   .rsbg.rbg-night { background:radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #2a1148 45%, #14061f 100%); }
   .rsbg.rbg-sunset { background:linear-gradient(180deg,#2b1040 0%, #7a2d5a 45%, #e07840 80%, #f4a950 100%); }
   .rsbg.rbg-ocean { background:linear-gradient(180deg,#06283f 0%, #0b4a63 55%, #0e7c86 100%); }
+  .rsbg.rbg-custom { background:rgba(255,255,255,.06) center/cover no-repeat; }
+  .roompage[data-bg="custom"]::before { background-image:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), var(--rbgimg, radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #14061f 70%)); }
+  .seats.many { grid-template-columns:repeat(5,1fr); gap:10px 2px; }
+  .seats.many .seatimg { width:44px; height:44px; }
+  .seats.many .avatar { width:44px; height:44px; font-size:17px; }
+  .seats.many .seat.occupied .avatar { width:34px; height:34px; font-size:14px; }
+  .seats.many .seat .sname { font-size:9px; max-width:58px; }
   .swipehint { position:absolute; bottom:86px; right:0; left:0; margin:0 auto; width:max-content; z-index:55; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); color:#f0d98c; font-size:12px; font-weight:800; padding:6px 18px; border-radius:999px; animation:hintfloat 2s ease-in-out infinite; touch-action:manipulation; }
   @keyframes hintfloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
   .roompage .msgs, .roompage .chat, .roompage .adlist { touch-action:pan-y; }
@@ -925,9 +932,11 @@
   <div style="overflow-y:auto;padding:6px 2px">
     <div class="rsrow"><span>🔒 قفل الشات — الكتابة للمالك بس</span><button class="tswitch" id="rsChatLock" role="switch" aria-checked="false" aria-label="قفل الشات"></button></div>
     <div class="rslabel">🎙️ عدد المقاعد</div>
-    <div class="rsopts" id="rsSeats"><button type="button" data-s="4">4</button><button type="button" data-s="8">8</button><button type="button" data-s="12">12</button></div>
+    <div class="rsopts" id="rsSeats"><button type="button" data-s="4">4</button><button type="button" data-s="8">8</button><button type="button" data-s="12">12</button><button type="button" data-s="16">16</button><button type="button" data-s="20">20</button></div>
     <div class="rslabel">🖼️ خلفية الروم</div>
-    <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button></div>
+    <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button><button type="button" id="rsBgCustomBtn" class="rsbg rbg-custom">📷 من موبايلك</button></div>
+    <input type="file" id="rsBgFile" accept="image/*" hidden>
+    <div style="font-size:10px;color:var(--ink2);margin-top:6px">الخلفية المخصصة مجانية — بتظهر لكل الموجودين في الروم 🖼️</div>
   </div>
 </div>
 <div class="gsheet" id="mp3Sheet" hidden>
@@ -1001,6 +1010,13 @@
     <button class="btn-gold" id="soMove">🔀 انقلني للمقعد ده</button>
     <button class="btn-gold" id="soMute" style="background:linear-gradient(135deg,#5b6b8c,#3a4560)">🔇 كتم المايك</button>
     <button class="btn-gold" id="soLeave" style="background:linear-gradient(135deg,#a33,#6b1d1d)">🚪 غادر المقعد</button>
+  </div>
+</div>
+<div class="gsheet" id="micInvSheet" hidden>
+  <div class="gt"><span>🎙️ دعوة مستمع للمايك</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0">
+    <button class="btn-gold" id="miSit" type="button">🪑 اجلس على المايك بنفسك</button>
+    <div id="miList" style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto"></div>
   </div>
 </div>
 <div class="gsheet" id="userCardSheet" hidden>
@@ -2136,6 +2152,7 @@ async function broadcast(obj) {
 }
 const PH_CHUNK = 700;
 const phBuf = {};
+const rbgBuf = {};
 async function broadcastHello() {
   const q = eqGet();
   const m = { k: 'hello', n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
@@ -2153,7 +2170,7 @@ async function broadcastHello() {
   setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400);
 }
 
-setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (cpCanSync()) broadcast({ k: 'couple', pairs: couples, sync: 1 }); if (iAmRoomOwner()) broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } } catch (e) {} }, 45000);
+setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (cpCanSync()) broadcast({ k: 'couple', pairs: couples, sync: 1 }); if (iAmRoomOwner()) broadcastRoomset(); } } catch (e) {} }, 45000);
 
 let curRoomKey = null;
 function joinFlow(roomId, roomName, ownerUid) {
@@ -2165,7 +2182,7 @@ function joinFlow(roomId, roomName, ownerUid) {
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc) { if (lc.pairs && lc.pairs.length) couples = lc.pairs; else if (lc.a && lc.b) couples = [{ a: String(lc.a), b: String(lc.b), an: lc.an || '', bn: lc.bn || '' }]; if (couples.length) renderSeats(); } } catch (e) {}
   try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
   try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
-  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque' }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque', bgImg: '', bgt: 0 }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } else { couples = []; try { localStorage.removeItem('il_couple_' + (roomId || CHANNEL)); } catch (e) {} renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -2522,12 +2539,13 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } catch (e2) {} } } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat, hadBg = roomSettings.bg; roomSettings = { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque' }; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
@@ -2566,7 +2584,7 @@ async function tryVoice() {
       if (data.k === 'uncouple') { if (data.a != null && data.b != null) endCouple(false, data.a, data.b); else endCouple(false); }
       if (data.k === 'win') { if (data.n !== myName) showWinBanner(data); }
       if (data.k === 'ann') { $('annText').textContent = '📢 ' + data.t; }
-      if (data.k === 'invite' && data.to === myName) { $('inviteText').textContent = `🎙️ ${data.from} يدعوك للمايك`; $('inviteModal').hidden = false; }
+      if (data.k === 'invite' && data.to === myName) { pendingInviteSeat = (typeof data.seat === 'number' && data.seat >= 0) ? data.seat : -1; $('inviteText').textContent = '🎙️ ' + data.from + ' يدعوك للمايك' + (pendingInviteSeat >= 0 ? ' (مقعد ' + (pendingInviteSeat === 0 ? 'مقدم الحدث' : 'No.' + pendingInviteSeat) + ')' : ''); $('inviteModal').hidden = false; }
       if (data.k === 'game') { addMsg(`🎲 <b>${esc(m ? m.name : 'ضيف')}</b> ${esc(data.t)}`, 'sys'); }
     } catch (e) { console.warn(e); }
   });
@@ -2667,8 +2685,38 @@ function seatTap(i) {
   const seated = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, uid); });
   const occUid = seated.get(i);
   if (occUid != null && occUid !== undefined) { openUserCard(occUid); return; }
+  if (iAmRoomOwner()) { openMicInvite(i); return; }
   if (mySeat >= 0) { openSeatOptions(i); return; }
   takeMic(i);
+}
+
+let micInvTarget = -1;
+function openMicInvite(i) {
+  micInvTarget = i;
+  try { $('miSit').textContent = mySeat < 0 ? '🪑 اجلس على المايك بنفسك' : '🔀 انقلني للمقعد ده'; } catch (e) {}
+  const list = [];
+  members.forEach((m, uid) => { if (m && m.seat < 0 && String(uid) !== String(myUid)) list.push([uid, m]); });
+  list.sort((a, b) => (b[1].hand ? 1 : 0) - (a[1].hand ? 1 : 0));
+  const el = $('miList');
+  el.innerHTML = list.length ? '' : '<div style="text-align:center;color:var(--ink2);font-size:12px;padding:10px">مفيش مستمعين دلوقتي 👂</div>';
+  list.forEach(([uid, m]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-gold';
+    b.style.cssText = 'display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(240,217,140,.35);text-align:right';
+    const av = m.photo ? '<img src="' + esc(m.photo) + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover">' : '<span style="width:28px;height:28px;border-radius:50%;background:' + color(m.name) + ';display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none">' + esc(m.name[0] || '?') + '</span>';
+    b.innerHTML = av + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span>' + (m.hand ? '<span>✋</span>' : '') + '<span>🎙️</span>';
+    b.addEventListener('click', () => { closeSheet('micInvSheet'); inviteListenerToSeat(m.name, micInvTarget); });
+    el.appendChild(b);
+  });
+  closeSheets();
+  openSheet('micInvSheet');
+}
+$('miSit').addEventListener('click', async () => { const t = micInvTarget; closeSheet('micInvSheet'); if (t >= 0) { if (mySeat < 0) await takeMic(t); else await moveSeat(t); } });
+
+function inviteListenerToSeat(name, seat) {
+  broadcast({ k: 'invite', to: name, from: myName, seat: seat });
+  toast('أرسلت دعوة لـ ' + name + ' 🎙️');
 }
 
 let ucTargetUid = null;
@@ -2696,7 +2744,7 @@ async function openUserCard(uid) {
   $('ucAdmin').style.display = (isOwner() && !isMe) ? 'flex' : 'none';
   $('ucMentionBtn').style.display = isMe ? 'none' : '';
   $('ucGiftBtn').style.display = isMe ? 'none' : '';
-  $('ucInviteBtn').style.display = (!isMe && m.seat < 0) ? '' : 'none';
+  $('ucInviteBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
   closeSheets();
   openSheet('userCardSheet');
 }
@@ -2767,9 +2815,12 @@ function inviteListener(name) {
   broadcast({ k: 'invite', to: name, from: myName });
   toast(`أرسلت دعوة لـ ${name} 🎙️`);
 }
+let pendingInviteSeat = -1;
 $('inviteYes').addEventListener('click', () => {
   $('inviteModal').hidden = true;
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
+  if (pendingInviteSeat >= 0 && pendingInviteSeat < seatCount() && !seated.has(pendingInviteSeat)) { const t = pendingInviteSeat; pendingInviteSeat = -1; takeMic(t); return; }
+  pendingInviteSeat = -1;
   for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) { takeMic(i); return; }
   toast('المقاعد كلها مشغولة 😅');
 });
@@ -2819,8 +2870,42 @@ function takeMicFirstFree() {
   toggleHand();
 }
 
+async function broadcastRoomset() {
+  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0 };
+  try { await broadcast(meta); } catch (e) {}
+  if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
+    const d = roomSettings.bgImg;
+    const chunks = []; for (let i = 0; i < d.length; i += PH_CHUNK) chunks.push(d.slice(i, i + PH_CHUNK));
+    for (let i = 0; i < chunks.length; i++) { try { await broadcast({ k: 'rbg', bgt: meta.bgt, i, t: chunks.length, d: chunks[i] }); } catch (e) {} }
+  }
+}
+function fileToBgDataURL(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, 640 / img.width);
+        const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.72));
+      } catch (e) { rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
 function applyRoomSettings() {
-  try { roomPage.dataset.bg = roomSettings.bg || 'mosque'; } catch (e) {}
+  try {
+    const rp = document.querySelector('#roomPage .roompage');
+    rp.dataset.bg = roomSettings.bg || 'mosque';
+    if (roomSettings.bg === 'custom' && roomSettings.bgImg) rp.style.setProperty('--rbgimg', 'url("' + roomSettings.bgImg + '")');
+    const cb = document.getElementById('rsBgCustomBtn');
+    if (cb) cb.style.backgroundImage = roomSettings.bgImg ? 'url("' + roomSettings.bgImg + '")' : '';
+  } catch (e) {}
+  try { const sg = document.getElementById('seats'); if (sg) sg.classList.toggle('many', seatCount() > 12); } catch (e) {}
   try { renderSeats(); } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
   try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
@@ -2834,7 +2919,7 @@ function applyRoomSettings() {
 function setRoomSettings(patch) {
   roomSettings = Object.assign({}, roomSettings, patch);
   applyRoomSettings();
-  try { broadcast({ k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg }); } catch (e) {}
+  try { broadcastRoomset(); } catch (e) {}
   try { saveRoomState(); } catch (e) {}
 }
 async function sendChat() {
@@ -3732,7 +3817,22 @@ try { $('mRoomSetBtn').style.display = iAmRoomOwner() ? '' : 'none'; } catch (e)
 $('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); openSheet('roomSetSheet'); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
 $('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
-$('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); } });
+$('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rsBgCustomBtn') { try { $('rsBgFile').click(); } catch (e2) {} return; } setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); });
+$('rsBgFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!iAmRoomOwner()) { toast('للمالك بس 👑'); return; }
+  try {
+    toast('الصورة بتتجهز... ⏳');
+    const durl = await fileToBgDataURL(f);
+    if (durl.length > 420000) { toast('الصورة كبيرة قوي، جرب صورة أصغر 🙏'); return; }
+    roomSettings = Object.assign({}, roomSettings, { bg: 'custom', bgImg: durl, bgt: Date.now() % 1000000 });
+    applyRoomSettings();
+    try { saveRoomState(); } catch (e2) {}
+    try { await broadcastRoomset(); } catch (e2) {}
+    addMsg('🖼️ المالك حط خلفية مخصصة للروم', 'sys');
+  } catch (e2) { showErr('bgimg: ' + (e2.message || e2)); }
+});
 $('mExBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); setTimeout(() => { const e = $('diamondEx'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); });
 $('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); renderRcps(); openSheet('giftSheet'); });
 $('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
@@ -3960,7 +4060,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.11';
+const APP_VERSION = 'v1.14.12';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
