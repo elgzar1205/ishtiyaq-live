@@ -627,6 +627,7 @@
   #gameSheet .gtabs.gmgrid.mini button { width:54px; font-size:9px; }
   #gameSheet .gtabs.gmgrid.mini button .gtile > * { border-radius:10px; }
   #gameSheet.lobby .gstage, #gameSheet.lobby .gfoot { display:none; }
+  #gameSheet.lobby.g-fw #gmTabs, #gameSheet.lobby.g-deli #gmTabs, #gameSheet.lobby.g-roul #gmTabs { display:grid !important; }
   #gameSheet.lobby .gtabs.gmgrid { overflow-y:auto; align-content:start; flex:1 1 auto; }
   #gameSheet.lobby .gtabs.gmgrid button { animation:gpop .45s both; }
   @keyframes gpop { from { transform:scale(.6); opacity:0; } to { transform:none; opacity:1; } }
@@ -4015,7 +4016,7 @@ function openGames(g, lobby) {
     $('betBal').textContent = store.coins;
     $('gameResult').textContent = '';
     document.querySelectorAll('#gmTabs button').forEach(b => b.classList.toggle('active', b.dataset.g === curGame));
-    if (lobby) { $('gameSheet').classList.add('lobby'); $('gmTabs').classList.remove('mini'); document.querySelectorAll('#gmTabs button').forEach(b => b.classList.remove('active')); }
+    if (lobby) { $('gameSheet').classList.remove('g-deli', 'g-roul', 'g-fw'); $('gameSheet').classList.add('lobby'); $('gmTabs').classList.remove('mini'); document.querySelectorAll('#gmTabs button').forEach(b => b.classList.remove('active')); }
     else { $('gameSheet').classList.remove('lobby'); if (SPLASH_IMG[curGame]) showGameSplash(SPLASH_IMG[curGame], renderStage); else renderStage(); }
     openSheet('gameSheet');
     closeSheet('giftSheet');
@@ -5031,7 +5032,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.60';
+const APP_VERSION = 'v1.14.61';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
