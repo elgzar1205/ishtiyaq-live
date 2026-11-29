@@ -462,6 +462,9 @@
   .cupchip { position:absolute; top:56px; right:10px; z-index:70; background:rgba(20,8,36,.72); border:1px solid rgba(212,175,55,.55); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:800; color:#ffe9a8; display:flex; align-items:center; gap:4px; cursor:pointer; }
   .cuppop { position:absolute; top:56px; right:10px; left:10px; background:rgba(20,8,36,.97); border:1.5px solid var(--gold); border-radius:14px; padding:10px 12px; z-index:80; box-shadow:0 8px 30px rgba(0,0,0,.6); }
   .cuppop .cpt { font-size:13px; font-weight:900; color:var(--gold2); margin-bottom:6px; }
+  .cuppop .cpt { display:flex; justify-content:space-between; align-items:center; }
+  .cuppop .cpx { background:rgba(255,255,255,.12); color:#ffe9a8; border:0; width:28px; height:28px; border-radius:50%; font-size:14px; font-weight:900; flex:none; }
+  .cuppop .cprow:active { background:rgba(255,200,90,.12); }
   .cuppop .cprow { display:flex; justify-content:space-between; font-size:12px; padding:4px 2px; border-bottom:1px solid rgba(212,175,55,.15); }
   .cuppop .cprow:last-child { border-bottom:none; }
   .cuppop .cprow b { color:#ffe9a8; }
@@ -1009,7 +1012,8 @@
   .lstack i { width:22px; height:22px; border-radius:50%; border:1.5px solid #ffc94a; margin-inline-start:-8px; background-size:cover; background-position:center; display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; font-weight:800; color:#fff; }
   .lstack i:first-child { margin-inline-start:0; }
   .medrow { display:inline-flex; gap:2px; vertical-align:middle; margin-inline-start:4px; }
-  .seat .medrow { display:flex; flex-wrap:wrap; justify-content:center; max-width:70px; margin:2px auto 0; }
+  .seat .medrow { display:inline-flex; flex-wrap:nowrap; gap:1px; margin:0 0 0 2px; max-width:none; vertical-align:middle; }
+  .seat .medrow .medal { width:10px; height:10px; }
   .ucard .medrow, #pName .medrow { flex-wrap:wrap; }
   body:has(.gsheet:not([hidden])) #roomBubble { display:none !important; }
   .medall { grid-column:1/-1; display:flex; gap:8px; justify-content:center; }
@@ -2426,7 +2430,7 @@ function renderSeats(speakingUids) {
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
         <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
-        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml(m.md, 11)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
     } else {
       const ico = i === 0
         ? '<span class="seatring host">🎙️</span>'
@@ -2679,7 +2683,7 @@ function kFmt(n) { n = Math.floor(+n || 0); return n >= 1e15 ? (n / 1e15).toFixe
 function renderCup() {
   const top = [...contribs.entries()].sort((a, b) => b[1] - a[1]);
   $('cupTop').textContent = top.length ? `${top[0][0]} 🪙${kFmt(top[0][1])}` : 'لا يوجد ترتيب الان';
-  $('cupPop').innerHTML = '<div class="cpt">🏆 أكتر المساهمين في الغرفة</div>' + (top.length ? top.slice(0, 5).map((t, i) => `<div class="cprow"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(t[0])}</span><b>🪙 ${kFmt(t[1])}</b></div>`).join('') : '<div class="cprow">لسه مفيش هدايا — كون أول واحد 🎁</div>');
+  $('cupPop').innerHTML = '<div class="cpt"><span>🏆 أكتر المساهمين في الغرفة</span><button class="cpx" id="cpX" aria-label="إغلاق">✕</button></div>' + (top.length ? top.slice(0, 5).map((t, i) => `<div class="cprow" data-nm="${esc(t[0])}" style="cursor:pointer"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(t[0])}</span><b>🪙 ${kFmt(t[1])}</b></div>`).join('') : '<div class="cprow">لسه مفيش هدايا — كون أول واحد 🎁</div>');
 }
 function updateRocketUI() {
   try { $('swLvlPct').textContent = Math.round(rocketFill) + '%'; $('swLvlBar').style.width = Math.min(100, rocketFill) + '%'; } catch (e) {}
@@ -4912,6 +4916,16 @@ document.querySelectorAll('#emoRow button').forEach(b => b.addEventListener('cli
 }));
 $('bellBtn').addEventListener('click', () => navTo('notif'));
 $('swRocket').addEventListener('click', () => toast('الصاروخ بيمتلي مع كل هدية في الغرفة 🚀 عند 100% بينفجر كوينز وهدايا على الموجودين!'));
+$('cupPop').addEventListener('click', (e) => {
+  try {
+    if (e.target.closest('#cpX')) { $('cupPop').hidden = true; return; }
+    const row = e.target.closest('.cprow[data-nm]'); if (!row) return;
+    const nm = row.dataset.nm; let uid = null;
+    members.forEach((mm, u) => { if (mm.name === nm && (uid === null || mm.seat >= 0)) uid = u; });
+    if (uid === null) { toast('المستخدم ده مش في الغرفة دلوقتي'); return; }
+    $('cupPop').hidden = true; openUserCard(uid);
+  } catch (er) {}
+});
 $('cupBtn').addEventListener('click', () => { renderCup(); $('cupPop').hidden = !$('cupPop').hidden; });
 $('swFount').addEventListener('click', () => { try { renderGifts(); renderRcps(); openSheet('giftSheet'); closeSheet('gameSheet'); } catch (e) { showErr('gifts: ' + (e.message || e)); } });
 $('chatBtn').addEventListener('click', () => {
@@ -5016,7 +5030,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.57';
+const APP_VERSION = 'v1.14.59';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
