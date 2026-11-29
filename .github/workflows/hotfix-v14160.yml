@@ -1,0 +1,19 @@
+name: hotfix v14160
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/kmfnmcrp.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/2gohg5ld.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/z4n5rme6.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.60 game payout = bet x multiplier no profit cut" || echo no-changes
+          git push
