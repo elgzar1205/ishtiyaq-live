@@ -773,6 +773,10 @@
     linear-gradient(180deg,#0a0a3a 0%,#2a1766 34%,#7a2f7e 62%,#e0793a 86%,#ffcf6b 100%); }
   #skyGame .sk-pal { position:absolute; left:0; right:0; bottom:0; height:34%; z-index:0; opacity:.9; background-repeat:no-repeat; background-position:center bottom; background-size:100% 100%; }
   #skyGame > *:not(.sk-bg):not(.sk-pal) { position:relative; z-index:2; }
+  #skyGame button { padding:0; min-width:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; margin:0; font-family:inherit; cursor:pointer; }
+  #skyGame > .sk-load.sk-load, #skyGame > .sk-info.sk-info { position:absolute; }
+  #skyGame .sk-side { padding:8px 8px; flex-direction:column; }
+  #skyGame .sk-ov button { padding:9px 22px; }
   .sk-top { width:100%; display:flex; align-items:center; gap:8px; padding:max(8px,env(safe-area-inset-top)) 10px 4px; }
   .sk-top button { width:34px; height:34px; border-radius:50%; border:2px solid #f2c75a; background:rgba(20,10,60,.7); color:#ffe9a8; font-size:16px; font-weight:900; }
   .sk-bal { background:linear-gradient(180deg,rgba(40,20,90,.85),rgba(20,10,50,.9)); border:2px solid #f2c75a; border-radius:999px; padding:5px 12px; font-weight:900; font-size:14px; color:#ffe9a8; min-width:96px; direction:ltr; text-align:center; }
@@ -5606,7 +5610,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.70';
+const APP_VERSION = 'v1.14.71';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
