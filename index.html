@@ -772,6 +772,9 @@
   .sc-btn.alt { color:#fff; background:linear-gradient(180deg,#8a4ae0,#5a22b0); }
   .sc-empty { text-align:center; padding:22px 8px; color:#cdb; font-size:13px; }
   #annText.on { display:block !important; margin:4px 8px 0; padding:5px 10px; border-radius:10px; font-size:11px; line-height:1.5; color:#ffe9a8; background:rgba(0,0,0,.42); border:1px solid rgba(255,214,90,.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; flex:none; }
+  .roomcard.mine { border-color:var(--gold); box-shadow:0 0 14px rgba(255,200,70,.35); }
+  .roomcard.create { cursor:pointer; border-style:dashed; }
+  .roomcard[hidden] { display:none !important; }
   .dauto { display:block; width:100%; margin:4px 0 0; padding:9px; border-radius:999px; border:3px solid #eaffb0; background:linear-gradient(180deg,#8bf23a,#2fb41f); color:#fff; font-size:19px; font-weight:900; text-shadow:0 2px 0 rgba(0,0,0,.35); box-shadow:0 5px 0 #17700f, 0 8px 14px rgba(0,0,0,.35); }
   .dauto.on { background:linear-gradient(180deg,#ffd54f,#ff9800); border-color:#fff3b8; box-shadow:0 5px 0 #9a5a00; }
   .dauto:active { transform:translateY(3px); box-shadow:0 2px 0 #17700f; }
@@ -1226,6 +1229,10 @@
   </div>
   <div class="sectitle">الغرف النشطة 🔥</div>
   <div class="rooms" id="roomsGrid">
+    <div class="roomcard create" id="createRoomCard" data-cat="hot party games music">
+      <div class="cover" style="background:rgba(255,214,90,.08);border:2px dashed var(--gold);font-size:38px;color:var(--gold)">➕</div>
+      <div class="rbody"><div class="rname">افتح غرفتك</div><div class="rmeta">ID خاص + إعداداتك + أنت المالك 👑</div></div>
+    </div>
     <div class="roomcard" data-cat="hot party" id="mainRoom">
       <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span><span class="flagchip">🇪🇬</span></div>
       <div class="rbody"><div class="rname">غرفة اشتياق لايف</div><div class="rmeta">🎧 <span id="roomCount">0</span> · الغرفة العامة</div></div>
@@ -1440,6 +1447,14 @@
     <div id="audList" class="soclist" style="max-height:42dvh"></div>
     <button class="btn-gold" id="audAdd" type="button" style="width:100%;margin-top:8px">➕ إضافة المحدد (0)</button>
     <div id="audProg" style="font-size:12px;color:var(--ink2);text-align:center;margin-top:6px"></div>
+  </div>
+</div>
+<div class="gsheet" id="crSheet" hidden>
+  <div class="gt"><span>🎙️ افتح غرفتك</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="padding:8px 6px 14px">
+    <div style="font-size:12px;color:var(--ink2);margin-bottom:6px">اسم الغرفة (تقدر تغيّر الغلاف والإعلان والخلفية بعد ما تفتحها)</div>
+    <input id="crName" maxlength="30" placeholder="مثلاً: غرفة سهرة الشباب" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-size:14px;margin-bottom:10px">
+    <button class="btn-gold" id="crGo" type="button" style="width:100%">🚀 فتح الغرفة</button>
   </div>
 </div>
 <div class="gsheet" id="mp3Sheet" hidden>
@@ -2122,6 +2137,7 @@ try {
       } catch (e) {}
       await cloudLoad();
       try { watchUserDoc(); } catch (e) {}
+      try { loadRooms(); } catch (e) {}
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
       if (u.email === 'elgzar1205@gmail.com') {
@@ -2680,7 +2696,7 @@ function renderSeatsNow(speakingUids) {
     members.forEach((m) => { const k = keyOf(m); if (m.seat < 0 && !seenK.has(k) && m.name) { seenK.add(k); if (arr.length < 3) arr.push(m); } });
     $('roomCount2').textContent = uniq.size;
     $('lstack').innerHTML = arr.map(m => m.photo && typeof m.photo === 'string' ? `<i style="background-image:url('${String(m.photo).replace(/'/g, '%27')}')"></i>` : `<i style="background:${color(m.name || '?')}">${esc(((m.name || '?').trim()[0]) || '?')}</i>`).join('');
-    const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + (rk === CHANNEL ? '666' : numericId(rk));
+    const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + (rk === CHANNEL ? '666' : numericId(rk.indexOf('room_') === 0 ? rk.slice(5) : rk));
   } catch (e) {}
   try { let _h = 0; for (const k in seatHearts) _h += (seatHearts[k] || 0); $('heatTop').textContent = '+' + kFmt(_h); } catch (e) {}
   try { updateRocketUI(); } catch (e) {}
@@ -5825,23 +5841,48 @@ $('copyUidBtn').addEventListener('click', () => {
   navigator.clipboard && navigator.clipboard.writeText(window.myCustomId || (fbUser.email === 'elgzar1205@gmail.com' ? '1' : numericId(fbUser.uid)));
   toast('تم نسخ الـ UID 📋');
 });
+let myRoomActive = false;
+$('createRoomCard').addEventListener('click', () => {
+  if (!fbUser) { toast('سجل دخولك بجوجل الأول عشان تفتح غرفتك 🙏'); return; }
+  if (!(store.name || fbUser.displayName)) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
+  $('crName').value = 'غرفة ' + (store.name || fbUser.displayName || '');
+  closeSheets(); openSheet('crSheet');
+});
+$('crGo').addEventListener('click', async () => {
+  if (!fbUser || !db) return;
+  const nm = ($('crName').value || '').trim().slice(0, 30);
+  if (!nm) { toast('اكتب اسم الغرفة'); return; }
+  try {
+    const photo = (function () { try { return localStorage.getItem('il_roomcover') || ''; } catch (e) { return ''; } })() || store.photo || '';
+    await db.collection('users').doc(fbUser.uid).set({ room: { name: nm, active: 'yes', photo } }, { merge: true });
+    myRoomActive = true; try { $('createRoomCard').hidden = true; } catch (e) {}
+    closeSheets();
+    toast('🎉 اتفتحت غرفتك — إنت المالك 👑');
+    loadRooms();
+    joinFlow('room_' + fbUser.uid, nm + ' 🎙️', fbUser.uid);
+  } catch (e) { toast('تعذر فتح الغرفة، جرب تاني'); showErr('createroom: ' + (e.message || e)); }
+});
 async function loadRooms() {
   try {
     const snap = await db.collection('users').where('room.active', '==', 'yes').get();
     const grid = $('roomsGrid');
+    grid.querySelectorAll('.roomcard.urc').forEach(x => x.remove());
+    myRoomActive = false;
     snap.forEach(doc => {
       const d = doc.data();
       if (d.room && d.room.mainCover) { try { const mc = document.querySelector('#mainRoom .cover'); if (mc) { mc.style.background = "linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('" + d.room.mainCover + "') center/cover no-repeat"; mc.firstChild && mc.firstChild.nodeType === 3 && (mc.firstChild.textContent = ''); } } catch (e) {} }
       if (!d.room || !d.room.name) return;
       const div = document.createElement('div');
-      div.className = 'roomcard';
+      const mine = !!(fbUser && doc.id === fbUser.uid); if (mine) myRoomActive = true;
+      div.className = 'roomcard urc' + (mine ? ' mine' : '');
       div.dataset.cat = 'party';
       const rphoto = d.room.photo || d.photo || '';
       const cstyle = rphoto ? `background:linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('${esc(rphoto)}') center/cover no-repeat` : 'background:linear-gradient(135deg,#4a2f3a,#6b3d5a)';
-      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">🎧 غرفة ${esc(d.name || 'صديق')}</div></div>`;
+      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}</div></div>`;
       div.addEventListener('click', () => { try { joinFlow('room_' + doc.id, d.room.name, doc.id); } catch (e) { showErr('card: ' + (e.message || e)); } });
-      grid.appendChild(div);
+      if (mine) grid.insertBefore(div, $('createRoomCard')); else grid.appendChild(div);
     });
+    $('createRoomCard').hidden = myRoomActive;
   } catch (e) { console.warn('loadRooms', e); }
 }
 sendBtn.addEventListener('click', sendChat);
@@ -5905,7 +5946,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.83';
+const APP_VERSION = 'v1.14.84';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
