@@ -1204,9 +1204,14 @@
     <div class="menuitem" id="mGiftBtn"><span>🎁 الهدايا</span><span>‹</span></div>
     <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
     <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
+    <div class="menuitem" id="mCtlBtn" style="display:none"><span>🛠 معاينة نتائج الألعاب (للمالك)</span><span>‹</span></div>
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
   </div>
+</div>
+<div class="gsheet" id="ownerCtlSheet" hidden>
+  <div class="gt"><span>🛠 أداة المالك: معاينة النتائج</span><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div style="overflow-y:auto;padding:6px 8px 14px;font-size:13px" id="ownerCtlBody"></div>
 </div>
 <div class="gsheet" id="roomSetSheet" hidden>
   <div class="gt"><span>⚙️ إعدادات الغرفة</span><button class="gx" aria-label="إغلاق">✕</button></div>
@@ -1895,6 +1900,7 @@ try {
           }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
+        try { $('mCtlBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
         try { loadSocial(); } catch (e) {}
@@ -4533,6 +4539,24 @@ async function dropBag() {
   if (joined) addMsg(`💰 <b>${esc(myName || 'المالك')}</b> نزّل كيس كوينز 🪙${kFmt(total)} للكل!`, 'sys');
   toast('نزّلت الكيس 💰 بيظهر لكل الغرف');
 }
+// ---------- owner-only read-only preview of upcoming game results (testing tool) ----------
+let ownerCtlT = null;
+function rlLbl(k) { const n = RL_ORDER[k]; return (n === 0 ? '🟢' : (RL_REDS.indexOf(n) >= 0 ? '🔴' : '⚫')) + ' ' + n; }
+function ownerCtlRender() {
+  if (!isOwnerUser()) return;
+  const rows = [];
+  const mk = (title, g, lbl) => {
+    const inf = rInfo(g); const cur = inf.id;
+    const phase = inf.phase === 'bet' ? 'رهان ' + Math.ceil(inf.left) + 'ث' : 'السحب شغال';
+    const items = [0, 1, 2, 3].map(i => `<span style="display:inline-block;margin:2px 4px;padding:3px 10px;border-radius:10px;background:${i === 0 ? 'rgba(212,175,55,.3)' : 'rgba(255,255,255,.08)'}">${i === 0 ? 'الحالية: ' : '+' + i + ': '}${lbl(cur + i)}</span>`).join('');
+    rows.push(`<div style="margin-bottom:12px"><b style="color:var(--gold2)">${title}</b> <small>· جولة ${cur} · ${phase}</small><div style="margin-top:4px">${items}</div></div>`);
+  };
+  mk('🎡 عجلة الفواكه', 'fwheel', id => { const k = fwResultK(id); const h = fwSlot(k); return (h === 's' ? '77' : h === 'w' ? '🍉' : '🫐') + ' (خانة ' + (k + 1) + ')'; });
+  mk('🎰 الروليت', 'roulette', id => rlLbl(rlResultK(id)));
+  mk('🦁 الأسد الجشع', 'delicious', id => { const it = DELI_ITEMS[deResultIdx(id)]; return it.e + ' x' + it.m; });
+  $('ownerCtlBody').innerHTML = '<div style="font-size:11px;opacity:.75;margin-bottom:10px">أداة للمالك فقط للمعاينة والاختبار. بتعرض النتيجة فقط، ومبتغيرش أي نتيجة ولا بتأثر على اللاعبين. كوينز وهمية مجانية.</div>' + rows.join('');
+}
+$('mCtlBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} ownerCtlRender(); openSheet('ownerCtlSheet'); clearInterval(ownerCtlT); ownerCtlT = setInterval(() => { const sh = $('ownerCtlSheet'); if (!sh || sh.hidden) { clearInterval(ownerCtlT); return; } ownerCtlRender(); }, 1000); });
 $('mBagBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} dropBag(); });
 $('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); openSheet('roomSetSheet'); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
@@ -4850,7 +4874,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.49';
+const APP_VERSION = 'v1.14.50';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
