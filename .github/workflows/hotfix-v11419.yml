@@ -1,0 +1,19 @@
+name: hotfix v11419
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/yn30rlzn.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/njwiwqls.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/al3u74ts.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.19 games lobby redesign" || echo no-changes
+          git push
