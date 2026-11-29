@@ -1434,6 +1434,7 @@
     <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button><button type="button" id="rsBgCustomBtn" class="rsbg rbg-custom">📷 من موبايلك</button></div>
     <input type="file" id="rsBgFile" accept="image/*" hidden>
     <div style="font-size:10px;color:var(--ink2);margin-top:6px">الخلفية المخصصة مجانية — بتظهر لكل الموجودين في الروم 🖼️</div>
+    <button type="button" id="rsCloseRoom" class="btn-gold" hidden style="width:100%;margin-top:12px;background:linear-gradient(135deg,#c0392b,#7b1f16);color:#fff">🚪 إغلاق غرفتي</button>
   </div>
 </div>
 <div class="gsheet" id="audSheet" hidden>
@@ -3719,6 +3720,7 @@ function applyRoomSettings() {
   try { const at = (roomSettings.ann || '').trim(); if (at !== annLastShown) { annLastShown = at; if (at) annStrip(at); else $('annText').classList.remove('on'); } } catch (e) {}
   try { const sg = document.getElementById('seats'); if (sg) sg.classList.toggle('many', seatCount() > 12); } catch (e) {}
   try { renderSeats(); } catch (e) {}
+  try { const cr = $('rsCloseRoom'); cr.hidden = !(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); if (cr.hidden) { cr.dataset.arm = ''; cr.textContent = '🚪 إغلاق غرفتي'; } } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
   try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
   try {
@@ -5842,6 +5844,20 @@ $('copyUidBtn').addEventListener('click', () => {
   toast('تم نسخ الـ UID 📋');
 });
 let myRoomActive = false;
+$('rsCloseRoom').addEventListener('click', async () => {
+  const b = $('rsCloseRoom');
+  if (!fbUser || !db || String(curRoomKey) !== 'room_' + fbUser.uid) return;
+  if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = '⚠️ اضغط تاني للتأكيد — الغرفة هتتشال من القايمة'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '🚪 إغلاق غرفتي'; }, 5000); return; }
+  b.dataset.arm = '';
+  try {
+    await db.collection('users').doc(fbUser.uid).set({ room: { active: 'no' } }, { merge: true });
+    myRoomActive = false;
+    closeSheets();
+    toast('اتقفلت غرفتك ✅ تقدر تفتحها تاني من ➕');
+    try { leave(); } catch (e) {}
+    setTimeout(() => { try { loadRooms(); } catch (e) {} }, 600);
+  } catch (e) { toast('تعذر إغلاق الغرفة، جرب تاني'); }
+});
 $('createRoomCard').addEventListener('click', () => {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول عشان تفتح غرفتك 🙏'); return; }
   if (!(store.name || fbUser.displayName)) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
@@ -5946,7 +5962,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.84';
+const APP_VERSION = 'v1.14.85';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
