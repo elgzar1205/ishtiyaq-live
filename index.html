@@ -1243,6 +1243,29 @@ async function buildRtcToken(channel) {
     return '007' + btoa(bin);
   } catch (e) { console.warn('token build', e); return null; }
 }
+
+const TOKEN_URL = "https://ishtiyaq-token.elgzar1205.workers.dev/rtc-token";
+async function fetchWorkerToken(channel) {
+  try {
+    const r = await fetch(TOKEN_URL + '?channel=' + encodeURIComponent(channel) + '&expire=86400', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return (d && d.token) ? d.token : null;
+  } catch (e) { return null; }
+}
+async function joinVoiceWithFallback(client, room) {
+  const candidates = [];
+  try { const wt = await fetchWorkerToken(room); if (wt) candidates.push(wt); } catch (e) {}
+  try { const lt = await buildRtcToken(room); if (lt) candidates.push(lt); } catch (e) {}
+  if (room === CHANNEL && typeof TOKEN !== 'undefined' && TOKEN) candidates.push(TOKEN);
+  let lastErr = null;
+  for (const t of candidates) {
+    try {
+      return await Promise.race([client.join(APP_ID, room, t, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+    } catch (e) { lastErr = e; try { await client.leave(); } catch (e2) {} }
+  }
+  throw lastErr || new Error('no-token');
+}
 const MAX_SEATS = 12;
 let roomSettings = { chat: 0, seats: 12, bg: 'mosque' };
 function iAmRoomOwner() { try { return isOwnerUser() || !!(curRoomOwner && fbUser && String(curRoomOwner) === String(fbUser.uid)); } catch (e) { return false; } }
@@ -2594,8 +2617,7 @@ async function tryVoice() {
   });
   let joinRes;
   try {
-    const joinToken = (await buildRtcToken(curRoom)) || (curRoom === CHANNEL ? TOKEN : null);
-    joinRes = await Promise.race([client.join(APP_ID, curRoom, joinToken, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+    joinRes = await joinVoiceWithFallback(client, curRoom);
   } catch (je) {
     console.warn('voice join failed', je);
     roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
@@ -2625,8 +2647,7 @@ async function rejoinVoice() {
   rejoining = true;
   try {
     try { await client.leave(); } catch (e) {}
-    const joinToken = (await buildRtcToken(curRoom)) || (curRoom === CHANNEL ? TOKEN : null);
-    const res = await Promise.race([client.join(APP_ID, curRoom, joinToken, null), new Promise((_, rej) => setTimeout(() => rej(new Error('voice-timeout')), 9000))]);
+    const res = await joinVoiceWithFallback(client, curRoom);
     const me = members.get(myUid); members.delete(myUid); myUid = res; if (me) members.set(myUid, me);
     if (mySeat >= 0 && !muted) { try { if (micTrack) { try { micTrack.stop(); micTrack.close(); } catch (e) {} } micTrack = await AgoraRTC.createMicrophoneAudioTrack(); await client.publish([micTrack]); } catch (e) {} }
     try { client.enableAudioVolumeIndicator(); } catch (e) {}
@@ -4060,7 +4081,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.13';
+const APP_VERSION = 'v1.14.14';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
