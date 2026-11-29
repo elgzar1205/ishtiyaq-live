@@ -1,0 +1,74 @@
+name: hotfix capb2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Create Capacitor project
+        run: |
+          mkdir -p cap/www && cd cap
+          echo '<!doctype html><title>x</title>' > www/index.html
+          npm init -y > /dev/null
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capgo/capacitor-social-login@7
+          cat > capacitor.config.json << 'CFG'
+          {
+            "appId": "io.github.elgzar1205.live",
+            "appName": "اشتياق لايف",
+            "webDir": "www",
+            "server": {
+              "url": "https://elgzar1205.github.io/ishtiyaq-live/",
+              "androidScheme": "https",
+              "allowNavigation": ["elgzar1205.github.io", "*.firebaseapp.com", "*.googleapis.com", "*.agora.io", "*.agoraio.cn", "*.sd-rtn.com", "*.google.com"]
+            }
+          }
+          CFG
+          npx cap add android
+          npx cap sync android
+          sed -i -E 's/compileSdkVersion = [0-9]+/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]+/targetSdkVersion = 35/' android/variables.gradle
+          cat android/variables.gradle
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />#' $M
+          grep -n "uses-permission" $M
+      - name: Build release APK
+        run: |
+          cd cap/android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          ls -la app/build/outputs/apk/release/
+      - name: Sign
+        env:
+          KS_B64: ${{ secrets.TWA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.TWA_KEY_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > ks.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          UN=cap/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          $BT/zipalign -f -p 4 $UN aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-key-alias android --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out ishtiyaq-live-native.apk aligned.apk
+          $BT/apksigner verify --print-certs ishtiyaq-live-native.apk | head -5
+          keytool -list -v -keystore ks.jks -alias android -storepass "$KS_PASS" 2>/dev/null | grep -E "SHA1|SHA256" > native-fingerprints.txt || true
+          cat native-fingerprints.txt
+          rm -f ks.jks aligned.apk
+      - name: Publish to repo
+        run: |
+          mkdir -p /tmp/out && cp ishtiyaq-live-native.apk native-fingerprints.txt /tmp/out/
+          rm -rf cap node_modules
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git checkout -- . 2>/dev/null || true
+          cp /tmp/out/* .
+          git add ishtiyaq-live-native.apk native-fingerprints.txt
+          git commit -m "native app build capb1" || echo no-changes
+          git pull --rebase || true
+          git push || (sleep 5; git pull --rebase; git push)
