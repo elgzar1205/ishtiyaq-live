@@ -1608,7 +1608,13 @@
       <button class="btn-gold exbtn" id="ucFollowBtn" type="button">➕ متابعة</button>
       <button class="btn-gold exbtn" id="ucMentionBtn" type="button">🗣 منشن</button>
       <button class="btn-gold exbtn" id="ucInviteBtn" type="button" style="display:none">🎙️ دعوة للمايك</button>
+      <button class="btn-gold exbtn" id="ucPullBtn" type="button" style="display:none">⬆️ رفع للمايك مباشرة</button>
       <button class="btn-gold exbtn" id="ucCpBtn" type="button" style="display:none">💔 إنهاء السي بي</button>
+    </div>
+    <div id="ucSeatCtl" style="display:none; flex-wrap:wrap; gap:6px; justify-content:center; border-top:1px solid var(--line); padding:8px 0">
+      <button class="btn-gold exbtn" data-sc="mute">🔇 كتم المايك</button>
+      <button class="btn-gold exbtn" data-sc="unmute">🎙️ فتح المايك</button>
+      <button class="btn-gold exbtn" data-sc="down">⬇️ نزّله من المايك</button>
     </div>
     <div id="ucAdmin" style="display:none; flex-wrap:wrap; gap:6px; justify-content:center; border-top:1px solid var(--line); padding-top:8px">
       <button class="btn-gold exbtn" data-a="give">🪙 +1000</button>
@@ -3277,6 +3283,8 @@ async function tryVoice() {
         if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
         if (data.mute) { try { if (mySeat >= 0 && !muted) toggleMic(); } catch (e) {} toast('🔇 الإدارة كتمت مايكك'); }
+        if (data.unmute && m && m.own) { try { if (mySeat >= 0 && muted) toggleMic(); } catch (e) {} }
+        if (data.pull != null && m && m.own) { try { pullToSeat(+data.pull); } catch (e) {} }
         if (data.seat === -1) { try { if (mySeat >= 0) leaveMic(); } catch (e) {} toast('🎙️ الإدارة نزّلتك من المايك'); }
         if (data.kick) { toast('🚪 الإدارة طردتك من الغرفة'); try { if (joined) leave(); } catch (e) {} }
       }
@@ -3429,7 +3437,15 @@ function openMicInvite(i) {
     const av = m.photo ? '<img src="' + esc(m.photo) + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover">' : '<span style="width:28px;height:28px;border-radius:50%;background:' + color(m.name) + ';display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none">' + esc(m.name[0] || '?') + '</span>';
     b.innerHTML = av + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</span>' + (m.hand ? '<span>✋</span>' : '') + '<span>🎙️</span>';
     b.addEventListener('click', () => { closeSheet('micInvSheet'); inviteListenerToSeat(m.name, micInvTarget); });
-    el.appendChild(b);
+    const pb = document.createElement('button');
+    pb.type = 'button'; pb.className = 'btn-gold'; pb.textContent = '⬆️ رفع';
+    pb.style.cssText = 'padding:6px 10px;font-size:12px;white-space:nowrap';
+    pb.addEventListener('click', () => { closeSheet('micInvSheet'); pullListener(uid, micInvTarget); });
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+    b.style.flex = '1';
+    row.appendChild(b); row.appendChild(pb);
+    el.appendChild(row);
   });
   closeSheets();
   openSheet('micInvSheet');
@@ -3469,6 +3485,8 @@ async function openUserCard(uid) {
   $('ucMentionBtn').style.display = isMe ? 'none' : '';
   $('ucGiftBtn').style.display = isMe ? 'none' : '';
   $('ucInviteBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
+  $('ucSeatCtl').style.display = (iAmRoomOwner() && !isMe && m.seat >= 0) ? 'flex' : 'none';
+  $('ucPullBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
   try { const fb = $('ucFollowBtn'); fb.style.display = (isMe || !m.fu) ? 'none' : ''; if (m.fu) updFollowBtn(m.fu); } catch (e) {}
   closeSheets();
   openSheet('userCardSheet');
@@ -3604,6 +3622,16 @@ document.querySelectorAll('#ucAdmin [data-a]').forEach(b => b.addEventListener('
   if (a === 'kick') { try { await broadcast({ k: 'admincmd', t: String(uid), kick: true }); toast('🚪 اتطرد ✅'); } catch (e) {} return; }
 }));
 
+document.querySelectorAll('#ucSeatCtl [data-sc]').forEach(b => b.addEventListener('click', async () => {
+  const uid = ucTargetUid; if (!uid) return; const a = b.dataset.sc;
+  try {
+    if (a === 'mute') { await broadcast({ k: 'admincmd', t: String(uid), mute: true }); toast('🔇 اتكتم ✅'); }
+    if (a === 'unmute') { await broadcast({ k: 'admincmd', t: String(uid), unmute: true }); toast('🎙️ اتفتح مايكه ✅'); }
+    if (a === 'down') { await broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); toast('⬇️ اتنزّل ✅'); }
+  } catch (e) {}
+  closeSheets();
+}));
+
 let seatOptTarget = -1;
 function openSeatOptions(i) {
   seatOptTarget = i;
@@ -3636,6 +3664,35 @@ function inviteListener(name) {
   broadcast({ k: 'invite', to: name, from: myName });
   toast(`أرسلت دعوة لـ ${name} 🎙️`);
 }
+function pullListener(uid, seat) {
+  const m = members.get(uid) || members.get(String(uid)); if (!m || m.seat >= 0) return;
+  const taken = new Set(); members.forEach(x => { if (x.seat >= 0) taken.add(x.seat); });
+  let t = (typeof seat === 'number' && seat >= 0 && seat < seatCount() && !taken.has(seat)) ? seat : -1;
+  if (t < 0) for (let i = 0; i < seatCount(); i++) if (!taken.has(i)) { t = i; break; }
+  if (t < 0) { toast('المقاعد كلها مشغولة 😅'); return; }
+  broadcast({ k: 'admincmd', t: String(uid), pull: t });
+  toast('⬆️ رفعت ' + m.name + ' على المايك 🎙️');
+}
+$('ucPullBtn').addEventListener('click', () => {
+  const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
+  closeSheets(); pullListener(uid, -1);
+});
+async function pullToSeat(i) {
+  if (mySeat >= 0 || !joined) return;
+  const taken = new Set(); members.forEach(x => { if (x.seat >= 0) taken.add(x.seat); });
+  if (!(i >= 0 && i < seatCount()) || taken.has(i)) { i = -1; for (let k = 0; k < seatCount(); k++) if (!taken.has(k)) { i = k; break; } }
+  if (i < 0) return;
+  let ok = false;
+  if (voiceOk) { try { if (!micTrack) micTrack = await AgoraRTC.createMicrophoneAudioTrack(); await client.publish([micTrack]); ok = true; } catch (e) {} }
+  mySeat = i; muted = !ok; handRaised = false;
+  const m = members.get(myUid); if (m) { m.seat = i; m.muted = muted; m.hand = false; }
+  micBtn.textContent = muted ? '🔇' : '🎙️'; micBtn.classList.toggle('on', ok); micBtn.classList.toggle('off', !ok);
+  renderSeats();
+  broadcast({ k: 'seat', s: i });
+  if (!ok) broadcast({ k: 'mute', m: true });
+  toast(ok ? '⬆️ المالك رفعك على المايك 🎙️ مايكك مفتوح — اتكلم، أو انزل في أي وقت' : '⬆️ المالك رفعك على المايك — المايك مقفول (مفيش إذن مايك). اضغط 🔇 واسمح بالمايكروفون');
+}
+
 let pendingInviteSeat = -1;
 $('inviteYes').addEventListener('click', () => {
   $('inviteModal').hidden = true;
@@ -6071,7 +6128,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.87';
+const APP_VERSION = 'v1.14.88';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
