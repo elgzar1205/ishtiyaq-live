@@ -381,7 +381,7 @@
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
   .diapop { position:fixed; top:26%; right:0; left:0; margin:0 auto; width:max-content; font-size:30px; font-weight:900; color:#7ef0ff; text-shadow:0 0 18px rgba(60,200,255,.9),0 2px 6px rgba(0,0,0,.7); z-index:310; pointer-events:none; animation:diapop 2.2s ease forwards; }
   @keyframes diapop { 0% { transform:scale(.4) translateY(20px); opacity:0; } 18% { transform:scale(1.2) translateY(0); opacity:1; } 30% { transform:scale(1); } 80% { opacity:1; } 100% { transform:translateY(-70px); opacity:0; } }
-  .flygift { position:fixed; z-index:120; font-size:34px; pointer-events:none; transform:scale(.5); opacity:0; transition:transform .75s cubic-bezier(.25,.8,.3,1.05), opacity .35s; filter:drop-shadow(0 0 14px rgba(255,215,106,.85)); }
+  .flygift { position:fixed; z-index:120; font-size:34px; pointer-events:none; transform:scale(.5); opacity:0; transition:transform .75s cubic-bezier(.25,.8,.3,1.05), opacity .35s; text-shadow:0 0 12px rgba(255,215,106,.9); will-change:transform,opacity; }
   .flygift .fqty { position:absolute; top:-8px; left:-16px; font-size:12px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:2px 7px; border:1px solid #f0d98c; }
   .flygift .fcombo { position:absolute; bottom:-8px; right:-18px; font-size:13px; font-weight:900; color:#ffe27a; text-shadow:0 0 8px rgba(0,0,0,.75); }
   #comboBtn { position:fixed; bottom:150px; left:14px; width:82px; height:82px; z-index:290; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; filter:drop-shadow(0 6px 18px rgba(212,175,55,.55)); animation:comboIn .3s ease; }
@@ -457,7 +457,7 @@
   @keyframes rockboom { 0% { transform:scale(1); } 30% { transform:scale(1.6) rotate(-8deg); filter:brightness(2); } 60% { transform:scale(.9) rotate(6deg); } 100% { transform:scale(1); } }
   .coinrain { position:absolute; left:0; top:0; font-size:18px; animation:coinfall 1.6s ease-in forwards; pointer-events:none; }
   @keyframes coinfall { 0% { transform:translateY(-10px); opacity:0; } 15% { opacity:1; } 100% { transform:translateY(140px); opacity:0; } }
-  .fxrain { position:fixed; top:-34px; z-index:290; pointer-events:none; animation:fxrainfall 3.2s ease-in forwards; filter:drop-shadow(0 0 6px rgba(255,255,255,.4)); }
+  .fxrain { position:fixed; top:-34px; z-index:290; pointer-events:none; animation:fxrainfall 3.2s ease-in forwards; will-change:transform,opacity; }
   @keyframes fxrainfall { 0% { transform:translateY(0) rotate(0deg); opacity:0; } 12% { opacity:1; } 100% { transform:translateY(105vh) rotate(320deg); opacity:0; } }
   .cupchip { position:absolute; top:56px; right:10px; z-index:70; background:rgba(20,8,36,.72); border:1px solid rgba(212,175,55,.55); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:800; color:#ffe9a8; display:flex; align-items:center; gap:4px; cursor:pointer; }
   .cuppop { position:absolute; top:56px; right:10px; left:10px; background:rgba(20,8,36,.97); border:1.5px solid var(--gold); border-radius:14px; padding:10px 12px; z-index:80; box-shadow:0 8px 30px rgba(0,0,0,.6); }
@@ -862,11 +862,6 @@
   .roompage { min-height:calc(100dvh - 150px); }
   .roompage > *:not(.ractions):not(.entrybanner):not(.winbanner):not(.giftbanner):not(.cuppop):not(.swipehint) { position:relative; z-index:1; }
   .ractions.noseat #micBtn, .ractions.noseat #emojiBtn { display:none; }
-  .seat.empty .seatring { background:none; border:0; box-shadow:none; }
-  .seat.empty .seatring .chairsvg { width:46px; height:46px; }
-  .seats.many .seat.empty .seatring .chairsvg { width:40px; height:40px; }
-  .seat.empty .seatring.host { filter:drop-shadow(0 0 8px rgba(255,210,80,.8)); }
-  .seat.empty .seatring .chairsvg { filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
   .seat.empty { cursor:pointer; }
   .seat.occupied { cursor:pointer; }
   .seat .crown { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:14px; z-index:4; }
@@ -2041,7 +2036,14 @@ function watchUserDoc() {
     }, () => {});
   } catch (e) {}
 }
-async function cloudSave() {
+let _csAt = 0, _csT = 0;
+function cloudSave() {
+  const n = Date.now();
+  if (n - _csAt >= 1500) { _csAt = n; return cloudSaveNow(); }
+  if (!_csT) _csT = setTimeout(() => { _csT = 0; _csAt = Date.now(); cloudSaveNow(); }, 1600);
+  return Promise.resolve();
+}
+async function cloudSaveNow() {
   if (!fbUser || !db) return;
   try {
     const ref = db.collection('users').doc(fbUser.uid);
@@ -2449,16 +2451,31 @@ let mySeat = -1, curRoom = null, curRoomName = '', curRoomOwner = null, voiceOk 
 const members = new Map();
 
 function addMsg(html, cls) {
+  const nowT = Date.now();
+  if (addMsg._last && addMsg._last.isConnected && addMsg._h === html && nowT - addMsg._t < 4000 && (cls === 'sys' || cls === 'gift')) {
+    addMsg._n = (addMsg._n || 1) + 1; addMsg._t = nowT;
+    let bd = addMsg._last.querySelector('.rptn'); if (!bd) { bd = document.createElement('span'); bd.className = 'rptn'; addMsg._last.appendChild(bd); }
+    bd.textContent = ' ×' + addMsg._n;
+    return;
+  }
   const div = document.createElement('div');
   div.className = 'msg' + (cls ? ' ' + cls : '');
   div.innerHTML = html;
   msgsEl.appendChild(div);
-  while (msgsEl.children.length > 80) msgsEl.removeChild(msgsEl.firstChild);
-  msgsEl.scrollTop = msgsEl.scrollHeight;
+  addMsg._last = div; addMsg._h = html; addMsg._t = nowT; addMsg._n = 1;
+  while (msgsEl.children.length > 60) msgsEl.removeChild(msgsEl.firstChild);
+  if (!addMsg._raf) addMsg._raf = requestAnimationFrame(() => { addMsg._raf = 0; msgsEl.scrollTop = msgsEl.scrollHeight; });
 }
 
 const seatHearts = {};
-function renderSeats(speakingUids) {
+let _rsLast = 0, _rsT = 0, _rsArg;
+function renderSeats(sp) {
+  const n = Date.now();
+  if (sp !== undefined) _rsArg = sp;
+  if (n - _rsLast >= 90) { _rsLast = n; clearTimeout(_rsT); _rsT = 0; const a = _rsArg; _rsArg = undefined; renderSeatsNow(a); return; }
+  if (!_rsT) _rsT = setTimeout(() => { _rsT = 0; _rsLast = Date.now(); const a = _rsArg; _rsArg = undefined; renderSeatsNow(a); }, 100);
+}
+function renderSeatsNow(speakingUids) {
   const seated = new Map();
   const listeners = [];
   try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
@@ -2498,8 +2515,8 @@ function renderSeats(speakingUids) {
         <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
     } else {
       const ico = i === 0
-        ? '<span class="seatring host"><svg class="chairsvg" viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9780a"/></linearGradient></defs><path d="M12 8 Q24 2 36 8 L38 26 L10 26Z" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><path d="M16 12 Q24 8 32 12 L33 24 L15 24Z" fill="#7a2a1a" opacity=".85"/><rect x="6" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="34" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="10" y="26" width="28" height="9" rx="3" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><rect x="12" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/><rect x="32" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/></svg></span>'
-        : '<span class="seatring"><svg class="chairsvg" viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9780a"/></linearGradient></defs><path d="M12 8 Q24 2 36 8 L38 26 L10 26Z" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><path d="M16 12 Q24 8 32 12 L33 24 L15 24Z" fill="#7a2a1a" opacity=".85"/><rect x="6" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="34" y="24" width="8" height="14" rx="3" fill="url(#chg)"/><rect x="10" y="26" width="28" height="9" rx="3" fill="url(#chg)" stroke="#fff3b0" stroke-width="1"/><rect x="12" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/><rect x="32" y="35" width="4" height="9" rx="1.5" fill="#8a5a0a"/></svg></span>';
+        ? '<span class="seatring host">🎙️</span>'
+        : '<span class="seatring">🎙️</span>';
       const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
       html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">0 ❤</div></div>`;
     }
@@ -2774,7 +2791,11 @@ function roomCoinEvent(name, cost) {
     updateRocketUI();
   } catch (e) {}
 }
+let _boomAt = 0;
 function rocketBoom() {
+  const nowB = Date.now();
+  if (nowB - _boomAt < 6000) { const b2 = 50 + Math.floor(Math.random() * 151); store.coins = (store.coins || 0) + b2; store.earned = (store.earned || 0) + b2; refreshProfileUI(); return; }
+  _boomAt = nowB;
   const rw = $('swRocket');
   rw.classList.remove('boom'); void rw.offsetWidth; rw.classList.add('boom');
   for (let i = 0; i < 6; i++) {
@@ -2798,6 +2819,7 @@ function announceBigWin(name, win, game, mult) {
 function showWinBanner(w) {
   try {
     const el = document.createElement('div');
+    document.querySelectorAll('.winbanner').forEach(x => x.remove());
     el.className = 'winbanner';
     el.innerHTML = `<span class="wbx">✖${w.mult || kFmt(w.win)}${w.mult ? '<small>Times</small>' : ''}</span><span class="wb2"><b>${esc(w.n)}</b> أربح 🪙${kFmt(w.win)}${w.game ? `<small style="display:block;font-size:10px;color:#f0d98c">${esc(w.game)}</small>` : ''}</span><span class="wb3">Highest</span>`;
     (document.querySelector('.roompage') || document.body).appendChild(el);
@@ -2833,9 +2855,13 @@ function giftCombo(id) {
   return lastGift.combo;
 }
 let giftFxEl = null;
+let _rainAt = 0;
 function fxRain(emoji) {
   try {
-    for (let i = 0; i < 16; i++) {
+    if (document.hidden) return;
+    const nr = Date.now(); if (nr - _rainAt < 1500) return; _rainAt = nr;
+    if (document.querySelectorAll('.fxrain').length > 12) return;
+    for (let i = 0; i < 10; i++) {
       const p = document.createElement('div');
       p.className = 'fxrain';
       p.textContent = emoji;
@@ -2850,11 +2876,12 @@ function fxRain(emoji) {
 function flyGiftAll(g, qty, combo, uids) {
   const seats = []; (uids || []).forEach(u => { const mm = members.get(u) || members.get(Number(u)); if (mm && mm.seat >= 0 && seats.indexOf(mm.seat) < 0) seats.push(mm.seat); });
   if (!seats.length) { flyGiftToSeat(g, qty, combo, -1); return; }
-  seats.forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
+  seats.slice(0, 6).forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
 }
 function flyGiftToSeat(g, qty, combo, seat, nofx) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
+    if (document.hidden || document.querySelectorAll('.flygift').length >= 8) return;
     const rb = room.getBoundingClientRect();
     const fromEl = $('giftBtn');
     const fb = fromEl ? fromEl.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.bottom - 60, width: 0, height: 0 };
@@ -2922,6 +2949,7 @@ function showHamoFx(g, combo) {
   } catch (e) {}
 }
 function showGiftFx(g, combo) {
+  if (document.hidden) return;
   if (g && g.celeb) { showHamoFx(g, combo); return; }
   if (!giftFxEl || !giftFxEl.isConnected) {
     giftFxEl = document.createElement('div');
@@ -3563,14 +3591,14 @@ function renderRcps() {
   }));
   updateSendBtn();
 }
+let _diaEl = null, _diaN = 0, _diaT = 0;
 function showDiamondPop(n) {
-  const pops = document.querySelectorAll('.diapop');
-  if (pops.length >= 3) pops[0].remove();
-  const el = document.createElement('div');
-  el.className = 'diapop';
-  el.textContent = '💎 +' + n;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2300);
+  if (document.hidden) return;
+  if (!_diaEl || !_diaEl.isConnected) { _diaEl = document.createElement('div'); _diaEl.className = 'diapop'; document.body.appendChild(_diaEl); _diaN = 0; }
+  _diaN += Number(n) || 0;
+  _diaEl.textContent = '💎 +' + kFmt(_diaN);
+  _diaEl.style.animation = 'none'; void _diaEl.offsetWidth; _diaEl.style.animation = '';
+  clearTimeout(_diaT); _diaT = setTimeout(() => { try { _diaEl.remove(); } catch (e) {} _diaEl = null; _diaN = 0; }, 2300);
 }
 function armCombo(g) {
   const now = Date.now();
@@ -3592,6 +3620,8 @@ function armCombo(g) {
   };
   tick();
 }
+const LUCKY_TABLE = [[1000, 0.005], [500, 0.01], [100, 0.03], [50, 0.08], [10, 0.5], [5, 1], [2, 2.5], [1, 5]];
+function luckyMult() { let r = Math.random() * 100; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) return LUCKY_TABLE[i][0]; } return 0; }
 async function doSendGift(g, qty, targetSeat, targetUid) {
   const occ = seatOccupants();
   let ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
@@ -3607,9 +3637,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
-    const LUCKY_MULTS = [[0, 90], [1, 8], [2, 1.9], [3, 0.1]];
-    let r = Math.random() * 100, mult = 0;
-    for (const [m, w] of LUCKY_MULTS) { r -= w; if (r <= 0) { mult = m; break; } }
+    const mult = luckyMult();
     win = g.p * qty * mult;
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
@@ -3658,9 +3686,8 @@ async function doSendGiftAll(g, qty) {
   store.giftSpent = (store.giftSpent || 0) + cost;
   let win = 0, resultTxt = '';
   if (g.lucky) {
-    const LUCKY_MULTS = [[0, 90], [1, 8], [2, 1.9], [3, 0.1]];
     let best = 0;
-    for (let i = 0; i < recips.length; i++) { let r = Math.random() * 100, mult = 0; for (const [m2, w2] of LUCKY_MULTS) { r -= w2; if (r <= 0) { mult = m2; break; } } win += g.p * qty * mult; if (mult > best) best = mult; }
+    for (let i = 0; i < recips.length; i++) { const mult = luckyMult(); win += g.p * qty * mult; if (mult > best) best = mult; }
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
@@ -5214,7 +5241,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.68';
+const APP_VERSION = 'v1.14.69';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
