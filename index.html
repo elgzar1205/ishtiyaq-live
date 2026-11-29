@@ -1207,6 +1207,8 @@
   <svg class="cring" viewBox="0 0 60 60"><circle class="cringbg" cx="30" cy="30" r="26"/><circle class="cringfg" id="cringFg" cx="30" cy="30" r="26"/></svg>
   <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
 </div>
+<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999"></div>
+<div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot">لايف</span></div>
 <script src="https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.6/AgoraRTC_N-production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -4130,7 +4132,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.16';
+const APP_VERSION = 'v1.14.17';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -4160,8 +4162,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
-<div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999"></div>
 
-<div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot">لايف</span></div>
 </body>
 </html>
