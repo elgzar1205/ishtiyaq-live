@@ -998,8 +998,9 @@
   #gameSheet.g-fw .chip, #gameSheet.g-deli .chip, #gameSheet.g-roul .chip { min-width:60px; font-size:13px; }
   #roomBubble { width:62px; height:62px; transition:transform .18s ease-out, box-shadow .18s; transform:scale(calc(1 + var(--lv, 0) * 0.22)); }
   #roomBubble.talk { box-shadow:0 0 0 3px rgba(34,197,94,.55), 0 0 18px rgba(255,200,90,.6), 0 4px 18px rgba(0,0,0,.55); }
-  #roomBubble img.rbimg, #roomBubble #rbAvatar { animation:rbspin 2.6s linear infinite; animation-play-state:paused; }
-  #roomBubble.talk img.rbimg, #roomBubble.talk #rbAvatar { animation-play-state:running; }
+  #roomBubble img.rbimg, #roomBubble #rbAvatar { animation:rbspin 5s linear infinite; animation-play-state:running; will-change:transform; }
+  #roomBubble.talk img.rbimg, #roomBubble.talk #rbAvatar { animation-duration:1.4s; }
+  #roomBubble { will-change:transform; }
   #roomBubble::before { content:''; position:absolute; inset:0; border-radius:50%; pointer-events:none; z-index:2; background:repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 5px, rgba(0,0,0,.28) 5px 6px); }
   #roomBubble::after { content:''; position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#1c0b2e; border:2px solid #f6d878; z-index:3; pointer-events:none; }
   #roomBubble .livedot { z-index:4; }
@@ -4884,7 +4885,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.51';
+const APP_VERSION = 'v1.14.52';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
