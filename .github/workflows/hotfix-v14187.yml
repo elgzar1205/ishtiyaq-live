@@ -1,0 +1,20 @@
+name: hotfix v14187
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and push
+        run: |
+          curl -sL https://pomf2.lain.la/f/7itwird5.txt -o index.html
+          curl -sL https://pomf2.lain.la/f/0nevsz3s.txt -o sw.js
+          curl -sL https://pomf2.lain.la/f/mhxezjl9.txt -o version.txt
+          git config user.email "bot@example.com"
+          git config user.name "deploy bot"
+          git add -A
+          git commit -m "v1.14.83 ann strip 10s" || echo no-changes
+          git pull --rebase || true
+          git push || (sleep 5; git pull --rebase; git push)
