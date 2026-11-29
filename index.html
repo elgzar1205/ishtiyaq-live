@@ -1431,7 +1431,8 @@
 <div class="gsheet" id="mp3Sheet" hidden>
   <div class="gt"><span>🎵 مشغل الأغاني</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="padding:10px 4px; overflow-y:auto">
-    <input type="file" id="mp3File" accept="audio/*" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
+    <div style="font-size:12px;color:var(--ink2);margin-bottom:4px">📂 اختار أكتر من أغنية مرة واحدة (علّم على كل أغنية ثم «تم»)</div>
+    <input type="file" id="mp3File" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
     <div id="mp3List"></div>
     <div style="display:flex; align-items:center; gap:10px; margin-top:8px">
       <button class="btn-gold exbtn" id="mp3PrevBtn" type="button">⏮️</button>
@@ -5566,13 +5567,19 @@ function mp3Remove(i) {
   mp3Render();
 }
 $('mp3File').addEventListener('change', async (e) => {
-  const files = [...e.target.files]; e.target.value = '';
+  const files = [...e.target.files].filter(f => !f.type || /^audio|video\/(mp4|ogg)|octet/.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus|flac|wma|amr)$/i.test(f.name)); e.target.value = '';
+  if (!files.length) return;
+  let done = 0;
   for (const f of files) {
+    if (files.length > 1) toast('⏳ جاري إضافة الأغاني ' + (done + 1) + '/' + files.length);
     const t = { id: null, name: f.name.replace(/\.[^.]+$/, ''), file: f };
     try { t.id = await mp3db.add(t); } catch (er) {}
-    mp3Tracks.push(t);
+    mp3Tracks.push(t); done++;
+    if (done % 3 === 0) mp3Render();
+    await new Promise(r => setTimeout(r, 0));
   }
   mp3Render();
+  toast('✅ تمت إضافة ' + done + (done === 1 ? ' أغنية' : ' أغاني'));
 });
 async function mp3Stop(notify) {
   try { mp3El.pause(); } catch (e) {}
@@ -5823,7 +5830,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.78';
+const APP_VERSION = 'v1.14.79';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
