@@ -3656,11 +3656,14 @@ function takeMicFirstFree() {
   toggleHand();
 }
 
+let annLastShown = '', annTimer = 0;
+function annStrip(t) {
+  const an = $('annText'); an.textContent = '📢 ' + t; an.classList.add('on');
+  clearTimeout(annTimer); annTimer = setTimeout(() => { an.classList.remove('on'); }, 10000);
+}
 function showRoomAnn(rn) {
   const t = (roomSettings.ann || '').trim() || ('أهلاً بكم في ' + (rn || curRoomName || 'الغرفة') + ' 💛');
-  const rp = document.body;
-  const el = document.createElement('div'); el.className = 'annpop'; el.innerHTML = '<small>📢 إعلان الغرفة</small>' + esc(t);
-  rp.appendChild(el); setTimeout(() => el.remove(), 6200);
+  annStrip(t);
 }
 async function broadcastRoomset() {
   const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '' };
@@ -3697,7 +3700,7 @@ function applyRoomSettings() {
     const cb = document.getElementById('rsBgCustomBtn');
     if (cb) cb.style.backgroundImage = roomSettings.bgImg ? 'url("' + roomSettings.bgImg + '")' : '';
   } catch (e) {}
-  try { const an = $('annText'), at = (roomSettings.ann || '').trim(); if (at) { an.textContent = '📢 ' + at; an.classList.add('on'); } else { an.classList.remove('on'); } } catch (e) {}
+  try { const at = (roomSettings.ann || '').trim(); if (at !== annLastShown) { annLastShown = at; if (at) annStrip(at); else $('annText').classList.remove('on'); } } catch (e) {}
   try { const sg = document.getElementById('seats'); if (sg) sg.classList.toggle('many', seatCount() > 12); } catch (e) {}
   try { renderSeats(); } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
@@ -5902,7 +5905,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.82';
+const APP_VERSION = 'v1.14.83';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
