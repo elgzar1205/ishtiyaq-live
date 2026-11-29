@@ -419,6 +419,8 @@
   .anncard_old { margin:6px 8px 0 58px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px 11px; font-size:11px; color:#d8c98f; cursor:pointer; line-height:1.6; }
 
   /* room black-gold redesign step 1 */
+  .rtop { position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; box-sizing:border-box; z-index:96; margin:0; padding:calc(8px + env(safe-area-inset-top, 0px)) 10px 6px; background:linear-gradient(180deg,rgba(8,3,16,.9),rgba(8,3,16,.5)); }
+  .roompage { padding-top:calc(112px + env(safe-area-inset-top, 0px)); }
   .rtop { flex-wrap:wrap; row-gap:8px; }
   .rtop .rinfo { order:1; }
   .rtop .rspacer { order:2; flex:1; }
@@ -1122,7 +1124,7 @@
       <button class="cupchip" id="cupBtn">🏆 <span id="cupTop">لا يوجد ترتيب الان</span></button>
       <button class="rround" id="listenersBtn" title="المستمعون">👂<span class="lcnt" id="listenersCount">0</span></button>
       <span class="rspacer"></span><button class="rleave rcirc" id="minBtn" title="تصغير">➖</button>
-      <button class="rleave rcirc" id="leaveBtn" title="خروج">⏻</button><span class="rbreak"></span>
+      <button class="rleave rcirc" id="leaveBtn" title="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd45a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><span class="rbreak"></span>
     </div>
     <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
@@ -2058,7 +2060,7 @@ function showTab(tab) {
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
-function navTo(tab) { try { history.pushState({ t: tab }, ''); } catch (e) {} showTab(tab); }
+function navTo(tab) { try { history.pushState({ t: tab }, ''); } catch (e) {} showTab(tab); try { window.scrollTo(0, 0); } catch (e) {} }
 document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.addEventListener('click', () => {
   const t = b.dataset.tab;
   navTo(t);
@@ -4748,7 +4750,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.37';
+const APP_VERSION = 'v1.14.39';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
