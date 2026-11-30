@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>سجل الروليت</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#12091f;color:#f3ecff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:10px 10px 40px;max-width:520px;margin:auto}
+h1{font-size:20px;text-align:center;margin:6px 0 10px;color:#f6d878}
+.warn{background:#3a1a1a;border:1px solid #d9534f;color:#ffd6d3;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:10px}
+.card{background:#1d1133;border:1px solid #3b2866;border-radius:14px;padding:10px;margin-bottom:10px}
+.card h2{font-size:14px;margin:0 0 8px;color:#f6d878}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.n{border:0;border-radius:9px;padding:11px 0;font-size:16px;font-weight:800;color:#fff;cursor:pointer}
+.n:active{transform:scale(.93)}
+.r{background:#c0262d}.b{background:#23232b;border:1px solid #555}.g{background:#1e8a4c}
+.z{grid-column:span 6;margin-bottom:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.btn{flex:1;border:0;border-radius:10px;padding:10px;background:#4a2f85;color:#fff;font-size:14px;cursor:pointer;min-width:90px}
+.btn.d{background:#5a2330}
+.hist{display:flex;flex-wrap:wrap;gap:4px;min-height:34px}
+.hist span{min-width:30px;text-align:center;border-radius:8px;padding:5px 0;font-size:13px;font-weight:800;color:#fff}
+.bar{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:13px}
+.bar .lb{width:78px;flex:none}
+.bar .tr{flex:1;height:14px;background:#2a1b47;border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;border-radius:7px}
+.bar .v{width:78px;flex:none;text-align:left;direction:ltr;font-size:12px;color:#cdbbf0}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #2d1f4c}
+.guess{background:#14301f;border:1px solid #2e8b57}
+.guess .big{font-size:15px;line-height:1.9}
+.small{font-size:12px;color:#b9a6df;line-height:1.7}
+select{background:#2a1b47;color:#fff;border:1px solid #4a2f85;border-radius:8px;padding:6px}
+</style>
+</head>
+<body>
+<h1>🎡 سجل الروليت</h1>
+<div class="warn">⚠️ تنبيه مهم: الترشيح اللي بيظهر هنا <b>تخمين إحصائي بس</b> مبني على النتايج اللي انت سجلتها. نتايج اللعبة الحقيقية <b>عشوائية</b> وكل لفة مستقلة عن اللي قبلها، فالصفحة دي <b>مش بتضمن أي كسب</b>. العب بحدود وبلاش تراهن بأكتر من اللي تقدر تخسره.</div>
+
+<div class="card">
+<h2>سجّل النتيجة (اضغط الرقم اللي طلع)</h2>
+<div class="grid" id="pad"></div>
+<div class="row" style="margin-top:8px">
+<button class="btn" id="undo">↩️ تراجع عن آخر نتيجة</button>
+<button class="btn d" id="clr">🗑 مسح الكل</button>
+</div>
+<div class="small" style="margin-top:6px">الصفحة مفيهاش أي ربط بأي لعبة أو حساب. الأرقام بتتحفظ على جهازك بس.</div>
+</div>
+
+<div class="card">
+<h2>السجل (الأحدث الأول) — <span id="cnt">0</span> لفة</h2>
+<div class="hist" id="hist"></div>
+</div>
+
+<div class="card guess" id="gcard">
+<h2>🔮 الترشيح الإحصائي للفة الجاية</h2>
+<div class="row" style="margin-bottom:6px;align-items:center"><span class="small">بيعتمد على آخر</span>
+<select id="win"><option value="20">20 لفة</option><option value="40" selected>40 لفة</option><option value="100">100 لفة</option><option value="0">كل السجل</option></select></div>
+<div class="big" id="guess">سجّل 10 لفات على الأقل عشان يظهر ترشيح.</div>
+<div class="small" id="gnote"></div>
+</div>
+
+<div class="card"><h2>التكرار (الألوان والأنواع)</h2><div id="freq"></div></div>
+<div class="card"><h2>الأرقام الأكتر والأقل ظهورًا</h2><div id="hot"></div></div>
+<div class="card"><h2>السلاسل الحالية</h2><div id="streak"></div></div>
+
+<script>
+const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const col=n=>n===0?'g':(RED.has(n)?'r':'b');
+const colName={r:'أحمر',b:'أسود',g:'صفر (أخضر)'};
+const colHex={r:'#c0262d',b:'#6b6b78',g:'#1e8a4c'};
+let H=[];try{H=JSON.parse(localStorage.getItem('rl_h')||'[]').filter(x=>Number.isInteger(x)&&x>=0&&x<=36)}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('rl_h',JSON.stringify(H.slice(-2000)))}catch(e){}};
+const pad=$('pad');
+for(let i=0;i<=36;i++){const b=document.createElement('button');b.className='n '+col(i)+(i===0?' z':'');b.textContent=i;b.onclick=()=>{H.push(i);save();render();if(navigator.vibrate)navigator.vibrate(15)};pad.appendChild(b)}
+$('undo').onclick=()=>{H.pop();save();render()};
+$('clr').onclick=()=>{if(H.length&&confirm('تمسح كل السجل؟')){H=[];save();render()}};
+$('win').onchange=render;
+const rng=n=>n===0?null:(n<=12?'d1':n<=24?'d2':'d3');
+const lh=n=>n===0?null:(n<=18?'low':'high');
+const eo=n=>n===0?null:(n%2?'odd':'even');
+function bar(label,c,tot,color){const p=tot?Math.round(c*100/tot):0;return `<div class="bar"><span class="lb">${label}</span><div class="tr"><div class="fl" style="width:${p}%;background:${color}"></div></div><span class="v">${c} (${p}%)</span></div>`}
+function streaks(){
+ if(!H.length)return '<div class="small">لسه مفيش نتايج.</div>';
+ const defs=[['اللون',n=>col(n),k=>colName[k]],['زوجي/فردي',eo,k=>k==='odd'?'فردي':'زوجي'],['صغير/كبير',lh,k=>k==='low'?'صغير (1-18)':'كبير (19-36)'],['الدستة',rng,k=>({d1:'الأولى 1-12',d2:'التانية 13-24',d3:'التالتة 25-36'})[k]]];
+ return defs.map(([t,f,nm])=>{let last=f(H[H.length-1]);if(last===null)return `<div class="kv"><span>${t}</span><b>آخر رقم صفر</b></div>`;let c=0;for(let i=H.length-1;i>=0;i--){if(f(H[i])===last)c++;else break}return `<div class="kv"><span>${t}</span><b>${nm(last)} × ${c} ${c>1?'مرات ورا بعض':'مرة'}</b></div>`}).join('')
+ +(()=>{const lz=H.lastIndexOf(0);return `<div class="kv"><span>من آخر صفر</span><b>${lz<0?'لسه مظهرش':(H.length-1-lz)+' لفة'}</b></div>`})();
+}
+function render(){
+ $('cnt').textContent=H.length;
+ $('hist').innerHTML=H.length?H.slice().reverse().slice(0,60).map(n=>`<span style="background:${n===0?'#1e8a4c':RED.has(n)?'#c0262d':'#23232b;border:1px solid #555'}">${n}</span>`).join(''):'<span class="small" style="background:none">لسه مفيش نتايج</span>';
+ const t=H.length;
+ const cc={r:0,b:0,g:0,odd:0,even:0,low:0,high:0,d1:0,d2:0,d3:0};
+ H.forEach(n=>{cc[col(n)]++;if(n){cc[eo(n)]++;cc[lh(n)]++;cc[rng(n)]++}});
+ const nz=t-cc.g;
+ $('freq').innerHTML=t?bar('أحمر',cc.r,t,colHex.r)+bar('أسود',cc.b,t,colHex.b)+bar('أخضر 0',cc.g,t,colHex.g)+bar('فردي',cc.odd,nz,'#8b5cf6')+bar('زوجي',cc.even,nz,'#a78bfa')+bar('1-18',cc.low,nz,'#f59e0b')+bar('19-36',cc.high,nz,'#fbbf24')+bar('دستة 1',cc.d1,nz,'#38bdf8')+bar('دستة 2',cc.d2,nz,'#0ea5e9')+bar('دستة 3',cc.d3,nz,'#0284c7'):'<div class="small">سجّل نتايج عشان تظهر الإحصائيات.</div>';
+ const nc=Array(37).fill(0);H.forEach(n=>nc[n]++);
+ const idx=[...Array(37).keys()];
+ const hot=idx.slice().sort((a,b)=>nc[b]-nc[a]||a-b).slice(0,5);
+ const cold=idx.slice().sort((a,b)=>nc[a]-nc[b]||a-b).slice(0,5);
+ const chip=n=>`<b style="background:${colHex[col(n)]};border-radius:7px;padding:2px 8px;margin-left:4px">${n}</b> <span class="small">(${nc[n]})</span>`;
+ $('hot').innerHTML=t?`<div class="kv"><span>الأكتر ظهورًا</span><span>${hot.map(chip).join(' ')}</span></div><div class="kv"><span>الأقل ظهورًا</span><span>${cold.map(chip).join(' ')}</span></div>`:'<div class="small">—</div>';
+ $('streak').innerHTML=streaks();
+ const W=+$('win').value;const S=W?H.slice(-W):H;
+ if(S.length<10){$('guess').textContent='سجّل 10 لفات على الأقل عشان يظهر ترشيح.';$('gnote').textContent='';return}
+ const m={};const add=(k)=>m[k]=(m[k]||0)+1;
+ S.forEach(n=>{add(col(n));if(n){add(eo(n));add(lh(n));add(rng(n))}});
+ const LBL={r:'أحمر',b:'أسود',odd:'فردي',even:'زوجي',low:'1-18',high:'19-36',d1:'الدستة 1-12',d2:'الدستة 13-24',d3:'الدستة 25-36'};
+ const pick=(ks,nm)=>{const s=ks.slice().sort((a,b)=>(m[b]||0)-(m[a]||0));const a=s[0],b=s[1];if((m[a]||0)===(m[b]||0))return `${nm}: مفيش فرق واضح (متعادلين)`;return `${nm}: <b>${LBL[a]}</b> <span class="small">(ظهر ${m[a]||0} من ${S.length})</span>`};
+ const sn=Array(37).fill(0);S.forEach(n=>sn[n]++);
+ const topN=idx.slice().sort((a,b)=>sn[b]-sn[a]||a-b).slice(0,3);
+ $('guess').innerHTML=pick(['r','b'],'اللون')+'<br>'+pick(['odd','even'],'فردي/زوجي')+'<br>'+pick(['low','high'],'صغير/كبير')+'<br>'+pick(['d1','d2','d3'],'الدستة')+'<br>الأرقام الأكتر ظهورًا: '+topN.map(n=>`<b style="background:${colHex[col(n)]};border-radius:7px;padding:2px 8px">${n}</b>`).join(' ');
+ $('gnote').textContent='الترشيح ده بيعرض الأكتر تكرارًا في السجل بس. ده مش توقع حقيقي، والصدفة هي اللي بتحدد النتيجة.';
+}
+render();
+</script>
+</body>
+</html>
