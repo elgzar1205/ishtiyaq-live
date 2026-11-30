@@ -30,6 +30,7 @@ h1{font-size:20px;text-align:center;margin:6px 0 10px;color:#f6d878}
 .kv{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #2d1f4c}
 .guess{background:#14301f;border:1px solid #2e8b57}
 .guess .big{font-size:15px;line-height:1.9}
+.ptr{display:grid;grid-template-columns:1.3fr .9fr .9fr 1.2fr;gap:4px;font-size:12px;padding:5px 0;border-bottom:1px solid #2d1f4c;align-items:center}.ptr.h{color:#f6d878;font-weight:700}.ptr span:not(:first-child){text-align:center;direction:ltr}
 .small{font-size:12px;color:#b9a6df;line-height:1.7}
 select{background:#2a1b47;color:#fff;border:1px solid #4a2f85;border-radius:8px;padding:6px}
 </style>
@@ -61,6 +62,10 @@ select{background:#2a1b47;color:#fff;border:1px solid #4a2f85;border-radius:8px;
 <div class="small" id="gnote"></div>
 </div>
 
+<div class="card" id="pcard"><h2>📐 الاحتمال الحقيقي للفة الجاية</h2>
+<div class="small" style="margin-bottom:8px;color:#e6dcff">الاحتمال الحقيقي للفة الجاية هو <b>النسبة النظرية دايمًا</b> (عجلة بصفر واحد، 37 خانة). اللفات مستقلة عن بعض، فاللي طلع قبل كده <b>ميغيّرش</b> الاحتمال. النسبة اللي طلعت في سجلك مجرد عدّ للي حصل، <b>مش توقع</b> للفة الجاية.</div>
+<div id="ptab"></div>
+<div class="small" style="margin-top:6px">"المدى الطبيعي" = العدد اللي ممكن يطلع بالصدفة (تقريبًا 95% من المرات) في عدد لفاتك. لو نتيجتك جوّاه يبقى ده طبيعي ومفيش حاجة غريبة في العجلة.</div></div>
 <div class="card"><h2>التكرار (الألوان والأنواع)</h2><div id="freq"></div></div>
 <div class="card"><h2>الأرقام الأكتر والأقل ظهورًا</h2><div id="hot"></div></div>
 <div class="card"><h2>السلاسل الحالية</h2><div id="streak"></div></div>
@@ -96,6 +101,8 @@ function render(){
  H.forEach(n=>{cc[col(n)]++;if(n){cc[eo(n)]++;cc[lh(n)]++;cc[rng(n)]++}});
  const nz=t-cc.g;
  $('freq').innerHTML=t?bar('أحمر',cc.r,t,colHex.r)+bar('أسود',cc.b,t,colHex.b)+bar('أخضر 0',cc.g,t,colHex.g)+bar('فردي',cc.odd,nz,'#8b5cf6')+bar('زوجي',cc.even,nz,'#a78bfa')+bar('1-18',cc.low,nz,'#f59e0b')+bar('19-36',cc.high,nz,'#fbbf24')+bar('دستة 1',cc.d1,nz,'#38bdf8')+bar('دستة 2',cc.d2,nz,'#0ea5e9')+bar('دستة 3',cc.d3,nz,'#0284c7'):'<div class="small">سجّل نتايج عشان تظهر الإحصائيات.</div>';
+ const PR=[['أحمر',18,cc.r],['أسود',18,cc.b],['أخضر (0)',1,cc.g],['فردي',18,cc.odd],['زوجي',18,cc.even],['1-18',18,cc.low],['19-36',18,cc.high],['دستة 1-12',12,cc.d1],['دستة 13-24',12,cc.d2],['دستة 25-36',12,cc.d3],['أي رقم واحد',1,t/37]];
+ $('ptab').innerHTML='<div class="ptr h"><span>النتيجة</span><span>الحقيقي</span><span>في سجلك</span><span>المدى الطبيعي</span></div>'+PR.map(([nm,k,c])=>{const p=k/37;const one=nm==='أي رقم واحد';const rg=t?(()=>{const e=p*t,sd=Math.sqrt(t*p*(1-p));return Math.max(0,Math.round(e-2*sd))+'-'+Math.round(e+2*sd)})():'—';return `<div class="ptr"><span>${nm}</span><span>${(p*100).toFixed(1)}%</span><span>${one?'—':(t?(c*100/t).toFixed(1)+'% ('+c+')':'—')}</span><span>${rg}</span></div>`}).join('');
  const nc=Array(37).fill(0);H.forEach(n=>nc[n]++);
  const idx=[...Array(37).keys()];
  const hot=idx.slice().sort((a,b)=>nc[b]-nc[a]||a-b).slice(0,5);
