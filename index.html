@@ -4017,7 +4017,8 @@ function armCombo(g) {
   tick();
 }
 const LUCKY_TABLE = [[1000, 0.005], [500, 0.01], [100, 0.03], [50, 0.08], [10, 0.5], [5, 1], [2, 2.5], [1, 5]];
-function luckyMult() { let r = Math.random() * 100; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) return LUCKY_TABLE[i][0]; } return 0; }
+const LUCKY_SCALE = 0.01;
+function luckyMult() { let r = Math.random() * 100; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; return m > 1 ? Math.round((1 + (m - 1) * LUCKY_SCALE) * 100) / 100 : m; } } return 0; }
 async function doSendGift(g, qty, targetSeat, targetUid) {
   const occ = seatOccupants();
   let ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
@@ -4034,7 +4035,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   let win = 0;
   if (g.lucky) {
     const mult = luckyMult();
-    win = g.p * qty * mult;
+    win = Math.floor(g.p * qty * mult);
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
@@ -4083,7 +4084,7 @@ async function doSendGiftAll(g, qty) {
   let win = 0, resultTxt = '';
   if (g.lucky) {
     let best = 0;
-    for (let i = 0; i < recips.length; i++) { const mult = luckyMult(); win += g.p * qty * mult; if (mult > best) best = mult; }
+    for (let i = 0; i < recips.length; i++) { const mult = luckyMult(); win += Math.floor(g.p * qty * mult); if (mult > best) best = mult; }
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
@@ -4908,7 +4909,7 @@ document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('cli
 $('gameBtn').addEventListener('click', () => openGames(curGame, true));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
-const GAME_PROFIT_SCALE = 1; // payout = bet x multiplier (stake included); net = payout - bet
+const GAME_PROFIT_SCALE = 0.05; // payout = bet x multiplier (stake included); net = payout - bet
 function gameSettle(res, win) {
   if (GAME_PROFIT_SCALE < 1 && win > betVal) {
     const scaled = betVal + Math.max(1, Math.floor((win - betVal) * GAME_PROFIT_SCALE));
@@ -6443,7 +6444,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.97';
+const APP_VERSION = 'v1.14.98';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
