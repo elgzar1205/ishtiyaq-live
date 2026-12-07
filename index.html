@@ -1725,6 +1725,7 @@
       <button class="btn-gold" id="addFriendBtn" style="padding:8px 14px">إضافة</button>
     </div>
   </div>
+  <div class="card2" id="rcptCard" style="padding:0;margin-bottom:10px" hidden><div class="sectitle">📨 رسائل الشحن</div><div id="rcptList"></div></div>
   <div class="card2" id="socInboxCard" style="padding:0;margin-bottom:10px"><div class="sectitle">الأصدقاء والمتابعون 🤝</div><div id="socInbox"><div style="padding:14px;text-align:center;color:var(--ink2);font-size:12px">⏳ جاري التحميل...</div></div></div>
   <div class="card2" id="friendReqsCard" style="padding:0;margin-bottom:10px" hidden>
     <div class="sectitle">طلبات الصداقة 🔔</div>
@@ -2439,7 +2440,7 @@ function showTab(tab) {
   $('settingsPage').hidden = tab !== 'settings';
   $('storePage').hidden = tab !== 'store';
   $('messagesPage').hidden = tab !== 'messages';
-  if (tab === 'messages') { try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} }
+  if (tab === 'messages') { try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} try { rcptRender(); } catch (e) {} }
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -3308,7 +3309,7 @@ async function tryVoice() {
           if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
       if (data.k === 'admincmd' && (String(data.t) === String(myUid) || (data.fu && fbUser && data.fu === fbUser.uid)) && grantFresh(data.gid)) {
-        if (typeof data.dc === 'number' && data.dc) { if (data.gid && data.dc > 0) store.vipPts = (store.vipPts || 0) + data.dc; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
+        if (typeof data.dc === 'number' && data.dc) { try { if (data.dc > 0 && data.fn) rcptAdd(data.dc, data.fn, data.fc, data.gid); } catch (e) {} if (data.gid && data.dc > 0) store.vipPts = (store.vipPts || 0) + data.dc; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
         if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); try { cloudSave(); } catch (e) {} try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
         if (data.mute) { try { if (mySeat >= 0 && !muted) toggleMic(); } catch (e) {} toast('🔇 الإدارة كتمت مايكك'); }
@@ -5269,7 +5270,7 @@ async function claimGrants() {
     const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const cl = me.claimed || {};
     const qs = await db.collection('users').where('isOwner', '==', true).get();
     let got = 0;
-    qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) { store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt; } }); });
+    qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; try { if (e.amt > 0) rcptAdd(e.amt, e.fn, e.fc, id); } catch (er) {} store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) { store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt; } }); });
     try {
       const RA = {}; qs.forEach(doc => { Object.assign(RA, (doc.data() || {}).rechargeAgents || {}); });
       window.myRA = RA[fbUser.uid] || null; try { $('raBtn').style.display = window.myRA ? '' : 'none'; } catch (e) {}
@@ -5280,7 +5281,7 @@ async function claimGrants() {
           let tot = 0; Object.keys(g).sort((a, b) => ((g[a] || {}).ts || 0) - ((g[b] || {}).ts || 0)).forEach(id => {
             const e = g[id]; if (!e || !(e.amt > 0)) return; tot += e.amt; if (tot > (al.alloc || 0)) return;
             if (e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return;
-            got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt;
+            got += e.amt; try { rcptAdd(e.amt, e.fn, e.fc, id); } catch (er) {} store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt;
           });
         });
       }
@@ -5293,6 +5294,7 @@ function rcResolve() {
   const q = ($('rcTarget').value || '').trim().toLowerCase(); if (!q) return [];
   const all = adminUsersCache.slice(); const have = new Set(all.map(u => u.id));
   members.forEach(m => { if (m.fu && !have.has(m.fu)) { have.add(m.fu); all.push({ id: m.fu, name: m.name || 'مستخدم', cid: String(m.cid || numericId(m.fu)), coins: 0, diamonds: 0 }); } });
+  members.forEach((m, k) => { if (!m.fu && m.cid && String(k) !== String(myUid)) { const gid2 = 'g:' + k; if (!have.has(gid2)) { have.add(gid2); all.push({ id: gid2, name: (m.name || 'ضيف') + ' (ضيف)', cid: String(m.cid), coins: 0, diamonds: 0 }); } } });
   const inRoomCid = {}; members.forEach(m => { if (m.fu && m.cid) inRoomCid[m.fu] = String(m.cid); });
   const ex = all.filter(u => String(u.cid) === q || inRoomCid[u.id] === q || numericId(u.id) === q); if (ex.length) return ex;
   return all.filter(u => String(u.name).toLowerCase().indexOf(q) >= 0);
@@ -5305,9 +5307,11 @@ async function rcDo(sign) {
   if (!confirm((sign > 0 ? 'شحن ' : 'خصم ') + amt + ' كوينز ' + (sign > 0 ? 'لـ ' : 'من ') + u.name + ' (ID ' + u.cid + ')؟')) return;
   const gid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   try {
-    await db.collection('users').doc(fbUser.uid).set({ isOwner: true, grants: { [gid]: { to: u.id, amt: delta, ts: Date.now() } } }, { merge: true });
+    const isG = String(u.id).indexOf('g:') === 0, fnm = store.name || 'الإدارة', fcd = String(displayId());
+    if (isG && !joined) { toast('الضيف لازم يكون في الغرفة دلوقتي'); return; }
+    if (!isG) await db.collection('users').doc(fbUser.uid).set({ isOwner: true, grants: { [gid]: { to: u.id, amt: delta, ts: Date.now(), fn: fnm, fc: fcd } } }, { merge: true });
     let live = false;
-    if (joined) { try { await broadcast({ k: 'admincmd', t: String(u.id), fu: u.id, dc: delta, gid }); live = true; } catch (e) {} }
+    if (joined) { try { await broadcast({ k: 'admincmd', t: isG ? String(u.id).slice(2) : String(u.id), fu: isG ? undefined : u.id, dc: delta, gid, fn: fnm, fc: fcd }); live = true; } catch (e) {} }
     toast((sign > 0 ? '✅ اتسجل الشحن لـ ' : '✅ اتسجل الخصم من ') + u.name + (live ? ' (وصل لو هو في الغرفة)' : ' (هيوصله أول ما يفتح التطبيق)'));
     $('rcAmt').value = '';
   } catch (e) { toast('فشل التسجيل ❌'); }
@@ -5625,6 +5629,24 @@ $('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; 
 /* ===== recharge agencies (owner-only, v1.14.106) ===== */
 function raFD() { return firebase.firestore.FieldValue; }
 function raSum(g) { let t = 0; Object.keys(g || {}).forEach(k => { const a = +(g[k] || {}).amt; if (a > 0) t += a; }); return t; }
+/* ===== recharge receipts (v1.14.107) ===== */
+function rcptLoc() { try { return JSON.parse(localStorage.getItem('il_rcpts') || '[]'); } catch (e) { return []; } }
+function rcptAdd(amt, fn, fc, gid) {
+  if (!(amt > 0)) return;
+  const r = { a: amt, fn: fn || 'الإدارة', fc: String(fc || ''), ts: Date.now(), g: gid || '' };
+  try { const l = rcptLoc(); if (r.g && l.some(x => x.g === r.g)) return; l.push(r); localStorage.setItem('il_rcpts', JSON.stringify(l.slice(-60))); } catch (e) {}
+  try { if (fbUser && db) db.collection('users').doc(fbUser.uid).set({ receipts: firebase.firestore.FieldValue.arrayUnion(r) }, { merge: true }); } catch (e) {}
+  try { toast('📨 تم شحن ' + amt + ' كوينز من ' + r.fn + (r.fc ? ' (ID ' + r.fc + ')' : '')); } catch (e) {}
+  try { if (!$('messagesPage').hidden) rcptRender(); } catch (e) {}
+}
+async function rcptRender() {
+  const card = $('rcptCard'), box = $('rcptList'); if (!card || !box) return;
+  let l = rcptLoc();
+  try { if (fbUser && db) { const d = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; (d.receipts || []).forEach(x => { if (!l.some(y => (x.g && y.g === x.g) || (y.ts === x.ts && y.a === x.a))) l.push(x); }); } } catch (e) {}
+  l.sort((a, b) => (b.ts || 0) - (a.ts || 0)); l = l.slice(0, 30);
+  card.hidden = !l.length;
+  box.innerHTML = l.map(x => '<div class="menuitem" style="display:block"><div>🪙 تم شحن <b>' + kFmt(x.a) + '</b> كوينز</div><div style="font-size:12px;opacity:.8">من: ' + esc(x.fn || 'الإدارة') + (x.fc ? ' · ID ' + esc(String(x.fc)) : '') + '</div><div style="font-size:11px;opacity:.5">' + new Date(x.ts || Date.now()).toLocaleString('ar-EG') + '</div></div>').join('');
+}
 async function raOwnerDoc() { return (await db.collection('users').doc(fbUser.uid).get()).data() || {}; }
 function raFind(q) {
   q = String(q || '').trim().toLowerCase(); if (!q) return [];
@@ -5701,7 +5723,8 @@ async function raClick(e) {
   if (!(amt > 0)) { msg.textContent = '❌ اكتب كمية صحيحة'; return; }
   b.disabled = true;
   try {
-    const t = await raFindTarget($('raT').value); if (!t) { msg.textContent = '❌ مفيش مستخدم بالـ ID ده'; b.disabled = false; return; }
+    let gm = null; members.forEach((mm, kk) => { if (!mm.fu && mm.cid && String(mm.cid) === String($('raT').value || '').trim() && String(kk) !== String(myUid)) gm = { k: kk, m: mm }; });
+    const t = gm ? { id: 'g:' + gm.k, data: () => ({ name: gm.m.name || 'ضيف', customId: gm.m.cid }) } : await raFindTarget($('raT').value); if (!t) { msg.textContent = '❌ مفيش مستخدم بالـ ID ده (لو ضيف لازم يكون في الغرفة دلوقتي)'; b.disabled = false; return; }
     if (t.id === fbUser.uid) { msg.textContent = '❌ مينفعش تشحن نفسك'; b.disabled = false; return; }
     // re-read the live balance right before sending
     let alloc = 0; const qs = await db.collection('users').where('isOwner', '==', true).get();
@@ -5711,7 +5734,9 @@ async function raClick(e) {
     const tn = (t.data() || {}).name || 'مستخدم';
     if (!confirm('شحن ' + amt + ' كوينز لـ ' + tn + ' (ID ' + ((t.data() || {}).customId || numericId(t.id)) + ')؟')) { b.disabled = false; return; }
     const gid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    await db.collection('users').doc(fbUser.uid).set({ raAgent: true, raGrants: { [gid]: { to: t.id, amt, ts: Date.now(), tn } } }, { merge: true });
+    const fnm = store.name || 'وكالة شحن', fcd = String(displayId());
+    await db.collection('users').doc(fbUser.uid).set({ raAgent: true, raGrants: { [gid]: { to: t.id, amt, ts: Date.now(), tn, fn: fnm, fc: fcd } } }, { merge: true });
+    if (gm) { try { await broadcast({ k: 'admincmd', t: String(gm.k), dc: amt, gid, fn: fnm, fc: fcd }); } catch (er) {} }
     toast('✅ اتسجل شحن ' + amt + ' لـ ' + tn + ' (هيوصله خلال دقيقة ونص لو التطبيق مفتوح)');
     openRa();
   } catch (er) { msg.textContent = '❌ فشل'; b.disabled = false; }
@@ -6707,7 +6732,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.106';
+const APP_VERSION = 'v1.14.107';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
