@@ -3870,6 +3870,7 @@ async function leave(keepSaved) {
   const ep = document.getElementById('errPanel'); if (ep) ep.style.display = 'none';
   micBtn.textContent = '🎙️'; micBtn.classList.remove('on'); micBtn.classList.remove('off');
   roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {}
+  try { const rb = $('roomBubble'); if (rb) { rb.classList.remove('on'); rb.hidden = true; } } catch (e) {}
   renderSeats();
   showTab('home');
   if (pendingUpdate) setTimeout(hardReset, 400);
@@ -5986,12 +5987,21 @@ async function roomGate(roomId, roomName, ownerUid) {
   try { if (localStorage.getItem('il_unl_' + ownerUid) === lk.h) return true; } catch (e) {}
   return await pinAsk(lk, ownerUid, roomName);
 }
+function hideRoomBubble() { try { const b = $('roomBubble'); if (b) { b.classList.remove('on'); b.hidden = true; } $('miniRoom').hidden = true; } catch (e) {} }
+async function joinFlowGo(roomId, roomName, ownerUid) {
+  const tgt = roomId || CHANNEL;
+  if (joined && curRoom && String(curRoom) !== String(tgt)) {
+    try { await leave(); } catch (e) {}
+    hideRoomBubble();
+  } else if (joined) { hideRoomBubble(); }
+  return joinFlowReal(roomId, roomName, ownerUid);
+}
 function joinFlow(roomId, roomName, ownerUid) {
   if (roomId && String(roomId).indexOf('room_') === 0 && ownerUid && !(fbUser && ownerUid === fbUser.uid) && !isOwnerUser()) {
-    roomGate(roomId, roomName, ownerUid).then(ok => { if (ok) joinFlowReal(roomId, roomName, ownerUid); }).catch(() => {});
+    roomGate(roomId, roomName, ownerUid).then(ok => { if (ok) joinFlowGo(roomId, roomName, ownerUid); }).catch(() => {});
     return;
   }
-  return joinFlowReal(roomId, roomName, ownerUid);
+  return joinFlowGo(roomId, roomName, ownerUid);
 }
 $('rsCpRestore').addEventListener('click', async () => {
   const info = $('rsCpInfo'); info.textContent = '⏳ بنقرا من السيرفر...';
@@ -6128,7 +6138,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.88';
+const APP_VERSION = 'v1.14.89';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
