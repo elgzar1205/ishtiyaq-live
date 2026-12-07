@@ -1594,6 +1594,7 @@
   <div class="gt"><span>👤 بروفايل</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="padding:6px 4px 14px; overflow-y:auto; text-align:center">
     <div class="avwrap" id="ucAvatarWrap" style="width:84px; height:84px; margin:0 auto 8px; position:relative"></div>
+    <div class="cppair" id="ucCpPair" hidden></div>
     <div id="ucName" style="font-size:17px; font-weight:800; color:var(--gold2)"></div>
     <div id="ucId" style="font-size:12px; color:var(--ink2); margin:2px 0 10px"></div>
     <div class="statrow">
@@ -1602,7 +1603,6 @@
       <div class="stat"><b id="ucChar">0</b><span>كاريزما 💛</span></div>
       <div class="stat"><b id="ucHearts">0</b><span>❤ الغرفة</span></div>
     </div>
-    <div class="cppair" id="ucCpPair" hidden></div>
     <div id="ucCpRow" hidden></div>
     <div id="ucWallet" style="font-size:13px; color:var(--ink2); margin:4px 0 10px" hidden></div>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px">
@@ -3491,7 +3491,7 @@ async function openUserCard(uid) {
   const _cps = cpPairsOf(uid);
   const _isCpT = _cps.length > 0;
   const _cpName = _cps.map(p => cpPartnerName(p, uid)).filter(Boolean).join('، ');
-  try { $('ucCpRow').hidden = !_isCpT; if (_isCpT) $('ucCpRow').textContent = '💓 السي بي: ' + (_cpName || '—'); const pp = $('ucCpPair'); if (pp) { pp.hidden = !_isCpT; pp.innerHTML = _isCpT ? _cps.map(p => cpPairHtml(p, true)).join('') : ''; } $('ucCpBtn').style.display = (_isCpT && (isMe || isOwnerUser())) ? '' : 'none'; } catch (e) {}
+  try { $('ucCpRow').hidden = true; try { ucAgency(uid, m, isMe); } catch (e) {} const pp = $('ucCpPair'); if (pp) { pp.hidden = !_isCpT; pp.innerHTML = _isCpT ? _cps.map(p => cpPairHtml(p, true)).join('') : ''; } $('ucCpBtn').style.display = (_isCpT && (isMe || isOwnerUser())) ? '' : 'none'; } catch (e) {}
   $('ucWallet').hidden = true;
   if (isMe) { $('ucWallet').hidden = false; $('ucWallet').innerHTML = '🪙 ' + kFmt(store.coins) + ' &nbsp;·&nbsp; 💎 ' + kFmt(store.diamonds || 0); }
   $('ucAdmin').style.display = (isOwner() && !isMe) ? 'flex' : 'none';
@@ -5384,6 +5384,23 @@ document.addEventListener('click', async e => {
 var ROLE_LBL = { owner: '👑 المالك', superadmin: '⭐ سوبر أدمن', admin: '🛡️ أدمن', bd: '🤝 BD' }, SU = [];
 function myRoleKey() { try { if (isOwner()) return 'owner'; } catch (e) {} return window.myRole || ''; }
 function isStaff() { return !!myRoleKey(); }
+var AGN = {};
+async function ucAgency(uid, m, isMe) {
+  const row = $('ucCpRow'); row.hidden = true; row.textContent = '';
+  const fu = isMe ? (fbUser && fbUser.uid) : (m && m.fu); if (!fu || !db || !fbUser) return;
+  let nm = AGN[fu];
+  if (nm === undefined) {
+    nm = '';
+    try {
+      const d = (await db.collection('users').doc(fu).get()).data() || {};
+      if (d.agency && d.agency.name) nm = d.agency.name;
+      else if (d.agencyOf) { const od = (await db.collection('users').doc(d.agencyOf).get()).data() || {}; if (od.agency && od.agency.name && !(od.removed && od.removed[fu])) nm = od.agency.name; }
+    } catch (e) { return; }
+    AGN[fu] = nm; setTimeout(() => { delete AGN[fu]; }, 120000);
+  }
+  if (String(ucTargetUid) !== String(uid)) return;
+  if (nm) { row.textContent = '🏢 ' + nm; row.style.cssText = 'font-size:13px;font-weight:700;color:var(--gold2);margin:4px 0 8px'; row.hidden = false; }
+}
 function staffRoomCard() {
   try {
     const old = document.getElementById('staffRoomCard'); if (old) old.remove();
@@ -6426,7 +6443,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.96';
+const APP_VERSION = 'v1.14.97';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
