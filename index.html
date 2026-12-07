@@ -728,6 +728,44 @@
   .dgl .rhint { display:none; }
   #gameSheet.g-deli.gsheet { height:90dvh; max-height:90dvh; }
   #gameSheet.g-deli .marquee { display:none; }
+  #gameSheet.g-fb.gsheet { background:linear-gradient(180deg,#123c82 0%,#0d3f1e 30%,#0a2f16 100%); height:92dvh; max-height:92dvh; }
+  #gameSheet.g-fb .gstage { scrollbar-width:none; padding:0; }
+  #gameSheet.g-fb .gfoot { display:none; }
+  .fbg { direction:ltr; position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 6px 10px; background:radial-gradient(ellipse at 50% 35%,#238a40,#0d3f1e 72%); min-height:100%; overflow:hidden; }
+  .fbg::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 26px,transparent 26px 52px); pointer-events:none; }
+  .fbhud { width:100%; display:flex; align-items:center; gap:6px; z-index:2; }
+  .fbbtn { width:30px; height:30px; border-radius:50%; border:2px solid #f6d36a; background:linear-gradient(#2fbf4b,#17862f); color:#fff; font-weight:900; font-size:15px; flex:none; padding:0; }
+  .fbbal { flex:1; text-align:center; background:linear-gradient(#2fbf4b,#17862f); border:2px solid #0e5a22; border-radius:999px; color:#fff; font-weight:800; font-size:12px; padding:5px 10px; direction:ltr; }
+  .fbtimer { min-width:32px; height:32px; border-radius:50%; background:#ffb21a; color:#4a2400; font-weight:900; display:grid; place-items:center; border:2px solid #fff3b0; font-size:14px; flex:none; }
+  .fbwheel { position:relative; width:min(94%,390px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#17702f 0 62%,#0d4420 63%); border:5px solid #f0b72a; box-shadow:0 0 0 3px #7a5208,0 0 22px rgba(255,200,60,.5); flex:none; z-index:1; margin-top:4px; }
+  .fbslot { position:absolute; width:11.5%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%); background:#0a2a14; border:2px solid #f6d36a; display:grid; place-items:center; transition:transform .08s, background .08s; }
+  .fbslot svg { width:82%; height:82%; }
+  .fbslot.hot { background:#fff6b8; box-shadow:0 0 12px 4px #ffe066; transform:translate(-50%,-50%) scale(1.28); z-index:3; }
+  .fbgrid { position:absolute; inset:23%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(5,1fr); gap:3px; }
+  .fbtile { position:relative; border:1px solid rgba(255,255,255,.2); border-radius:8px; background:rgba(0,0,0,.2); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; line-height:1; }
+  .fbtile b { font-size:clamp(12px,4.2vw,17px); font-weight:900; letter-spacing:.5px; padding-left:14px; }
+  .fbtile .fbb { position:absolute; top:3px; inset-inline-start:3px; line-height:0; }
+  .fbtile .my { font-size:9px; color:#ffe27a; font-weight:800; min-height:10px; }
+  .fbtile.win { animation:fbwin .45s infinite alternate; }
+  @keyframes fbwin { from { background:rgba(255,230,100,.2); } to { background:rgba(255,230,100,.75); box-shadow:0 0 14px #ffe066; } }
+  .fbrep { position:absolute; right:10px; top:285px; display:none; }
+  .fbg .fbrep { position:relative; right:auto; top:auto; display:block; align-self:flex-end; margin:-34px 14px 0 0; width:48px; height:48px; border-radius:50%; border:2px solid #b8861b; background:radial-gradient(#7a5208,#3a2504); color:#ffd23a; font-size:8px; font-weight:900; z-index:3; padding:0; }
+  .fbinfo { width:100%; display:flex; justify-content:space-between; font-size:11px; color:#e7ffe9; font-weight:700; padding:0 6px; z-index:2; direction:ltr; }
+  .fbhist { display:flex; gap:3px; background:#0a2a14; border:2px solid #f0b72a; border-radius:8px; padding:3px 6px; width:96%; overflow:hidden; z-index:2; justify-content:center; min-height:30px; }
+  .fbhist svg { width:22px; height:22px; flex:none; }
+  .fbchips { display:flex; gap:7px; justify-content:center; z-index:2; width:100%; margin-top:4px; }
+  .fbchip { width:54px; height:54px; border-radius:50%; border:4px dashed rgba(255,255,255,.75); color:#fff; font-weight:900; font-size:13px; padding:0; box-shadow:0 3px 0 rgba(0,0,0,.45); }
+  .fbchip.c0 { background:#1f9b46; } .fbchip.c1 { background:#1c5fd6; } .fbchip.c2 { background:#7a2fc4; } .fbchip.c3 { background:#d9831a; } .fbchip.c4 { background:#c9242f; }
+  .fbchip.sel { outline:3px solid #ffe14d; transform:translateY(-5px); }
+  .fbban { position:absolute; left:0; right:0; top:34%; z-index:6; text-align:center; font-size:30px; font-weight:900; font-style:italic; color:#fff; background:linear-gradient(90deg,transparent,rgba(30,40,120,.85) 20%,rgba(30,40,120,.85) 80%,transparent); padding:10px 0; text-shadow:0 2px 6px #000; pointer-events:none; }
+  .fbres { position:absolute; inset:0; z-index:7; background:rgba(8,40,16,.96); display:flex; flex-direction:column; align-items:center; padding:46px 14px 14px; gap:6px; color:#fff; }
+  .fbno { background:linear-gradient(#e0449a,#a3126a); border:2px solid #ffd7f0; border-radius:8px; padding:3px 30px; font-weight:900; }
+  .fbbig { filter:drop-shadow(0 0 16px rgba(255,230,120,.8)); margin-top:10px; }
+  .fbx { font-size:30px; font-weight:900; color:#ffd23a; }
+  .fbyw { font-size:14px; } .fbyw b { color:#ffe27a; }
+  .fbtop { margin-top:14px; font-size:12px; opacity:.85; }
+  .fbrow { width:100%; max-width:320px; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.1); border-radius:10px; padding:8px 12px; font-size:13px; }
+  .fbrow span:nth-child(2) { flex:1; } .fbrow.me { background:rgba(255,210,60,.25); }
   #gameSheet.g-deli .gstage { scrollbar-width:none; }
 
   #gameSheet.g-roul.gsheet { height:92dvh; max-height:92dvh; background:linear-gradient(180deg,#3a2a6e 0%,#1f6b3a 30%,#14532d 100%); border-top:3px solid #ffd45a; }
@@ -1504,6 +1542,7 @@
     <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
     <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
     <div class="menuitem" id="mCtlBtn" style="display:none"><span>🛠 معاينة نتائج الألعاب (للمالك)</span><span>‹</span></div>
+    <div class="menuitem" id="mFbBtn" style="display:none"><span>⚽ إعدادات Goal Rush (للمالك)</span><span>‹</span></div>
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
   </div>
@@ -1645,6 +1684,7 @@
     <button data-g="dt"><span class="ge2">🐉</span><span>تنين ونمر</span></button>
     <button data-g="rocket"><span class="ge2">🚀</span><span>صاروخ</span></button>
     <button data-g="fwheel"><span class="ge2">🍉</span><span>عجلة الفواكه</span></button>
+    <button data-g="fball"><span class="ge2">⚽</span><span>Goal Rush</span></button>
     <button data-g="sky"><span class="ge2">🌙</span><span>قصر السماء</span></button>
   </div>
   <div class="gstage" id="gameStage"></div>
@@ -2301,7 +2341,7 @@ try {
           }
         } catch (e) {}
         try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
-        try { $('mCtlBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
+        try { $('mCtlBtn').style.display = isOwnerUser() ? '' : 'none'; $('mFbBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
         try { loadSocial(); } catch (e) {}
@@ -4427,7 +4467,7 @@ let deliPick = 0;
 let deliHist = [], deliRound = 1500 + Math.floor(Math.random() * 300), deliAuto = false, deliLast = {};
 function renderStage() {
   const st = $('gameStage');
-  try { $('gameSheet').classList.toggle('g-deli', curGame === 'delicious'); $('gameSheet').classList.toggle('g-roul', curGame === 'roulette'); $('gameSheet').classList.toggle('g-fw', curGame === 'fwheel'); } catch (e) {}
+  try { $('gameSheet').classList.toggle('g-deli', curGame === 'delicious'); $('gameSheet').classList.toggle('g-roul', curGame === 'roulette'); $('gameSheet').classList.toggle('g-fw', curGame === 'fwheel'); $('gameSheet').classList.toggle('g-fb', curGame === 'fball'); } catch (e) {}
   
   if (curGame === 'wheel') {
     st.innerHTML = '<div class="wheelwrap"><div class="wpointer">▼</div><div class="wheel" id="wheelEl">' +
@@ -4481,6 +4521,8 @@ function renderStage() {
       const el = $('dp-' + p); if (el) el.textContent = kFmt(deliBets[p]);
     }));
     startRoundTimer();
+  } else if (curGame === 'fball') {
+    fbRender(st);
   } else if (curGame === 'fwheel') {
     fwRender(st);
   } else if (curGame === 'dt') {
@@ -4498,11 +4540,11 @@ function renderStage() {
   } else {
     st.innerHTML = '<div class="dicestage" id="diceStage">🎲</div>';
   }
-  $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 💎', roulette: 'دوّر 🎯', delicious: 'لفّ 🦁', dt: 'وزّع 🐉', rocket: 'أطلق 🚀', fruit: 'قطّف 🍉', fwheel: 'دوّر 🍉' }[curGame];
-  const hideBet = (curGame === 'roulette' || curGame === 'delicious' || curGame === 'fwheel');
+  $('rollBtn').textContent = { dice: 'ارمي 🎲', wheel: 'لفّ العجلة 🎡', flip: 'ارمي العملة 🪙', slots: 'لفّ 💎', roulette: 'دوّر 🎯', delicious: 'لفّ 🦁', dt: 'وزّع 🐉', rocket: 'أطلق 🚀', fruit: 'قطّف 🍉', fwheel: 'دوّر 🍉', fball: '⚽' }[curGame];
+  const hideBet = (curGame === 'roulette' || curGame === 'delicious' || curGame === 'fwheel' || curGame === 'fball');
   $('rollBtn').style.display = hideBet ? 'none' : '';
   const qrow = $('betMinus') && $('betMinus').parentElement; if (qrow) qrow.style.display = hideBet ? 'none' : '';
-  const cf = $('chipFoot'); if (hideBet) { cf.innerHTML = chipRowHTML(); cf.hidden = false; bindChips(cf); } else { cf.hidden = true; cf.innerHTML = ''; }
+  const cf = $('chipFoot'); if (hideBet && curGame !== 'fball') { cf.innerHTML = chipRowHTML(); cf.hidden = false; bindChips(cf); } else { cf.hidden = true; cf.innerHTML = ''; }
   const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini'); try { $('gameSheet').classList.remove('lobby'); } catch (e) {}
 }
@@ -4515,7 +4557,7 @@ function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button 
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
 let roundT = 0, roundIv = null;
-const RND_CFG = { roulette: { bet: 25, draw: 8 }, delicious: { bet: 25, draw: 8 }, fwheel: { bet: 25, draw: 8 } };
+const RND_CFG = { roulette: { bet: 25, draw: 8 }, delicious: { bet: 25, draw: 8 }, fwheel: { bet: 25, draw: 8 }, fball: { bet: 20, draw: 9 } };
 let clockOff = 0;
 function nowMs() { return Date.now() + clockOff; }
 async function syncClock() {
@@ -4534,7 +4576,7 @@ function deHistList() { const inf = rInfo('delicious'); const cur = (inf.phase =
 let rndPend = {};
 try { rndPend = JSON.parse(localStorage.getItem('ish_rnd_v1') || '{}') || {}; } catch (e) { rndPend = {}; }
 function rndSaveLS() { try { localStorage.setItem('ish_rnd_v1', JSON.stringify(rndPend)); } catch (e) {} }
-function rndBetsOf(g) { return g === 'roulette' ? roulBets : g === 'fwheel' ? fwBets : deliBets; }
+function rndBetsOf(g) { return g === 'fball' ? fbBets : g === 'roulette' ? roulBets : g === 'fwheel' ? fwBets : deliBets; }
 function rndSaveBets(g) {
   const b = rndBetsOf(g);
   if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b) }; }
@@ -4566,16 +4608,16 @@ function rndSettle(g, o) {
 }
 function rndDone(g) {
   delete rndPend[g]; rndSaveLS();
-  if (g === 'roulette') roulBets = {}; else if (g === 'fwheel') { if (Object.keys(fwBets).length) fwLast = Object.assign({}, fwBets); fwBets = {}; } else deliBets = {};
+  if (g === 'roulette') roulBets = {}; else if (g === 'fball') { fbBets = {}; } else if (g === 'fwheel') { if (Object.keys(fwBets).length) fwLast = Object.assign({}, fwBets); fwBets = {}; } else deliBets = {};
 }
 function rndSilent(g, p) {
-  const o = g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(p.id)], p.bets) : g === 'fwheel' ? fwOutcome(fwResultK(p.id), p.bets) : deOutcome(deResultIdx(p.id), p.bets);
+  const o = g === 'fball' ? fbOutcome(fbResultIdx(p.id), p.bets) : g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(p.id)], p.bets) : g === 'fwheel' ? fwOutcome(fwResultK(p.id), p.bets) : deOutcome(deResultIdx(p.id), p.bets);
   if (o.total && store.coins < o.total && (rInfo(g).id - p.id) < 120) return;
   const sc = rndSettle(g, o);
   rndDone(g);
-  if (sc !== null && sc !== undefined) toast((g === 'roulette' ? 'الروليت' : g === 'fwheel' ? 'عجلة الفواكه' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
+  if (sc !== null && sc !== undefined) toast((g === 'fball' ? 'Goal Rush' : g === 'roulette' ? 'الروليت' : g === 'fwheel' ? 'عجلة الفواكه' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
 }
-let rndAnim = { roulette: 0, delicious: 0, fwheel: 0 }, rndUiRound = { roulette: null, delicious: null, fwheel: null };
+let rndAnim = { roulette: 0, delicious: 0, fwheel: 0, fball: 0 }, rndUiRound = { roulette: null, delicious: null, fwheel: null, fball: null };
 
 const FW_N = 12, FW_M = { w: 2, s: 8, p: 2 }, FW_NAME = { w: 'البطيخ', s: '77', p: 'البرقوق' };
 function fwSlot(i) { return i === 11 ? 's' : (i % 2 === 0 ? 'w' : 'p'); }
@@ -4667,7 +4709,7 @@ function fwPlay(id) {
 function rndOpen(g) { const gs = $('gameSheet'); return curGame === g && gs && !gs.hidden; }
 
 /* ---- multiplayer round bets (Agora broadcast, no Firestore) ---- */
-const rbStore = { roulette: {}, delicious: {}, fwheel: {} };
+const rbStore = { roulette: {}, delicious: {}, fwheel: {}, fball: {} };
 let rbSendT = 0, rbLastSent = '';
 function rbMyFu() { try { return fbUser ? fbUser.uid : ''; } catch (e) { return ''; } }
 function rbPrune(g) { const inf = rInfo(g), st = rbStore[g]; Object.keys(st).forEach(r => { if (+r < inf.id - 2) delete st[r]; }); }
@@ -4700,15 +4742,16 @@ function rbRecv(uid, data, m) {
 }
 function rbTotals(g, r) { const t = {}; const st = rbStore[g][r] || {}; Object.keys(st).forEach(k => Object.keys(st[k].b).forEach(c => { t[c] = (t[c] || 0) + st[k].b[c]; })); return t; }
 function rndOutcomeFor(g, r, bets) {
-  return g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(r)], bets) : g === 'fwheel' ? fwOutcome(fwResultK(r), bets) : deOutcome(deResultIdx(r), bets);
+  return g === 'fball' ? fbOutcome(fbResultIdx(r), bets) : g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(r)], bets) : g === 'fwheel' ? fwOutcome(fwResultK(r), bets) : deOutcome(deResultIdx(r), bets);
 }
 function rbCellLbl(g, c) {
+  if (g === 'fball') return (FB_NAMES[c] || '🧤').split(' ')[0];
   if (g === 'fwheel') return { w: '🍉', s: '77', p: '🟣' }[c] || c;
   if (g === 'delicious') return (DELI_ALL[c] || {}).e || c;
   const rc = RL_CELLS.find(x => x.p === c); return rc ? rc.n : c;
 }
 function rndLiveRender(g) {
-  if (!RND_CFG[g] || !rndOpen(g)) return;
+  if (!RND_CFG[g] || g === 'fball' || !rndOpen(g)) return;
   let box = $('rndLive');
   if (!box) {
     const stg = $('gameStage'); if (!stg || !stg.firstChild) return;
@@ -4737,14 +4780,14 @@ function rndLiveRender(g) {
   if (box._h !== h) { box.innerHTML = h; box._h = h; }
 }
 function rndTick() {
-  ['roulette', 'delicious', 'fwheel'].forEach(g => {
+  ['roulette', 'delicious', 'fwheel', 'fball'].forEach(g => {
     try {
       const inf = rInfo(g), p = rndPend[g], open = rndOpen(g);
       if (p && p.id < inf.id) { rndSilent(g, p); if (open) rndPaint(g); }
       if (inf.phase === 'draw' && rndAnim[g] !== inf.id) {
         rndAnim[g] = inf.id;
         const cp = rndPend[g];
-        if (open && inf.drawInto < 3 && !spinning) { if (g === 'roulette') rlPlay(inf.id); else if (g === 'fwheel') fwPlay(inf.id); else deliPlay(inf.id); }
+        if (open && inf.drawInto < 3 && !spinning) { if (g === 'roulette') rlPlay(inf.id); else if (g === 'fball') fbPlay(inf.id); else if (g === 'fwheel') fwPlay(inf.id); else deliPlay(inf.id); }
         else if (cp && cp.id === inf.id) { rndSilent(g, cp); if (open) rndPaint(g); }
       }
       if (inf.phase === 'bet' && Object.keys(rndBetsOf(g)).length && Date.now() - (rbStore[g]._ls || 0) > 4000) { rbStore[g]._ls = Date.now(); rbSendNow(g); }
@@ -4758,7 +4801,7 @@ function rndTick() {
   });
 }
 function rndPaint(g) {
-  if (g === 'fwheel') { fwRefresh(); } else if (g === 'roulette') { rlRefresh(); } else { DELI_ITEMS.forEach((d, k) => { const pe = $('dp-' + k); if (pe) pe.textContent = deliBets[k] ? kFmt(deliBets[k]) : ''; }); deHot(); }
+  if (g === 'fball') { fbPaint(); } else if (g === 'fwheel') { fwRefresh(); } else if (g === 'roulette') { rlRefresh(); } else { DELI_ITEMS.forEach((d, k) => { const pe = $('dp-' + k); if (pe) pe.textContent = deliBets[k] ? kFmt(deliBets[k]) : ''; }); deHot(); }
 }
 function clearRoundTimer() {}
 function updRoundUI() {
@@ -4774,9 +4817,9 @@ function updRoundUI() {
 function startRoundTimer() {
   const g = curGame, inf = rInfo(g); rndUiRound[g] = inf.id;
   const p = rndPend[g];
-  if (p && p.id === inf.id) { if (g === 'roulette') roulBets = Object.assign({}, p.bets); else if (g === 'fwheel') fwBets = Object.assign({}, p.bets); else deliBets = Object.assign({}, p.bets); }
+  if (p && p.id === inf.id) { if (g === 'fball') fbBets = Object.assign({}, p.bets); else if (g === 'roulette') roulBets = Object.assign({}, p.bets); else if (g === 'fwheel') fwBets = Object.assign({}, p.bets); else deliBets = Object.assign({}, p.bets); }
   else if (Object.keys(rndBetsOf(g)).length && inf.phase === 'bet') { rndSaveBets(g); }
-  else { if (g === 'roulette') roulBets = {}; else if (g === 'fwheel') fwBets = {}; else deliBets = {}; }
+  else { if (g === 'fball') fbBets = {}; else if (g === 'roulette') roulBets = {}; else if (g === 'fwheel') fwBets = {}; else deliBets = {}; }
   rndPaint(g); updRoundUI();
 }
 setInterval(rndTick, 500);
@@ -4789,7 +4832,159 @@ function showGameSplash(img, cb) {
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width 1.3s linear'; bar.style.width = '100%'; }));
   setTimeout(() => { sp.hidden = true; cb && cb(); }, 1450);
 }
-const SPLASH_IMG = { delicious: 'splash-lion.webp', slots: 'splash-temple.webp' };
+/* ===== Goal Rush (quick football wheel) — shared-round game ===== */
+const FB_NAMES = ['Red Hawks', 'Blue Lions', 'Green Storm', 'Gold Stars', 'Sky Crown', 'Violet Knights', 'Orange Tigers', 'Maroon Rams', 'Teal Sharks', 'White Comets'];
+const FB_COL = [['#d11f2e', '#ffffff'], ['#1c5fd6', '#ffd23a'], ['#1f9b46', '#ffffff'], ['#15151a', '#ffc928'], ['#58b9ee', '#12306e'], ['#7a2fc4', '#ffffff'], ['#f2791a', '#1a1a1a'], ['#8a1530', '#2d6fe0'], ['#13a3a0', '#ffffff'], ['#f4f4f4', '#d11f2e']];
+const FB_RING = [0, 2, 1, 3, 10, 5, 4, 6, 0, 7, 2, 8, 1, 9, 10, 3, 0, 2, 5, 1, 4, 0, 6, 2];
+const FB_DEF = { on: 1, rtp: 94, bet: 20, draw: 9, mults: [2, 5, 8, 18, 66, 50, 100, 88, 30, 20], chips: [200, 2000, 10000, 20000, 40000] };
+let FBCFG = Object.assign({}, FB_DEF);
+let fbBets = {}, fbLast = {}, fbChipV = 2000;
+function fbCfgClean(c) {
+  const n = Object.assign({}, FB_DEF); if (!c || typeof c !== 'object') return n;
+  const num = (v, lo, hi, d) => { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  n.on = c.on === 0 || c.on === false ? 0 : 1;
+  n.rtp = num(c.rtp, 30, 100, FB_DEF.rtp); n.bet = Math.round(num(c.bet, 10, 60, FB_DEF.bet)); n.draw = Math.round(num(c.draw, 8, 20, FB_DEF.draw));
+  if (Array.isArray(c.mults) && c.mults.length === 10) n.mults = c.mults.map((v, i) => num(v, 1.5, 1000, FB_DEF.mults[i]));
+  if (Array.isArray(c.chips) && c.chips.length === 5) n.chips = c.chips.map((v, i) => Math.floor(num(v, 1, 1e12, FB_DEF.chips[i])));
+  return n;
+}
+function fbCfgApply(c) { FBCFG = fbCfgClean(c); RND_CFG.fball.bet = FBCFG.bet; RND_CFG.fball.draw = FBCFG.draw; if (FBCFG.chips.indexOf(fbChipV) < 0) fbChipV = FBCFG.chips[1]; }
+try { fbCfgApply(JSON.parse(localStorage.getItem('il_fbcfg') || 'null')); } catch (e) {}
+function fbCfgSub() {
+  if (window.__fbSub || !(db && fbUser)) return; window.__fbSub = 1;
+  try { db.collection('rooms').doc('fb_cfg').onSnapshot(s => { try { const d = s.exists && s.data(); if (d && d.j) { localStorage.setItem('il_fbcfg', d.j); fbCfgApply(JSON.parse(d.j)); if (rndOpen('fball') && !spinning) renderStage(); } } catch (e) {} }, () => { window.__fbSub = 0; }); } catch (e) { window.__fbSub = 0; }
+}
+setInterval(fbCfgSub, 4000);
+function fbProbs() { let p = FBCFG.mults.map(x => FBCFG.rtp / 100 / x); const t = p.reduce((a, b) => a + b, 0); if (t > 1) p = p.map(x => x / t); return p; }
+function fbResultIdx(id) { const r = rRand('fball', id), p = fbProbs(); let c = 0; for (let i = 0; i < p.length; i++) { c += p[i]; if (r < c) return i; } return 10; }
+function fbHistList() { const inf = rInfo('fball'); const cur = (inf.phase === 'draw' && inf.drawInto > 4) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => fbResultIdx(cur - i)); }
+function fbOutcome(idx, bets) {
+  const total = Object.values(bets).reduce((a, x) => a + x, 0), m = idx < 10 ? FBCFG.mults[idx] : 0, win = idx < 10 && bets[idx] ? Math.floor(bets[idx] * m) : 0;
+  const nm = idx < 10 ? FB_NAMES[idx] : 'Keeper';
+  const res = win ? `⚽ ${nm} x${m} — ${LT('won', 'كسبت')} 🪙${kFmt(win)}! 🎉` : `⚽ ${nm} — ${LT('lost', 'خسرت')} 🪙${kFmt(total)} 😅`;
+  return { idx, total, win, res, hits: [String(idx)] };
+}
+function fbBadge(i, sz) {
+  sz = sz || 24;
+  if (i >= 10) return `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}"><circle cx="20" cy="20" r="17" fill="#26343f" stroke="#9fb4c4" stroke-width="2"/><text x="20" y="27" font-size="19" text-anchor="middle">🧤</text></svg>`;
+  const a = FB_COL[i][0], b = FB_COL[i][1];
+  const P = ['<rect x="20" y="0" width="20" height="40" fill="' + b + '"/>',
+    '<rect x="11" y="0" width="6" height="40" fill="' + b + '"/><rect x="23" y="0" width="6" height="40" fill="' + b + '"/><rect x="33" y="0" width="6" height="40" fill="' + b + '"/>',
+    '<rect x="0" y="12" width="40" height="7" fill="' + b + '"/><rect x="0" y="26" width="40" height="7" fill="' + b + '"/>',
+    '<polygon points="20,10 23,18 32,18 25,23 28,32 20,27 12,32 15,23 8,18 17,18" fill="' + b + '"/>',
+    '<rect x="16" y="4" width="8" height="34" fill="' + b + '"/><rect x="4" y="15" width="32" height="8" fill="' + b + '"/>',
+    '<polyline points="6,14 20,26 34,14" fill="none" stroke="' + b + '" stroke-width="7"/>',
+    '<polygon points="0,30 0,18 30,0 40,0 40,12 12,40 0,40" fill="' + b + '" opacity=".95"/>',
+    '<polygon points="20,0 40,0 40,40 8,40" fill="' + b + '"/>',
+    '<circle cx="20" cy="21" r="9" fill="none" stroke="' + b + '" stroke-width="5"/>',
+    '<polygon points="23,4 11,23 19,23 16,37 30,16 21,16" fill="' + b + '"/>'][i];
+  return `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}"><defs><clipPath id="fbcl${i}"><path d="M20 3 L35 8 V21 C35 29 28 35 20 38 C12 35 5 29 5 21 V8 Z"/></clipPath></defs><g clip-path="url(#fbcl${i})"><rect width="40" height="40" fill="${a}"/>${P}</g><path d="M20 3 L35 8 V21 C35 29 28 35 20 38 C12 35 5 29 5 21 V8 Z" fill="none" stroke="#f6d36a" stroke-width="2"/></svg>`;
+}
+function fbRn(id) { return 1000 + (id % 9000); }
+function fbTot() { const inf = rInfo('fball'); const t = rbTotals('fball', inf.id); Object.keys(fbBets).forEach(k => { t[k] = (t[k] || 0) + fbBets[k]; }); return Object.values(t).reduce((a, x) => a + x, 0); }
+function fbMy() { return Object.values(fbBets).reduce((a, x) => a + x, 0); }
+function fbPaint() {
+  try {
+    FBCFG.mults.forEach((m, i) => { const e = $('fbm' + i); if (e) e.textContent = fbBets[i] ? kFmt(fbBets[i]) : ''; });
+    const a = $('fbTot'), b = $('fbMyI'), c = $('fbBal'); if (a) a.textContent = kFmt(fbTot()); if (b) b.textContent = kFmt(fbMy()); if (c) c.textContent = Number(store.coins || 0).toLocaleString('en-US');
+    const h = $('fbHist'); if (h) h.innerHTML = fbHistList().map(x => fbBadge(x, 22)).join('');
+  } catch (e) {}
+}
+function fbRender(st) {
+  const inf = rInfo('fball');
+  const R = 44, slots = FB_RING.map((c, k) => { const an = (k * 15 - 90) * Math.PI / 180; return `<div class="fbslot" id="fbs${k}" style="left:${(50 + R * Math.cos(an)).toFixed(2)}%;top:${(50 + R * Math.sin(an)).toFixed(2)}%">${fbBadge(c, 40)}</div>`; }).join('');
+  const tiles = FBCFG.mults.map((m, i) => `<button class="fbtile" data-i="${i}" id="fbt${i}"><span class="fbb">${fbBadge(i, 20)}</span><b>x${m}</b><small class="my" id="fbm${i}"></small></button>`).join('');
+  st.innerHTML = `<div class="fbg"><div class="fbhud"><button class="fbbtn" id="fbBack">➜</button><div class="fbbal">Balance 🪙 <b id="fbBal"></b></div><button class="fbbtn" id="fbHelp">?</button><span class="fbtimer" id="roundNum">${Math.ceil(inf.left)}</span></div>` +
+    `<div class="fbwheel" id="fbWheel">${slots}<div class="fbgrid">${tiles}</div></div>` +
+    `<button class="fbrep" id="fbRep">REPEAT</button>` +
+    `<div class="fbinfo"><span>Round: ${fbRn(inf.id)}</span><span>Total invest: <b id="fbTot">0</b></span><span>My invest: <b id="fbMyI">0</b></span></div>` +
+    `<div class="fbhist" id="fbHist"></div>` +
+    `<div class="fbchips">${FBCFG.chips.map(c => `<button class="fbchip c${FBCFG.chips.indexOf(c)}${c === fbChipV ? ' sel' : ''}" data-c="${c}">${chipLbl(c)}</button>`).join('')}</div></div>`;
+  $('fbBack').addEventListener('click', () => { try { closeSheet('gameSheet'); } catch (e) {} });
+  $('fbHelp').addEventListener('click', () => { showErr2('⚽ Goal Rush', LT('Pick clubs and place chips before the timer ends. If the ball lands on your club you win your chips x its multiplier. The keeper (🧤) means everyone loses that round.', 'اختار الأندية وحط الشيبس قبل ما الوقت يخلص. لو الكورة وقفت على ناديك بتكسب الشيبس × المضاعف. الحارس 🧤 يعني الكل بيخسر الجولة.')); });
+  st.querySelectorAll('.fbchip').forEach(b => b.addEventListener('click', () => { fbChipV = +b.dataset.c; st.querySelectorAll('.fbchip').forEach(x => x.classList.toggle('sel', x === b)); }));
+  const place = (i, v) => {
+    if (!FBCFG.on) { toast(LT('Game is paused by the owner', 'اللعبة موقوفة من المالك')); return false; }
+    if (spinning || rInfo('fball').phase !== 'bet') { toast(LT('Round is closed, wait for the next one', 'السحب شغال، استنى الجولة الجاية')); return false; }
+    if (fbMy() + v > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return false; }
+    if (fbMy() + v > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return false; }
+    fbBets[i] = (fbBets[i] || 0) + v; return true;
+  };
+  st.querySelectorAll('.fbtile').forEach(b => b.addEventListener('click', () => { if (place(+b.dataset.i, fbChipV)) { rndSaveBets('fball'); fbPaint(); } }));
+  $('fbRep').addEventListener('click', () => {
+    if (!Object.keys(fbLast).length) { toast(LT('No previous bets', 'مفيش رهان سابق')); return; }
+    let ok = false; Object.keys(fbLast).forEach(k => { if (place(+k, fbLast[k])) ok = true; });
+    if (ok) { rndSaveBets('fball'); fbPaint(); }
+  });
+  startRoundTimer(); fbPaint();
+  if (inf.phase === 'bet' && inf.into < 2) fbBanner('Ready', 1100);
+}
+function fbBanner(t, ms) {
+  const g = document.querySelector('.fbg'); if (!g) return; const old = $('fbBan'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'fbBan'; d.className = 'fbban'; d.textContent = t; g.appendChild(d); setTimeout(() => { if (d.parentNode) d.remove(); }, ms);
+}
+function fbShowResult(id, idx, win) {
+  if (!rndOpen('fball')) return; const g = document.querySelector('.fbg'); if (!g) return;
+  const old = $('fbRes'); if (old) old.remove();
+  const st = rbStore.fball[id] || {};
+  const rows = Object.keys(st).map(k => { const e = st[k], o = fbOutcome(idx, e.b); return { n: k === 'me' ? (myName || 'Me') : e.n, w: Math.min(o.win, MAX_WIN), me: k === 'me' }; }).filter(x => x.w > 0).sort((a, b) => b.w - a.w).slice(0, 3);
+  const d = document.createElement('div'); d.id = 'fbRes'; d.className = 'fbres';
+  d.innerHTML = `<div class="fbno">NO.${fbRn(id)}</div><div class="fbbig">${fbBadge(idx, 110)}</div><div class="fbx">${idx < 10 ? 'X' + FBCFG.mults[idx] : '🧤 Keeper'}</div><div class="fbyw">you win <b>🪙 ${kFmt(win)}</b></div><div class="fbtop">— The top victors of this round —</div>` +
+    (rows.length ? rows.map((x, i) => `<div class="fbrow${x.me ? ' me' : ''}"><span>${i + 1}</span><span>${esc(x.n)}</span><b>🪙 ${kFmt(x.w)}</b></div>`).join('') : '<div class="fbrow"><span></span><span style="opacity:.7">No winners this round</span><b></b></div>');
+  g.appendChild(d);
+}
+function fbPlay(id) {
+  const idx = fbResultIdx(id), p = rndPend.fball, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  spinning = true; if (Object.keys(bets).length) fbLast = Object.assign({}, bets);
+  fbBanner('STOP SELECTION', 1500);
+  const cands = []; FB_RING.forEach((c, k) => { if (c === idx) cands.push(k); });
+  const t = cands[Math.floor(rRand('fballs', id) * cands.length)], start = (id * 7) % 24, dist = ((t - start) % 24 + 24) % 24, steps = 24 + dist;
+  let stp = 0;
+  const chase = () => {
+    document.querySelectorAll('.fbslot').forEach(q => q.classList.remove('hot'));
+    const e = $('fbs' + ((start + stp) % 24)); if (e) e.classList.add('hot');
+    if (stp >= steps) { done(); return; }
+    stp++; setTimeout(chase, 28 + Math.pow(stp / steps, 3) * 170);
+  };
+  const done = () => {
+    spinning = false;
+    const tl = $('fbt' + idx); if (tl) tl.classList.add('win');
+    const o = fbOutcome(idx, bets); let shown = 0; if (o.total) { const sc = rndSettle('fball', o); if (sc !== null && sc !== undefined) shown = sc; }
+    rndDone('fball'); fbPaint();
+    setTimeout(() => fbShowResult(id, idx, shown), 700);
+  };
+  chase();
+}
+function fbAdminOpen() {
+  if (!isOwnerUser()) return;
+  let m = $('fbAdm'); if (m) m.remove();
+  m = document.createElement('div'); m.id = 'fbAdm'; m.className = 'modalwrap';
+  const IN = 'width:100%;padding:7px;border-radius:8px;border:1px solid #444;background:#1a1226;color:#fff;margin:2px 0 8px;box-sizing:border-box';
+  const c = FBCFG;
+  m.innerHTML = '<div class="modal" style="max-height:86vh;overflow:auto;text-align:right"><h3>⚽ إعدادات لعبة Goal Rush</h3>' +
+    '<label style="font-size:12px"><input type="checkbox" id="fbaOn"' + (c.on ? ' checked' : '') + '> اللعبة شغالة</label><br>' +
+    '<label style="font-size:12px">نسبة الإرجاع RTP % (30 إلى 100)</label><input id="fbaRtp" type="number" value="' + c.rtp + '" style="' + IN + '">' +
+    '<label style="font-size:12px">وقت الرهان بالثواني (10 إلى 60)</label><input id="fbaBet" type="number" value="' + c.bet + '" style="' + IN + '">' +
+    '<label style="font-size:12px">وقت السحب والنتيجة بالثواني (8 إلى 20)</label><input id="fbaDraw" type="number" value="' + c.draw + '" style="' + IN + '">' +
+    '<div style="font-size:12px;margin:4px 0">المضاعفات (1.5 إلى 1000)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + c.mults.map((v, i) => '<div style="font-size:10px">' + FB_NAMES[i] + '<input class="fbaM" type="number" step="any" value="' + v + '" style="' + IN + '"></div>').join('') + '</div>' +
+    '<div style="font-size:12px;margin:4px 0">قيم الشيبس (5 قيم)</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">' + c.chips.map(v => '<input class="fbaC" type="number" value="' + v + '" style="' + IN + 'padding:4px">').join('') + '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-gold" id="fbaSave" style="flex:1">حفظ</button><button id="fbaReset" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">رجوع للافتراضي</button><button id="fbaClose" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">إغلاق</button></div>' +
+    '<div style="font-size:10px;opacity:.7;margin-top:8px">التغيير بيتحفظ في السحابة ويوصل للاعبين المتصلين. تغيير وقت الرهان أو السحب بيغير توقيت الجولات للكل.</div></div>';
+  document.body.appendChild(m); m.hidden = false;
+  const save = async (cfg) => {
+    fbCfgApply(cfg); try { localStorage.setItem('il_fbcfg', JSON.stringify(FBCFG)); } catch (e) {}
+    let cloud = false; try { await db.collection('rooms').doc('fb_cfg').set({ j: JSON.stringify(FBCFG), ts: Date.now() }); cloud = true; } catch (e) {}
+    toast(cloud ? '✅ اتحفظت إعدادات اللعبة' : '⚠️ اتحفظت على جهازك بس (السحابة رفضت)');
+    m.remove(); if (rndOpen('fball') && !spinning) renderStage();
+  };
+  $('fbaClose').addEventListener('click', () => m.remove());
+  $('fbaReset').addEventListener('click', () => save(FB_DEF));
+  $('fbaSave').addEventListener('click', () => save({ on: $('fbaOn').checked ? 1 : 0, rtp: $('fbaRtp').value, bet: $('fbaBet').value, draw: $('fbaDraw').value, mults: [...m.querySelectorAll('.fbaM')].map(x => x.value), chips: [...m.querySelectorAll('.fbaC')].map(x => x.value) }));
+}
+$('mFbBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} fbAdminOpen(); });
+const FB_SPLASH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b7a3a"/><stop offset="1" stop-color="#0a3a1a"/></linearGradient></defs><rect width="360" height="640" fill="url(#g)"/><circle cx="180" cy="320" r="70" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><line x1="0" y1="320" x2="360" y2="320" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><text x="180" y="300" font-size="46" font-weight="900" text-anchor="middle" fill="#ffd23a" stroke="#7a4a00" stroke-width="2" font-family="Arial Black,Arial">GOAL</text><text x="180" y="350" font-size="46" font-weight="900" text-anchor="middle" fill="#fff" stroke="#0b2c6e" stroke-width="2" font-family="Arial Black,Arial">RUSH</text><text x="180" y="250" font-size="44" text-anchor="middle">⚽</text></svg>').replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27');
+
+const SPLASH_IMG = { delicious: 'splash-lion.webp', slots: 'splash-temple.webp', fball: FB_SPLASH };
 const MQ_NAMES = ['حمو', 'SAMI 5520', 'King Khan', 'نجمة العرب', 'أسد الخليج', 'MoonLight', 'ملكة الليل', 'صقر الجزيرة'];
 const MQ_GAMES = ['الروليت 🎯', 'جشع ليون 🦁', 'فورتشن جيمز 💎', 'عجلة الحظ 🎡'];
 setInterval(() => {
@@ -5108,7 +5303,7 @@ function openGames(g, lobby) {
     $('betBal').textContent = store.coins;
     $('gameResult').textContent = '';
     document.querySelectorAll('#gmTabs button').forEach(b => b.classList.toggle('active', b.dataset.g === curGame));
-    if (lobby) { $('gameSheet').classList.remove('g-deli', 'g-roul', 'g-fw'); $('gameSheet').classList.add('lobby'); $('gmTabs').classList.remove('mini'); document.querySelectorAll('#gmTabs button').forEach(b => b.classList.remove('active')); }
+    if (lobby) { $('gameSheet').classList.remove('g-deli', 'g-roul', 'g-fw', 'g-fb'); $('gameSheet').classList.add('lobby'); $('gmTabs').classList.remove('mini'); document.querySelectorAll('#gmTabs button').forEach(b => b.classList.remove('active')); }
     else { $('gameSheet').classList.remove('lobby'); if (SPLASH_IMG[curGame]) showGameSplash(SPLASH_IMG[curGame], renderStage); else renderStage(); }
     openSheet('gameSheet');
     closeSheet('giftSheet');
@@ -5141,7 +5336,7 @@ function gameSettle(res, win) {
   pushNotif('🎮', res, 'system');
   if (win >= 250) announceBigWin(myName, win, curGame);
   if (joined && win > 0) {
-    const GN = { roulette: 'الروليت', delicious: 'جشع ليون', slots: 'فورتشن جيمز', dice: 'النرد', wheel: 'عجلة الحظ', flip: 'النقرة', dt: 'التنين والنمر', rocket: 'الصاروخ', fruit: 'الفواكه', fwheel: 'عجلة الفواكه' };
+    const GN = { fball: 'Goal Rush', roulette: 'الروليت', delicious: 'جشع ليون', slots: 'فورتشن جيمز', dice: 'النرد', wheel: 'عجلة الحظ', flip: 'النقرة', dt: 'التنين والنمر', rocket: 'الصاروخ', fruit: 'الفواكه', fwheel: 'عجلة الفواكه' };
     const gname = GN[curGame] || 'الألعاب';
     const title = (win >= 100000 ? 'بطل ' : 'نجم ') + gname;
     const txt = `فاز في لعبة ${gname} وحصل على 🪙${kFmt(win)} وأصبح ${title}`;
@@ -5378,6 +5573,7 @@ $('rollBtn').addEventListener('click', async () => {
   } else if (curGame === 'roulette') { runRoulette();
   } else if (curGame === 'fwheel') { toast('السحب تلقائي كل جولة 🎯');
   } else if (curGame === 'delicious') { runDelicious(false);
+  } else if (curGame === 'fball') { toast('Goal Rush: السحب تلقائي كل جولة ⚽');
   } else if (curGame === 'dt') {
     let d = 1 + Math.floor(Math.random() * 13), t = 1 + Math.floor(Math.random() * 13);
     if (gHard()) { for (let k = 0; k < 60; k++) { const o0 = d > t ? 'd' : t > d ? 't' : 'x'; if (o0 !== dtPick && o0 !== 'x') break; d = 1 + Math.floor(Math.random() * 13); t = 1 + Math.floor(Math.random() * 13); } }
@@ -6383,6 +6579,7 @@ function ownerCtlRender() {
     rows.push(`<div style="margin-bottom:12px"><b style="color:var(--gold2)">${title}</b> <small>· جولة ${cur} · ${phase}</small><div style="margin-top:4px">${items}</div></div>`);
   };
   mk('🎡 عجلة الفواكه', 'fwheel', id => { const k = fwResultK(id); const h = fwSlot(k); return (h === 's' ? '77' : h === 'w' ? '🍉' : '🫐') + ' (خانة ' + (k + 1) + ')'; });
+  mk('⚽ Goal Rush', 'fball', id => { const i = fbResultIdx(id); return i < 10 ? FB_NAMES[i] + ' x' + FBCFG.mults[i] : '🧤 الحارس (الكل يخسر)'; });
   mk('🎰 الروليت', 'roulette', id => rlLbl(rlResultK(id)));
   mk('🦁 الأسد الجشع', 'delicious', id => { const it = DELI_ALL[deResultIdx(id)]; return it.e + (it.m ? ' x' + it.m : ' (الأسد يأكل الكل)'); });
   $('ownerCtlBody').innerHTML = '<div style="font-size:11px;opacity:.75;margin-bottom:10px">أداة للمالك فقط للمعاينة والاختبار. بتعرض النتيجة فقط، ومبتغيرش أي نتيجة ولا بتأثر على اللاعبين. كوينز وهمية مجانية.</div>' + rows.join('');
@@ -7037,7 +7234,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.117';
+const APP_VERSION = 'v1.14.118';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
