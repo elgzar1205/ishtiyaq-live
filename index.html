@@ -5384,7 +5384,17 @@ document.addEventListener('click', async e => {
 var ROLE_LBL = { owner: '👑 المالك', superadmin: '⭐ سوبر أدمن', admin: '🛡️ أدمن', bd: '🤝 BD' }, SU = [];
 function myRoleKey() { try { if (isOwner()) return 'owner'; } catch (e) {} return window.myRole || ''; }
 function isStaff() { return !!myRoleKey(); }
-function staffUi() { try { const b = $('staffBtn'); if (b) b.style.display = isStaff() ? '' : 'none'; } catch (e) {} }
+function staffRoomCard() {
+  try {
+    const old = document.getElementById('staffRoomCard'); if (old) old.remove();
+    if (!isStaff()) return; const g = $('roomsGrid'), mr = $('mainRoom'); if (!g) return;
+    const d = document.createElement('div'); d.className = 'roomcard'; d.id = 'staffRoomCard'; d.dataset.cat = 'hot party';
+    d.innerHTML = '<div class="cover" style="background:linear-gradient(135deg,#2a2008,#8a6414);font-size:44px">🛡️</div><div class="rbody"><div class="rname">الغرفة الإدارية</div><div class="rmeta">🛡️ للموظفين بس · ID ADMIN</div></div>';
+    d.addEventListener('click', () => { try { joinFlow('staff_room', 'الغرفة الإدارية 🛡️', null); } catch (e) {} });
+    if (mr && mr.parentNode === g) g.insertBefore(d, mr.nextSibling); else g.appendChild(d);
+  } catch (e) {}
+}
+function staffUi() { try { const b = $('staffBtn'); if (b) b.style.display = isStaff() ? '' : 'none'; } catch (e) {} staffRoomCard(); }
 async function claimRoles() {
   if (!fbUser || !db) return;
   try {
@@ -6352,6 +6362,7 @@ async function loadRooms() {
       if (mine) grid.insertBefore(div, $('createRoomCard')); else grid.appendChild(div);
     });
     $('createRoomCard').hidden = myRoomActive;
+    try { staffRoomCard(); } catch (e) {}
   } catch (e) { console.warn('loadRooms', e); }
 }
 sendBtn.addEventListener('click', sendChat);
@@ -6415,7 +6426,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.95';
+const APP_VERSION = 'v1.14.96';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
