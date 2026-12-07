@@ -313,6 +313,31 @@
   .emostick.out { opacity:0; }
   .ese { display:inline-block; animation:esPop .45s cubic-bezier(.2,1.6,.4,1) backwards; filter:drop-shadow(0 0 14px rgba(255,215,106,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
   .emostick .ese { font-size:52px; }
+  #emoSheet.gsheet { background:#0c0c0e; border-top:0; border-radius:20px 20px 0 0; max-height:62dvh; padding:6px 8px calc(14px + env(safe-area-inset-bottom,0px)); }
+  #emoSheet .emotabs { display:flex; align-items:center; justify-content:space-between; margin:0 0 6px; }
+  #emoTabs { display:flex; gap:22px; padding:6px 10px 0; }
+  #emoTabs button { background:none; border:0; border-bottom:2.5px solid transparent; color:#8d8d94; font-size:15px; font-weight:600; padding:6px 0 7px; font-family:inherit; }
+  #emoTabs button.on { color:#fff; border-bottom-color:#fff; }
+  #emoRow { display:grid; grid-template-columns:repeat(5,1fr); gap:6px 2px; overflow-y:auto; padding:4px 0 8px; direction:ltr; }
+  .emoSt { background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 0; color:#fff; font-family:inherit; }
+  .emoSv { width:56px; height:56px; display:flex; align-items:center; justify-content:center; }
+  .emoSv svg { width:56px; height:56px; }
+  .emoLb { font-size:14px; color:#fff; }
+  .stk { width:78px; height:78px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards; }
+  .stk svg { width:100%; height:100%; overflow:visible; }
+  .stk-bob { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkBob .7s .4s ease-in-out infinite; }
+  .stk-sway { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkSway 1s .4s ease-in-out infinite; }
+  .stk-cry { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkCry .5s .4s ease-in-out infinite; }
+  .stk-laugh { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkLaugh .35s .4s ease-in-out infinite; }
+  .stk-shake { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkShake .18s .4s ease-in-out infinite; }
+  .stk-roll { animation:stkPop .4s cubic-bezier(.2,1.6,.4,1) backwards, stkRoll .6s .4s ease-out 1; }
+  @keyframes stkPop { 0% { transform:scale(0) rotate(-25deg); opacity:0; } 60% { transform:scale(1.2) rotate(6deg); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes stkBob { 0%,100% { transform:translateY(0) scale(1,1); } 50% { transform:translateY(-8px) scale(.96,1.06); } }
+  @keyframes stkSway { 0%,100% { transform:rotate(-6deg); } 50% { transform:rotate(6deg) translateY(-4px); } }
+  @keyframes stkCry { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(3px) scale(1.03,.97); } }
+  @keyframes stkLaugh { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
+  @keyframes stkShake { 0%,100% { transform:translateX(-3px) rotate(-3deg); } 50% { transform:translateX(3px) rotate(3deg); } }
+  @keyframes stkRoll { 0% { transform:rotate(0) translateY(-30px); } 100% { transform:rotate(720deg) translateY(0); } }
   .exbtn2 { padding:8px 12px; }
   .exbtn2 .ese { font-size:26px; }
   .emostick i { position:absolute; font-style:normal; pointer-events:none; }
@@ -1502,8 +1527,8 @@
   </div>
 </div>
 <div class="gsheet" id="emoSheet" hidden>
-  <div class="gt"><span>✨ إيموجي متحرك</span><button class="gx" aria-label="إغلاق">✕</button></div>
-  <div id="emoRow" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:14px 6px"></div>
+  <div class="gt emotabs"><div id="emoTabs"><button type="button" data-t="general" class="on">General</button><button type="button" data-t="luxury">Luxury</button><button type="button" data-t="roomface">room_face</button></div><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div id="emoRow"></div>
 </div>
 <div class="gsheet" id="giftSheet" hidden>
   <div class="gp-grab"><button class="gx" aria-label="إغلاق">✕</button></div>
@@ -6390,7 +6415,6 @@ const EMO_ANIMS = [
   { e:'😘', a:'kissr' }, { e:'😘', a:'kissl' },
   { e:'💃', a:'dance', big:1 }, { e:'🐯', a:'tiger', big:1 }
 ];
-$('emoRow').innerHTML = EMO_ANIMS.map(x => `<button class="btn-gold exbtn2" data-e="${x.e}" data-a="${x.a}">${x.a === 'kissl' ? '<i class="pkstatic">💋</i>' : ''}<span class="ese e-${x.a}">${x.e}</span>${x.a === 'kissr' ? '<i class="pkstatic">💋</i>' : ''}</button>`).join('');
 function emoParticles(a) {
   const mk = (cls, ch, n) => { let s = ''; for (let i = 0; i < n; i++) s += `<i class="${cls}" style="--d:${i}">${ch}</i>`; return s; };
   if (a === 'laugh') return mk('ptear', '💧', 2);
@@ -6413,14 +6437,16 @@ function emoStickShow(e, a, seat, big) {
     const room = document.querySelector('.roompage'); if (!room) return;
     let target = null;
     if (typeof seat === 'number' && seat >= 0) target = room.querySelector('.seat[data-seat="' + seat + '"]');
-    if (!target) { emoFlyShow(e, seat); return; }
-    const av = target.querySelector('.avatar');
-    const r = (av || target).getBoundingClientRect();
+    const isSt = !!(a && String(a).indexOf('st_') === 0);
+    if (!target && !isSt) { emoFlyShow(e, seat); return; }
+    const av = target ? target.querySelector('.avatar') : null;
+    const r = target ? (av || target).getBoundingClientRect() : (($('msgs') && $('msgs').getBoundingClientRect()) || { left: innerWidth / 2, top: innerHeight / 2, width: 2, height: 2 });
     const el = document.createElement('div');
     el.className = 'emostick';
     el.style.left = (r.left + r.width / 2) + 'px';
     el.style.top = (r.top + r.height / 2) + 'px';
-    el.innerHTML = '<span class="ese e-' + (a || 'wow') + (big ? ' big' : '') + '">' + e + '</span>' + emoParticles(a);
+    if (isSt) { const kd = String(a).slice(3), kb = /^dice\d$/.test(kd) ? 'dice' : kd; el.innerHTML = '<div class="stk stk-' + (STK_AN[kb] || 'bob') + '">' + stkSvg(kd) + '</div>' + emoParticles(STK_PART[kb] || ''); }
+    else el.innerHTML = '<span class="ese e-' + (a || 'wow') + (big ? ' big' : '') + '">' + e + '</span>' + emoParticles(a);
     document.body.appendChild(el);
     setTimeout(() => { el.classList.add('out'); }, 4000);
     setTimeout(() => { try { el.remove(); } catch (e2) {} }, 4700);
@@ -6452,15 +6478,83 @@ function emoFlyShow(e, seat) {
     }
   } catch (e) {}
 }
-document.querySelectorAll('#emoRow button').forEach(b => b.addEventListener('click', () => {
-  const e = b.dataset.e, a = b.dataset.a;
-  const me = members.get(myUid);
-  const mySeat = (me && me.seat >= 0) ? me.seat : -1;
-  const pick = EMO_ANIMS.find(x => x.a === a);
-  emoStickShow(e, a, mySeat, !!(pick && pick.big));
-  try { broadcast({ k: 'emo', e, a, s: mySeat, b: pick && pick.big ? 1 : 0 }); } catch (e2) {}
+/* ===== blob sticker reactions (v1.14.109) ===== */
+const STK_LIST = [['ok','Ok'],['hug','Hug'],['loveu','Love u'],['cry','Cry'],['yes','Yes'],['hahaha','Hahaha'],['hihi','Hihi'],['tantrum','Tantrum'],['scared','Scared'],['happy','Happy'],['sad','Sad'],['good','Good'],['flattery','Flattery'],['angry','Angry'],['wronged','Wronged'],['excited','Excited'],['hit','Hit'],['dice','Dice'],['lucky','Lucky']];
+const STK_AN = { ok:'bob', yes:'bob', good:'bob', hug:'sway', loveu:'sway', hihi:'sway', flattery:'sway', lucky:'sway', cry:'cry', sad:'cry', wronged:'cry', hahaha:'laugh', happy:'laugh', excited:'laugh', angry:'shake', tantrum:'shake', scared:'shake', hit:'shake', dice:'roll' };
+const STK_PART = { ok:'clap', yes:'clap', good:'clap', hug:'love', loveu:'love', hihi:'love', flattery:'clap', lucky:'clap', cry:'cry', sad:'cry', wronged:'cry', hahaha:'party', happy:'party', excited:'party', angry:'tiger', tantrum:'tiger', scared:'', hit:'wow', dice:'' };
+function stkSvg(kind) {
+  const INK = '#2b2230', RED = '#c8445a';
+  const H = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 4C-8-2-4-9 0-4C4-9 8-2 0 4z" fill="${c}"/>`;
+  const dots = `<circle cx="24" cy="37" r="2.4" fill="${INK}"/><circle cx="40" cy="37" r="2.4" fill="${INK}"/><circle cx="24.8" cy="36.2" r=".8" fill="#fff"/><circle cx="40.8" cy="36.2" r=".8" fill="#fff"/>`;
+  const arc = `<path d="M20 38q4-6 8 0M36 38q4-6 8 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const shut = `<path d="M20 37q4 4 8 0M36 37q4 4 8 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const smile = `<path d="M28 44q4 4 8 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const openD = `<path d="M25 43h14q-1 9-7 9t-7-9z" fill="${RED}"/><path d="M28 49q4-3 8 0" fill="#ff8fa3"/>`;
+  const frown = `<path d="M28 49q4-4 8 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const pout = `<path d="M29 47q3-2 6 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const brows = `<path d="M19 31l9 3M45 31l-9 3" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const tear = (x) => `<path d="M${x} 40q-3 8 0 14" stroke="#6ec6ff" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const T = (x, y, t, c, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s || 8}" font-weight="900" fill="${c}" font-family="Arial,sans-serif">${t}</text>`;
+  const star = (x, y) => `<path transform="translate(${x} ${y})" d="M0-6l1.8 4 4.2.4-3.2 2.8 1 4.2L0 3 -3.8 5.4l1-4.2-3.2-2.8 4.2-.4z" fill="#ffcf3a"/>`;
+  let face = '', prop = '', body = true;
+  if (kind === 'dice') {
+    return '<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="#fff" stroke="#e4dde6" stroke-width="2"/><circle cx="22" cy="22" r="3.4" fill="#e23b55"/><circle cx="42" cy="42" r="3.4" fill="#e23b55"/><circle cx="32" cy="32" r="3.4" fill="#e23b55"/><circle cx="42" cy="22" r="3.4" fill="#e23b55"/><circle cx="22" cy="42" r="3.4" fill="#e23b55"/></svg>';
+  }
+  const dm = /^dice(\d)$/.exec(kind);
+  if (dm) {
+    const n = +dm[1], P = { 1: [[32, 32]], 2: [[22, 22], [42, 42]], 3: [[22, 22], [32, 32], [42, 42]], 4: [[22, 22], [42, 22], [22, 42], [42, 42]], 5: [[22, 22], [42, 22], [32, 32], [22, 42], [42, 42]], 6: [[22, 20], [42, 20], [22, 32], [42, 32], [22, 44], [42, 44]] }[n] || [[32, 32]];
+    return '<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="#fff" stroke="#e4dde6" stroke-width="2"/>' + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#e23b55"/>`).join('') + '</svg>';
+  }
+  switch (kind) {
+    case 'ok': face = dots + smile; prop = `<circle cx="52" cy="46" r="7" fill="#ffd9a0" stroke="#e9b66a"/>` + T(52, 49, 'OK', '#e07a1f', 7); break;
+    case 'hug': face = arc + smile; prop = H(50, 16, 1.4, '#ff6f91') + H(14, 12, 1, '#ff9db5') + `<path d="M9 46q6 12 23 11M55 46q-6 12-23 11" stroke="#e4dde6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M9 46q6 12 23 11M55 46q-6 12-23 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`; break;
+    case 'loveu': face = dots + smile; prop = H(32, 55, 2.8, '#ff4d6d') + H(50, 14, 1.2, '#ff6f91'); break;
+    case 'cry': face = shut + openD + tear(24) + tear(40); break;
+    case 'yes': face = dots + smile; prop = `<path d="M44 14l5 5 10-11" stroke="#3ccf6e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; break;
+    case 'hahaha': face = arc + openD; prop = T(32, 10, 'HA HA', '#ffb400', 9) + `<circle cx="14" cy="44" r="2" fill="#6ec6ff"/><circle cx="50" cy="44" r="2" fill="#6ec6ff"/>`; break;
+    case 'hihi': face = arc + `<path d="M27 45q2.5 3 5 0q2.5 3 5 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`; prop = T(48, 12, 'hihi~', '#ff7aa5', 8) + `<ellipse cx="44" cy="46" rx="5" ry="4" fill="#fff" stroke="#e4dde6"/>`; break;
+    case 'tantrum': face = dots + brows + pout; prop = T(32, 10, 'Hmph!', '#ff7a59', 9) + `<path d="M50 20l3-3M54 24l4-1M52 28l4 2" stroke="#ff7a59" stroke-width="2" stroke-linecap="round"/>`; break;
+    case 'scared': face = `<circle cx="24" cy="37" r="5.4" fill="#fff" stroke="${INK}" stroke-width="1.4"/><circle cx="40" cy="37" r="5.4" fill="#fff" stroke="${INK}" stroke-width="1.4"/><circle cx="24" cy="38" r="1.8" fill="${INK}"/><circle cx="40" cy="38" r="1.8" fill="${INK}"/><path d="M26 49q2-3 4 0t4 0t4 0" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`; prop = `<path d="M52 22q4 6 0 9q-4-3 0-9z" fill="#7fd0ff"/>` + T(14, 12, '!!!', '#7a6cff', 9); break;
+    case 'happy': face = arc + openD; prop = T(12, 14, '♪', '#ff5da2', 13) + T(52, 10, '♫', '#ff9d3a', 13); break;
+    case 'sad': face = dots + frown + tear(24); prop = `<ellipse cx="32" cy="9" rx="11" ry="5" fill="#b9c3d6"/><path d="M26 16v4M32 16v5M38 16v4" stroke="#7fa6e8" stroke-width="2" stroke-linecap="round"/>`; break;
+    case 'good': face = dots + smile; prop = `<rect x="47" y="45" width="10" height="12" rx="3" fill="#ffe0c2" stroke="#e9b894"/><rect x="49" y="36" width="6" height="12" rx="3" fill="#ffe0c2" stroke="#e9b894"/>` + T(32, 10, 'good!', '#3ca0ff', 9); break;
+    case 'flattery': face = star(24, 37) + star(40, 37) + smile; prop = T(32, 9, 'Wow!!', '#ff9d3a', 9) + star(10, 20) + star(54, 18); break;
+    case 'angry': face = dots + brows + frown; prop = `<ellipse cx="32" cy="38" rx="23" ry="20" fill="#ff5a4a" opacity=".3"/><path d="M12 16q-5-4 0-9M52 16q5-4 0-9" stroke="#ff6a5a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; break;
+    case 'wronged': face = shut + pout + tear(21); prop = T(48, 12, 'hmm..', '#8a7fb0', 8); break;
+    case 'excited': face = star(24, 37) + star(40, 37) + openD; prop = star(10, 16) + star(54, 14) + T(32, 9, '!!', '#ff5da2', 10); break;
+    case 'hit': face = dots + brows + frown; prop = `<circle cx="53" cy="42" r="7" fill="#ffe0c2" stroke="#e9b894"/>` + T(56, 14, '💥', '#000', 12); break;
+    case 'lucky': face = arc + smile; prop = T(50, 14, '🍀', '#000', 14) + star(12, 14); break;
+    default: face = dots + smile;
+  }
+  return '<svg viewBox="0 0 64 64"><circle cx="19" cy="21" r="6.5" fill="#fff" stroke="#e4dde6"/><circle cx="45" cy="21" r="6.5" fill="#fff" stroke="#e4dde6"/><ellipse cx="32" cy="38" rx="23" ry="20" fill="#fff" stroke="#e4dde6"/><ellipse cx="17.5" cy="42" rx="4" ry="2.6" fill="#ffb0c0" opacity=".75"/><ellipse cx="46.5" cy="42" rx="4" ry="2.6" fill="#ffb0c0" opacity=".75"/>' + face + prop + '</svg>';
+}
+const EMO_LUX = ['crown', 'rose', 'tiger', 'dance', 'fire', 'party'];
+const EMO_LB = { laugh:'Laugh', cry:'Cry', clap:'Clap', love:'Love', fire:'Fire', inlove:'Inlove', party:'Party', rofl:'Rofl', wow:'Wow', like:'Like', crown:'Crown', rose:'Rose', kissr:'Kiss', kissl:'Kiss', dance:'Dance', tiger:'Tiger' };
+let emoTab = 'general';
+function emoRender(tab) {
+  emoTab = tab || emoTab;
+  document.querySelectorAll('#emoTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === emoTab));
+  const box = $('emoRow'); if (!box) return;
+  if (emoTab === 'general') { box.innerHTML = STK_LIST.map(s => '<button type="button" class="emoSt" data-st="' + s[0] + '"><span class="emoSv">' + stkSvg(s[0]) + '</span><span class="emoLb">' + s[1] + '</span></button>').join(''); return; }
+  const list = EMO_ANIMS.filter(x => (emoTab === 'luxury') === (EMO_LUX.indexOf(x.a) >= 0));
+  box.innerHTML = list.map(x => '<button type="button" class="emoSt" data-e="' + x.e + '" data-a="' + x.a + '"><span class="emoSv"><span class="ese e-' + x.a + '" style="font-size:34px">' + x.e + '</span></span><span class="emoLb">' + (EMO_LB[x.a] || x.a) + '</span></button>').join('');
+}
+document.querySelectorAll('#emoTabs button').forEach(b => b.addEventListener('click', () => emoRender(b.dataset.t)));
+$('emoRow').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.emoSt'); if (!b) return;
+  const me = members.get(myUid), seat = (me && me.seat >= 0) ? me.seat : -1;
+  if (b.dataset.st) {
+    let a = 'st_' + b.dataset.st; if (b.dataset.st === 'dice') a = 'st_dice' + (1 + Math.floor(Math.random() * 6));
+    emoStickShow('🙂', a, seat, false);
+    try { broadcast({ k: 'emo', e: '🙂', a, s: seat, b: 0 }); } catch (e2) {}
+    closeSheets(); return;
+  }
+  const e = b.dataset.e, a = b.dataset.a, pick = EMO_ANIMS.find(x => x.a === a);
+  emoStickShow(e, a, seat, !!(pick && pick.big));
+  try { broadcast({ k: 'emo', e, a, s: seat, b: pick && pick.big ? 1 : 0 }); } catch (e2) {}
   closeSheets();
-}));
+});
+emoRender('general');
 $('bellBtn').addEventListener('click', () => navTo('messages'));
 var roomMuted = false;
 function applyRoomMute() {
@@ -6739,7 +6833,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.108';
+const APP_VERSION = 'v1.14.109';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
