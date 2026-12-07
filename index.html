@@ -338,6 +338,41 @@
   @keyframes stkLaugh { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
   @keyframes stkShake { 0%,100% { transform:translateX(-3px) rotate(-3deg); } 50% { transform:translateX(3px) rotate(3deg); } }
   @keyframes stkRoll { 0% { transform:rotate(0) translateY(-30px); } 100% { transform:rotate(720deg) translateY(0); } }
+  /* ===== v1.14.112 home redesign (light, 2-col framed room cards, white nav) ===== */
+  body:has(#homePage:not([hidden])) { background:#fff7ec; }
+  #homePage { background:#fff7ec; color:#3a2a1a; --card:#ffffff; --line:#f0e0cc; --ink:#3a2a1a; --ink2:#8a7560; --gold2:#d9830a; padding-top:6px; }
+  #homePage .topbar2 { gap:8px; margin:4px 0 8px; }
+  #homePage .havatar { width:38px; height:38px; font-size:15px; border-color:#f0b030; }
+  #homePage .hsearch { flex:1; min-width:0; display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #f0e2cf; border-radius:999px; padding:0 12px; height:38px; box-shadow:0 1px 4px rgba(190,140,40,.12); }
+  #homePage .hsearch input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:#3a2a1a; font-size:13px; font-family:inherit; -webkit-user-select:text; user-select:text; padding:0; margin:0; height:100%; width:100%; box-shadow:none; }
+  #homePage .hsearch input::placeholder { color:#b3a08a; }
+  #homePage .hsi { font-size:14px; opacity:.6; }
+  #homePage .trophy { width:38px; height:38px; background:#fff; border:1px solid #f0e2cf; font-size:18px; }
+  #homePage .chips { gap:18px; margin:2px 0 8px; padding:0 4px 2px; border-bottom:1px solid #f0e2cf; }
+  #homePage .chip { background:transparent !important; box-shadow:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:6px 0 7px; font-size:15px; color:#7a6a58; font-weight:700; }
+  #homePage .chip.active { background:transparent !important; color:#ff7a1a; border-bottom-color:#ff7a1a; }
+  #homePage .herobn { border-radius:14px; border:0; box-shadow:0 3px 12px rgba(190,140,40,.25); margin:4px 0 12px; }
+  #homePage .qtile { background:#fff; border-color:#f0e2cf; color:#3a2a1a; box-shadow:0 1px 5px rgba(190,140,40,.1); }
+  #homePage .qtile .qic { background:#fff3e0; border-color:#f5dcb6; }
+  #homePage .sectitle { color:#3a2a1a; font-size:15px; margin:6px 2px 8px; }
+  #homePage .rooms { grid-template-columns:repeat(2,1fr); gap:10px; }
+  #homePage .roomcard { aspect-ratio:1 / 1; border-radius:14px; border:2.5px solid #e9c768; background:#2a1a30; text-align:right; box-shadow:0 0 0 1.5px #fff0bd inset, 0 3px 10px rgba(190,140,40,.3); color:#fff; }
+  #homePage .roomcard .cover { position:absolute; inset:0; width:auto; height:auto; margin:0; border-radius:0; border:0 !important; box-shadow:none; font-size:48px; }
+  #homePage .roomcard .rbody { position:absolute; left:0; right:0; bottom:0; padding:26px 8px 7px; background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.7)); z-index:2; }
+  #homePage .roomcard .rname { color:#fff; font-size:12.5px; margin:0 0 2px; text-shadow:0 1px 3px rgba(0,0,0,.8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #homePage .roomcard .rmeta { color:#ffe9b0; font-size:10.5px; justify-content:flex-start; text-shadow:0 1px 3px rgba(0,0,0,.8); white-space:nowrap; overflow:hidden; }
+  #homePage .roomcard .flagchip { top:auto; bottom:8px; left:7px; z-index:3; background:rgba(0,0,0,.4); }
+  #homePage .roomcard .livebadge { top:7px; right:7px; z-index:3; }
+  #homePage .roomcard.create .cover { background:linear-gradient(135deg,#fff3dc,#ffe0ad) !important; color:#e08a10; border:0 !important; }
+  #homePage .roomcard.mine { border-color:#ff9a1f; }
+  #homePage .explorebtn { background:linear-gradient(135deg,#ff9a1f,#ff6a1a); box-shadow:0 4px 14px rgba(255,120,30,.35); color:#fff; }
+  #homePage .gcard { background:#fff; border-color:#f0e2cf; color:#3a2a1a; }
+  body .bottomnav { background:#fff; border-top:1px solid #f0e2cf; box-shadow:0 -2px 10px rgba(0,0,0,.08); }
+  body .bottomnav button { color:#8d8d94; }
+  body .bottomnav button.active { color:#ff7a1a; }
+  body .bottomnav .fabwrap { flex-direction:column; align-items:center; justify-content:flex-start; }
+  body .bottomnav .fabwrap .fab { background:linear-gradient(135deg,#ffa63a,#ff6a1a); color:#fff; border:3px solid #fff; box-shadow:0 4px 14px rgba(255,110,30,.5); margin-top:-18px; }
+  .fablbl { font-size:11px; font-weight:600; color:#8d8d94; margin-top:3px; }
   .exbtn2 { padding:8px 12px; }
   .exbtn2 .ese { font-size:26px; }
   .emostick i { position:absolute; font-style:normal; pointer-events:none; }
@@ -1241,14 +1276,14 @@
 <div class="page" id="homePage">
   <div class="topbar2">
     <div class="havatar crownav" id="hAvatar">؟</div>
-    <div class="htitle">اشتياق لايف</div>
+    <div class="hsearch"><span class="hsi">🔍</span><input id="homeSearch" type="search" autocomplete="off" placeholder="ابحث عن غرفة / اسم" aria-label="بحث"></div>
     <div class="trophy" id="homeBell">🔔</div>
   </div>
   <div class="herobn"><img src="hero.webp" alt="اشتياق لايف"></div>
-  <div class="chips" id="chipsRow" hidden>
+  <div class="chips" id="chipsRow">
     <button class="chip active" data-cat="all">الكل</button>
-    <button class="chip" data-cat="party">🎉 حفلة</button>
     <button class="chip" data-cat="hot">🔥 رائج</button>
+    <button class="chip" data-cat="party">🎉 حفلة</button>
     <button class="chip" data-cat="music">🎶 طرب</button>
     <button class="chip" data-cat="games">🎮 ألعاب</button>
   </div>
@@ -1258,7 +1293,7 @@
     <div class="qtile" data-q="fav"><div class="qic">⭐</div>المفضلة</div>
     <div class="qtile" data-q="contest"><div class="qic">🏆</div>المسابقات</div>
   </div>
-  <div class="sectitle">الغرف النشطة 🔥</div>
+  <div class="sectitle">الغرف الشائعة</div>
   <div class="rooms" id="roomsGrid">
     <div class="roomcard create" id="createRoomCard" data-cat="hot party games music">
       <div class="cover" style="background:rgba(255,214,90,.08);border:2px dashed var(--gold);font-size:38px;color:var(--gold)">➕</div>
@@ -1807,7 +1842,7 @@
 <nav class="bottomnav">
   <button data-tab="home" class="active"><span class="ic">🏠</span>الرئيسية</button>
   <button data-tab="notif" style="position:relative"><span class="ic">🔔</span>الإشعارات<span class="badge3" id="notifBadge" hidden>•</span></button>
-  <div class="fabwrap"><button class="fab" id="fabBtn">🎙️</button></div>
+  <div class="fabwrap"><button class="fab" id="fabBtn">🎙️</button><span class="fablbl">غرفتي</span></div>
   <button data-tab="messages"><span class="ic">💬</span>الرسائل</button>
   <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
 </nav>
@@ -2444,7 +2479,7 @@ $('collectBtn').addEventListener('click', () => {
 // ---------- chips + search ----------
 function filterRooms() {
   const cat = document.querySelector('.chip.active').dataset.cat;
-  const q = '';
+  const q = (($('homeSearch') && $('homeSearch').value) || '').trim();
   document.querySelectorAll('#roomsGrid .roomcard').forEach(c => {
     const okCat = cat === 'all' || (c.dataset.cat || '').includes(cat);
     const okQ = !q || c.querySelector('.rname').textContent.includes(q);
@@ -2457,6 +2492,7 @@ document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()
   filterRooms();
 }));
 $('homeBell').addEventListener('click', () => navTo('notif'));
+try { $('homeSearch').addEventListener('input', () => { try { filterRooms(); } catch (e) {} }); } catch (e) {}
 
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))) e.preventDefault(); });
 
@@ -6900,7 +6936,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.111';
+const APP_VERSION = 'v1.14.112';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
