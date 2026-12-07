@@ -1723,6 +1723,7 @@
       <button class="btn-gold" id="addFriendBtn" style="padding:8px 14px">إضافة</button>
     </div>
   </div>
+  <div class="card2" id="socInboxCard" style="padding:0;margin-bottom:10px"><div class="sectitle">الأصدقاء والمتابعون 🤝</div><div id="socInbox"><div style="padding:14px;text-align:center;color:var(--ink2);font-size:12px">⏳ جاري التحميل...</div></div></div>
   <div class="card2" id="friendReqsCard" style="padding:0;margin-bottom:10px" hidden>
     <div class="sectitle">طلبات الصداقة 🔔</div>
     <div id="friendReqs"></div>
@@ -2436,7 +2437,7 @@ function showTab(tab) {
   $('settingsPage').hidden = tab !== 'settings';
   $('storePage').hidden = tab !== 'store';
   $('messagesPage').hidden = tab !== 'messages';
-  if (tab === 'messages') { try { watchFriends(); } catch (e) {} }
+  if (tab === 'messages') { try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} }
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -5679,6 +5680,20 @@ $('addFriendBtn').addEventListener('click', async () => {
     $('friendIdInput').value = '';
   } catch (e) { toast('فشل الإرسال'); }
 });
+async function renderSocInbox() {
+  const box = $('socInbox'); if (!box) return;
+  if (!fbUser || !db) { box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--ink2);font-size:12px">سجل دخول بجوجل عشان تشوف أصدقاءك ورسائلك</div>'; return; }
+  await loadSocial();
+  const mut = socFollowing.filter(u => socFollowers.indexOf(u) >= 0);
+  const fol = socFollowing.filter(u => mut.indexOf(u) < 0);
+  const fans = socFollowers.filter(u => mut.indexOf(u) < 0);
+  const all = mut.concat(fol, fans).slice(0, 100);
+  if (!all.length) { box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--ink2);font-size:12px">لسه مفيش أصدقاء أو متابعين</div>'; return; }
+  const us = await Promise.all(all.map(socFetch));
+  const row = u => '<div class="menuitem" data-socchat="' + esc(u.uid) + '"><span style="display:flex;align-items:center;gap:8px">' + socAv(u) + '<span><b>' + esc(u.name) + '</b><br><small style="opacity:.7">' + socRel(u.uid) + '</small></span></span><span>💬</span></div>';
+  box.innerHTML = us.map(row).join('');
+  box.querySelectorAll('[data-socchat]').forEach(el => el.addEventListener('click', () => socMsg(el.dataset.socchat)));
+}
 let friendsUnsub = null;
 function watchFriends() {
   if (!fbUser || !db) return;
@@ -6580,7 +6595,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.104';
+const APP_VERSION = 'v1.14.105';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
