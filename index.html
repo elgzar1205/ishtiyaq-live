@@ -3525,6 +3525,7 @@ async function tryVoice() {
       const data = JSON.parse(typeof payload === 'string' ? payload : new TextDecoder().decode(payload));
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
+      if (data.k === 'chat' && data.i) { const ck = uid + ':' + data.i; chatSeen._s = chatSeen._s || new Set(); if (chatSeen._s.has(ck)) data.k = 'chat-dup'; else { chatSeen._s.add(ck); if (chatSeen._s.size > 300) chatSeen._s.clear(); } }
       if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
@@ -4180,6 +4181,7 @@ function setRoomSettings(patch) {
   try { saveRoomState(); } catch (e) {}
   try { persistRS(); } catch (e) {}
 }
+function chatSeen() {}
 async function sendChat() {
   const t = chatInput.value.trim();
   if (!t) return;
@@ -4187,7 +4189,10 @@ async function sendChat() {
   chatInput.value = '';
   const q = eqGet();
   addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
-  await broadcast({ k: 'chat', t, u: q.u });
+  const cid = Math.random().toString(36).slice(2, 9);
+  if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { try { toast('الاتصال بالغرفة لسه بيجهز، رسالتك ممكن متوصلش لحد ما يتصل'); } catch (e) {} }
+  await broadcast({ k: 'chat', t, u: q.u, i: cid });
+  setTimeout(() => { try { if (joined && client && client.connectionState === 'CONNECTED') broadcast({ k: 'chat', t, u: q.u, i: cid }); } catch (e) {} }, 1800);
 }
 
 async function leave(keepSaved) {
@@ -5352,7 +5357,7 @@ $('gameBtn').addEventListener('click', () => openGames(curGame, true));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
 const GAME_PROFIT_SCALE = 1; // payout = bet x multiplier (stake included); net = payout - bet
-const GAME_HARD = 0.9; // chance a solo game forces a losing result
+const GAME_HARD = 0.6; // chance a solo game forces a losing result
 function gHard() { return Math.random() < GAME_HARD; }
 function gameSettle(res, win) {
   if (GAME_PROFIT_SCALE < 1 && win > betVal && (curGame === 'roulette' || curGame === 'fwheel' || curGame === 'delicious')) {
@@ -7291,7 +7296,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.120';
+const APP_VERSION = 'v1.14.121';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
