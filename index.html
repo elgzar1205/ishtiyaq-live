@@ -5990,12 +5990,13 @@ var PF = null;
 function pfOv() { let o = document.getElementById('pfOv'); if (!o) { o = document.createElement('div'); o.id = 'pfOv'; o.style.cssText = 'position:fixed;inset:0;z-index:9400;background:#0c0a07;color:#f3e3b3;overflow-y:auto;direction:rtl;padding:0 0 30px'; document.body.appendChild(o); o.addEventListener('click', pfClick); } o.hidden = false; o.style.display = 'block'; return o; }
 function pfAv(photo, name, sz, ring) { const ph = String(photo || '').replace(/"/g, ''); return '<span style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#3a2f14 center/cover;' + (ph ? 'background-image:url(&quot;' + ph + '&quot;);' : '') + (ring ? 'border:2px solid ' + ring + ';box-shadow:0 0 10px ' + ring + ';' : '') + '">' + (ph ? '' : esc(((name || '؟').trim()[0]) || '؟')) + '</span>'; }
 function pfChip(t, bg) { return '<span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:' + bg + ';margin:2px">' + t + '</span>'; }
-async function openProfilePage(fu, m) {
+async function openProfilePage(fu, m, other) {
   const o = pfOv(); o.innerHTML = agHead('👑 الملف الشخصي') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
-  const me = !fu || (fbUser && fu === fbUser.uid); let d = {};
-  try { if (fbUser && db) d = (await db.collection('users').doc(me ? fbUser.uid : fu).get()).data() || {}; } catch (e) {}
+  if (other && !fu && m && m.cid && fbUser && db) { try { const q = await db.collection('users').where('customId', '==', String(m.cid)).limit(1).get(); q.forEach(x => { fu = x.id; }); } catch (e) {} }
+  const me = !other && (!fu || (fbUser && fu === fbUser.uid)); let d = {};
+  try { if (fbUser && db && (me || fu)) d = (await db.collection('users').doc(me ? fbUser.uid : fu).get()).data() || {}; } catch (e) {}
   let ownerAg = d.agency && d.agency.name ? d.agency.name : '';
-  PF = { fu: me && fbUser ? fbUser.uid : fu, d, m, me, tab: 'intro', ag: ownerAg };
+  PF = { fu: me && fbUser ? fbUser.uid : (fu || ''), d, m, me, tab: 'intro', ag: ownerAg };
   if (!ownerAg && d.agencyOf) { try { const od = (await db.collection('users').doc(d.agencyOf).get()).data() || {}; if (od.agency) PF.ag = od.agency.name; PF.host = true; } catch (e) {} }
   pfRender();
 }
@@ -6060,7 +6061,7 @@ function pfClick(e) {
   else if (a === 'cplist') pfCpPopup();
 }
 $('pfPageBtn').addEventListener('click', () => { try { openProfilePage(fbUser ? fbUser.uid : null, null); } catch (e) {} });
-$('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); const me = String(uid) === String(myUid); closeSheets(); openProfilePage(me ? (fbUser && fbUser.uid) : (m && m.fu), m); } catch (e) {} });
+$('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); const me = String(uid) === String(myUid); closeSheets(); openProfilePage(me ? (fbUser && fbUser.uid) : (m && m.fu), m, !me); } catch (e) {} });
 /* ===== recharge agencies (owner-only, v1.14.106) ===== */
 function raFD() { return firebase.firestore.FieldValue; }
 function raSum(g) { let t = 0; Object.keys(g || {}).forEach(k => { const a = +(g[k] || {}).amt; if (a > 0) t += a; }); return t; }
@@ -7290,7 +7291,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.119';
+const APP_VERSION = 'v1.14.120';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
