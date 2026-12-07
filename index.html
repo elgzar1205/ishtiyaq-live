@@ -478,6 +478,19 @@
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
   .diapop { position:fixed; top:26%; right:0; left:0; margin:0 auto; width:max-content; font-size:30px; font-weight:900; color:#7ef0ff; text-shadow:0 0 18px rgba(60,200,255,.9),0 2px 6px rgba(0,0,0,.7); z-index:310; pointer-events:none; animation:diapop 2.2s ease forwards; }
   @keyframes diapop { 0% { transform:scale(.4) translateY(20px); opacity:0; } 18% { transform:scale(1.2) translateY(0); opacity:1; } 30% { transform:scale(1); } 80% { opacity:1; } 100% { transform:translateY(-70px); opacity:0; } }
+  .g3fly { position:fixed; left:0; top:0; z-index:120; pointer-events:none; perspective:320px; opacity:0; will-change:transform,opacity; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,205,90,.75)); }
+  .g3fly.t3 { filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,120,220,.85)) drop-shadow(0 0 34px rgba(255,205,90,.7)); }
+  .g3o { position:relative; width:var(--s); height:var(--s); transform-style:preserve-3d; }
+  .g3o i { position:absolute; left:0; top:0; width:var(--s); height:var(--s); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:var(--s); line-height:1; backface-visibility:visible; }
+  .g3fly .fqty { position:absolute; top:-10px; left:-18px; font-size:12px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:2px 7px; border:1px solid #f0d98c; }
+  .g3fly .fcombo { position:absolute; bottom:-10px; right:-20px; font-size:13px; font-weight:900; color:#ffe27a; text-shadow:0 0 8px rgba(0,0,0,.75); }
+  .g3sp { position:fixed; z-index:119; pointer-events:none; font-size:14px; }
+  .g3ring { position:fixed; z-index:119; pointer-events:none; border-radius:50%; border:3px solid #ffe27a; box-shadow:0 0 18px rgba(255,200,60,.9), inset 0 0 14px rgba(255,200,60,.6); }
+  .giftfx .g3p { perspective:620px; position:relative; z-index:2; }
+  .giftfx .g3o { animation:g3big 2.4s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes g3big { 0% { transform:rotateX(16deg) rotateY(-540deg) scale(.4) } 55% { transform:rotateX(16deg) rotateY(18deg) scale(1.12) } 100% { transform:rotateX(10deg) rotateY(0deg) scale(1) } }
+  .giftfx .g3rays { position:absolute; left:50%; top:50%; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; background:repeating-conic-gradient(from 0deg, rgba(255,226,122,.55) 0 6deg, transparent 6deg 18deg); -webkit-mask:radial-gradient(circle, #000 8%, transparent 68%); mask:radial-gradient(circle, #000 8%, transparent 68%); animation:g3rot 6s linear infinite; z-index:1; }
+  @keyframes g3rot { to { transform:rotate(360deg) } }
   .flygift { position:fixed; z-index:120; font-size:34px; pointer-events:none; transform:scale(.5); opacity:0; transition:transform .75s cubic-bezier(.25,.8,.3,1.05), opacity .35s; text-shadow:0 0 12px rgba(255,215,106,.9); will-change:transform,opacity; }
   .flygift .fqty { position:absolute; top:-8px; left:-16px; font-size:12px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:2px 7px; border:1px solid #f0d98c; }
   .flygift .fcombo { position:absolute; bottom:-8px; right:-18px; font-size:13px; font-weight:900; color:#ffe27a; text-shadow:0 0 8px rgba(0,0,0,.75); }
@@ -3469,25 +3482,68 @@ function flyGiftAll(g, qty, combo, uids) {
   if (!seats.length) { flyGiftToSeat(g, qty, combo, -1); return; }
   seats.slice(0, 6).forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
 }
+function g3Layers(e, s, n) {
+  let h = '';
+  for (let k = 0; k < n; k++) {
+    const z = (k - (n - 1) / 2) * (s / 20), br = k === n - 1 ? 1 : (0.42 + 0.4 * k / n);
+    h += '<i style="transform:translateZ(' + z.toFixed(1) + 'px);filter:brightness(' + br.toFixed(2) + ')">' + e + '</i>';
+  }
+  return h;
+}
+function g3Burst(x, y, tier, toEl) {
+  try {
+    const r = document.createElement('div'); r.className = 'g3ring';
+    r.style.cssText = 'left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px';
+    document.body.appendChild(r);
+    r.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(' + (2 + tier) + ')', opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => r.remove();
+    const sy = ['✨', '⭐', '💛', '💫'], n = 6 + tier * 5;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div'); p.className = 'g3sp'; p.textContent = sy[i % 4];
+      p.style.left = (x - 7) + 'px'; p.style.top = (y - 7) + 'px';
+      document.body.appendChild(p);
+      const ang = Math.random() * 6.283, d = 40 + Math.random() * (40 + tier * 24);
+      p.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * d) + 'px,' + (Math.sin(ang) * d - 14) + 'px) scale(1.2)', opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'ease-out' }).onfinish = () => p.remove();
+    }
+    const av = toEl && toEl.querySelector('.avatar');
+    if (av && av.animate) av.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+  } catch (e) {}
+}
+function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
+  const p = +g.p || 0, tier = p >= 1000 ? 3 : p >= 100 ? 2 : 1;
+  const s = [0, 38, 46, 58][tier], dur = [0, 1000, 1200, 1450][tier];
+  const el = document.createElement('div');
+  el.className = 'g3fly' + (tier === 3 ? ' t3' : '');
+  el.innerHTML = '<div class="g3o" style="--s:' + s + 'px">' + g3Layers(g.e, s, 5 + tier * 2) + '</div>' + (qty > 1 ? '<span class="fqty">x' + qty + '</span>' : '') + (combo > 1 ? '<span class="fcombo">x' + combo + '</span>' : '');
+  el.style.left = (cx - s / 2) + 'px'; el.style.top = (cy - s / 2) + 'px';
+  document.body.appendChild(el);
+  const dx = tx - cx, dy = ty - cy, H = 90 + tier * 40 + Math.min(80, Math.abs(dx) * 0.15), N = 14, kf = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    kf.push({ offset: u, opacity: u < 0.06 ? u / 0.06 : (u > 0.93 ? (1 - u) / 0.07 : 1), transform: 'translate(' + (dx * u).toFixed(1) + 'px,' + (dy * u - 4 * H * u * (1 - u)).toFixed(1) + 'px) scale(' + (0.45 + 0.95 * Math.sin(Math.PI * Math.min(1, u * 1.05)) + (1 - u) * 0.1).toFixed(2) + ')' });
+  }
+  const spin = el.firstChild.animate([{ transform: 'rotateX(20deg) rotateY(0deg) rotateZ(0deg)' }, { transform: 'rotateX(20deg) rotateY(' + (tier === 1 ? 540 : 900) + 'deg) rotateZ(' + (tier === 3 ? 14 : 0) + 'deg)' }], { duration: dur, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+  const a = el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' });
+  if (tier >= 2) for (let i = 1; i < 10; i++) setTimeout(() => {
+    try {
+      const u = i / 10, q = document.createElement('div'); q.className = 'g3sp'; q.textContent = tier === 3 ? '💫' : '✨';
+      q.style.left = (cx + dx * u - 7) + 'px'; q.style.top = (cy + dy * u - 4 * H * u * (1 - u) - 7) + 'px';
+      document.body.appendChild(q);
+      q.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.3) translateY(14px)' }], { duration: 450 }).onfinish = () => q.remove();
+    } catch (e) {}
+  }, dur * i / 10);
+  a.onfinish = () => { try { el.remove(); } catch (e) {} g3Burst(tx, ty, tier, toEl); };
+  setTimeout(() => { try { el.remove(); } catch (e) {} }, dur + 1500);
+}
 function flyGiftToSeat(g, qty, combo, seat, nofx) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
-    if (document.hidden || document.querySelectorAll('.flygift').length >= 8) return;
+    if (document.hidden || document.querySelectorAll('.g3fly').length >= 8) return;
     const rb = room.getBoundingClientRect();
     const fromEl = $('giftBtn');
     const fb = fromEl ? fromEl.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.bottom - 60, width: 0, height: 0 };
     const toEl = (typeof seat === 'number' && seat >= 0) ? room.querySelector('.seat[data-seat="' + seat + '"]') : null;
     const tb = toEl ? toEl.getBoundingClientRect() : { left: rb.left + rb.width / 2 - 20, top: rb.top + rb.height * 0.35, width: 40, height: 40 };
-    const el = document.createElement('div');
-    el.className = 'flygift';
-    el.innerHTML = `${g.e}${qty > 1 ? `<span class="fqty">x${qty}</span>` : ''}${combo > 1 ? `<span class="fcombo">x${combo}</span>` : ''}`;
-    const sx = fb.left + fb.width / 2 - 17, sy = fb.top + fb.height / 2 - 17;
-    const tx = tb.left + tb.width / 2 - 17, ty = tb.top + tb.height / 2 - 17;
-    el.style.left = sx + 'px'; el.style.top = sy + 'px';
-    document.body.appendChild(el);
-    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1)`; });
-    setTimeout(() => { el.style.opacity = '0'; }, 1500);
-    setTimeout(() => { try { el.remove(); } catch (e) {} }, 2000);
+    g3Fly(g, qty, combo, fb.left + fb.width / 2, fb.top + fb.height / 2, tb.left + tb.width / 2, tb.top + tb.height / 2, toEl);
     if (g.fx && !nofx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : g.fx === 'ultra' ? '💎' : g.fx === 'hamo' ? '🌟' : '✨'); } catch (e) {} }
   } catch (e) {}
 }
@@ -3551,7 +3607,8 @@ function showGiftFx(g, combo) {
     document.body.appendChild(giftFxEl);
   }
   const wrap = giftFxEl.firstChild;
-  wrap.lastChild.innerHTML = `${g.e}${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}`;
+  const _bs = g.fx === 'ultra' ? 120 : 92;
+  wrap.lastChild.innerHTML = `<div class="g3rays"></div><div class="g3p"><div class="g3o" style="--s:${_bs}px">${g3Layers(g.e, _bs, 11)}</div></div>${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}`;
   wrap.style.animation = 'none'; void wrap.offsetWidth; wrap.style.animation = '';
   clearTimeout(giftFxEl._t);
   giftFxEl._t = setTimeout(() => { try { giftFxEl.remove(); } catch (e) {} giftFxEl = null; }, 2700);
@@ -6780,7 +6837,7 @@ $('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); re
 $('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
 $('mProfileBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); });
 $('mClearBtn').addEventListener('click', () => {
-  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx,.emostick').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
+  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.g3fly,.g3sp,.g3ring,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx,.emostick').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
   closeSheets(); toast('اتمسحت الشاشة 🧹');
 });
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
@@ -7398,7 +7455,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.124';
+const APP_VERSION = 'v1.14.125';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
