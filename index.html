@@ -2455,7 +2455,14 @@ const CAPAPP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor
 // returns true when something in-app handled the Back press
 function backAction() {
   const im = $('inviteModal');
-  for (const oid of ['pfOv', 'agOv', 'raOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
+  const pfc = document.getElementById('pfCp'); if (pfc) { pfc.remove(); return true; }
+  for (const oid of ['agOv', 'stOv', 'raOv', 'pfOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
+  const skg = document.getElementById('skyGame'); if (skg && !skg.hidden) { try { $('skClose').click(); } catch (e) { skg.hidden = true; } return true; }
+  const inf = document.getElementById('infoModal'); if (inf && !inf.hidden) { inf.hidden = true; return true; }
+  const cpp = document.getElementById('cupPop'); if (cpp && !cpp.hidden) { cpp.hidden = true; return true; }
+  const dmm = $('dmModal'); if (dmm && !dmm.hidden) { try { $('dmClose').click(); } catch (e) { dmm.hidden = true; } return true; }
+  const mws = [...document.querySelectorAll('.modalwrap')].filter(x => !x.hidden && x.style.display !== 'none' && x.id !== 'bannedModal' && x.id !== 'onboardModal');
+  if (mws.length) { mws.forEach(x => { x.hidden = true; }); return true; }
   if (anySheetOpen()) { closeSheets(); return true; }
   const openMods = ['dmModal', 'checkinModal', 'adminModal', 'inviteModal'].map($).filter(m => m && !m.hidden);
   if (openMods.length) { openMods.forEach(m => { m.hidden = true; }); return true; }
@@ -6732,7 +6739,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.107';
+const APP_VERSION = 'v1.14.108';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
