@@ -1328,6 +1328,7 @@
     <div class="menuitem" id="settingsMenuBtn"><span>⚙️ إعدادات التطبيق</span><span>‹</span></div>
     <div class="menuitem" id="myRoomBtn"><span>🎙️ غرفتي</span><span>‹</span></div>
     <div class="menuitem" id="pfPageBtn"><span>👑 ملفي الشخصي الملكي</span><span>‹</span></div>
+    <div class="menuitem" id="raBtn" style="display:none"><span>🏦 وكالة الشحن</span><span>‹</span></div>
     <div class="menuitem" id="agencyBtn"><span>🏢 وكالتي</span><span>‹</span></div>
     <div class="menuitem" id="staffBtn" style="display:none"><span>🛡️ لوحة الموظفين</span><span>‹</span></div>
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
@@ -1644,6 +1645,7 @@
   <div class="modal" style="max-height:82vh;overflow-y:auto;width:100%">
     <h3>👑 لوحة تحكم المالك</h3>
     <div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(245,207,106,.06)"><div style="font-weight:800;margin-bottom:6px">💰 شحن كوينز لأي مستخدم</div><input id="rcTarget" placeholder="ID المستخدم أو اسمه" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div id="rcWho" style="font-size:12px;margin-bottom:6px;min-height:14px"></div><input id="rcAmt" type="number" inputmode="numeric" placeholder="الكمية" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn-gold" data-rc="10000" style="padding:4px 10px;font-size:12px">10k</button><button class="btn-gold" data-rc="100000" style="padding:4px 10px;font-size:12px">100k</button><button class="btn-gold" data-rc="1000000" style="padding:4px 10px;font-size:12px">1M</button><button class="btn-gold" data-rc="10000000" style="padding:4px 10px;font-size:12px">10M</button><button class="btn-gold" data-rc="1000000000" style="padding:4px 10px;font-size:12px">1B</button></div><div style="display:flex;gap:8px"><button class="btn-gold" id="rcGive" style="flex:1">➕ شحن</button><button class="btn-gold" id="rcTake" style="flex:1">➖ خصم</button></div></div>
+    <div style="border:1px solid #c9962a;border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(245,207,106,.07)"><div style="font-weight:800;margin-bottom:6px">🏦 وكالات الشحن (للمالك فقط)</div><input id="raTarget" placeholder="ID المستخدم" inputmode="numeric" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div id="raWho" style="font-size:12px;min-height:14px;margin-bottom:4px"></div><input id="raAmt" placeholder="عدد الكوينز" inputmode="numeric" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn-gold" data-raown="add" style="flex:1;padding:8px">➕ إنشاء / زيادة</button><button type="button" class="btn-gold" data-raown="set" style="flex:1;padding:8px">✏️ ضبط الرصيد</button><button type="button" class="btn-gold" data-raown="del" style="flex:1;padding:8px;background:linear-gradient(135deg,#a33,#6b1d1d)">🗑 إلغاء</button></div><div id="raList" style="margin-top:6px"></div></div>
     <div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px"><div style="font-weight:800;margin-bottom:6px">🏢 طلبات فتح وكالات</div><div id="agReqs"></div></div>
     <input id="adminSearch" placeholder="🔍 ابحث بالاسم أو الـ ID" style="width:100%;margin-bottom:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
     <div id="adminList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
@@ -2452,7 +2454,7 @@ const CAPAPP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor
 // returns true when something in-app handled the Back press
 function backAction() {
   const im = $('inviteModal');
-  for (const oid of ['pfOv', 'agOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
+  for (const oid of ['pfOv', 'agOv', 'raOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
   if (anySheetOpen()) { closeSheets(); return true; }
   const openMods = ['dmModal', 'checkinModal', 'adminModal', 'inviteModal'].map($).filter(m => m && !m.hidden);
   if (openMods.length) { openMods.forEach(m => { m.hidden = true; }); return true; }
@@ -5268,6 +5270,21 @@ async function claimGrants() {
     const qs = await db.collection('users').where('isOwner', '==', true).get();
     let got = 0;
     qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) { store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt; } }); });
+    try {
+      const RA = {}; qs.forEach(doc => { Object.assign(RA, (doc.data() || {}).rechargeAgents || {}); });
+      window.myRA = RA[fbUser.uid] || null; try { $('raBtn').style.display = window.myRA ? '' : 'none'; } catch (e) {}
+      if (Object.keys(RA).length) {
+        const q2 = await db.collection('users').where('raAgent', '==', true).get();
+        q2.forEach(doc => {
+          const al = RA[doc.id]; if (!al) return; const g = (doc.data() || {}).raGrants || {};
+          let tot = 0; Object.keys(g).sort((a, b) => ((g[a] || {}).ts || 0) - ((g[b] || {}).ts || 0)).forEach(id => {
+            const e = g[id]; if (!e || !(e.amt > 0)) return; tot += e.amt; if (tot > (al.alloc || 0)) return;
+            if (e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return;
+            got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt;
+          });
+        });
+      }
+    } catch (e) {}
     if (got) { refreshProfileUI(); cloudSave(); toast(got > 0 ? '🪙 الإدارة ضافتلك ' + got : '🪙 الإدارة خصمت ' + (-got)); }
   } catch (e) {}
 }
@@ -5605,8 +5622,103 @@ function pfClick(e) {
 }
 $('pfPageBtn').addEventListener('click', () => { try { openProfilePage(fbUser ? fbUser.uid : null, null); } catch (e) {} });
 $('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); const me = String(uid) === String(myUid); closeSheets(); openProfilePage(me ? (fbUser && fbUser.uid) : (m && m.fu), m); } catch (e) {} });
+/* ===== recharge agencies (owner-only, v1.14.106) ===== */
+function raFD() { return firebase.firestore.FieldValue; }
+function raSum(g) { let t = 0; Object.keys(g || {}).forEach(k => { const a = +(g[k] || {}).amt; if (a > 0) t += a; }); return t; }
+async function raOwnerDoc() { return (await db.collection('users').doc(fbUser.uid).get()).data() || {}; }
+function raFind(q) {
+  q = String(q || '').trim().toLowerCase(); if (!q) return [];
+  const all = adminUsersCache.slice();
+  const ex = all.filter(u => String(u.cid) === q || numericId(u.id) === q); if (ex.length) return ex;
+  return all.filter(u => String(u.name).toLowerCase().indexOf(q) >= 0);
+}
+async function raOwnerRender() {
+  const box = $('raList'); if (!box || !isOwner()) return;
+  box.innerHTML = '<div style="opacity:.7;font-size:12px">جاري التحميل...</div>';
+  try {
+    const od = await raOwnerDoc(), ag = od.rechargeAgents || {}, ids = Object.keys(ag);
+    if (!ids.length) { box.innerHTML = '<div style="opacity:.7;font-size:12px">مفيش وكالات شحن لسه</div>'; return; }
+    const rows = await Promise.all(ids.map(async fu => { let sp = 0; try { sp = raSum(((await db.collection('users').doc(fu).get()).data() || {}).raGrants); } catch (e) {} return { fu, a: ag[fu], sp }; }));
+    box.innerHTML = rows.map(r => '<div style="border:1px solid #4a3a14;border-radius:10px;padding:8px;margin-top:6px;font-size:12px"><b>' + esc(r.a.name || 'وكالة') + '</b> · ID ' + esc(String(r.a.cid || '')) + '<br>الرصيد المتبقي: <b style="color:#ffd45a">🪙 ' + kFmt(Math.max(0, (r.a.alloc || 0) - r.sp)) + '</b> · اتشحن منه: ' + kFmt(r.sp) + ' · إجمالي المخصص: ' + kFmt(r.a.alloc || 0) + '</div>').join('');
+  } catch (e) { box.innerHTML = '<div style="color:#f88;font-size:12px">فشل التحميل</div>'; }
+}
+function raShowWho() { const r = raFind($('raTarget').value), w = $('raWho'); w.textContent = !($('raTarget').value || '').trim() ? '' : r.length === 1 ? ('✅ ' + r[0].name + ' · ID ' + r[0].cid) : r.length ? ('⚠️ ' + r.length + ' نتايج، اكتب الـ ID بالظبط') : '❌ مفيش مستخدم'; }
+async function raOwnerAct(kind) {
+  if (!isOwner()) return;
+  const r = raFind($('raTarget').value); if (r.length !== 1) { toast('اكتب الـ ID بالظبط (مستخدم واحد)'); return; }
+  const u = r[0], amt = Math.floor(+$('raAmt').value);
+  try {
+    const od = await raOwnerDoc(), ag = od.rechargeAgents || {}, cur = ag[u.id];
+    if (kind === 'del') {
+      if (!cur) { toast('مش وكالة شحن'); return; }
+      if (!confirm('إلغاء وكالة الشحن بتاعة ' + u.name + '؟')) return;
+      await db.collection('users').doc(fbUser.uid).set({ isOwner: true, rechargeAgents: { [u.id]: raFD().delete() } }, { merge: true });
+      toast('✅ اتلغت الوكالة'); raOwnerRender(); return;
+    }
+    if (!(amt >= 0) || amt > 1e12 || (kind === 'add' && amt <= 0)) { toast('اكتب كمية صحيحة'); return; }
+    let sp = 0; try { sp = raSum(((await db.collection('users').doc(u.id).get()).data() || {}).raGrants); } catch (e) {}
+    const alloc = kind === 'add' ? ((cur ? cur.alloc : 0) || 0) + amt : sp + amt;
+    if (!confirm((kind === 'add' ? (cur ? 'زيادة رصيد وكالة ' : 'إنشاء وكالة شحن لـ ') + u.name + ' بـ ' + amt : 'ضبط رصيد وكالة ' + u.name + ' ليبقى ' + amt) + '؟')) return;
+    await db.collection('users').doc(fbUser.uid).set({ isOwner: true, rechargeAgents: { [u.id]: { name: u.name, cid: String(u.cid), alloc, ts: (cur && cur.ts) || Date.now() } } }, { merge: true });
+    toast('✅ تم'); $('raAmt').value = ''; raOwnerRender();
+  } catch (e) { toast('فشل ❌'); }
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'raTarget') raShowWho(); });
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-raown]') : null; if (!t) return;
+  raOwnerAct(t.dataset.raown);
+});
+function raOv() { let o = document.getElementById('raOv'); if (!o) { o = document.createElement('div'); o.id = 'raOv'; o.style.cssText = 'position:fixed;inset:0;z-index:9450;background:#0c0a07;color:#f3e3b3;overflow-y:auto;direction:rtl;padding:0 0 30px'; document.body.appendChild(o); o.addEventListener('click', raClick); } o.hidden = false; o.style.display = 'block'; return o; }
+async function raFindTarget(v) {
+  v = String(v || '').trim(); if (!/^\d{1,12}$/.test(v)) return null;
+  const snap = await db.collection('users').where('customId', '==', v).get();
+  if (!snap.empty) return snap.docs[0];
+  let target = null; const all = await db.collection('users').get(); all.forEach(d => { if (!target && numericId(d.id) === v) target = d; });
+  return target;
+}
+async function openRa() {
+  if (!fbUser || !db) { toast('سجل دخول بجوجل'); return; }
+  const o = raOv(); o.innerHTML = agHead('🏦 وكالة الشحن') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  let alloc = null, sp = 0, hist = [];
+  try {
+    const qs = await db.collection('users').where('isOwner', '==', true).get();
+    qs.forEach(d => { const a = ((d.data() || {}).rechargeAgents || {})[fbUser.uid]; if (a) alloc = a.alloc || 0; });
+    const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const g = me.raGrants || {};
+    sp = raSum(g); hist = Object.keys(g).map(k => g[k]).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 20);
+  } catch (e) {}
+  if (alloc === null) { o.innerHTML = agHead('🏦 وكالة الشحن') + '<div style="padding:30px;text-align:center;opacity:.8">مفيش وكالة شحن متسجلة على حسابك</div>'; return; }
+  const rem = Math.max(0, alloc - sp);
+  o.innerHTML = agHead('🏦 وكالة الشحن') + '<div style="padding:14px"><div style="' + AG_BOX + 'padding:16px;text-align:center"><div style="opacity:.7;font-size:12px">رصيد وكالتك</div><div style="font-size:30px;font-weight:900;color:#ffd45a">🪙 ' + kFmt(rem) + '</div><div style="opacity:.6;font-size:11px">اتشحن منه ' + kFmt(sp) + ' من ' + kFmt(alloc) + '</div></div>' +
+    '<div style="' + AG_BOX + 'padding:14px;margin-top:12px"><input id="raT" placeholder="ID المستخدم" inputmode="numeric" style="' + AG_IN + '"><input id="raA" placeholder="كمية الكوينز" inputmode="numeric" style="' + AG_IN + '"><div id="raMsg" style="font-size:12px;min-height:16px;margin-bottom:6px"></div><button type="button" data-ra="send" style="' + AG_BTN + '">شحن</button></div>' +
+    '<div style="' + AG_BOX + 'padding:12px;margin-top:12px"><div style="font-weight:800;margin-bottom:6px">آخر عمليات الشحن</div>' + (hist.length ? hist.map(h => '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid #3a2f14"><span>' + esc(h.tn || '') + '</span><b>' + kFmt(h.amt) + '</b></div>').join('') : '<div style="opacity:.6;font-size:12px">لسه مفيش</div>') + '</div></div>';
+  PFRA = { rem };
+}
+var PFRA = { rem: 0 };
+async function raClick(e) {
+  const c = e.target.closest('[data-ag]'); if (c && c.dataset.ag === 'close') { document.getElementById('raOv').style.display = 'none'; return; }
+  const b = e.target.closest('[data-ra]'); if (!b || b.dataset.ra !== 'send' || b.disabled) return;
+  const msg = $('raMsg'), amt = Math.floor(+$('raA').value);
+  if (!(amt > 0)) { msg.textContent = '❌ اكتب كمية صحيحة'; return; }
+  b.disabled = true;
+  try {
+    const t = await raFindTarget($('raT').value); if (!t) { msg.textContent = '❌ مفيش مستخدم بالـ ID ده'; b.disabled = false; return; }
+    if (t.id === fbUser.uid) { msg.textContent = '❌ مينفعش تشحن نفسك'; b.disabled = false; return; }
+    // re-read the live balance right before sending
+    let alloc = 0; const qs = await db.collection('users').where('isOwner', '==', true).get();
+    qs.forEach(d => { const a = ((d.data() || {}).rechargeAgents || {})[fbUser.uid]; if (a) alloc = a.alloc || 0; });
+    const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const rem = alloc - raSum(me.raGrants);
+    if (amt > rem) { msg.textContent = '❌ رصيدك مش كفاية (المتاح ' + kFmt(Math.max(0, rem)) + ')'; b.disabled = false; return; }
+    const tn = (t.data() || {}).name || 'مستخدم';
+    if (!confirm('شحن ' + amt + ' كوينز لـ ' + tn + ' (ID ' + ((t.data() || {}).customId || numericId(t.id)) + ')؟')) { b.disabled = false; return; }
+    const gid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    await db.collection('users').doc(fbUser.uid).set({ raAgent: true, raGrants: { [gid]: { to: t.id, amt, ts: Date.now(), tn } } }, { merge: true });
+    toast('✅ اتسجل شحن ' + amt + ' لـ ' + tn + ' (هيوصله خلال دقيقة ونص لو التطبيق مفتوح)');
+    openRa();
+  } catch (er) { msg.textContent = '❌ فشل'; b.disabled = false; }
+}
+$('raBtn').addEventListener('click', () => { try { openRa(); } catch (e) {} });
 $('agencyBtn').addEventListener('click', () => { try { openAgency(); } catch (e) {} });
-$('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); try { loadAgReqs(); } catch (e) {} });
+$('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); try { loadAgReqs(); } catch (e) {} try { raOwnerRender(); } catch (e) {} });
 $('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
 let adminUsersCache = [];
 function renderAdminList() {
@@ -6595,7 +6707,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.105';
+const APP_VERSION = 'v1.14.106';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
