@@ -1324,6 +1324,7 @@
     <div class="menuitem" id="settingsMenuBtn"><span>⚙️ إعدادات التطبيق</span><span>‹</span></div>
     <div class="menuitem" id="myRoomBtn"><span>🎙️ غرفتي</span><span>‹</span></div>
     <div class="menuitem" id="agencyBtn"><span>🏢 وكالتي</span><span>‹</span></div>
+    <div class="menuitem" id="staffBtn" style="display:none"><span>🛡️ لوحة الموظفين</span><span>‹</span></div>
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
@@ -2166,7 +2167,7 @@ try {
       } catch (e) {}
       await cloudLoad();
       try { watchUserDoc(); } catch (e) {}
-      try { claimGrants(); earnFlush(); } catch (e) {}
+      try { claimGrants(); earnFlush(); claimRoles(); } catch (e) {}
       try { loadRooms(); } catch (e) {}
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
@@ -5358,7 +5359,7 @@ async function agCheckApproval(me) {
   try {
     const ref = db.collection('users').doc(fbUser.uid); me = me || ((await ref.get()).data() || {});
     if (!me.agencyPending || !me.agencyReq) return '';
-    const qs = await db.collection('users').where('isOwner', '==', true).get(); let res = '';
+    const qs = (await db.collection('users').where('isOwner', '==', true).get()).docs.concat((await db.collection('users').where('role', 'in', ['bd', 'superadmin']).get()).docs); let res = '';
     qs.forEach(doc => { const d = doc.data() || {}; const ap = d.approvedAgencies && d.approvedAgencies[fbUser.uid], rj = d.rejectedAgencies && d.rejectedAgencies[fbUser.uid]; if (ap && !res) res = 'ok'; else if (rj && rj > me.agencyReq.ts && !res) res = 'no'; });
     if (res === 'ok') { await ref.set({ agency: { name: me.agencyReq.name, ts: Date.now() }, agencyId: numericId(fbUser.uid), agencyPending: firebase.firestore.FieldValue.delete(), agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('🏢 اتوافق على وكالتك'); }
     else if (res === 'no') { await ref.set({ agencyPending: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('طلب الوكالة اترفض'); }
@@ -5366,8 +5367,8 @@ async function agCheckApproval(me) {
   } catch (e) { return ''; }
 }
 setInterval(() => { try { if (fbUser && db) agCheckApproval(); } catch (e) {} }, 120000);
-async function loadAgReqs() {
-  const box = $('agReqs'); if (!box || !isOwner()) return;
+async function loadAgReqs(bid) {
+  const box = $(bid || 'agReqs'); if (!box || !(isOwner() || window.myRole === 'bd' || window.myRole === 'superadmin')) return;
   try {
     const qs = await db.collection('users').where('agencyPending', '==', true).get(); const arr = [];
     qs.forEach(doc => { const d = doc.data(); if (d.agencyReq) arr.push({ id: doc.id, name: d.name || 'مستخدم', cid: d.customId || numericId(doc.id), an: d.agencyReq.name }); });
@@ -5375,10 +5376,76 @@ async function loadAgReqs() {
   } catch (e) { box.innerHTML = '<div style="font-size:12px;color:#f88">فشل التحميل</div>'; }
 }
 document.addEventListener('click', async e => {
-  const b = e.target && e.target.closest ? e.target.closest('[data-agr]') : null; if (!b || !isOwner()) return;
+  const b = e.target && e.target.closest ? e.target.closest('[data-agr]') : null; if (!b || !(isOwner() || window.myRole === 'bd' || window.myRole === 'superadmin')) return;
   const u = b.getAttribute('data-u'), ok = b.getAttribute('data-agr') === 'ok';
-  try { await db.collection('users').doc(fbUser.uid).set(ok ? { isOwner: true, approvedAgencies: { [u]: b.getAttribute('data-n') || 1 } } : { isOwner: true, rejectedAgencies: { [u]: Date.now() } }, { merge: true }); toast(ok ? '✅ اتقبلت الوكالة' : 'اترفضت'); loadAgReqs(); } catch (er) { toast('فشل ❌'); }
+  try { await db.collection('users').doc(fbUser.uid).set(Object.assign({}, isOwner() ? { isOwner: true } : {}, ok ? { approvedAgencies: { [u]: b.getAttribute('data-n') || 1 } } : { rejectedAgencies: { [u]: Date.now() } }), { merge: true }); toast(ok ? '✅ اتقبلت الوكالة' : 'اترفضت'); loadAgReqs(); loadAgReqs('stReqs'); } catch (er) { toast('فشل ❌'); }
 });
+/* ===== staff roles + admin room (v1.14.95) ===== */
+var ROLE_LBL = { owner: '👑 المالك', superadmin: '⭐ سوبر أدمن', admin: '🛡️ أدمن', bd: '🤝 BD' }, SU = [];
+function myRoleKey() { try { if (isOwner()) return 'owner'; } catch (e) {} return window.myRole || ''; }
+function isStaff() { return !!myRoleKey(); }
+function staffUi() { try { const b = $('staffBtn'); if (b) b.style.display = isStaff() ? '' : 'none'; } catch (e) {} }
+async function claimRoles() {
+  if (!fbUser || !db) return;
+  try {
+    const ref = db.collection('users').doc(fbUser.uid); const me = (await ref.get()).data() || {};
+    const qo = await db.collection('users').where('isOwner', '==', true).get(); const qs = await db.collection('users').where('role', '==', 'superadmin').get();
+    let best = null;
+    const take = (doc, fromOwner) => { const e = ((doc.data() || {}).roles || {})[fbUser.uid]; if (!e || !e.r) return; if (!fromOwner && ['admin', 'bd', 'none'].indexOf(e.r) < 0) return; if (!best || e.ts > best.ts) best = e; };
+    qo.forEach(d => take(d, true)); qs.forEach(d => take(d, false));
+    let r = me.role || '';
+    if (best && (!me.roleTs || best.ts > me.roleTs)) { r = best.r === 'none' ? '' : best.r; await ref.set({ role: r, roleTs: best.ts }, { merge: true }); if (r) toast('تم تعيينك: ' + ROLE_LBL[r]); }
+    window.myRole = r;
+  } catch (e) {}
+  staffUi();
+}
+setInterval(claimRoles, 120000);
+async function stLoad() {
+  const snap = await db.collection('users').get(); SU = [];
+  snap.forEach(doc => { const d = doc.data(); SU.push({ id: doc.id, name: d.name || 'مستخدم', cid: String(d.customId || numericId(doc.id)), role: d.role || '' }); });
+  members.forEach(m => { if (m.fu && !SU.some(u => u.id === m.fu)) SU.push({ id: m.fu, name: m.name || 'مستخدم', cid: String(m.cid || numericId(m.fu)), role: '' }); });
+  members.forEach(m => { if (m.fu && m.cid) { const u = SU.find(x => x.id === m.fu); if (u) u.cid = String(m.cid); } });
+}
+function stFind(q) { q = (q || '').trim().toLowerCase(); if (!q) return []; const ex = SU.filter(u => u.cid === q || numericId(u.id) === q); return ex.length ? ex : SU.filter(u => u.name.toLowerCase().indexOf(q) >= 0); }
+function stOv() { let o = document.getElementById('stOv'); if (!o) { o = document.createElement('div'); o.id = 'stOv'; o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:#0c0a07;color:#f3e3b3;overflow-y:auto;direction:rtl;padding:0 0 30px'; document.body.appendChild(o); o.addEventListener('click', stClick); o.addEventListener('input', e => { if (e.target.id === 'stT') { const r = stFind(e.target.value), w = document.getElementById('stWho'); w.textContent = !e.target.value.trim() ? '' : r.length === 1 ? ('✅ ' + r[0].name + ' · ID ' + r[0].cid + (r[0].role ? ' · ' + ROLE_LBL[r[0].role] : '')) : r.length ? ('⚠️ ' + r.length + ' نتايج، اكتب الـ ID') : '❌ مفيش مستخدم'; } }); } o.hidden = false; o.style.display = 'block'; return o; }
+async function openStaff() {
+  if (!isStaff()) return; const o = stOv(); const rk = myRoleKey();
+  o.innerHTML = agHead('🛡️ لوحة الموظفين') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  try { await stLoad(); } catch (e) {}
+  const box = AG_BOX + 'padding:12px;margin:12px 14px;';
+  let h = agHead('🛡️ لوحة الموظفين') + '<div style="text-align:center;padding:10px;color:#f5cf6a;font-weight:800">' + ROLE_LBL[rk] + '</div>';
+  h += '<div style="' + box + '"><button data-st="room" style="' + AG_BTN + '">🛡️ دخول الغرفة الإدارية</button><div style="font-size:11px;opacity:.6;margin-top:6px;text-align:center">غرفة للموظفين بس</div></div>';
+  if (rk === 'owner' || rk === 'superadmin') {
+    h += '<div style="' + box + '"><b style="color:#f5cf6a">👥 تعيين موظف</b><input id="stT" placeholder="ID المستخدم أو اسمه" style="' + AG_IN + 'margin-top:8px"><div id="stWho" style="font-size:12px;margin-bottom:8px;min-height:14px"></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + (rk === 'owner' ? '<button data-st="set" data-r="superadmin" style="' + AG_BTN + 'flex:1;width:auto">⭐ سوبر أدمن</button>' : '') + '<button data-st="set" data-r="admin" style="' + AG_BTN + 'flex:1;width:auto">🛡️ أدمن</button><button data-st="set" data-r="bd" style="' + AG_BTN + 'flex:1;width:auto">🤝 BD</button><button data-st="set" data-r="none" style="background:#3a1414;border:1px solid #6a2424;color:#f99;border-radius:10px;padding:10px;font-weight:800;flex:1">إزالة</button></div></div>';
+    const st = SU.filter(u => u.role); h += '<div style="' + box + '"><b style="color:#f5cf6a">📋 الموظفين الحاليين</b>' + (st.length ? st.map(u => '<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #2c2410;font-size:13px"><span>' + esc(u.name) + ' <small style="opacity:.6">ID ' + u.cid + '</small></span><span>' + ROLE_LBL[u.role] + '</span></div>').join('') : '<div style="font-size:12px;opacity:.6;margin-top:6px">مفيش موظفين لسه</div>') + '</div>';
+  }
+  if (rk === 'owner' || rk === 'superadmin' || rk === 'bd') h += '<div style="' + box + '"><b style="color:#f5cf6a">🏢 طلبات فتح وكالات</b><div id="stReqs" style="margin-top:8px"></div></div>';
+  if (rk !== 'bd') {
+    const ms = []; members.forEach((m, k) => { if (m.own || (fbUser && m.fu === fbUser.uid) || !m.name) return; ms.push('<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #2c2410;font-size:13px"><span style="flex:1">' + esc(m.name) + ' <small style="opacity:.6">ID ' + (m.cid || '') + '</small></span><button data-st="mod" data-a="mute" data-k="' + k + '" style="background:#241c0b;border:1px solid #5a4818;color:#f3e3b3;border-radius:8px;padding:5px 8px;font-size:11px">🔇 كتم</button><button data-st="mod" data-a="down" data-k="' + k + '" style="background:#241c0b;border:1px solid #5a4818;color:#f3e3b3;border-radius:8px;padding:5px 8px;font-size:11px">⬇️ إنزال</button><button data-st="mod" data-a="kick" data-k="' + k + '" style="background:#3a1414;border:1px solid #6a2424;color:#f99;border-radius:8px;padding:5px 8px;font-size:11px">🚪 طرد</button></div>'); });
+    h += '<div style="' + box + '"><b style="color:#f5cf6a">🎙️ الإشراف على الغرفة الحالية</b>' + (joined ? (ms.length ? ms.join('') : '<div style="font-size:12px;opacity:.6;margin-top:6px">مفيش حد تاني</div>') : '<div style="font-size:12px;opacity:.6;margin-top:6px">ادخل غرفة الأول</div>') + '</div>';
+  }
+  o.innerHTML = h; if (document.getElementById('stReqs')) loadAgReqs('stReqs');
+}
+async function stClick(e) {
+  const b = e.target.closest('[data-st]'); if (!b) return; const a = b.getAttribute('data-st');
+  try {
+    if (a === 'room') { document.getElementById('stOv').style.display = 'none'; joinFlow('staff_room', 'الغرفة الإدارية 🛡️', null); }
+    else if (a === 'set') {
+      const r = stFind(document.getElementById('stT').value); if (r.length !== 1) { toast('اكتب ID بالظبط'); return; }
+      const role = b.getAttribute('data-r'), rk = myRoleKey(); if (r[0].id === fbUser.uid) { toast('مينفعش تعين نفسك'); return; }
+      if (rk === 'superadmin' && ['admin', 'bd', 'none'].indexOf(role) < 0) return;
+      if (!confirm((role === 'none' ? 'إزالة دور ' : 'تعيين ' + ROLE_LBL[role] + ' لـ ') + r[0].name + '؟')) return;
+      await db.collection('users').doc(fbUser.uid).set(Object.assign({}, rk === 'owner' ? { isOwner: true } : {}, { roles: { [r[0].id]: { r: role, ts: Date.now() } } }), { merge: true });
+      toast('✅ اتسجل، هيظهر له خلال دقيقتين'); r[0].role = role === 'none' ? '' : role; openStaff();
+    }
+    else if (a === 'mod') {
+      const k = b.getAttribute('data-k'), act = b.getAttribute('data-a'); const m = members.get(k) || members.get(+k); const t = String(k);
+      const cmd = { k: 'admincmd', t }; if (act === 'mute') cmd.mute = true; else if (act === 'down') cmd.seat = -1; else if (act === 'kick') { if (!confirm('طرد ' + ((m && m.name) || '') + '؟')) return; cmd.kick = true; }
+      await broadcast(cmd); toast('✅ اتنفذ');
+    }
+  } catch (er) { toast('حصلت مشكلة ❌'); }
+}
+$('staffBtn').addEventListener('click', () => { try { openStaff(); } catch (e) {} });
 $('agencyBtn').addEventListener('click', () => { try { openAgency(); } catch (e) {} });
 $('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); try { loadAgReqs(); } catch (e) {} });
 $('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
@@ -5432,7 +5499,7 @@ async function loadAdminUsers() {
 }
 var ROOM_CID = {};
 function roomIdFor(rk) {
-  rk = String(rk); if (rk === CHANNEL) return '666'; const uid = rk.indexOf('room_') === 0 ? rk.slice(5) : rk;
+  rk = String(rk); if (rk === CHANNEL) return '666'; if (rk === 'staff_room') return 'ADMIN'; const uid = rk.indexOf('room_') === 0 ? rk.slice(5) : rk;
   try { if (fbUser && uid === fbUser.uid) return String(displayId()); } catch (e) {}
   let f = ''; members.forEach(m => { if (!f && m.fu === uid && m.cid) f = String(m.cid); });
   return f || ROOM_CID[uid] || numericId(uid);
@@ -6206,6 +6273,7 @@ async function joinFlowGo(roomId, roomName, ownerUid) {
   return joinFlowReal(roomId, roomName, ownerUid);
 }
 function joinFlow(roomId, roomName, ownerUid) {
+  if (roomId === 'staff_room' && !isStaff()) { toast('الغرفة دي للموظفين بس 🛡️'); return; }
   if (roomId && String(roomId).indexOf('room_') === 0 && ownerUid && !(fbUser && ownerUid === fbUser.uid) && !isOwnerUser()) {
     roomGate(roomId, roomName, ownerUid).then(ok => { if (ok) joinFlowGo(roomId, roomName, ownerUid); }).catch(() => {});
     return;
@@ -6347,7 +6415,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.94';
+const APP_VERSION = 'v1.14.95';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
