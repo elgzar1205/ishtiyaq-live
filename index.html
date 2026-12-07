@@ -1323,6 +1323,7 @@
     <div class="menuitem" id="notifMenuBtn"><span>🔔 الإشعارات</span><span>‹</span></div>
     <div class="menuitem" id="settingsMenuBtn"><span>⚙️ إعدادات التطبيق</span><span>‹</span></div>
     <div class="menuitem" id="myRoomBtn"><span>🎙️ غرفتي</span><span>‹</span></div>
+    <div class="menuitem" id="agencyBtn"><span>🏢 وكالتي</span><span>‹</span></div>
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
@@ -1634,6 +1635,7 @@
 <div class="modalwrap" id="adminModal" hidden>
   <div class="modal" style="max-height:82vh;overflow-y:auto;width:100%">
     <h3>👑 لوحة تحكم المالك</h3>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(245,207,106,.06)"><div style="font-weight:800;margin-bottom:6px">💰 شحن كوينز لأي مستخدم</div><input id="rcTarget" placeholder="ID المستخدم أو اسمه" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div id="rcWho" style="font-size:12px;margin-bottom:6px;min-height:14px"></div><input id="rcAmt" type="number" inputmode="numeric" placeholder="الكمية" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn-gold" data-rc="10000" style="padding:4px 10px;font-size:12px">10k</button><button class="btn-gold" data-rc="100000" style="padding:4px 10px;font-size:12px">100k</button><button class="btn-gold" data-rc="1000000" style="padding:4px 10px;font-size:12px">1M</button><button class="btn-gold" data-rc="10000000" style="padding:4px 10px;font-size:12px">10M</button><button class="btn-gold" data-rc="1000000000" style="padding:4px 10px;font-size:12px">1B</button></div><div style="display:flex;gap:8px"><button class="btn-gold" id="rcGive" style="flex:1">➕ شحن</button><button class="btn-gold" id="rcTake" style="flex:1">➖ خصم</button></div></div>
     <input id="adminSearch" placeholder="🔍 ابحث بالاسم أو الـ ID" style="width:100%;margin-bottom:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
     <div id="adminList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
     <button class="btn-gold" id="adminClose" style="width:100%">إغلاق</button>
@@ -2163,6 +2165,7 @@ try {
       } catch (e) {}
       await cloudLoad();
       try { watchUserDoc(); } catch (e) {}
+      try { claimGrants(); earnFlush(); } catch (e) {}
       try { loadRooms(); } catch (e) {}
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
@@ -2259,6 +2262,7 @@ async function cloudSaveNow() {
       eq: eqGet(),
       updated: firebase.firestore.FieldValue.serverTimestamp()
     };
+    if (isOwner()) merged.isOwner = true;
     await ref.set(merged, { merge: true });
     store.coins = merged.coins; store.diamonds = merged.diamonds;
     lastCloudCoins = merged.coins; lastCloudDiamonds = merged.diamonds;
@@ -3281,10 +3285,10 @@ async function tryVoice() {
         if (g && String(uid) !== String(myUid)) { const ts2 = (typeof data.s === 'number') ? data.s : 0; addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); flyGiftToSeat(g, data.q || 1, giftCombo(g.id), ts2); roomCoinEvent(from, g.p * (data.q || 1));
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
           const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState(); }
-          if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); }
-          if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; refreshProfileUI(); showDiamondPop(dn2); } }
+          if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); try { earnLogAdd(dn); } catch (e) {} }
+          if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
-      if (data.k === 'admincmd' && String(data.t) === String(myUid)) {
+      if (data.k === 'admincmd' && (String(data.t) === String(myUid) || (data.fu && fbUser && data.fu === fbUser.uid)) && grantFresh(data.gid)) {
         if (typeof data.dc === 'number' && data.dc) { store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
         if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
@@ -3304,7 +3308,7 @@ async function tryVoice() {
           roomCoinEvent(from, g.p * q2);
           (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + g.p * q2; });
           renderSeats(); saveRoomState();
-          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = g.p * q2; store.diamonds = (store.diamonds || 0) + dn3; refreshProfileUI(); showDiamondPop(dn3); }
+          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = g.p * q2; store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
           flyGiftAll(g, q2, giftCombo(g.id), data.seats || []);
         }
       }
@@ -4060,7 +4064,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   armCombo(g);
   flyGiftToSeat(g, qty, comboState.n, ts);
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
-  if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); }
+  if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
   pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
   return true;
@@ -4091,7 +4095,7 @@ async function doSendGiftAll(g, qty) {
   }
   const seatUids = [], lisUids = [];
   recips.forEach(([u, m]) => { if (m.seat >= 0) { seatUids.push(u); seatHearts[u] = (seatHearts[u] || 0) + g.p * qty; } else lisUids.push(u); });
-  if (recips.some(([u]) => String(u) === String(myUid))) { const dnS = g.p * qty; store.diamonds = (store.diamonds || 0) + dnS; showDiamondPop(dnS); }
+  if (recips.some(([u]) => String(u) === String(myUid))) { const dnS = g.p * qty; store.diamonds = (store.diamonds || 0) + dnS; try { earnLogAdd(dnS); } catch (e) {} showDiamondPop(dnS); }
   renderSeats(); saveRoomState();
   roomCoinEvent(myName, cost);
   refreshProfileUI();
@@ -5221,6 +5225,128 @@ $('mainRoom').addEventListener('click', () => { try { joinFlow(); } catch (e) { 
 $('googleBtn').addEventListener('click', () => { if (fbUser) signOutGoogle(); else signInGoogle(); });
 
 function isOwner() { return fbUser && fbUser.email === 'elgzar1205@gmail.com'; }
+/* ===== agencies + admin recharge (v1.14.92) ===== */
+var AG_PEND = 'il_earnpend', earnT = null;
+function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function earnLogAdd(n) { n = Math.floor(+n || 0); if (n <= 0) return; try { const p = JSON.parse(localStorage.getItem(AG_PEND) || '{}'); const k = dayKey(); p[k] = (p[k] || 0) + n; localStorage.setItem(AG_PEND, JSON.stringify(p)); } catch (e) {} clearTimeout(earnT); earnT = setTimeout(earnFlush, 8000); }
+async function earnFlush() {
+  if (!fbUser || !db) return; let p; try { p = JSON.parse(localStorage.getItem(AG_PEND) || '{}'); } catch (e) { return; }
+  const ks = Object.keys(p); if (!ks.length) return; const o = {}; ks.forEach(k => { o[k] = firebase.firestore.FieldValue.increment(p[k]); });
+  try { await db.collection('users').doc(fbUser.uid).set({ earnLog: o }, { merge: true }); const q = JSON.parse(localStorage.getItem(AG_PEND) || '{}'); ks.forEach(k => { q[k] = (q[k] || 0) - p[k]; if (q[k] <= 0) delete q[k]; }); localStorage.setItem(AG_PEND, JSON.stringify(q)); } catch (e) {}
+}
+setInterval(earnFlush, 60000);
+/* grants */
+function grantFresh(gid) {
+  if (!gid) return true;
+  try { const c = JSON.parse(localStorage.getItem('il_gclaimed') || '[]'); if (c.indexOf(gid) >= 0) return false; c.push(gid); localStorage.setItem('il_gclaimed', JSON.stringify(c.slice(-300))); } catch (e) {}
+  try { if (fbUser && db) db.collection('users').doc(fbUser.uid).set({ claimed: { [gid]: 1 } }, { merge: true }); } catch (e) {}
+  return true;
+}
+async function claimGrants() {
+  if (!fbUser || !db) return;
+  try {
+    const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const cl = me.claimed || {};
+    const qs = await db.collection('users').where('isOwner', '==', true).get();
+    let got = 0;
+    qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) store.earned = (store.earned || 0) + e.amt; }); });
+    if (got) { refreshProfileUI(); cloudSave(); toast(got > 0 ? '🪙 الإدارة ضافتلك ' + got : '🪙 الإدارة خصمت ' + (-got)); }
+  } catch (e) {}
+}
+setInterval(claimGrants, 90000);
+function rcResolve() {
+  const q = ($('rcTarget').value || '').trim().toLowerCase(); if (!q) return [];
+  const ex = adminUsersCache.filter(u => String(u.cid) === q); if (ex.length) return ex;
+  return adminUsersCache.filter(u => String(u.name).toLowerCase().indexOf(q) >= 0);
+}
+function rcShowWho() { const r = rcResolve(), w = $('rcWho'); w.textContent = !($('rcTarget').value || '').trim() ? '' : r.length === 1 ? ('✅ ' + r[0].name + ' · ID ' + r[0].cid + ' · 🪙' + kFmt(r[0].coins)) : r.length ? ('⚠️ ' + r.length + ' نتايج، اكتب الـ ID بالظبط') : '❌ مفيش مستخدم'; }
+async function rcDo(sign) {
+  if (!isOwner()) return; const r = rcResolve(); if (r.length !== 1) { toast('اختار مستخدم واحد (اكتب الـ ID)'); return; }
+  const amt = Math.floor(+$('rcAmt').value); if (!(amt > 0) || amt > MAX_COINS) { toast('اكتب كمية صحيحة'); return; }
+  const u = r[0], delta = sign * amt;
+  if (!confirm((sign > 0 ? 'شحن ' : 'خصم ') + amt + ' كوينز ' + (sign > 0 ? 'لـ ' : 'من ') + u.name + ' (ID ' + u.cid + ')؟')) return;
+  const gid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  try {
+    await db.collection('users').doc(fbUser.uid).set({ isOwner: true, grants: { [gid]: { to: u.id, amt: delta, ts: Date.now() } } }, { merge: true });
+    let live = false;
+    if (joined) { try { await broadcast({ k: 'admincmd', t: String(u.id), fu: u.id, dc: delta, gid }); live = true; } catch (e) {} }
+    toast((sign > 0 ? '✅ اتسجل الشحن لـ ' : '✅ اتسجل الخصم من ') + u.name + (live ? ' (وصل لو هو في الغرفة)' : ' (هيوصله أول ما يفتح التطبيق)'));
+    $('rcAmt').value = '';
+  } catch (e) { toast('فشل التسجيل ❌'); }
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'rcTarget') rcShowWho(); });
+document.addEventListener('click', e => {
+  const t = e.target; if (!t || !t.id) return;
+  if (t.id === 'rcGive') rcDo(1); else if (t.id === 'rcTake') rcDo(-1);
+  else if (t.getAttribute && t.getAttribute('data-rc')) { $('rcAmt').value = t.getAttribute('data-rc'); }
+});
+/* agency */
+var AG_LV = [0, 5e6, 25e6, 100e6, 500e6, 2e9, 10e9, 50e9], AGS = null;
+function agLevel(t) { let l = 0; AG_LV.forEach((v, i) => { if (t >= v) l = i; }); return l; }
+function agSum(log, f, t) { let s = 0; if (!log) return 0; for (const k in log) { if (k >= f && k <= t) s += (+log[k] || 0); } return s; }
+function agOv() { let o = document.getElementById('agOv'); if (!o) { o = document.createElement('div'); o.id = 'agOv'; o.style.cssText = 'position:fixed;inset:0;z-index:9500;background:#0c0a07;color:#f3e3b3;overflow-y:auto;direction:rtl;padding:0 0 30px'; document.body.appendChild(o); o.addEventListener('click', agClick); o.addEventListener('change', agChange); o.addEventListener('input', agInput); } o.hidden = false; o.style.display = 'block'; return o; }
+function agHead(t) { return '<div style="position:sticky;top:0;z-index:2;background:#0c0a07;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;border-bottom:1px solid #3a2f14"><button data-ag="close" style="background:#241c0b;border:1px solid #5a4818;color:#f3e3b3;border-radius:10px;padding:6px 12px;font-size:15px">›</button><b style="font-size:17px;color:#f5cf6a">' + t + '</b></div>'; }
+var AG_BOX = 'background:linear-gradient(160deg,#221a0a,#14100a);border:1px solid #4a3a14;border-radius:14px;';
+var AG_IN = 'width:100%;box-sizing:border-box;background:#0c0a07;border:1px solid #5a4818;border-radius:10px;color:#f3e3b3;padding:10px;font-size:14px;margin-bottom:8px';
+var AG_BTN = 'background:linear-gradient(180deg,#f5cf6a,#c9962a);color:#2a1c00;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;width:100%';
+function agNone(o) {
+  o.innerHTML = agHead('🏢 الوكالات') + '<div style="padding:16px"><div style="' + AG_BOX + 'padding:16px;margin-bottom:14px"><b style="color:#f5cf6a">➕ افتح وكالتك</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">ابدأ وكالتك الخاصة وضم ناسك. هتشوف دخل الوكالة من الهدايا ودخل كل عضو.</div><input id="agName" maxlength="24" placeholder="اسم الوكالة" style="' + AG_IN + '"><button data-ag="create" style="' + AG_BTN + '">إنشاء الوكالة</button></div><div style="' + AG_BOX + 'padding:16px"><b style="color:#f5cf6a">🔗 انضم لوكالة</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">اكتب ID الوكالة اللي صاحبها هيديهولك.</div><input id="agJoinId" inputmode="numeric" placeholder="ID الوكالة" style="' + AG_IN + '"><button data-ag="join" style="' + AG_BTN + '">انضمام</button></div></div>';
+}
+async function openAgency() {
+  if (!fbUser || !db) { toast('سجّل دخول بحسابك الأول 🔐'); return; }
+  const o = agOv(); o.innerHTML = agHead('🏢 وكالتي') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  try {
+    const mref = db.collection('users').doc(fbUser.uid);
+    const me = (await mref.get()).data() || {}; let owner = null;
+    if (me.agency && me.agency.name) owner = fbUser.uid; else if (me.agencyOf) owner = me.agencyOf;
+    if (!owner) { agNone(o); return; }
+    const od = owner === fbUser.uid ? me : ((await db.collection('users').doc(owner).get()).data() || {});
+    if (owner !== fbUser.uid && (!od.agency || (od.removed && od.removed[fbUser.uid]))) { await mref.set({ agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('انت مش في الوكالة دي'); agNone(o); return; }
+    const qs = await db.collection('users').where('agencyOf', '==', owner).get();
+    const rows = [{ uid: owner, d: od, own: true }];
+    qs.forEach(doc => { if (doc.id === owner) return; if (od.removed && od.removed[doc.id]) return; rows.push({ uid: doc.id, d: doc.data() }); });
+    const t = new Date(), f = new Date(); f.setDate(f.getDate() - 29);
+    AGS = { owner, od, rows, from: dayKey(f), to: dayKey(t), q: '', mine: owner === fbUser.uid };
+    agRender(o);
+  } catch (e) { o.innerHTML = agHead('🏢 وكالتي') + '<div style="text-align:center;padding:40px;color:#f88">تعذر التحميل، جرب تاني</div>'; }
+}
+function agTable() {
+  const S = AGS, q = S.q.trim().toLowerCase();
+  const list = S.rows.map(r => ({ r, inc: agSum(r.d.earnLog, S.from, S.to), id: String(r.d.customId || numericId(r.uid)) })).sort((a, b) => b.inc - a.inc).filter(x => !q || x.id === q || String(x.r.d.name || '').toLowerCase().indexOf(q) >= 0);
+  if (!list.length) return '<div style="text-align:center;padding:20px;opacity:.6;font-size:13px">مفيش نتايج</div>';
+  return list.map((x, i) => { const d = x.r.d, ph = String(d.photo || '').replace(/"/g, ''); return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #2c2410"><span style="width:22px;text-align:center;color:#f5cf6a;font-weight:800">' + (i + 1) + '</span><span style="width:38px;height:38px;border-radius:50%;background:#3a2f14 center/cover;' + (ph ? 'background-image:url(&quot;' + ph + '&quot;)' : '') + ';flex:none;display:flex;align-items:center;justify-content:center">' + (ph ? '' : '👤') + '</span><span style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(d.name || 'مستخدم') + (x.r.own ? ' 👑' : '') + '</div><div style="font-size:11px;opacity:.65">ID ' + x.id + '</div></span><span style="color:#f5cf6a;font-weight:800;font-size:13px">💎 ' + kFmt(x.inc) + '</span>' + (S.mine && !x.r.own ? '<button data-ag="rm" data-u="' + x.r.uid + '" style="background:#3a1414;border:1px solid #6a2424;color:#f99;border-radius:8px;padding:4px 8px;font-size:11px">إزالة</button>' : '') + '</div>'; }).join('');
+}
+function agRender(o) {
+  const S = AGS, total = S.rows.reduce((s, r) => s + agSum(r.d.earnLog, '0000', '9999'), 0), lv = agLevel(total), nxt = AG_LV[lv + 1], pr = nxt ? Math.min(100, (total - AG_LV[lv]) / (nxt - AG_LV[lv]) * 100) : 100;
+  const today = S.rows.reduce((s, r) => s + agSum(r.d.earnLog, dayKey(), dayKey()), 0), inR = S.rows.reduce((s, r) => s + agSum(r.d.earnLog, S.from, S.to), 0), act = S.rows.filter(r => agSum(r.d.earnLog, S.from, S.to) > 0).length;
+  const tile = (a, b, c) => '<div style="' + AG_BOX + 'padding:12px 8px;text-align:center"><div style="font-size:11px;opacity:.7">' + a + '</div><div style="font-size:19px;font-weight:900;color:#f5cf6a;margin-top:4px">' + b + '</div>' + (c ? '<div style="font-size:10px;opacity:.55;margin-top:2px">' + c + '</div>' : '') + '</div>';
+  o.innerHTML = agHead('🏢 وكالتي') + '<div style="padding:14px"><div style="text-align:center;margin-bottom:14px"><div style="width:96px;height:112px;margin:0 auto;clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);background:linear-gradient(160deg,#ffe38a,#b8841c 55%,#7a5410);display:flex;align-items:center;justify-content:center"><div style="width:86px;height:102px;clip-path:polygon(50% 0,100% 14%,100% 62%,50% 100%,0 62%,0 14%);background:linear-gradient(180deg,#2a2008,#120d04);display:flex;align-items:center;justify-content:center;flex-direction:column"><div style="font-size:11px;opacity:.7">LV</div><div style="font-size:34px;font-weight:900;color:#f5cf6a;line-height:1">' + lv + '</div></div></div><div style="height:8px;background:#2a2008;border-radius:6px;margin:12px 20px 4px;overflow:hidden"><div style="height:100%;width:' + pr + '%;background:linear-gradient(90deg,#c9962a,#ffe38a)"></div></div><div style="font-size:11px;opacity:.65">' + (nxt ? kFmt(total) + ' / ' + kFmt(nxt) : 'أعلى مستوى 🎉') + '</div><div style="font-size:19px;font-weight:900;margin-top:8px;color:#f5cf6a">' + esc(S.od.agency.name) + '</div><div style="font-size:12px;opacity:.7">ID الوكالة: ' + (S.od.agencyId || numericId(S.owner)) + ' · المالك: ' + esc(S.od.name || '') + '</div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' + tile('إجمالي هدايا الوكالة', '💎 ' + kFmt(total), 'من وقت التفعيل') + tile('عدد الأعضاء', S.rows.length) + tile('دخل النهارده', '💎 ' + kFmt(today)) + tile('الأعضاء النشطين', act, 'في الفترة المختارة') + '</div>'
+    + '<div style="' + AG_BOX + 'padding:12px;margin-bottom:14px"><b style="color:#f5cf6a">📅 دخل وكالتي</b><div style="display:flex;gap:8px;margin:10px 0"><label style="flex:1;font-size:11px;opacity:.8">من<input type="date" id="agFrom" value="' + S.from + '" style="' + AG_IN + 'margin:4px 0 0"></label><label style="flex:1;font-size:11px;opacity:.8">إلى<input type="date" id="agTo" value="' + S.to + '" style="' + AG_IN + 'margin:4px 0 0"></label></div><div style="text-align:center;font-size:12px;opacity:.7">إجمالي الدخل في الفترة</div><div id="agInR" style="text-align:center;font-size:24px;font-weight:900;color:#f5cf6a">💎 ' + kFmt(inR) + '</div></div>'
+    + '<div style="' + AG_BOX + 'overflow:hidden"><div style="padding:12px"><b style="color:#f5cf6a">👥 الأعضاء</b><div style="display:flex;gap:8px;margin-top:10px"><input id="agQ" placeholder="ابحث بالـ ID أو الاسم" style="' + AG_IN + 'margin:0;flex:1"></div></div><div style="display:flex;padding:6px 12px;font-size:11px;opacity:.6"><span style="width:32px">#</span><span style="flex:1">العضو</span><span>الدخل من الهدايا</span></div><div id="agTbl">' + agTable() + '</div></div>'
+    + (S.mine ? '<div style="font-size:11px;opacity:.6;text-align:center;margin-top:14px">شارك ID وكالتك <b>' + (S.od.agencyId || numericId(S.owner)) + '</b> مع ناسك عشان ينضموا</div>' : '<button data-ag="leave" style="margin-top:16px;background:#3a1414;border:1px solid #6a2424;color:#f99;border-radius:10px;padding:10px;width:100%;font-weight:700">🚪 اخرج من الوكالة</button>')
+    + '<div style="font-size:10px;opacity:.45;text-align:center;margin-top:12px">الحساب بيبدأ من لحظة التفعيل (💎 = الألماس المستلم من الهدايا)</div></div>';
+}
+function agChange(e) { if (!AGS) return; const t = e.target; if (t.id === 'agFrom' || t.id === 'agTo') { if (t.id === 'agFrom') AGS.from = t.value || AGS.from; else AGS.to = t.value || AGS.to; agRender(document.getElementById('agOv')); } }
+function agInput(e) { if (AGS && e.target.id === 'agQ') { AGS.q = e.target.value; document.getElementById('agTbl').innerHTML = agTable(); } }
+async function agClick(e) {
+  const b = e.target.closest('[data-ag]'); if (!b) return; const a = b.getAttribute('data-ag'), ref = db.collection('users').doc(fbUser.uid);
+  try {
+    if (a === 'close') { document.getElementById('agOv').style.display = 'none'; }
+    else if (a === 'create') { const n = (document.getElementById('agName').value || '').trim(); if (n.length < 2) { toast('اكتب اسم للوكالة'); return; } await ref.set({ agency: { name: n.slice(0, 24), ts: Date.now() }, agencyId: numericId(fbUser.uid), agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('✅ اتفتحت الوكالة'); openAgency(); }
+    else if (a === 'join') {
+      const id = (document.getElementById('agJoinId').value || '').trim(); if (!id) return;
+      const qs = await db.collection('users').where('agencyId', '==', id).get(); if (qs.empty) { toast('مفيش وكالة بالـ ID ده ❌'); return; }
+      const doc = qs.docs[0], od = doc.data();
+      if (doc.id === fbUser.uid) { toast('دي وكالتك'); return; }
+      if (od.removed && od.removed[fbUser.uid]) { toast('صاحب الوكالة شالك منها'); return; }
+      const me = (await ref.get()).data() || {}; if (me.agency && me.agency.name) { toast('عندك وكالة، مينفعش تنضم لغيرها'); return; }
+      await ref.set({ agencyOf: doc.id }, { merge: true }); toast('✅ انضميت لوكالة ' + ((od.agency && od.agency.name) || '')); openAgency();
+    }
+    else if (a === 'leave') { if (!confirm('تخرج من الوكالة؟')) return; await ref.set({ agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('خرجت من الوكالة'); openAgency(); }
+    else if (a === 'rm') { const u = b.getAttribute('data-u'); if (!confirm('تشيل العضو ده من الوكالة؟')) return; await ref.set({ removed: { [u]: true } }, { merge: true }); AGS.od.removed = Object.assign({}, AGS.od.removed, { [u]: true }); AGS.rows = AGS.rows.filter(r => r.uid !== u); agRender(document.getElementById('agOv')); }
+  } catch (er) { toast('حصلت مشكلة، جرب تاني ❌'); }
+}
+$('agencyBtn').addEventListener('click', () => { try { openAgency(); } catch (e) {} });
 $('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); });
 $('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
 let adminUsersCache = [];
@@ -6181,7 +6307,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.91';
+const APP_VERSION = 'v1.14.92';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
