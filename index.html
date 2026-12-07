@@ -200,7 +200,7 @@
   /* ===== room ===== */
   #roomPage { padding:0 0 96px; }
   .roompage { background:#14061f; padding:14px 10px; position:relative; overflow:hidden; }
-  .roompage::before { content:''; position:fixed; inset:0; background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), url('bg-mosque.webp') center 18%/cover no-repeat; z-index:0; pointer-events:none; }
+  .roompage::before { content:''; position:fixed; inset:0; background:linear-gradient(180deg,rgba(20,6,31,.06) 0%,rgba(20,6,31,.14) 45%,rgba(20,6,31,.5) 100%), url('bg-mosque.webp') center 18%/cover no-repeat; z-index:0; pointer-events:none; }
   .roompage { touch-action:pan-y; }
   .roompage[data-bg="night"]::before { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.50) 45%,rgba(20,6,31,.86) 100%), radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #2a1148 45%, #14061f 100%); }
   .roompage[data-bg="sunset"]::before { background:linear-gradient(180deg,rgba(20,6,31,.28) 0%,rgba(20,6,31,.52) 45%,rgba(20,6,31,.88) 100%), linear-gradient(180deg,#2b1040 0%, #7a2d5a 45%, #e07840 80%, #f4a950 100%); }
@@ -466,7 +466,7 @@
   .seats.many .seatring { width:46px; height:46px; font-size:19px; }
   .seat.empty .avatar { width:auto; height:auto; }
   .seat.occupied .avatar { border:2px solid #f0b030; box-shadow:0 0 12px rgba(255,170,40,.55); }
-  .seat .snum, .seat .sname { color:rgba(255,235,190,.8); }
+  .seat .snum, .seat .sname { color:#fff3d2; text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); font-weight:700; }
   .chattabs { justify-content:flex-start; padding-left:0; padding-right:8px; gap:14px; font-size:13px; }
   .chattabs span.on { color:#ffd45a; border-bottom:2px solid #ffc94a; }
   .msgs.only-gift .msg:not(.gift):not(.gwin) { display:none; }
@@ -497,7 +497,8 @@
   .swid small { font-size:9px; color:var(--gold2); font-weight:800; }
   .seat { display:flex; flex-direction:column; align-items:center; gap:4px; }
   .avatar { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:700; color:#241a10; border:3px solid rgba(212,175,55,.45); background:rgba(0,0,0,.25); transition:border-color .3s, box-shadow .3s; }
-  .seat .avwrap .aframe { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3; filter:drop-shadow(0 0 6px rgba(240,217,140,.45)) drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
+  .seat .avwrap .aframe { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3; filter:drop-shadow(0 0 5px rgba(240,217,140,.4)); }
+  .seat .avatar img { filter:none; opacity:1; }
   #ucAvatarWrap .aframe { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3; filter:drop-shadow(0 0 6px rgba(240,217,140,.45)) drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
   .seat.occupied .avatar { width:42px; height:42px; font-size:17px; }
   .avatar { position:relative; z-index:1; }
@@ -1168,7 +1169,7 @@
   .msg.gwin b { color:#ffd76a; }
   .msg.sys { background:rgba(0,0,0,.35); border:1px solid rgba(255,215,106,.3); border-radius:14px; padding:5px 12px; }
   .rtop { background:linear-gradient(180deg,rgba(8,3,16,.5),rgba(8,3,16,0)) !important; }
-  .roompage[data-bg="custom"]::before { background-image:linear-gradient(180deg,rgba(20,6,31,.12) 0%,rgba(20,6,31,.22) 50%,rgba(20,6,31,.62) 100%), var(--rbgimg, radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #14061f 70%)); background-size:cover; background-position:center center; background-repeat:no-repeat; }
+  .roompage[data-bg="custom"]::before { background-image:linear-gradient(180deg,rgba(20,6,31,0) 0%,rgba(20,6,31,.04) 50%,rgba(20,6,31,.34) 100%), var(--rbgimg, radial-gradient(ellipse at 50% -10%, #5b2d8f 0%, #14061f 70%)); background-size:cover; background-position:center center; background-repeat:no-repeat; }
   .lanterns { height:34px !important; margin:-6px 0 0 !important; overflow:hidden; }
   .lanterns .lantern img { max-height:34px; width:auto; }
   .seats, .seats.many { gap:6px 2px !important; padding:2px 4px 2px !important; }
@@ -3825,7 +3826,7 @@ function shrinkBg(d, maxLen) {
     const img = new Image();
     img.onload = () => {
       try {
-        let w = Math.min(img.width, 540), q = 0.6, out = d;
+        let w = Math.min(img.width, 760), q = 0.72, out = d;
         for (let t = 0; t < 9; t++) {
           const h = Math.max(1, Math.round(img.height * w / img.width));
           const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -3846,7 +3847,7 @@ async function broadcastRoomset() {
   try { await broadcast(meta); } catch (e) {}
   if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
     const tok = ++bgSendTok;
-    if (bgSmall.bgt !== meta.bgt) bgSmall = { bgt: meta.bgt, d: await shrinkBg(roomSettings.bgImg, 60000) };
+    if (bgSmall.bgt !== meta.bgt) bgSmall = { bgt: meta.bgt, d: await shrinkBg(roomSettings.bgImg, 110000) };
     if (tok !== bgSendTok) return;
     const d = bgSmall.d;
     const chunks = []; for (let i = 0; i < d.length; i += PH_CHUNK) chunks.push(d.slice(i, i + PH_CHUNK));
@@ -3870,12 +3871,12 @@ function fileToBgDataURL(file) {
     const img = new Image();
     img.onload = () => {
       try {
-        const scale = Math.min(1, 900 / img.width);
+        const scale = Math.min(1, 1080 / img.width);
         const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
         const c = document.createElement('canvas'); c.width = w; c.height = h;
         c.getContext('2d').drawImage(img, 0, 0, w, h);
         URL.revokeObjectURL(url);
-        let q = 0.82, o = c.toDataURL('image/jpeg', q); while (o.length > 460000 && q > 0.45) { q -= 0.08; o = c.toDataURL('image/jpeg', q); } res(o);
+        let q = 0.9, o = c.toDataURL('image/jpeg', q); while (o.length > 560000 && q > 0.5) { q -= 0.08; o = c.toDataURL('image/jpeg', q); } res(o);
       } catch (e) { rej(e); }
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
@@ -6555,6 +6556,32 @@ $('emoRow').addEventListener('click', (ev) => {
   closeSheets();
 });
 emoRender('general');
+/* ===== clean opaque-black corners off frame images (v1.14.110) ===== */
+function frameClean(fr) {
+  if (!fr || !fr.img || fr.img.indexOf('data:') === 0 || fr._cl) return; fr._cl = 1;
+  const im = new Image();
+  im.onload = () => { try {
+    const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) return;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const id = x.getImageData(0, 0, w, h), d = id.data;
+    const bad = (i) => d[i + 3] > 200 && d[i] <= 6 && d[i + 1] <= 6 && d[i + 2] <= 6;
+    if (!bad(0)) return;
+    const seen = new Uint8Array(w * h), st = [];
+    [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].forEach(p => { st.push(p[1] * w + p[0]); });
+    while (st.length) {
+      const p = st.pop(); if (seen[p]) continue; seen[p] = 1;
+      const i = p * 4; if (!bad(i)) continue; d[i + 3] = 0;
+      const px = p % w, py = (p - px) / w;
+      if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1); if (py > 0) st.push(p - w); if (py < h - 1) st.push(p + w);
+    }
+    x.putImageData(id, 0, 0);
+    fr.img = c.toDataURL('image/png');
+    try { renderSeats(); } catch (e2) {}
+  } catch (e) {} };
+  im.src = fr.img;
+}
+try { SHOP.frames.forEach(frameClean); } catch (e) {}
 $('bellBtn').addEventListener('click', () => navTo('messages'));
 var roomMuted = false;
 function applyRoomMute() {
@@ -6833,7 +6860,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.109';
+const APP_VERSION = 'v1.14.110';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
