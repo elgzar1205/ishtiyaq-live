@@ -278,6 +278,21 @@
   .hamofx.out { opacity:0; }
   @keyframes rmshake { 0%,100% { transform:translate(0,0) } 10% { transform:translate(-14px,6px) rotate(-.6deg) } 20% { transform:translate(13px,-7px) rotate(.6deg) } 30% { transform:translate(-11px,-5px) } 40% { transform:translate(10px,7px) } 55% { transform:translate(-7px,4px) } 70% { transform:translate(5px,-3px) } 85% { transform:translate(-3px,2px) } }
   .rmshake { animation:rmshake .9s ease-out; }
+  @keyframes lkpop { 0% { transform:translate(-50%,20px) scale(.5); opacity:0 } 18% { transform:translate(-50%,0) scale(1.12); opacity:1 } 30% { transform:translate(-50%,0) scale(1) } 100% { transform:translate(-50%,0) scale(1); opacity:1 } }
+  .lkres { position:fixed; left:50%; bottom:34%; transform:translateX(-50%); z-index:9100; pointer-events:none; min-width:190px; text-align:center; padding:12px 22px 14px; border-radius:20px; background:linear-gradient(160deg,rgba(40,30,12,.95),rgba(16,12,6,.95)); border:2px solid #d4af37; color:#f5e6b0; box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 28px rgba(212,175,55,.45); animation:lkpop .5s ease-out both; transition:opacity .35s; }
+  .lkres.out { opacity:0 }
+  .lkres .lke { font-size:34px; line-height:1.1 }
+  .lkres .lkm { font-size:34px; font-weight:900; color:#ffd24a; text-shadow:0 2px 0 #7a5200,0 0 18px rgba(255,200,40,.7) }
+  .lkres .lkw { font-size:15px; font-weight:800; margin-top:2px }
+  .lkres.lose { border-color:#5a5a66; box-shadow:0 10px 40px rgba(0,0,0,.6) } .lkres.lose .lkm { color:#9aa; text-shadow:none; font-size:24px }
+  .lkres.back .lkm { color:#cfe3ff; text-shadow:none }
+  .lkres.mid { border-color:#46e6d6; box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(70,230,214,.55) }
+  .lkres.big { border-color:#ff5a7a; box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 44px rgba(255,90,122,.8); transform:translateX(-50%) scale(1.12) }
+  #comboTot { position:absolute; top:-20px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:900; color:#2a1c00; background:linear-gradient(180deg,#f5cf6a,#c9962a); border-radius:10px; padding:1px 8px; box-shadow:0 2px 6px rgba(0,0,0,.5) }
+  #comboBtn.bump .cinner { animation:cbump .25s ease-out }
+  @keyframes cbump { 0% { transform:scale(1) } 50% { transform:scale(1.18) } 100% { transform:scale(1) } }
+  .rkTab { flex:1; background:#241c0b; border:1px solid #5a4818; color:#cdb77a; border-radius:10px; padding:8px 4px; font-size:13px; font-weight:800 }
+  .rkTab.on { background:linear-gradient(180deg,#f5cf6a,#c9962a); color:#2a1c00 }
   .hamofx .hrays { position:absolute; left:50%; top:44%; width:900px; height:900px; transform:translate(-50%,-50%); border-radius:50%; background:repeating-conic-gradient(rgba(255,215,0,.25) 0deg 10deg, transparent 10deg 22deg); -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 62%); mask-image:radial-gradient(circle, #000 0%, transparent 62%); animation:hspin 14s linear infinite; }
   .hamofx .hcurtain { position:absolute; top:0; bottom:0; width:56%; z-index:3; background:repeating-linear-gradient(90deg, #7a0e1e 0 18px, #a31225 18px 36px, #8e0f20 36px 54px); box-shadow:inset 0 0 60px rgba(0,0,0,.8); }
   .hamofx .hcurtain.hl { left:0; border-right:6px solid #d4af37; animation:hcurl 1.6s .3s cubic-bezier(.7,0,.3,1) forwards; }
@@ -1544,6 +1559,7 @@
     <div class="menuitem" id="mGameBtn"><span>🎮 الألعاب</span><span>‹</span></div>
     <div class="menuitem" id="mProfileBtn"><span>👤 حسابي</span><span>‹</span></div>
     <div class="menuitem" id="mCtlBtn" style="display:none"><span>🛠 معاينة نتائج الألعاب (للمالك)</span><span>‹</span></div>
+    <div class="menuitem" id="mRankBtn"><span>🏆 ترتيب الأغنياء والجاذبية</span><span>‹</span></div>
     <div class="menuitem" id="mFbBtn" style="display:none"><span>⚽ إعدادات Goal Rush (للمالك)</span><span>‹</span></div>
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
@@ -1638,7 +1654,7 @@
   <div id="emoRow"></div>
 </div>
 <div class="gsheet" id="giftSheet" hidden>
-  <div class="gp-grab"><button class="gx" aria-label="إغلاق">✕</button></div>
+  <div class="gp-grab"><button class="gx" aria-label="إغلاق">✕</button><button id="gRankBtn" aria-label="الترتيب" style="position:absolute;right:2px;top:-2px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);border:0;font-size:13px;padding:0;line-height:26px">🏆</button></div>
   <div class="rcpRow" id="rcpRow"></div>
   <div class="gp-main" id="gMain"></div>
   <div class="gtabs gp-sub" id="gTabs"></div>
@@ -1648,8 +1664,9 @@
     <span class="gbal gp-bal"><span class="gp-coin"></span><span id="gBal">0</span></span>
     <div class="gp-qty"><button class="gp-qbtn" id="qtyBtn" aria-label="الكمية"><i>▲</i><b id="qtyShow">1</b></button>
       <div class="gp-qpop" id="qtyPop" hidden>
-        <div class="gp-qpre"><button data-q="1">1</button><button data-q="5">5</button><button data-q="10">10</button><button data-q="20">20</button><button data-q="50">50</button><button data-q="100">100</button><button data-q="250">250</button></div>
-        <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="250" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
+        <div class="gp-qpre"><button data-q="1">1</button><button data-q="7">7</button><button data-q="17">17</button><button data-q="77">77</button><button data-q="177">177</button><button data-q="520">520</button><button data-q="1314">1314</button></div>
+        <div id="qtyTot" style="text-align:center;font-size:12px;font-weight:800;color:#f5cf6a;padding:2px 0 6px"></div>
+        <div class="qtyrow"><button id="qtyMinus">−</button><b style="display:flex;align-items:center;gap:2px">x<input id="qtyVal" type="number" inputmode="numeric" min="1" max="1314" value="1" style="width:64px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="qtyPlus">+</button></div>
       </div></div>
     <button class="gp-send" id="sendGiftBtn">إرسال</button>
   </div>
@@ -1921,6 +1938,7 @@
 <div id="comboBtn" hidden>
   <svg class="cring" viewBox="0 0 60 60"><circle class="cringbg" cx="30" cy="30" r="26"/><circle class="cringfg" id="cringFg" cx="30" cy="30" r="26"/></svg>
   <div class="cinner"><small id="comboEmoji">🎁</small><b id="comboN">x1</b></div>
+  <div id="comboTot"></div>
 </div>
 <div id="build-version" style="position:fixed;bottom:64px;left:8px;font-size:11px;opacity:.5;z-index:9999"></div>
 <div id="roomBubble" hidden><span id="rbAvatar">🎙️</span><span class="livedot" id="rbClose" role="button" aria-label="إغلاق الغرفة">✕</span></div>
@@ -3350,6 +3368,56 @@ function showWinBanner(w) {
   } catch (e) {}
 }
 let jackpotEl = null;
+
+/* ---- gift rankings + lucky result ---- */
+var SP_PEND = 'il_spendpend', spT = null;
+function spendLogAdd(n) { n = Math.floor(+n || 0); if (n <= 0) return; try { const p = JSON.parse(localStorage.getItem(SP_PEND) || '{}'); const k = dayKey(); p[k] = (p[k] || 0) + n; localStorage.setItem(SP_PEND, JSON.stringify(p)); } catch (e) {} clearTimeout(spT); spT = setTimeout(spendFlush, 5000); }
+async function spendFlush() {
+  if (!fbUser || !db) return; let p; try { p = JSON.parse(localStorage.getItem(SP_PEND) || '{}'); } catch (e) { return; }
+  const ks = Object.keys(p); if (!ks.length) return; const o = {}; ks.forEach(k => { o[k] = firebase.firestore.FieldValue.increment(p[k]); });
+  try { await db.collection('users').doc(fbUser.uid).set({ spendLog: o }, { merge: true }); const q = JSON.parse(localStorage.getItem(SP_PEND) || '{}'); ks.forEach(k => { q[k] = (q[k] || 0) - p[k]; if (q[k] <= 0) delete q[k]; }); localStorage.setItem(SP_PEND, JSON.stringify(q)); } catch (e) {}
+}
+setInterval(spendFlush, 60000);
+function showLuckyResult(g, qty, mult, win, cost) {
+  document.querySelectorAll('.lkres').forEach(x => x.remove());
+  const el = document.createElement('div');
+  el.className = 'lkres ' + (mult >= 100 ? 'big' : mult >= 10 ? 'mid' : win > cost ? 'ok' : win > 0 ? 'back' : 'lose');
+  el.innerHTML = '<div class="lke">' + g.e + '</div><div class="lkm">' + (mult > 0 ? 'x' + mult : '😅') + '</div><div class="lkw">' + (win > 0 ? '+🪙' + kFmt(win) : 'حظ أوفر المرة الجاية') + '</div>';
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 2300); setTimeout(() => el.remove(), 2700);
+}
+var RK = { kind: 'w', per: 'd', rows: null, t: 0 };
+function weekStartKey() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); }
+async function rankOpen() {
+  const o = agOv();
+  if (!o._rk) { o._rk = 1; o.addEventListener('click', (e) => { const b = e.target.closest('[data-rk]'); if (!b) return; const [a, v] = b.dataset.rk.split(':'); if (a === 'k') RK.kind = v; else RK.per = v; rankRender(); }); }
+  o.innerHTML = agHead('🏆 الترتيب') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  if (!fbUser || !db) { o.innerHTML = agHead('🏆 الترتيب') + '<div style="text-align:center;padding:40px;opacity:.8">سجّل دخول بجوجل عشان تشوف الترتيب</div>'; return; }
+  if (!RK.rows || Date.now() - RK.t > 60000) {
+    try { await spendFlush(); } catch (e) {}
+    try {
+      const snap = await db.collection('users').limit(400).get(); RK.rows = [];
+      snap.forEach(doc => { const d = doc.data(); RK.rows.push({ uid: doc.id, name: d.name || 'مستخدم', photo: d.photo || '', cid: String(d.customId || numericId(doc.id)), gs: +d.giftSpent || 0, sl: d.spendLog || {}, el: d.earnLog || {} }); });
+      RK.t = Date.now();
+    } catch (e) { o.innerHTML = agHead('🏆 الترتيب') + '<div style="text-align:center;padding:40px;opacity:.8">تعذر تحميل الترتيب، جرب تاني</div>'; return; }
+  }
+  rankRender();
+}
+function rankRender() {
+  const o = agOv(), f = RK.per === 'd' ? dayKey() : RK.per === 'w' ? weekStartKey() : '0000', t = RK.per === 'a' ? '9999' : dayKey();
+  const val = r => RK.kind === 'w' ? (RK.per === 'a' ? Math.max(r.gs, agSum(r.sl, '0000', '9999')) : agSum(r.sl, f, t)) : agSum(r.el, f, t);
+  const list = (RK.rows || []).map(r => ({ r, v: val(r) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 30);
+  const tab = (a, v, lbl, on) => '<button class="rkTab' + (on ? ' on' : '') + '" data-rk="' + a + ':' + v + '">' + lbl + '</button>';
+  let h = agHead('🏆 الترتيب') + '<div style="display:flex;gap:6px;padding:10px 12px 4px">' + tab('k', 'w', '💰 الأغنياء', RK.kind === 'w') + tab('k', 'c', '💖 الجاذبية', RK.kind === 'c') + '</div>';
+  h += '<div style="display:flex;gap:6px;padding:4px 12px 8px">' + tab('p', 'd', 'يومي', RK.per === 'd') + tab('p', 'w', 'أسبوعي', RK.per === 'w') + tab('p', 'a', 'كل الوقت', RK.per === 'a') + '</div>';
+  if (!list.length) h += '<div style="text-align:center;padding:40px;opacity:.7">لسه مفيش ترتيب في الفترة دي</div>';
+  const medal = ['🥇', '🥈', '🥉'];
+  h += list.map((x, i) => { const me = fbUser && x.r.uid === fbUser.uid; return '<div style="display:flex;align-items:center;gap:10px;margin:6px 12px;padding:8px 10px;border-radius:14px;' + (i < 3 ? 'background:linear-gradient(135deg,#3a2a0a,#241a08);border:1px solid #d4af37;' : 'background:#1b150a;border:1px solid #3a2f14;') + (me ? 'outline:2px solid #46e6d6;' : '') + '"><b style="width:30px;text-align:center;font-size:' + (i < 3 ? 22 : 15) + 'px">' + (medal[i] || (i + 1)) + '</b>' + pfAv(x.r.photo, x.r.name, 42, i < 3) + '<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.r.name) + '</div><div style="font-size:11px;opacity:.65">ID ' + esc(x.r.cid) + '</div></div><b style="color:#f5cf6a;direction:ltr">' + (RK.kind === 'w' ? '🪙' : '💎') + ' ' + kFmt(x.v) + '</b></div>'; }).join('');
+  h += '<div style="text-align:center;font-size:11px;opacity:.55;padding:14px 20px">الترتيب اليومي والأسبوعي بيبدأ العد من تحديث النهارده. بيتحدث كل دقيقة.</div>';
+  o.innerHTML = h;
+}
+$('gRankBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} rankOpen(); });
+$('mRankBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} rankOpen(); });
 let lastJackpotAt = 0;
 function showJackpot(amt) {
   try {
@@ -4277,6 +4345,7 @@ function updateSendBtn() {
   const others = [...members.keys()].filter(u => String(u) !== String(myUid)).length;
   const n = (rcpAll && others > 0) ? members.size : 1;
   const total = g.p * (giftQty || 1) * n;
+  try { $('qtyTot').textContent = 'الإجمالي 🪙 ' + kFmt(total) + (n > 1 ? ' (x' + n + ' أشخاص)' : ''); } catch (e) {}
   (rcpAll && others > 0) ? _fmt('إرسال للكل (' + n + ')', total) : _fmt('إرسال', total);
 }
 function renderRcps() {
@@ -4327,6 +4396,7 @@ function armCombo(g) {
   btn.hidden = false;
   $('comboEmoji').textContent = g.e;
   $('comboN').textContent = 'x' + (comboState.n * (giftQty || 1));
+  try { $('comboTot').textContent = '🪙 ' + kFmt(g.p * (giftQty || 1) * comboState.n); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); } catch (e) {}
   cancelAnimationFrame(comboState.raf);
   const fg = $('cringFg');
   const tick = () => {
@@ -4351,7 +4421,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
   store.spent = store.spent + cost;
-  store.giftSpent = (store.giftSpent || 0) + cost;
+  store.giftSpent = (store.giftSpent || 0) + cost; try { spendLogAdd(cost); } catch (e) {}
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
@@ -4368,6 +4438,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
     else resultTxt = ' وخسرها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
     if (mult >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult);
+    try { showLuckyResult(g, qty, mult, win, cost); } catch (e) {}
   }
   if (g.couple && ts >= 0) {
     const [cuid, cm] = occ.get(ts);
@@ -4401,7 +4472,7 @@ async function doSendGiftAll(g, qty) {
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
   store.spent = store.spent + cost;
-  store.giftSpent = (store.giftSpent || 0) + cost;
+  store.giftSpent = (store.giftSpent || 0) + cost; try { spendLogAdd(cost); } catch (e) {}
   let win = 0, resultTxt = '';
   if (g.lucky) {
     let best = 0;
@@ -4417,6 +4488,7 @@ async function doSendGiftAll(g, qty) {
     else resultTxt = ' وخسرتها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
     if (best >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, best);
+    try { showLuckyResult(g, qty, best, win, cost); } catch (e) {}
   }
   const seatUids = [], lisUids = [];
   recips.forEach(([u, m]) => { if (m.seat >= 0) { seatUids.push(u); seatHearts[u] = (seatHearts[u] || 0) + g.p * qty; } else lisUids.push(u); });
@@ -4476,7 +4548,7 @@ $('tabAll').addEventListener('click', () => setChatTab('tabAll'));
 $('tabGift').addEventListener('click', () => setChatTab('tabGift'));
 $('tabChat').addEventListener('click', () => setChatTab('tabChat'));
 $('qtyMinus').addEventListener('click', () => { giftQty = Math.max(1, giftQty > 10 ? giftQty - 10 : giftQty - 1); $('qtyVal').value = giftQty; updateSendBtn(); });
-$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(250, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; updateSendBtn(); });
+$('qtyPlus').addEventListener('click', () => { giftQty = Math.min(1314, giftQty >= 10 ? giftQty + 10 : giftQty + 1); $('qtyVal').value = giftQty; updateSendBtn(); });
 function anySheetOpen() { return [...document.querySelectorAll('.gsheet')].some(s => !s.hidden); }
 function visEl(e) { return e && !e.hidden && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0; }
 function lockActive() { try { return [...document.querySelectorAll('.gsheet, [id$="Modal"]')].some(visEl); } catch (e) { return false; } }
@@ -5416,7 +5488,7 @@ function gameSettle(res, win) {
   }
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
-$('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(250, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; updateSendBtn(); });
+$('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(1314, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; updateSendBtn(); });
 const RL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const RL_REDS = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const RL_CELLS = [{p:'z',n:'0',m:36,cls:''},{p:'d1',n:'1-12',m:3,cls:''},{p:'d2',n:'13-24',m:3,cls:''},{p:'d3',n:'25-36',m:3,cls:''},{p:'r',n:'أحمر',m:2,cls:'red'},{p:'b',n:'أسود',m:2,cls:'black'},{p:'o',n:'فردي',m:2,cls:''},{p:'e',n:'زوجي',m:2,cls:''}];
@@ -7326,7 +7398,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.123';
+const APP_VERSION = 'v1.14.124';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
