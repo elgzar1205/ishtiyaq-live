@@ -373,6 +373,25 @@
   body .bottomnav .fabwrap { flex-direction:column; align-items:center; justify-content:flex-start; }
   body .bottomnav .fabwrap .fab { background:linear-gradient(135deg,#ffa63a,#ff6a1a); color:#fff; border:3px solid #fff; box-shadow:0 4px 14px rgba(255,110,30,.5); margin-top:-18px; }
   .fablbl { font-size:11px; font-weight:600; color:#8d8d94; margin-top:3px; }
+    #homePage .chips { align-items:center; gap:11px; }
+    #homePage .chip { font-size:14px; white-space:nowrap; }
+    #ccFilter { margin-inline-start:auto; flex:none; background:#fff3e0; border:1px solid #f5dcb6; color:#b45f06; border-radius:999px; padding:5px 8px; font-size:12px; font-weight:700; font-family:inherit; max-width:104px; padding-inline:6px; }
+    .hcar { position:relative; }
+    .hcar .hs { display:none; }
+    .hcar .hs.on { display:block; animation:hsIn .5s ease; }
+    .hcar .hs2, .hcar .hs3, .hcar .hs4 { aspect-ratio:780 / 360; align-items:center; justify-content:center; text-align:center; color:#fff; padding:14px; box-sizing:border-box; }
+    .hcar .hs2.on, .hcar .hs3.on, .hcar .hs4.on { display:flex; }
+    .hcar .hs2 { background:linear-gradient(135deg,#ff9a3c,#e8453c); }
+    .hcar .hs3 { background:linear-gradient(135deg,#7b3fe4,#d44fa8); cursor:pointer; }
+    .hcar .hs4 { background:linear-gradient(135deg,#e8b53a,#b8741a); }
+    .hcar .hst b { display:block; font-size:19px; font-weight:900; text-shadow:0 2px 6px rgba(0,0,0,.35); margin-bottom:6px; }
+    .hcar .hst span { font-size:12.5px; opacity:.95; }
+    .hdots { position:absolute; bottom:6px; left:0; right:0; display:flex; justify-content:center; gap:5px; z-index:3; pointer-events:none; }
+    .hdots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); }
+    .hdots i.on { background:#fff; width:16px; border-radius:4px; }
+    @keyframes hsIn { from { opacity:0; transform:scale(1.02); } to { opacity:1; transform:none; } }
+    #homePage .roomcard .flagchip { top:7px; bottom:auto; left:7px; }
+    .roomcard .rcnt { position:absolute; left:7px; bottom:8px; z-index:3; background:rgba(0,0,0,.5); color:#fff; font-size:11px; font-weight:800; border-radius:999px; padding:2px 8px; }
   #homePage #gamesRow, #homePage .sectitle[hidden] { display:none !important; }
   .exbtn2 { padding:8px 12px; }
   .exbtn2 .ese { font-size:26px; }
@@ -1280,13 +1299,20 @@
     <div class="hsearch"><span class="hsi">🔍</span><input id="homeSearch" type="search" autocomplete="off" placeholder="ابحث عن غرفة / اسم" aria-label="بحث"></div>
     <div class="trophy" id="homeBell">🔔</div>
   </div>
-  <div class="herobn"><img src="hero.webp" alt="اشتياق لايف"></div>
+  <div class="herobn hcar" id="hCar">
+    <div class="hs on"><img src="hero.webp" alt="اشتياق لايف"></div>
+    <div class="hs hs2"><div class="hst"><b>🎁 ابعت هدية وارفع مستواك</b><span>كل هدية بتزود مستواك وترتيبك</span></div></div>
+    <div class="hs hs3" data-act="create"><div class="hst"><b>➕ افتح غرفتك الخاصة</b><span>ID خاص + إعداداتك + أنت المالك 👑</span></div></div>
+    <div class="hs hs4"><div class="hst"><b>🏆 كأس الغرفة</b><span>أكتر واحد بيبعت هدايا بياخد الكأس</span></div></div>
+    <div class="hdots" id="hDots"></div>
+  </div>
   <div class="chips" id="chipsRow">
     <button class="chip active" data-cat="all">الكل</button>
     <button class="chip" data-cat="hot">🔥 رائج</button>
     <button class="chip" data-cat="party">🎉 حفلة</button>
     <button class="chip" data-cat="music">🎶 طرب</button>
     <button class="chip" data-cat="games">🎮 ألعاب</button>
+    <select id="ccFilter" aria-label="الدولة"></select>
   </div>
   <div class="qtiles">
     <div class="qtile" data-q="friends"><div class="qic">🫂</div>الأصدقاء</div>
@@ -1300,7 +1326,7 @@
       <div class="cover" style="background:rgba(255,214,90,.08);border:2px dashed var(--gold);font-size:38px;color:var(--gold)">➕</div>
       <div class="rbody"><div class="rname">افتح غرفتك</div><div class="rmeta">ID خاص + إعداداتك + أنت المالك 👑</div></div>
     </div>
-    <div class="roomcard" data-cat="hot party" id="mainRoom">
+    <div class="roomcard" data-cat="hot party" id="mainRoom" data-rid="ishtiyaq-live">
       <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span><span class="flagchip">🇪🇬</span></div>
       <div class="rbody"><div class="rname">غرفة اشتياق لايف</div><div class="rmeta">🎧 <span id="roomCount">0</span> · الغرفة العامة</div></div>
     </div>
@@ -1501,6 +1527,8 @@
     <div style="display:flex;gap:6px;align-items:center"><input id="rsAnn" maxlength="140" placeholder="اكتب إعلان الغرفة هنا…" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(0,0,0,.35);color:#fff;font-size:13px"><button type="button" id="rsAnnSave" class="rsbg" style="flex:none;padding:9px 14px">حفظ</button></div>
     <div class="rslabel">🏞️ غلاف الغرفة (الصورة اللي بتظهر برا في القايمة)</div>
     <div class="rsbgs"><button type="button" id="rsCoverBtn" class="rsbg rbg-custom">📷 اختار غلاف</button></div>
+    <div class="rslabel">🌍 دولة الغرفة (بتظهر علم على الكارت وفي فلتر الدول)</div>
+    <select id="rsCountry" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(255,255,255,.07);color:inherit;font-size:14px;margin-bottom:6px"></select>
     <input type="file" id="rsCoverFile" accept="image/*" hidden>
     <div class="rslabel">🖼️ خلفية جوه الروم</div>
     <div class="rsbgs" id="rsBgs"><button type="button" data-bg="mosque" class="rsbg rbg-mosque">المسجد</button><button type="button" data-bg="night" class="rsbg rbg-night">سهرة</button><button type="button" data-bg="sunset" class="rsbg rbg-sunset">غروب</button><button type="button" data-bg="ocean" class="rsbg rbg-ocean">بحر</button><button type="button" id="rsBgCustomBtn" class="rsbg rbg-custom">📷 من موبايلك</button></div>
@@ -2481,8 +2509,9 @@ $('collectBtn').addEventListener('click', () => {
 function filterRooms() {
   const cat = document.querySelector('.chip.active').dataset.cat;
   const q = (($('homeSearch') && $('homeSearch').value) || '').trim();
+  const ccSel = ($('ccFilter') && $('ccFilter').value) || 'all';
   document.querySelectorAll('#roomsGrid .roomcard').forEach(c => {
-    const okCat = cat === 'all' || (c.dataset.cat || '').includes(cat);
+    const okCat = (cat === 'all' || (c.dataset.cat || '').includes(cat)) && (ccSel === 'all' || c.classList.contains('create') || cardCc(c) === ccSel);
     const okQ = !q || c.querySelector('.rname').textContent.includes(q);
     c.style.display = (okCat && okQ) ? '' : 'none';
   });
@@ -2494,6 +2523,58 @@ document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()
 }));
 $('homeBell').addEventListener('click', () => navTo('notif'));
 try { $('homeSearch').addEventListener('input', () => { try { filterRooms(); } catch (e) {} }); } catch (e) {}
+/* ===== v1.14.114: country filter, live counts, banner carousel ===== */
+const CC_LIST = [['EG','مصر'],['SA','السعودية'],['AE','الإمارات'],['MA','المغرب'],['KW','الكويت'],['IQ','العراق'],['JO','الأردن'],['DZ','الجزائر'],['TN','تونس'],['SD','السودان'],['YE','اليمن'],['LY','ليبيا'],['QA','قطر'],['OM','عمان'],['BH','البحرين'],['LB','لبنان'],['SY','سوريا'],['PS','فلسطين']];
+function ccFlag(c) { return String(c || '').toUpperCase().split('').map(ch => String.fromCodePoint(127397 + ch.charCodeAt(0))).join(''); }
+function flagCc(t) { const cps = Array.from(String(t || '')).map(ch => ch.codePointAt(0)).filter(n => n >= 127462 && n <= 127487); return cps.length >= 2 ? String.fromCharCode(cps[0] - 127397, cps[1] - 127397) : ''; }
+function cardCc(c) { if (c.dataset.cc) return c.dataset.cc; const f = c.querySelector('.flagchip'); return f ? flagCc(f.textContent) : ''; }
+(function () {
+  const opt = (v, t) => '<option value="' + v + '">' + t + '</option>';
+  try { $('ccFilter').innerHTML = opt('all', '🌍 كل الدول') + CC_LIST.map(x => opt(x[0], ccFlag(x[0]) + ' ' + x[1])).join(''); } catch (e) {}
+  try { $('rsCountry').innerHTML = opt('', '— اختار دولة الغرفة —') + CC_LIST.map(x => opt(x[0], ccFlag(x[0]) + ' ' + x[1])).join(''); $('rsCountry').value = localStorage.getItem('il_roomcc') || ''; } catch (e) {}
+})();
+$('ccFilter').addEventListener('change', () => { try { filterRooms(); } catch (e) {} });
+$('rsCountry').addEventListener('change', () => {
+  const cc = $('rsCountry').value;
+  try { localStorage.setItem('il_roomcc', cc); } catch (e) {}
+  try { if (fbUser && db) db.collection('users').doc(fbUser.uid).set({ room: { cc } }, { merge: true }).then(() => { toast('🌍 تم تحديد دولة الغرفة'); try { loadRooms(); } catch (e) {} }).catch(() => {}); } catch (e) {}
+});
+// live viewer counts: one signed-in member per room (lowest uid) publishes the count
+function presPush() {
+  try {
+    if (!joined || !db || !fbUser) return;
+    let minFu = null; members.forEach(m => { if (m && m.fu && (minFu === null || String(m.fu) < minFu)) minFu = String(m.fu); });
+    if (minFu !== null && minFu !== String(fbUser.uid)) return;
+    const seen = new Set(); members.forEach(m => { seen.add(m && m.fu ? 'f:' + m.fu : 'n:' + (m && m.name)); });
+    db.collection('rooms').doc(curRoomKey || CHANNEL).set({ cnt: seen.size, cntT: Date.now() }, { merge: true }).catch(() => {});
+  } catch (e) {}
+}
+setInterval(presPush, 40000);
+setInterval(() => { try { if (joined) setTimeout(presPush, 4000); } catch (e) {} }, 120000);
+let roomCountsBusy = 0;
+async function roomCounts() {
+  try {
+    if (!db || !fbUser || Date.now() - roomCountsBusy < 8000) return; roomCountsBusy = Date.now();
+    const snap = await db.collection('rooms').get(); const map = {};
+    snap.forEach(d => { const v = d.data(); map[d.id] = (v && v.cntT && Date.now() - v.cntT < 100000) ? (v.cnt || 0) : 0; });
+    document.querySelectorAll('#roomsGrid .roomcard').forEach(c => {
+      const rid = c.dataset.rid; if (!rid || c.classList.contains('create')) return;
+      let el = c.querySelector('.rcnt'); if (!el) { el = document.createElement('div'); el.className = 'rcnt'; c.appendChild(el); }
+      el.textContent = '🎧 ' + (map[rid] || 0);
+    });
+  } catch (e) {}
+}
+setInterval(() => { try { if (!document.hidden && !$('homePage').hidden) roomCounts(); } catch (e) {} }, 45000);
+// banner carousel
+(function () {
+  const car = $('hCar'); if (!car) return;
+  const sl = Array.from(car.querySelectorAll('.hs')), dots = $('hDots'); let i = 0;
+  dots.innerHTML = sl.map((_, k) => '<i' + (k ? '' : ' class="on"') + '></i>').join('');
+  function go(n) { i = (n + sl.length) % sl.length; sl.forEach((s, k) => s.classList.toggle('on', k === i)); dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); }
+  let t = setInterval(() => { try { if (!$('homePage').hidden && !document.hidden) go(i + 1); } catch (e) {} }, 4500);
+  car.addEventListener('click', (ev) => { const a = ev.target.closest('[data-act]'); if (a && a.dataset.act === 'create') { try { const c = $('createRoomCard'); if (!c.hidden) c.click(); else toast('عندك غرفة شغالة بالفعل 🎙️'); } catch (e) {} } else go(i + 1); });
+})();
+
 
 document.addEventListener('contextmenu', (e) => { const t = e.target; if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'))) e.preventDefault(); });
 
@@ -2970,6 +3051,7 @@ setInterval(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat 
 let curRoomKey = null;
 function joinFlowReal(roomId, roomName, ownerUid) {
   curRoomKey = roomId || CHANNEL;
+  roomSettings = { chat: 0, seats: 12, bg: 'mosque' }; try { bgGot = 0; bgSmall = { bgt: -1, d: '' }; Object.keys(rbgBuf).forEach(k => delete rbgBuf[k]); lkPass = {}; applyRoomSettings(); } catch (e) {}
   myName = store.name || (fbUser && fbUser.displayName) || '';
   if (!myName) { showTab('profile'); obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
   contribs = new Map(); try { rocketFill = parseInt(localStorage.getItem('il_rocket_' + curRoomKey) || '0', 10) || 0; } catch (e) { rocketFill = 0; } couples = [];
@@ -3964,7 +4046,7 @@ function applyRoomSettings() {
   try {
     const rp = document.querySelector('#roomPage .roompage');
     rp.dataset.bg = roomSettings.bg || 'mosque';
-    if (roomSettings.bg === 'custom' && roomSettings.bgImg) rp.style.setProperty('--rbgimg', 'url("' + roomSettings.bgImg + '")');
+    if (roomSettings.bg === 'custom' && roomSettings.bgImg) rp.style.setProperty('--rbgimg', 'url("' + roomSettings.bgImg + '")'); else rp.style.removeProperty('--rbgimg');
     const cb = document.getElementById('rsBgCustomBtn');
     if (cb) cb.style.backgroundImage = roomSettings.bgImg ? 'url("' + roomSettings.bgImg + '")' : '';
   } catch (e) {}
@@ -4006,9 +4088,10 @@ async function loadRS() {
   try { take(JSON.parse(localStorage.getItem('il_rset_' + k) || 'null')); } catch (e) {}
   try { take(await rsIdb('get', 'rset_' + k)); } catch (e) {}
   try { if (fbUser && db) { const d = await db.collection('users').doc(fbUser.uid).get(); const m = d.exists && d.data().roomSets; if (m) take(m[k]); } } catch (e) {}
+  if (k !== rsKeyName()) return;
   if (best) {
     const v = Object.assign({}, best); delete v._t;
-    roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque' }, roomSettings, v);
+    roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque' }, v);
     applyRoomSettings();
     try { if (joined) broadcastRoomset(); } catch (e) {}
   }
@@ -5586,7 +5669,7 @@ function staffRoomCard() {
   try {
     const old = document.getElementById('staffRoomCard'); if (old) old.remove();
     if (!isStaff()) return; const g = $('roomsGrid'), mr = $('mainRoom'); if (!g) return;
-    const d = document.createElement('div'); d.className = 'roomcard'; d.id = 'staffRoomCard'; d.dataset.cat = 'hot party';
+    const d = document.createElement('div'); d.className = 'roomcard'; d.id = 'staffRoomCard'; d.dataset.rid = 'staff_room'; d.dataset.cat = 'hot party';
     d.innerHTML = '<div class="cover" style="background:linear-gradient(135deg,#2a2008,#8a6414);font-size:44px">🛡️</div><div class="rbody"><div class="rname">الغرفة الإدارية</div><div class="rmeta">🛡️ للموظفين بس · ID ADMIN</div></div>';
     d.addEventListener('click', () => { try { joinFlow('staff_room', 'الغرفة الإدارية 🛡️', null); } catch (e) {} });
     if (mr && mr.parentNode === g) g.insertBefore(d, mr.nextSibling); else g.appendChild(d);
@@ -6869,11 +6952,13 @@ async function loadRooms() {
       const cstyle = rphoto ? `background:linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('${esc(rphoto)}') center/cover no-repeat` : 'background:linear-gradient(135deg,#4a2f3a,#6b3d5a)';
       div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}${d.room.lk && d.room.lk.h ? ' 🔒' : ''}</div></div>`;
       div.addEventListener('click', () => { try { joinFlow('room_' + doc.id, d.room.name, doc.id); } catch (e) { showErr('card: ' + (e.message || e)); } });
+      div.dataset.rid = 'room_' + doc.id; if (d.room.cc) { div.dataset.cc = d.room.cc; const fl = document.createElement('span'); fl.className = 'flagchip'; fl.textContent = ccFlag(d.room.cc); div.appendChild(fl); }
       if (mine) myRoomLocked = !!(d.room.lk && d.room.lk.h);
       if (mine) grid.insertBefore(div, $('createRoomCard')); else grid.appendChild(div);
     });
     $('createRoomCard').hidden = myRoomActive;
     try { staffRoomCard(); } catch (e) {}
+    try { filterRooms(); roomCounts(); } catch (e) {}
   } catch (e) { console.warn('loadRooms', e); }
 }
 sendBtn.addEventListener('click', sendChat);
@@ -6937,7 +7022,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.113';
+const APP_VERSION = 'v1.14.114';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
