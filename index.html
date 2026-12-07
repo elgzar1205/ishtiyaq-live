@@ -373,6 +373,7 @@
   body .bottomnav .fabwrap { flex-direction:column; align-items:center; justify-content:flex-start; }
   body .bottomnav .fabwrap .fab { background:linear-gradient(135deg,#ffa63a,#ff6a1a); color:#fff; border:3px solid #fff; box-shadow:0 4px 14px rgba(255,110,30,.5); margin-top:-18px; }
   .fablbl { font-size:11px; font-weight:600; color:#8d8d94; margin-top:3px; }
+  #homePage #gamesRow, #homePage .sectitle[hidden] { display:none !important; }
   .exbtn2 { padding:8px 12px; }
   .exbtn2 .ese { font-size:26px; }
   .emostick i { position:absolute; font-style:normal; pointer-events:none; }
@@ -1318,8 +1319,8 @@
   </div>
   <button class="explorebtn" id="exploreBtn">استكشف المزيد ←</button>
 
-  <div class="sectitle">ألعاب الحظ 🍀</div>
-  <div class="gsec" id="gamesRow">
+  <div class="sectitle" hidden>ألعاب الحظ 🍀</div>
+  <div class="gsec" id="gamesRow" hidden style="display:none !important">
     <div class="gcard" data-g="dice"><div class="gce">🎲</div><div>نرد الحظ</div></div>
     <div class="gcard" data-g="wheel"><div class="gce">🎡</div><div>عجلة الحظ</div></div>
     <div class="gcard" data-g="flip"><div class="gce">🪙</div><div>نقرة ولا كتابة</div></div>
@@ -6936,7 +6937,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.112';
+const APP_VERSION = 'v1.14.113';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
