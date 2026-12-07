@@ -1636,6 +1636,7 @@
   <div class="modal" style="max-height:82vh;overflow-y:auto;width:100%">
     <h3>👑 لوحة تحكم المالك</h3>
     <div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(245,207,106,.06)"><div style="font-weight:800;margin-bottom:6px">💰 شحن كوينز لأي مستخدم</div><input id="rcTarget" placeholder="ID المستخدم أو اسمه" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div id="rcWho" style="font-size:12px;margin-bottom:6px;min-height:14px"></div><input id="rcAmt" type="number" inputmode="numeric" placeholder="الكمية" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn-gold" data-rc="10000" style="padding:4px 10px;font-size:12px">10k</button><button class="btn-gold" data-rc="100000" style="padding:4px 10px;font-size:12px">100k</button><button class="btn-gold" data-rc="1000000" style="padding:4px 10px;font-size:12px">1M</button><button class="btn-gold" data-rc="10000000" style="padding:4px 10px;font-size:12px">10M</button><button class="btn-gold" data-rc="1000000000" style="padding:4px 10px;font-size:12px">1B</button></div><div style="display:flex;gap:8px"><button class="btn-gold" id="rcGive" style="flex:1">➕ شحن</button><button class="btn-gold" id="rcTake" style="flex:1">➖ خصم</button></div></div>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px"><div style="font-weight:800;margin-bottom:6px">🏢 طلبات فتح وكالات</div><div id="agReqs"></div></div>
     <input id="adminSearch" placeholder="🔍 ابحث بالاسم أو الـ ID" style="width:100%;margin-bottom:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
     <div id="adminList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
     <button class="btn-gold" id="adminClose" style="width:100%">إغلاق</button>
@@ -5288,8 +5289,9 @@ function agHead(t) { return '<div style="position:sticky;top:0;z-index:2;backgro
 var AG_BOX = 'background:linear-gradient(160deg,#221a0a,#14100a);border:1px solid #4a3a14;border-radius:14px;';
 var AG_IN = 'width:100%;box-sizing:border-box;background:#0c0a07;border:1px solid #5a4818;border-radius:10px;color:#f3e3b3;padding:10px;font-size:14px;margin-bottom:8px';
 var AG_BTN = 'background:linear-gradient(180deg,#f5cf6a,#c9962a);color:#2a1c00;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px;width:100%';
-function agNone(o) {
-  o.innerHTML = agHead('🏢 الوكالات') + '<div style="padding:16px"><div style="' + AG_BOX + 'padding:16px;margin-bottom:14px"><b style="color:#f5cf6a">➕ افتح وكالتك</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">ابدأ وكالتك الخاصة وضم ناسك. هتشوف دخل الوكالة من الهدايا ودخل كل عضو.</div><input id="agName" maxlength="24" placeholder="اسم الوكالة" style="' + AG_IN + '"><button data-ag="create" style="' + AG_BTN + '">إنشاء الوكالة</button></div><div style="' + AG_BOX + 'padding:16px"><b style="color:#f5cf6a">🔗 انضم لوكالة</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">اكتب ID الوكالة اللي صاحبها هيديهولك.</div><input id="agJoinId" inputmode="numeric" placeholder="ID الوكالة" style="' + AG_IN + '"><button data-ag="join" style="' + AG_BTN + '">انضمام</button></div></div>';
+function agNone(o, pend) {
+  const pbox = pend ? '<div style="' + AG_BOX + 'padding:16px;margin-bottom:14px;text-align:center"><b style="color:#f5cf6a">⏳ طلب الوكالة "' + esc(pend) + '" مستني موافقة المالك</b></div>' : '';
+  o.innerHTML = agHead('🏢 الوكالات') + '<div style="padding:16px">' + pbox + (pend ? '' : '<div style="' + AG_BOX + 'padding:16px;margin-bottom:14px"><b style="color:#f5cf6a">➕ اطلب وكالتك</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">فتح الوكالة بموافقة المالك. اكتب الاسم وابعت الطلب.</div><input id="agName" maxlength="24" placeholder="اسم الوكالة" style="' + AG_IN + '"><button data-ag="create" style="' + AG_BTN + '">إرسال الطلب</button></div>') + '<div style="' + AG_BOX + 'padding:16px"><b style="color:#f5cf6a">🔗 انضم لوكالة</b><div style="font-size:12px;opacity:.75;margin:6px 0 10px">اكتب ID الوكالة اللي صاحبها هيديهولك.</div><input id="agJoinId" inputmode="numeric" placeholder="ID الوكالة" style="' + AG_IN + '"><button data-ag="join" style="' + AG_BTN + '">انضمام</button></div></div>';
 }
 async function openAgency() {
   if (!fbUser || !db) { toast('سجّل دخول بحسابك الأول 🔐'); return; }
@@ -5298,7 +5300,8 @@ async function openAgency() {
     const mref = db.collection('users').doc(fbUser.uid);
     const me = (await mref.get()).data() || {}; let owner = null;
     if (me.agency && me.agency.name) owner = fbUser.uid; else if (me.agencyOf) owner = me.agencyOf;
-    if (!owner) { agNone(o); return; }
+    if (!owner && me.agencyPending) { const r = await agCheckApproval(me); if (r === 'ok') { openAgency(); return; } }
+    if (!owner) { agNone(o, me.agencyPending && me.agencyReq ? me.agencyReq.name : ''); return; }
     const od = owner === fbUser.uid ? me : ((await db.collection('users').doc(owner).get()).data() || {});
     if (owner !== fbUser.uid && (!od.agency || (od.removed && od.removed[fbUser.uid]))) { await mref.set({ agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('انت مش في الوكالة دي'); agNone(o); return; }
     const qs = await db.collection('users').where('agencyOf', '==', owner).get();
@@ -5332,7 +5335,7 @@ async function agClick(e) {
   const b = e.target.closest('[data-ag]'); if (!b) return; const a = b.getAttribute('data-ag'), ref = db.collection('users').doc(fbUser.uid);
   try {
     if (a === 'close') { document.getElementById('agOv').style.display = 'none'; }
-    else if (a === 'create') { const n = (document.getElementById('agName').value || '').trim(); if (n.length < 2) { toast('اكتب اسم للوكالة'); return; } await ref.set({ agency: { name: n.slice(0, 24), ts: Date.now() }, agencyId: numericId(fbUser.uid), agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('✅ اتفتحت الوكالة'); openAgency(); }
+    else if (a === 'create') { const n = (document.getElementById('agName').value || '').trim(); if (n.length < 2) { toast('اكتب اسم للوكالة'); return; } await ref.set({ agencyPending: true, agencyReq: { name: n.slice(0, 24), ts: Date.now() } }, { merge: true }); toast('✅ اتبعت الطلب، مستني موافقة المالك'); openAgency(); }
     else if (a === 'join') {
       const id = (document.getElementById('agJoinId').value || '').trim(); if (!id) return;
       const qs = await db.collection('users').where('agencyId', '==', id).get(); if (qs.empty) { toast('مفيش وكالة بالـ ID ده ❌'); return; }
@@ -5346,8 +5349,34 @@ async function agClick(e) {
     else if (a === 'rm') { const u = b.getAttribute('data-u'); if (!confirm('تشيل العضو ده من الوكالة؟')) return; await ref.set({ removed: { [u]: true } }, { merge: true }); AGS.od.removed = Object.assign({}, AGS.od.removed, { [u]: true }); AGS.rows = AGS.rows.filter(r => r.uid !== u); agRender(document.getElementById('agOv')); }
   } catch (er) { toast('حصلت مشكلة، جرب تاني ❌'); }
 }
+
+async function agCheckApproval(me) {
+  try {
+    const ref = db.collection('users').doc(fbUser.uid); me = me || ((await ref.get()).data() || {});
+    if (!me.agencyPending || !me.agencyReq) return '';
+    const qs = await db.collection('users').where('isOwner', '==', true).get(); let res = '';
+    qs.forEach(doc => { const d = doc.data() || {}; const ap = d.approvedAgencies && d.approvedAgencies[fbUser.uid], rj = d.rejectedAgencies && d.rejectedAgencies[fbUser.uid]; if (ap && !res) res = 'ok'; else if (rj && rj > me.agencyReq.ts && !res) res = 'no'; });
+    if (res === 'ok') { await ref.set({ agency: { name: me.agencyReq.name, ts: Date.now() }, agencyId: numericId(fbUser.uid), agencyPending: firebase.firestore.FieldValue.delete(), agencyOf: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('🏢 اتوافق على وكالتك'); }
+    else if (res === 'no') { await ref.set({ agencyPending: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('طلب الوكالة اترفض'); }
+    return res;
+  } catch (e) { return ''; }
+}
+setInterval(() => { try { if (fbUser && db) agCheckApproval(); } catch (e) {} }, 120000);
+async function loadAgReqs() {
+  const box = $('agReqs'); if (!box || !isOwner()) return;
+  try {
+    const qs = await db.collection('users').where('agencyPending', '==', true).get(); const arr = [];
+    qs.forEach(doc => { const d = doc.data(); if (d.agencyReq) arr.push({ id: doc.id, name: d.name || 'مستخدم', cid: d.customId || numericId(doc.id), an: d.agencyReq.name }); });
+    box.innerHTML = arr.length ? arr.map(r => '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px"><span style="flex:1">🏢 <b>' + esc(r.an) + '</b><br>' + esc(r.name) + ' · ID ' + r.cid + '</span><button class="btn-gold" data-agr="ok" data-u="' + r.id + '" data-n="' + esc(r.an).replace(/"/g, '') + '" style="padding:4px 10px;font-size:12px">قبول</button><button class="btn-gold" data-agr="no" data-u="' + r.id + '" style="padding:4px 10px;font-size:12px;opacity:.7">رفض</button></div>').join('') : '<div style="font-size:12px;opacity:.6">مفيش طلبات</div>';
+  } catch (e) { box.innerHTML = '<div style="font-size:12px;color:#f88">فشل التحميل</div>'; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-agr]') : null; if (!b || !isOwner()) return;
+  const u = b.getAttribute('data-u'), ok = b.getAttribute('data-agr') === 'ok';
+  try { await db.collection('users').doc(fbUser.uid).set(ok ? { isOwner: true, approvedAgencies: { [u]: b.getAttribute('data-n') || 1 } } : { isOwner: true, rejectedAgencies: { [u]: Date.now() } }, { merge: true }); toast(ok ? '✅ اتقبلت الوكالة' : 'اترفضت'); loadAgReqs(); } catch (er) { toast('فشل ❌'); }
+});
 $('agencyBtn').addEventListener('click', () => { try { openAgency(); } catch (e) {} });
-$('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); });
+$('adminBtn').addEventListener('click', () => { if (!isOwner()) return; $('adminModal').hidden = false; loadAdminUsers(); try { loadAgReqs(); } catch (e) {} });
 $('adminClose').addEventListener('click', () => { $('adminModal').hidden = true; });
 let adminUsersCache = [];
 function renderAdminList() {
@@ -6307,7 +6336,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.92';
+const APP_VERSION = 'v1.14.93';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
