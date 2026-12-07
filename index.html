@@ -5253,6 +5253,7 @@ function grantFresh(gid) {
 }
 async function claimGrants() {
   if (!fbUser || !db) return;
+  await applyReset(true);
   try {
     const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const cl = me.claimed || {};
     const qs = await db.collection('users').where('isOwner', '==', true).get();
@@ -5387,6 +5388,27 @@ document.addEventListener('click', async e => {
   try { await db.collection('users').doc(fbUser.uid).set(Object.assign({}, isOwner() ? { isOwner: true } : {}, ok ? { approvedAgencies: { [u]: b.getAttribute('data-n') || 1 } } : { rejectedAgencies: { [u]: Date.now() } }), { merge: true }); toast(ok ? '✅ اتقبلت الوكالة' : 'اترفضت'); loadAgReqs(); loadAgReqs('stReqs'); } catch (er) { toast('فشل ❌'); }
 });
 /* ===== staff roles + admin room (v1.14.95) ===== */
+var RESET_ID = 'r1', RESET_UNTIL = Date.parse('2026-12-21T00:00:00+03:00');
+async function applyReset(reg) {
+  try {
+    if (Date.now() > RESET_UNTIL) return;
+    const k = 'il_reset_' + RESET_ID + (reg ? '_u' : '_g'); if (localStorage.getItem(k)) return;
+    if (isOwner()) { localStorage.setItem(k, 'x'); return; }
+    let ex = false; try { ex = String(window.myCustomId || localStorage.getItem('il_custom_id') || '') === '3390'; } catch (e) {}
+    if (reg) {
+      const ref = db.collection('users').doc(fbUser.uid); const d = (await ref.get()).data() || {};
+      if (String(d.customId || '') === '3390') ex = true;
+      if (ex) { store.giftSpent = 4400000; await ref.set({ giftSpent: 4400000 }, { merge: true }); localStorage.setItem(k, 'x'); try { refreshProfileUI(); } catch (e) {} return; }
+      store.coins = 0; store.giftSpent = 0; lastCloudCoins = 0;
+      await ref.set({ coins: 0, giftSpent: 0 }, { merge: true });
+    } else {
+      if (ex) { store.giftSpent = 4400000; localStorage.setItem(k, 'x'); return; }
+      store.coins = 0; store.giftSpent = 0;
+    }
+    localStorage.setItem(k, 'x'); try { refreshProfileUI(); } catch (e) {} toast('تم تصفير الكوينز والمستوى بقرار الإدارة');
+  } catch (e) {}
+}
+setTimeout(() => { try { if (!fbUser) applyReset(false); } catch (e) {} }, 12000);
 var ROLE_LBL = { owner: '👑 المالك', superadmin: '⭐ سوبر أدمن', admin: '🛡️ أدمن', bd: '🤝 BD' }, SU = [];
 function myRoleKey() { try { if (isOwner()) return 'owner'; } catch (e) {} return window.myRole || ''; }
 function isStaff() { return !!myRoleKey(); }
@@ -6449,7 +6471,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.99';
+const APP_VERSION = 'v1.14.100';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
