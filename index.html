@@ -478,6 +478,34 @@
   @keyframes gb { 0%{transform:translateY(-8px);opacity:0} 10%{transform:translateY(0);opacity:1} 80%{opacity:1} 100%{opacity:0} }
   .diapop { position:fixed; top:26%; right:0; left:0; margin:0 auto; width:max-content; font-size:30px; font-weight:900; color:#7ef0ff; text-shadow:0 0 18px rgba(60,200,255,.9),0 2px 6px rgba(0,0,0,.7); z-index:310; pointer-events:none; animation:diapop 2.2s ease forwards; }
   @keyframes diapop { 0% { transform:scale(.4) translateY(20px); opacity:0; } 18% { transform:scale(1.2) translateY(0); opacity:1; } 30% { transform:scale(1); } 80% { opacity:1; } 100% { transform:translateY(-70px); opacity:0; } }
+  .lgfx { position:fixed; left:0; right:0; top:0; bottom:74px; z-index:305; pointer-events:none; overflow:hidden; animation:lgout 7.6s linear forwards; }
+  @keyframes lgout { 0%,88% { opacity:1 } 100% { opacity:0 } }
+  .lgfx > * { position:absolute; }
+  .lgfx .lgsky { inset:0; background:radial-gradient(ellipse at 50% 28%, rgba(160,80,255,.6), transparent 62%), linear-gradient(#08051a, #170a3a 55%, #2b1162); animation:lgskyin .5s ease-out both; }
+  @keyframes lgskyin { from { opacity:0 } to { opacity:1 } }
+  .lgfx .lgstars { inset:0; background:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 8%,#fff,transparent),radial-gradient(2px 2px at 52% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 74% 12%,#fff,transparent),radial-gradient(2px 2px at 90% 26%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent),radial-gradient(2px 2px at 64% 38%,#fff,transparent),radial-gradient(1.5px 1.5px at 86% 46%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 56%,#fff,transparent); animation:lgtw 1.6s ease-in-out infinite alternate; }
+  @keyframes lgtw { from { opacity:.35 } to { opacity:1 } }
+  .lgfx .lgrays { left:50%; top:34%; width:760px; height:760px; margin:-380px 0 0 -380px; border-radius:50%; background:repeating-conic-gradient(from 0deg, rgba(200,150,255,.35) 0 5deg, transparent 5deg 16deg); -webkit-mask:radial-gradient(circle,#000 6%,transparent 66%); mask:radial-gradient(circle,#000 6%,transparent 66%); animation:g3rot 9s linear infinite; }
+  .lgfx .lgbolt { left:0; top:0; width:100%; height:100%; mix-blend-mode:screen; }
+  .lgfx .lgflash { inset:0; background:radial-gradient(circle at 50% 45%, #fff, rgba(210,170,255,.8) 40%, transparent 75%); animation:lgfl .8s ease-out forwards; }
+  @keyframes lgfl { 0% { opacity:1 } 100% { opacity:0 } }
+  .lgfx .lgfloor { left:0; right:0; bottom:0; height:34%; background:linear-gradient(transparent, rgba(150,80,255,.28) 50%, rgba(110,50,220,.5)); }
+  .lgfx .lgfloor::before { content:''; position:absolute; left:8%; right:8%; top:0; height:2px; background:linear-gradient(90deg,transparent,#e2c4ff,transparent); box-shadow:0 0 18px #b05cff; }
+  .lgfx .g3p { perspective:760px; }
+  .lgfx .g3o { animation:g3big 2.4s cubic-bezier(.3,.7,.3,1) both; }
+  .lgfx .lghero { left:0; right:0; top:14%; display:flex; justify-content:center; filter:drop-shadow(0 0 30px rgba(190,120,255,.9)); animation:lghr 7s ease-in-out both; }
+  @keyframes lghr { 0% { opacity:0; transform:translateY(70px) scale(.5) } 12% { opacity:1; transform:none } 55% { transform:scale(1.06) } 62% { transform:translate(5px,-3px) scale(1.1) } 68% { transform:translate(-5px,3px) scale(1.1) } 74% { transform:scale(1.06) } 100% { opacity:1; transform:scale(1.02) } }
+  .lgfx.tyc .lghero { top:9%; animation-delay:1.5s; animation-duration:5.8s; opacity:0; }
+  .lgfx .lgref { left:0; right:0; top:60%; display:flex; justify-content:center; transform:scaleY(-.55); transform-origin:top; opacity:.32; -webkit-mask:linear-gradient(transparent 0,#000 80%); mask:linear-gradient(transparent 0,#000 80%); filter:blur(1.5px); font-size:var(--s); line-height:1; }
+  .lgfx .lgcar { left:0; right:0; top:47%; display:flex; justify-content:center; filter:drop-shadow(0 10px 18px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(255,200,80,.7)); opacity:0; animation:lgcr 5.4s ease-out 2.1s both; }
+  @keyframes lgcr { 0% { opacity:0; transform:translate(40%,110px) scale(.45) } 22% { opacity:1; transform:none } 85% { opacity:1 } 100% { opacity:1 } }
+  .lgfx .lgwheel { left:-130px; top:30%; width:480px; height:480px; border-radius:50%; background:radial-gradient(circle,#0c0c10 0 22%,#d9a441 23% 27%,#18181c 28% 62%,#e8c76a 63% 66%,#09090c 67% 100%); box-shadow:0 0 50px rgba(190,120,255,.8); animation:lgwh 1.9s ease-in .15s both; }
+  .lgfx .lgwheel::after { content:''; position:absolute; inset:14%; border-radius:50%; background:repeating-conic-gradient(from 0deg,#f6d787 0 7deg,transparent 7deg 40deg); -webkit-mask:radial-gradient(circle,transparent 24%,#000 25%,#000 60%,transparent 61%); mask:radial-gradient(circle,transparent 24%,#000 25%,#000 60%,transparent 61%); }
+  @keyframes lgwh { 0% { opacity:0; transform:translateX(-30%) scale(.6) rotate(0) } 18% { opacity:1 } 100% { opacity:0; transform:translateX(42%) scale(1.55) rotate(520deg) } }
+  .lgfx .lgstreak { inset:0; background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(210,160,255,.28) 22px 25px); animation:lgst 1.9s linear .1s both; }
+  @keyframes lgst { 0% { opacity:0; transform:translateX(30%) } 20% { opacity:1 } 100% { opacity:0; transform:translateX(-40%) } }
+  .lgfx .lgname { left:0; right:0; bottom:10%; text-align:center; font-size:26px; font-weight:900; color:#ffe9a8; text-shadow:0 0 16px #b05cff,0 2px 0 #5a2b00; animation:lgnm 7s ease both; }
+  @keyframes lgnm { 0%,10% { opacity:0; transform:translateY(20px) scale(.7) } 20%,92% { opacity:1; transform:none } 100% { opacity:0 } }
   .g3fly { position:fixed; left:0; top:0; z-index:120; pointer-events:none; perspective:320px; opacity:0; will-change:transform,opacity; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,205,90,.75)); }
   .g3fly.t3 { filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,120,220,.85)) drop-shadow(0 0 34px rgba(255,205,90,.7)); }
   .g3o { position:relative; width:var(--s); height:var(--s); transform-style:preserve-3d; }
@@ -2163,7 +2191,8 @@ GIFT_TABS.celeb = [
   { id:'hamo',  e:'🌟', n:'حمو', p:300000, s:'hamo', fx:'hamo', celeb:true },
   { id:'okhwat', e:'👬', n:'أخوات', p:100000000, s:'okhwat', fx:'hamo', celeb:true, ph:'okhwat', cap:'أخوات في ضهر بعض' }
 ];
-const ALL_GIFTS = [...GIFT_TABS.normal, ...GIFT_TABS.family, ...GIFT_TABS.intl, ...GIFT_TABS.lucky, ...GIFT_TABS.vip, ...GIFT_TABS.lux, ...GIFT_TABS.love, ...GIFT_TABS.celeb];
+GIFT_TABS.mp = [{"id": "mp01", "e": "🐅", "n": "نمور اللهب البارد", "p": 7500000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp02", "e": "🧴", "n": "عطر المحيط", "p": 2000, "mp": 1}, {"id": "mp03", "e": "🌹", "n": "وردة الكريستال", "p": 3000, "mp": 1}, {"id": "mp04", "e": "💐", "n": "باقة ملونة", "p": 5000, "mp": 1}, {"id": "mp05", "e": "🎻", "n": "كمان", "p": 8000, "mp": 1}, {"id": "mp06", "e": "🐔", "n": "كتكوت أسود", "p": 10000, "mp": 1}, {"id": "mp07", "e": "🐰", "n": "أرنب الفجل", "p": 13000, "mp": 1}, {"id": "mp08", "e": "🐱", "n": "قطة الجاتشا", "p": 13000, "mp": 1}, {"id": "mp09", "e": "🧸", "n": "دب الورد", "p": 21000, "mp": 1}, {"id": "mp10", "e": "🎺", "n": "فرقة الحيوانات", "p": 27000, "mp": 1}, {"id": "mp11", "e": "🍩", "n": "دونات الفواكه", "p": 30000, "mp": 1}, {"id": "mp12", "e": "🎁", "n": "هدية سحرية", "p": 30000, "mp": 1}, {"id": "mp13", "e": "📻", "n": "جرامافون ذهبي", "p": 40000, "mp": 1}, {"id": "mp14", "e": "🛺", "n": "توكتوك", "p": 50000, "mp": 1}, {"id": "mp15", "e": "🦋", "n": "فراشة كريستال", "p": 70000, "mp": 1}, {"id": "mp16", "e": "📿", "n": "مجوهرات فاخرة", "p": 110000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp17", "e": "🐈", "n": "قطة الفضاء", "p": 150000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp18", "e": "🐠", "n": "مدينة تحت الماء", "p": 150000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp19", "e": "🕌", "n": "مدينة السماء", "p": 180000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp20", "e": "🏰", "n": "قلعة الغليسين", "p": 230000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp21", "e": "🌃", "n": "ليلة النجوم", "p": 300000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp22", "e": "👸", "n": "إلهة الفجر", "p": 400000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp23", "e": "💗", "n": "قلب الحب", "p": 4000, "mp": 1}, {"id": "mp24", "e": "💣", "n": "قنبلة", "p": 5000, "mp": 1}, {"id": "mp25", "e": "💋", "n": "قبلة", "p": 6000, "mp": 1}, {"id": "mp26", "e": "🪄", "n": "عصا التشجيع", "p": 40, "mp": 1}, {"id": "mp27", "e": "🕶️", "n": "نظارة شمس", "p": 40, "mp": 1}, {"id": "mp28", "e": "🎵", "n": "نوتة", "p": 40, "mp": 1}, {"id": "mp29", "e": "💕", "n": "قلب محب", "p": 50, "mp": 1}, {"id": "mp30", "e": "🎧", "n": "سماعات", "p": 80, "mp": 1}, {"id": "mp31", "e": "🍻", "n": "نخب", "p": 100, "mp": 1}, {"id": "mp32", "e": "🎮", "n": "جهاز ألعاب", "p": 150, "mp": 1}, {"id": "mp33", "e": "🎁", "n": "صندوق هدية", "p": 200, "mp": 1}, {"id": "mp34", "e": "💘", "n": "مسدس مائي حب", "p": 1000, "mp": 1}, {"id": "mp35", "e": "🍵", "n": "شاي", "p": 5000, "mp": 1}, {"id": "mp36", "e": "🦪", "n": "لؤلؤة", "p": 5000, "mp": 1}, {"id": "mp37", "e": "☂️", "n": "مظلة الورد", "p": 10000, "mp": 1}, {"id": "mp38", "e": "🎂", "n": "عيد ميلاد سعيد", "p": 50000, "mp": 1}, {"id": "mp39", "e": "💸", "n": "وفرة", "p": 50000, "mp": 1}, {"id": "mp40", "e": "⏱️", "n": "ساعة جيب", "p": 50000, "mp": 1}, {"id": "mp41", "e": "⌚", "n": "ساعة ذهبية", "p": 50000, "mp": 1}, {"id": "mp42", "e": "🚌", "n": "حافلة مشمسة", "p": 100000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp43", "e": "🚗", "n": "سيارة الميلاد", "p": 100000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp44", "e": "🪔", "n": "مصباح سحري", "p": 100000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp45", "e": "🦅", "n": "ثروة النسر", "p": 100000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp46", "e": "🏝️", "n": "جزيرة القلعة", "p": 150000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp47", "e": "🎸", "n": "قط وجيتار", "p": 800000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp48", "e": "🏎️", "n": "سيارة ذهبية", "p": 200000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp49", "e": "🐆", "n": "غضب الفهد", "p": 200000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp50", "e": "🔥", "n": "لهب العنقاء", "p": 250000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp51", "e": "🦁", "n": "غضب الأسد", "p": 250000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp52", "e": "🪽", "n": "الجريفين", "p": 300000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp53", "e": "🐯", "n": "غضب النمر", "p": 300000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp54", "e": "👑", "n": "تاج راقي", "p": 500000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp55", "e": "🦄", "n": "يونيكورن", "p": 500000, "mp": 1, "s": "lux", "fx": "lux"}, {"id": "mp56", "e": "💑", "n": "عروسين الفخامة", "p": 1000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp57", "e": "🚀", "n": "صاروخ التاج", "p": 2500000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp58", "e": "🌆", "n": "مدينة سايبر", "p": 3000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp59", "e": "🤖", "n": "عاشق سايبر", "p": 5000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp60", "e": "🔮", "n": "الكريستال الأحمر", "p": 6000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp61", "e": "🐺", "n": "الليلة القطبية", "p": 6500000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp62", "e": "🏯", "n": "القلعة الرومانسية", "p": 15000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp63", "e": "🐲", "n": "التنين الذهبي", "p": 20000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp64", "e": "⚔️", "n": "قاتل التنين", "p": 30000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}, {"id": "mp65", "e": "🏎️", "n": "قطب الثراء", "p": 40000000, "mp": 1, "s": "ultra", "fx": "ultra", "lg": 1}];
+const ALL_GIFTS = [...GIFT_TABS.mp, ...GIFT_TABS.normal, ...GIFT_TABS.family, ...GIFT_TABS.intl, ...GIFT_TABS.lucky, ...GIFT_TABS.vip, ...GIFT_TABS.lux, ...GIFT_TABS.love, ...GIFT_TABS.celeb];
 const GIFTS = [
   { id:'rose',   e:'🌹', n:'وردة',     p:5 },
   { id:'choc',   e:'🍫', n:'شوكولاتة', p:10 },
@@ -3600,6 +3629,7 @@ function showHamoFx(g, combo) {
 function showGiftFx(g, combo) {
   if (document.hidden) return;
   if (g && g.celeb) { showHamoFx(g, combo); return; }
+  if (g && g.lg) { showLegendFx(g, combo); return; }
   if (!giftFxEl || !giftFxEl.isConnected) {
     giftFxEl = document.createElement('div');
     giftFxEl.className = 'giftfx' + (g.fx === 'ultra' ? ' ultra3d' : '');
@@ -3612,6 +3642,45 @@ function showGiftFx(g, combo) {
   wrap.style.animation = 'none'; void wrap.offsetWidth; wrap.style.animation = '';
   clearTimeout(giftFxEl._t);
   giftFxEl._t = setTimeout(() => { try { giftFxEl.remove(); } catch (e) {} giftFxEl = null; }, 2700);
+}
+let lgEl = null;
+function lgBolts(cv, delay) {
+  setTimeout(() => {
+    try {
+      const c = cv.getContext('2d');
+      const iv = setInterval(() => {
+        if (!cv.isConnected) { clearInterval(iv); return; }
+        c.clearRect(0, 0, 360, 640);
+        const nb = 2 + Math.floor(Math.random() * 3);
+        for (let b = 0; b < nb; b++) {
+          let x = 30 + Math.random() * 300, y = 0; const tx = 30 + Math.random() * 300, ly = 150 + Math.random() * 330;
+          c.beginPath(); c.moveTo(x, y);
+          while (y < ly) { y += 16 + Math.random() * 26; x += (tx - x) * 0.12 + (Math.random() - 0.5) * 34; c.lineTo(x, y); }
+          c.strokeStyle = 'rgba(225,180,255,.95)'; c.lineWidth = 1.6; c.shadowColor = '#b05cff'; c.shadowBlur = 14; c.stroke();
+        }
+      }, 90);
+    } catch (e) {}
+  }, delay);
+}
+function showLegendFx(g, combo) {
+  try {
+    if (lgEl) { try { lgEl.remove(); } catch (e) {} lgEl = null; }
+    const tyc = g.id === 'mp65';
+    const el = document.createElement('div'); el.className = 'lgfx' + (tyc ? ' tyc' : '');
+    const hs = tyc ? 270 : 170;
+    const hero = tyc ? '🐅' : g.e;
+    el.innerHTML = '<div class="lgsky"></div><div class="lgstars"></div><div class="lgrays"></div><canvas class="lgbolt" width="360" height="640"></canvas>'
+      + (tyc ? '<div class="lgstreak"></div><div class="lgwheel"></div>' : '')
+      + '<div class="lgfloor"></div>'
+      + (tyc ? '' : '<div class="lgref" style="--s:' + hs + 'px">' + g.e + '</div>')
+      + '<div class="lghero"><div class="g3p"><div class="g3o" style="--s:' + hs + 'px">' + g3Layers(hero, hs, 11) + '</div></div></div>'
+      + (tyc ? '<div class="lgcar"><div class="g3p"><div class="g3o" style="--s:190px">' + g3Layers('🏎️', 190, 9) + '</div></div></div>' : '')
+      + '<div class="lgflash"></div>'
+      + '<div class="lgname">' + g.n + (combo > 1 ? ' x' + combo : '') + '</div>';
+    document.body.appendChild(el); lgEl = el;
+    lgBolts(el.querySelector('.lgbolt'), tyc ? 1400 : 500);
+    setTimeout(() => { try { el.remove(); } catch (e) {} if (lgEl === el) lgEl = null; }, 7800);
+  } catch (e) {}
 }
 let giftBannerEl = null;
 function showGiftBanner(from, g, qty) {
@@ -4387,7 +4456,7 @@ $('miniRoom').addEventListener('click', (e) => { if (e.target && e.target.id ===
 $('miniClose').addEventListener('click', () => { roomMinimized = false; $('miniRoom').hidden = true; leave(); });
 
 // ---------- gifts ----------
-let selGift = null, giftTab = 'normal', giftQty = 1, rcpSeat = -1, rcpUid = null, rcpAll = false;
+let selGift = null, giftTab = 'mp', giftQty = 1, rcpSeat = -1, rcpUid = null, rcpAll = false;
 try { rcpAll = localStorage.getItem('il_gift_rcpall') === '1'; } catch (e) {}
 function setRcpAll(v) { rcpAll = v; try { localStorage.setItem('il_gift_rcpall', v ? '1' : ''); } catch (e) {} }
 const COMBO_MS = 4000;
@@ -4563,12 +4632,12 @@ async function doSendGiftAll(g, qty) {
   return true;
 }
 const GIFT_GROUPS = [
-  { k: 'g1', n: 'عادية', tabs: ['normal', 'family', 'intl', 'love'] },
+  { k: 'g1', n: 'عادية', tabs: ['mp', 'normal', 'family', 'intl', 'love'] },
   { k: 'g2', n: '🍀 الحظ', tabs: ['lucky'] },
   { k: 'g3', n: '✨ فخمة', tabs: ['lux', 'vip'] },
   { k: 'g4', n: '🌟 المشاهير', tabs: ['celeb'] }
 ];
-const GIFT_TAB_NAMES = { normal: 'الشخصية', family: 'عائلة', intl: 'الدولية', love: '❤️ حب', lucky: 'هدايا الحظ', lux: 'فخمة', vip: '👑 VIP', celeb: 'المشاهير' };
+const GIFT_TAB_NAMES = { mp: 'عادية', normal: 'الشخصية', family: 'عائلة', intl: 'الدولية', love: '❤️ حب', lucky: 'هدايا الحظ', lux: 'فخمة', vip: '👑 VIP', celeb: 'المشاهير' };
 const GORB = [['#9fe6ff', '#1c5a9a'], ['#ffb7d5', '#a02a63'], ['#c9b3ff', '#4a2a9a'], ['#ffe08a', '#a86a00'], ['#9dffc4', '#1a7a4a'], ['#ffc29a', '#a84a1a']];
 function gorbCol(g) { let h = 0; for (const c of g.id) h = (h * 31 + c.charCodeAt(0)) | 0; return GORB[Math.abs(h) % GORB.length]; }
 function renderGifts() {
@@ -6837,7 +6906,7 @@ $('mGiftBtn').addEventListener('click', () => { closeSheets(); renderGifts(); re
 $('mGameBtn').addEventListener('click', () => { closeSheets(); renderStage(); openSheet('gameSheet'); });
 $('mProfileBtn').addEventListener('click', () => { closeSheets(); navTo('profile'); });
 $('mClearBtn').addEventListener('click', () => {
-  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.g3fly,.g3sp,.g3ring,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx,.emostick').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
+  try { const m = $('msgs'); if (m) m.innerHTML = ''; document.querySelectorAll('.flygift,.lgfx,.g3fly,.g3sp,.g3ring,.fxrain,.giftfx,.emofly,.giftbanner,.hamofx,.emostick').forEach(el => el.remove()); try { if (hamoAudio) hamoAudio.pause(); } catch (e) {} } catch (e) {}
   closeSheets(); toast('اتمسحت الشاشة 🧹');
 });
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
@@ -7455,7 +7524,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.125';
+const APP_VERSION = 'v1.14.126';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
