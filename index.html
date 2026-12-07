@@ -1368,9 +1368,10 @@
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="cpstrip" id="cpStrip" hidden></div>
     <div class="seats" id="seats"></div>
+    <button id="roomMuteBtn" type="button" title="كتم صوت الغرفة" style="position:fixed;left:10px;bottom:112px;z-index:60;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid rgba(255,200,90,.65);color:#ffd45a;font-size:19px;padding:0;display:flex;align-items:center;justify-content:center">🔊</button>
     <div class="ractions">
       <button id="menuBtn">▦</button>
-      <button id="bellBtn">🔔<span class="rbadge" id="roomBellBadge" hidden>1</span></button>
+      <button id="bellBtn" title="رسائل الأصدقاء والمتابعين">💌</button>
       <button id="gameBtn">🎮</button>
       <button id="giftBtn" class="biggift">🎁</button>
       <button id="micBtn">🎙️</button>
@@ -3271,7 +3272,7 @@ async function tryVoice() {
   });
   client.on('user-published', async (user, mediaType) => {
     await client.subscribe(user, mediaType);
-    if (mediaType === 'audio' && user.audioTrack) { try { const pr = user.audioTrack.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+    if (mediaType === 'audio' && user.audioTrack) { try { const pr = user.audioTrack.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} try { if (roomMuted) user.audioTrack.setVolume(0); } catch (e) {} }
   });
   client.on('stream-message', (uid, payload) => {
     try {
@@ -6297,7 +6298,13 @@ document.querySelectorAll('#emoRow button').forEach(b => b.addEventListener('cli
   try { broadcast({ k: 'emo', e, a, s: mySeat, b: pick && pick.big ? 1 : 0 }); } catch (e2) {}
   closeSheets();
 }));
-$('bellBtn').addEventListener('click', () => navTo('notif'));
+$('bellBtn').addEventListener('click', () => navTo('messages'));
+var roomMuted = false;
+function applyRoomMute() {
+  try { ((client && client.remoteUsers) || []).forEach(u => { if (u.audioTrack) u.audioTrack.setVolume(roomMuted ? 0 : 100); }); } catch (e) {}
+  const b = $('roomMuteBtn'); if (b) { b.textContent = roomMuted ? '🔇' : '🔊'; b.style.background = roomMuted ? '#4a2730' : 'rgba(0,0,0,.6)'; b.style.color = roomMuted ? '#ffb4b4' : '#ffd45a'; }
+}
+$('roomMuteBtn').addEventListener('click', () => { roomMuted = !roomMuted; applyRoomMute(); try { toast(roomMuted ? '🔇 صوت الغرفة مكتوم (الميك بتاعك زي ما هو)' : '🔊 صوت الغرفة شغال'); } catch (e) {} });
 $('swRocket').addEventListener('click', () => toast('الصاروخ بيمتلي مع كل هدية في الغرفة 🚀 عند 100% بينفجر كوينز وهدايا على الموجودين!'));
 $('cupPop').addEventListener('click', (e) => {
   try {
@@ -6569,7 +6576,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.102';
+const APP_VERSION = 'v1.14.103';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
