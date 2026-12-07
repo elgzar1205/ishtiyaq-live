@@ -1980,6 +1980,8 @@ const store = {
   set earned(v) { localStorage.setItem('il_earned', Math.max(0, Math.floor(+v) || 0)); },
   get giftSpent() { return +(localStorage.getItem('il_giftspent') || 0); },
   set giftSpent(v) { localStorage.setItem('il_giftspent', Math.max(0, Math.floor(+v) || 0)); },
+  get vipPts() { return +(localStorage.getItem('il_vippts') || 0); },
+  set vipPts(v) { localStorage.setItem('il_vippts', Math.max(0, Math.floor(+v) || 0)); },
   get spent() { return +(localStorage.getItem('il_spent') || 0); },
   set spent(v) { localStorage.setItem('il_spent', v); },
   get notifs() { try { return JSON.parse(localStorage.getItem('il_notifs') || '[]'); } catch (e) { return []; } },
@@ -2053,8 +2055,9 @@ const VIP_GRANTS = {
 };
 const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
+function lvlOf(sp) { return Math.min(999, Math.floor((+sp || 0) / 100000) + 1); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
-function currentVip() { return isOwnerUser() ? 9 : vipLevel(store.giftSpent || 0); }
+function currentVip() { return isOwnerUser() ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
   const vip = currentVip();
   if (!vip) return;
@@ -2105,9 +2108,9 @@ function refreshProfileUI() {
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
-  const lvl = Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1);
+  const lvl = lvlOf(store.giftSpent);
   const sp = store.spent;
-  const vip = isOwner ? 9 : vipLevel(sp);
+  const vip = isOwner ? 9 : vipLevel(store.vipPts || 0);
   $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = kFmt(store.earned);
@@ -2265,6 +2268,7 @@ async function cloudSaveNow() {
       updated: firebase.firestore.FieldValue.serverTimestamp()
     };
     if (isOwner()) merged.isOwner = true;
+    merged.vipPts = Math.max(store.vipPts || 0, d.vipPts || 0);
     try { const _c = window.myCustomId || localStorage.getItem('il_custom_id'); if (_c) merged.customId = String(_c); } catch (e) {}
     await ref.set(merged, { merge: true });
     store.coins = merged.coins; store.diamonds = merged.diamonds;
@@ -2289,6 +2293,7 @@ async function cloudLoad() {
       if ((d.spent || 0) > store.spent) store.spent = d.spent;
       if ((d.giftSpent || 0) > (store.giftSpent || 0)) store.giftSpent = d.giftSpent;
       if ((d.diamonds || 0) > (store.diamonds || 0)) store.diamonds = d.diamonds;
+      if ((d.vipPts || 0) > (store.vipPts || 0)) store.vipPts = d.vipPts;
       if ((d.lastCheckin || '') > store.lastCheckin) store.lastCheckin = d.lastCheckin;
       if (d.name && !store.name) store.name = d.name;
       if (d.photo && !store.photo) store.photo = d.photo;
@@ -2853,7 +2858,7 @@ const phBuf = {};
 const rbgBuf = {};
 async function broadcastHello() {
   const q = eqGet();
-  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) };
+  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -3292,7 +3297,7 @@ async function tryVoice() {
           if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
       if (data.k === 'admincmd' && (String(data.t) === String(myUid) || (data.fu && fbUser && data.fu === fbUser.uid)) && grantFresh(data.gid)) {
-        if (typeof data.dc === 'number' && data.dc) { store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
+        if (typeof data.dc === 'number' && data.dc) { if (data.gid && data.dc > 0) store.vipPts = (store.vipPts || 0) + data.dc; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
         if (data.cid) { try { localStorage.setItem('il_custom_id', data.cid); } catch (e) {} window.myCustomId = data.cid; refreshProfileUI(); try { cloudSave(); } catch (e) {} try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك'); }
         if (data.ban) { try { localStorage.setItem('il_banned', '1'); } catch (e) {} try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} }
         if (data.mute) { try { if (mySeat >= 0 && !muted) toggleMic(); } catch (e) {} toast('🔇 الإدارة كتمت مايكك'); }
@@ -3482,7 +3487,7 @@ async function openUserCard(uid) {
   try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none'); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
   $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
   $('ucId').textContent = '🆔 ' + (isMe ? displayId() : (m.cid || numericId(String(uid))));
-  const _lv = isMe ? Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1) : m.lv;
+  const _lv = isMe ? lvlOf(store.giftSpent) : m.lv;
   $('ucLvl').textContent = _lv != null ? 'LV.' + _lv : '—';
   const _vp = isMe ? currentVip() : m.vip;
   $('ucVip').textContent = _vp != null ? 'VIP ' + _vp : '—';
@@ -3589,7 +3594,7 @@ function socMsg(uid) {
 }
 async function socOpenProf(uid) {
   const u = await socFetch(uid); closeSheets();
-  const lv = Math.min(999, Math.floor((u.giftSpent || 0) / 10000) + 1);
+  const lv = lvlOf(u.giftSpent);
   $('socProf').innerHTML = '<div style="width:84px;height:84px;margin:0 auto 8px" class="sc-av" id="spAv" >' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : '<span style="font-size:34px">' + esc((u.name || '؟')[0] || '؟') + '</span>') + '</div>' +
     '<div style="font-size:17px;font-weight:800;color:var(--gold2)">' + esc(u.name) + '</div><div style="font-size:12px;color:var(--ink2);margin:2px 0 8px">🆔 ' + numericId(uid) + '</div>' +
     '<div style="font-size:13px;margin-bottom:10px">LV.' + lv + (socRel(uid) ? ' · ' + socRel(uid) : '') + '</div>' +
@@ -4070,7 +4075,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
   pushNotif(g.e, `أرسلت ${g.n}${qty > 1 ? ' x' + qty : ''} — كسبت 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 async function doSendGiftAll(g, qty) {
@@ -4109,7 +4114,7 @@ async function doSendGiftAll(g, qty) {
   armCombo(g);
   flyGiftAll(g, qty, comboState.n, seatUids);
   pushNotif(g.e, `أرسلت ${g.n} للكل (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: Math.min(999, Math.floor((store.giftSpent || 0) / 10000) + 1), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 const GIFT_GROUPS = [
@@ -5252,7 +5257,7 @@ async function claimGrants() {
     const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const cl = me.claimed || {};
     const qs = await db.collection('users').where('isOwner', '==', true).get();
     let got = 0;
-    qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) store.earned = (store.earned || 0) + e.amt; }); });
+    qs.forEach(doc => { const g = (doc.data() || {}).grants || {}; Object.keys(g).forEach(id => { const e = g[id]; if (!e || e.to !== fbUser.uid || cl[id]) return; if (!grantFresh(id)) return; got += e.amt; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + e.amt)); if (e.amt > 0) { store.earned = (store.earned || 0) + e.amt; store.vipPts = (store.vipPts || 0) + e.amt; } }); });
     if (got) { refreshProfileUI(); cloudSave(); toast(got > 0 ? '🪙 الإدارة ضافتلك ' + got : '🪙 الإدارة خصمت ' + (-got)); }
   } catch (e) {}
 }
@@ -6444,7 +6449,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.98';
+const APP_VERSION = 'v1.14.99';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
