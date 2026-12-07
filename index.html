@@ -3133,9 +3133,9 @@ function joinFlowReal(roomId, roomName, ownerUid) {
   try { renderCup(); updateRocketUI(); $('cupPop').hidden = true; } catch (e) {}
   try { const lc = JSON.parse(localStorage.getItem('il_couple_' + (roomId || CHANNEL)) || 'null'); if (lc) { if (lc.pairs && lc.pairs.length) couples = lc.pairs; else if (lc.a && lc.b) couples = [{ a: String(lc.a), b: String(lc.b), an: lc.an || '', bn: lc.bn || '' }]; if (couples.length) renderSeats(); } } catch (e) {}
   try { Object.keys(seatHearts).forEach(k => delete seatHearts[k]); const lh = JSON.parse(localStorage.getItem('il_hearts_' + curRoomKey) || '{}'); Object.assign(seatHearts, lh); } catch (e) {}
-  try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); Object.keys(lcu).forEach(k => contribs.set(k, lcu[k])); renderCup(); } catch (e) {}
+  cupEp = cupEpoch(); try { const lcu = JSON.parse(localStorage.getItem('il_cup_' + curRoomKey) || '{}'); cupMerge(lcu); renderCup(); } catch (e) {}
   try { setTimeout(() => { try { loadRS(); } catch (e) {} }, 1500); } catch (e) {}
-  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { Object.keys(c.cup).forEach(k => { contribs.set(k, Math.max(contribs.get(k) || 0, c.cup[k] || 0)); }); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque', bgImg: '', bgt: 0 }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
+  try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const c = d.exists && d.data(); if (c && typeof c.rocket === 'number' && c.rocket > rocketFill) { rocketFill = c.rocket; updateRocketUI(); } if (c && c.hearts) { Object.keys(c.hearts).forEach(k => { seatHearts[k] = Math.max(seatHearts[k] || 0, c.hearts[k] || 0); }); renderSeats(); } if (c && c.cup) { cupMerge(c.cup); renderCup(); } if (c && c.roomset) { roomSettings = Object.assign({ chat: 0, seats: 12, bg: 'mosque', bgImg: '', bgt: 0 }, c.roomset); applyRoomSettings(); } }).catch(() => {}); } catch (e) {}
   try { db.collection('rooms').doc(roomId || CHANNEL).get().then(d => { const dd = d.exists && d.data(); const cs = dd && ((dd.couple && dd.couple.pairs && dd.couple.pairs.length) ? dd.couple.pairs : (dd.couples && dd.couples.length) ? dd.couples : (dd.couple && dd.couple.a ? [dd.couple] : null)); if (cs && cs.length) { couples = cs.map(p => ({ a: String(p.a), b: String(p.b), an: p.an || '', bn: p.bn || '' })); renderSeats(); } }).catch(() => {}); } catch (e) {}
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
@@ -3153,6 +3153,10 @@ function showEntryBanner(name, photo, fx, banner) {
 }
 // ---------- room cup + rocket ----------
 let contribs = new Map(), rocketFill = 0;
+var cupEp = '';
+function cupEpoch() { const d = Math.floor((Date.now() + 3 * 3600000) / 86400000); return Math.floor((d + 3) / 7) + '.1'; }
+function cupMerge(o) { if (!o || o.__w !== cupEpoch()) return; Object.keys(o).forEach(k => { if (k !== '__w') contribs.set(k, Math.max(contribs.get(k) || 0, +o[k] || 0)); }); }
+function cupCheck() { try { const e = cupEpoch(); if (cupEp && cupEp !== e) { contribs.clear(); cupEp = e; saveRoomState(); } else if (!cupEp) cupEp = e; } catch (er) {} }
 let couples = [];
 let cpHealAt = 0;
 function cpKey(p) { return [String(p.a), String(p.b)].sort().join('~'); }
@@ -3257,6 +3261,7 @@ function cpCelebrate() {
 }
 function kFmt(n) { n = Math.floor(+n || 0); return n >= 1e15 ? (n / 1e15).toFixed(n % 1e15 ? 1 : 0) + 'Qa' : n >= 1e12 ? (n / 1e12).toFixed(n % 1e12 ? 1 : 0) + 'T' : n >= 1000000000 ? (n / 1000000000).toFixed(n % 1000000000 ? 1 : 0) + 'B' : n >= 1000000 ? (n / 1000000).toFixed(n % 1000000 ? 1 : 0) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'k' : String(n); }
 function renderCup() {
+  cupCheck();
   const top = [...contribs.entries()].sort((a, b) => b[1] - a[1]);
   $('cupTop').textContent = top.length ? `${top[0][0]} 🪙${kFmt(top[0][1])}` : 'لا يوجد ترتيب الان';
   $('cupPop').innerHTML = '<div class="cpt"><span>🏆 أكتر المساهمين في الغرفة</span><button class="cpx" id="cpX" aria-label="إغلاق">✕</button></div>' + (top.length ? top.slice(0, 5).map((t, i) => `<div class="cprow" data-nm="${esc(t[0])}" style="cursor:pointer"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${esc(t[0])}</span><b>🪙 ${kFmt(t[1])}</b></div>`).join('') : '<div class="cprow">لسه مفيش هدايا — كون أول واحد 🎁</div>');
@@ -3269,12 +3274,15 @@ function saveRoomState() {
   try { localStorage.setItem('il_hearts_' + (curRoomKey || CHANNEL), JSON.stringify(seatHearts)); } catch (e) {}
   clearTimeout(roomStateT);
   roomStateT = setTimeout(() => {
-    try { localStorage.setItem('il_cup_' + (curRoomKey || CHANNEL), JSON.stringify(Object.fromEntries(contribs))); } catch (e) {}
-    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts), cup: Object.fromEntries(contribs) }, { merge: true }).catch(() => {}); } catch (e) {}
+    const cupObj = Object.assign({ __w: cupEpoch() }, Object.fromEntries(contribs));
+    try { localStorage.setItem('il_cup_' + (curRoomKey || CHANNEL), JSON.stringify(cupObj)); } catch (e) {}
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ rocket: rocketFill, hearts: Object.assign({}, seatHearts) }, { merge: true }).catch(() => {}); } catch (e) {}
+    try { db.collection('rooms').doc(curRoomKey || CHANNEL).set({ cup: cupObj }, { mergeFields: ['cup'] }).catch(() => {}); } catch (e) {}
   }, 2000);
 }
 function roomCoinEvent(name, cost) {
   try {
+    cupCheck();
     contribs.set(name, (contribs.get(name) || 0) + cost);
     renderCup();
     rocketFill += Math.max(1, Math.round(cost / 1000));
@@ -7296,7 +7304,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.121';
+const APP_VERSION = 'v1.14.122';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
