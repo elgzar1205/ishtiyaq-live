@@ -5023,7 +5023,8 @@ function skCredit(win) {
 }
 async function skPlaySpin(free) {
   const bet = skBet();
-  const r = SKYE.spin(Math.random, { free, fm: sky.fm });
+  let r = SKYE.spin(Math.random, { free, fm: sky.fm });
+  if (!free && gHard()) { for (let k = 0; k < 40 && r.steps && r.steps.length; k++) r = SKYE.spin(Math.random, { free, fm: sky.fm }); }
   skRender(r.first, true);
   await skSleep(520);
   let run = 0;
@@ -5120,8 +5121,10 @@ $('gameBtn').addEventListener('click', () => openGames(curGame, true));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
 const GAME_PROFIT_SCALE = 0.05; // payout = bet x multiplier (stake included); net = payout - bet
+const GAME_HARD = 0.9; // chance a solo game forces a losing result
+function gHard() { return Math.random() < GAME_HARD; }
 function gameSettle(res, win) {
-  if (GAME_PROFIT_SCALE < 1 && win > betVal) {
+  if (GAME_PROFIT_SCALE < 1 && win > betVal && (curGame === 'roulette' || curGame === 'fwheel' || curGame === 'delicious')) {
     const scaled = betVal + Math.max(1, Math.floor((win - betVal) * GAME_PROFIT_SCALE));
     res = res.split('🪙' + kFmt(win)).join('🪙' + kFmt(scaled)).split('🪙' + win).join('🪙' + kFmt(scaled));
     win = scaled;
@@ -5300,7 +5303,8 @@ $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
   if (curGame !== 'roulette' && curGame !== 'delicious' && store.coins < betVal) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
   if (curGame === 'dice') {
-    const me = 1 + Math.floor(Math.random() * 6), room = 1 + Math.floor(Math.random() * 6);
+    let me = 1 + Math.floor(Math.random() * 6), room = 1 + Math.floor(Math.random() * 6);
+    if (me >= room && gHard()) { if (me === room) { if (room < 6) room++; else me--; } else { const t = me; me = room; room = t; } }
     const ds = $('diceStage'); if (ds) ds.textContent = '⚀⚁⚂⚃⚄⚅'[me - 1] + ' vs ' + '⚀⚁⚂⚃⚄⚅'[room - 1];
     let res, win;
     if (me > room) { win = betVal * 2; res = `🎲 رميت ${me} والغرفة ${room} — كسبت 🪙${win}! 🎉`; }
@@ -5308,13 +5312,15 @@ $('rollBtn').addEventListener('click', async () => {
     else { win = 0; res = `🎲 رميت ${me} والغرفة ${room} — خسرت 🪙${betVal} 😅`; }
     gameSettle(res, win);
   } else if (curGame === 'flip') {
-    const side = Math.random() < 0.5 ? 'n' : 'k';
+    let side = Math.random() < 0.5 ? 'n' : 'k';
+    if (side === flipSide && gHard()) side = side === 'n' ? 'k' : 'n';
     const win = side === flipSide ? betVal * 2 : 0;
     const sideName = side === 'n' ? 'نقرة 🪙' : 'كتابة 👑';
     const res = win ? `🪙 طلعت ${sideName} — كسبت 🪙${win}! 🎉` : `🪙 طلعت ${sideName} — خسرت 🪙${betVal} 😅`;
     gameSettle(res, win);
   } else if (curGame === 'wheel') {
-    const idx = Math.floor(Math.random() * 8);
+    let idx = Math.floor(Math.random() * 8);
+    if (WHEEL_MULTS[idx] > 0 && gHard()) { const z = [0, 3, 5]; idx = z[Math.floor(Math.random() * z.length)]; }
     const w = $('wheelEl');
     spinning = true;
     if (w) { const cur = w._rot || 0; const target = cur + 1440 + (360 - (idx * 45 + 22.5)); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
@@ -5327,7 +5333,8 @@ $('rollBtn').addEventListener('click', async () => {
   } else if (curGame === 'slots') {
     spinning = true;
     const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => $('gc' + i));
-    const finals = cells.map(() => Math.floor(Math.random() * GEM_SYMS.length));
+    let finals = cells.map(() => Math.floor(Math.random() * GEM_SYMS.length));
+    if (gHard()) { const LN = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]; const hit = f => LN.some(L => { const q = L.map(i => GEM_SYMS[f[i]]); const b = q.find(x => x.e !== '👑'); return !b || q.every(x => x.e === '👑' || x.e === b.e); }); for (let t = 0; t < 80 && hit(finals); t++) finals = cells.map(() => Math.floor(Math.random() * GEM_SYMS.length)); }
     cells.forEach((el, i) => {
       if (!el) return;
       let ticks = 0;
@@ -5372,7 +5379,8 @@ $('rollBtn').addEventListener('click', async () => {
   } else if (curGame === 'fwheel') { toast('السحب تلقائي كل جولة 🎯');
   } else if (curGame === 'delicious') { runDelicious(false);
   } else if (curGame === 'dt') {
-    const d = 1 + Math.floor(Math.random() * 13), t = 1 + Math.floor(Math.random() * 13);
+    let d = 1 + Math.floor(Math.random() * 13), t = 1 + Math.floor(Math.random() * 13);
+    if (gHard()) { for (let k = 0; k < 60; k++) { const o0 = d > t ? 'd' : t > d ? 't' : 'x'; if (o0 !== dtPick && o0 !== 'x') break; d = 1 + Math.floor(Math.random() * 13); t = 1 + Math.floor(Math.random() * 13); } }
     const outcome = d > t ? 'd' : t > d ? 't' : 'x';
     const st2 = $('dtStage'); if (st2) st2.textContent = `🐉${d} 🆚 🐯${t}`;
     let win = 0;
@@ -5384,7 +5392,8 @@ $('rollBtn').addEventListener('click', async () => {
   } else if (curGame === 'rocket') {
     spinning = true;
     const MULTS = [0, 0, 1.5, 0, 2, 0, 1.5, 3, 0, 2, 4, 0, 1.5, 2, 7, 0, 3, 0, 2, 1.5];
-    const mult = MULTS[Math.floor(Math.random() * MULTS.length)];
+    let mult = MULTS[Math.floor(Math.random() * MULTS.length)];
+    if (mult > 0 && gHard()) mult = 0;
     const rEl = $('rocketStage');
     let ticks = 0;
     const iv = setInterval(() => {
@@ -5401,7 +5410,8 @@ $('rollBtn').addEventListener('click', async () => {
   } else if (curGame === 'fruit') {
     spinning = true;
     const FRUITS = ['🍉', '🍇', '🍓', '🍋', '🍎', '🍒'];
-    const finals = [0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * FRUITS.length));
+    let finals = [0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * FRUITS.length));
+    if (gHard()) { for (let k = 0; k < 80; k++) { const c0 = {}; finals.forEach(i => c0[i] = (c0[i] || 0) + 1); if (Math.max.apply(null, Object.keys(c0).map(x => c0[x])) < 2) break; finals = [0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * FRUITS.length)); } }
     const fEl = $('fruitStage');
     let ticks = 0;
     const iv = setInterval(() => {
@@ -7027,7 +7037,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.115';
+const APP_VERSION = 'v1.14.116';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
