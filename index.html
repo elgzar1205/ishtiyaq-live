@@ -5120,7 +5120,7 @@ document.querySelectorAll('#gmTabs button').forEach(b => b.addEventListener('cli
 $('gameBtn').addEventListener('click', () => openGames(curGame, true));
 $('betMinus').addEventListener('click', () => { betVal = Math.max(5, Math.floor(betVal / 2)); $('betVal').value = betVal; renderQBets(); });
 $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MAX_BET, Math.max(5, betVal * 2)); $('betVal').value = betVal; renderQBets(); });
-const GAME_PROFIT_SCALE = 0.05; // payout = bet x multiplier (stake included); net = payout - bet
+const GAME_PROFIT_SCALE = 1; // payout = bet x multiplier (stake included); net = payout - bet
 const GAME_HARD = 0.9; // chance a solo game forces a losing result
 function gHard() { return Math.random() < GAME_HARD; }
 function gameSettle(res, win) {
@@ -7037,7 +7037,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.116';
+const APP_VERSION = 'v1.14.117';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
