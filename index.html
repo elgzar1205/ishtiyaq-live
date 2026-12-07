@@ -3270,8 +3270,9 @@ async function tryVoice() {
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
-      if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); try { bgCheck(data); } catch (e3) {} if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'rbgreq') { try { if (iAmRoomOwner() && joined && roomSettings.bg === 'custom' && Date.now() - bgSendLast > 12000) { bgSendLast = Date.now(); broadcastRoomset(); } } catch (e) {} }
+      if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; bgGot = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
       if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
@@ -3761,14 +3762,51 @@ function showRoomAnn(rn) {
   const t = (roomSettings.ann || '').trim() || ('أهلاً بكم في ' + (rn || curRoomName || 'الغرفة') + ' 💛');
   annStrip(t);
 }
+let bgGot = 0, bgSendTok = 0, bgSmall = { bgt: -1, d: '' }, bgReqT = 0, bgReqLast = 0, bgSendLast = 0;
+function shrinkBg(d, maxLen) {
+  return new Promise(res => {
+    if (!d || d.length <= maxLen) { res(d); return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = Math.min(img.width, 540), q = 0.6, out = d;
+        for (let t = 0; t < 9; t++) {
+          const h = Math.max(1, Math.round(img.height * w / img.width));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          out = c.toDataURL('image/jpeg', q);
+          if (out.length <= maxLen) break;
+          if (q > 0.4) q -= 0.1; else w = Math.round(w * 0.8);
+        }
+        res(out);
+      } catch (e) { res(d); }
+    };
+    img.onerror = () => res(d);
+    img.src = d;
+  });
+}
 async function broadcastRoomset() {
   const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '' };
   try { await broadcast(meta); } catch (e) {}
   if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
-    const d = roomSettings.bgImg;
+    const tok = ++bgSendTok;
+    if (bgSmall.bgt !== meta.bgt) bgSmall = { bgt: meta.bgt, d: await shrinkBg(roomSettings.bgImg, 60000) };
+    if (tok !== bgSendTok) return;
+    const d = bgSmall.d;
     const chunks = []; for (let i = 0; i < d.length; i += PH_CHUNK) chunks.push(d.slice(i, i + PH_CHUNK));
-    for (let i = 0; i < chunks.length; i++) { try { await broadcast({ k: 'rbg', bgt: meta.bgt, i, t: chunks.length, d: chunks[i] }); } catch (e) {} }
+    for (let i = 0; i < chunks.length; i++) {
+      if (tok !== bgSendTok) return;
+      try { await broadcast({ k: 'rbg', bgt: meta.bgt, i, t: chunks.length, d: chunks[i] }); } catch (e) {}
+      await new Promise(r => setTimeout(r, 150));
+    }
   }
+}
+function bgCheck(data) {
+  if (iAmRoomOwner() || data.bg !== 'custom' || !data.bgt || bgGot === data.bgt) return;
+  clearTimeout(bgReqT);
+  bgReqT = setTimeout(() => {
+    try { if (joined && bgGot !== roomSettings.bgt && Date.now() - bgReqLast > 25000) { bgReqLast = Date.now(); broadcast({ k: 'rbgreq', bgt: roomSettings.bgt }); bgCheck({ bg: 'custom', bgt: roomSettings.bgt }); } } catch (e) {}
+  }, 18000);
 }
 function fileToBgDataURL(file) {
   return new Promise((res, rej) => {
@@ -6143,7 +6181,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.90';
+const APP_VERSION = 'v1.14.91';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
