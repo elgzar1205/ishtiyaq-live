@@ -2446,6 +2446,7 @@ const CAPAPP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor
 // returns true when something in-app handled the Back press
 function backAction() {
   const im = $('inviteModal');
+  for (const oid of ['pfOv', 'agOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
   if (anySheetOpen()) { closeSheets(); return true; }
   const openMods = ['dmModal', 'checkinModal', 'adminModal', 'inviteModal'].map($).filter(m => m && !m.hidden);
   if (openMods.length) { openMods.forEach(m => { m.hidden = true; }); return true; }
@@ -5255,7 +5256,7 @@ function grantFresh(gid) {
 }
 async function claimGrants() {
   if (!fbUser || !db) return;
-  await applyReset(true);
+  await applyReset(true); try { await applyHk45(true); } catch (e) {}
   try {
     const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; const cl = me.claimed || {};
     const qs = await db.collection('users').where('isOwner', '==', true).get();
@@ -5410,7 +5411,20 @@ async function applyReset(reg) {
     localStorage.setItem(k, 'x'); try { refreshProfileUI(); } catch (e) {} toast('تم تصفير الكوينز والمستوى بقرار الإدارة');
   } catch (e) {}
 }
-setTimeout(() => { try { if (!fbUser) applyReset(false); } catch (e) {} }, 12000);
+setTimeout(() => { try { if (!fbUser) { applyReset(false); applyHk45(false); } } catch (e) {} }, 12000);
+async function applyHk45(reg) {
+  try {
+    const k = 'il_hk45_' + (reg ? 'u' : 'g'); if (localStorage.getItem(k)) return;
+    let ex = false; try { ex = String(window.myCustomId || localStorage.getItem('il_custom_id') || '') === '3390'; } catch (e) {}
+    if (reg) {
+      const ref = db.collection('users').doc(fbUser.uid); const d = (await ref.get()).data() || {};
+      if (String(d.customId || '') === '3390') ex = true;
+      if (!ex) return;
+      store.giftSpent = 4400000; await ref.set({ giftSpent: 4400000 }, { merge: true });
+    } else { if (!ex) return; store.giftSpent = 4400000; }
+    localStorage.setItem(k, 'x'); try { refreshProfileUI(); } catch (e) {}
+  } catch (e) {}
+}
 var ROLE_LBL = { owner: '👑 المالك', superadmin: '⭐ سوبر أدمن', admin: '🛡️ أدمن', bd: '🤝 BD' }, SU = [];
 function myRoleKey() { try { if (isOwner()) return 'owner'; } catch (e) {} return window.myRole || ''; }
 function isStaff() { return !!myRoleKey(); }
@@ -6555,7 +6569,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.101';
+const APP_VERSION = 'v1.14.102';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -6576,7 +6590,7 @@ function scheduleUpdate() {
 }
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
-    if (t.trim() && t.trim() !== APP_VERSION) scheduleUpdate();
+    { const tv = t.trim().split(/\s+/)[0]; if (tv && /^v\d/.test(tv) && tv !== APP_VERSION) scheduleUpdate(); }
   }).catch(() => {});
 }, 30000);
 if ('serviceWorker' in navigator) {
