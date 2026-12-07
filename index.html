@@ -1972,19 +1972,54 @@ async function buildRtcToken(channel) {
 }
 
 const TOKEN_URL = "https://ishtiyaq-token.elgzar1205.workers.dev/rtc-token";
+const TOK_BASE = TOKEN_URL.replace(/\/rtc-token$/, '');
+let wv2Info = { t: 0, v: false };
+async function workerV2() {
+  if (Date.now() - wv2Info.t < 120000) return wv2Info.v;
+  let v = false;
+  try { const r = await fetch(TOK_BASE + '/health', { cache: 'no-store' }); if (r.ok) { const d = await r.json(); v = !!(d && d.v === 2 && d.kv); } } catch (e) {}
+  wv2Info = { t: Date.now(), v }; return v;
+}
+async function wPost(path, body) {
+  let idToken = null; try { if (fbUser) idToken = await fbUser.getIdToken(); } catch (e) {}
+  const r = await fetch(TOK_BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken }, body)), cache: 'no-store' });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  return { st: r.status, d };
+}
+const grantKey = (o) => 'il_grant_' + o;
+let lastTokErr = '', lastTokV2 = false;
 async function fetchWorkerToken(channel) {
+  lastTokErr = ''; lastTokV2 = false;
   try {
+    if (await workerV2()) {
+      const m = /^room_(.+)$/.exec(channel); let grant = null;
+      if (m) { try { grant = localStorage.getItem(grantKey(m[1])); } catch (e) {} }
+      const x = await wPost('/rtc-token', { channel, grant });
+      if (x.st === 200 && x.d && x.d.token) {
+        if (x.d.grant && m) { try { localStorage.setItem(grantKey(m[1]), x.d.grant); } catch (e) {} }
+        lastTokV2 = true; return x.d.token;
+      }
+      if (x.st >= 400 && x.st < 500) {
+        lastTokErr = (x.d && x.d.err) || 'denied';
+        if (m && ['pin', 'locked', 'badpin'].indexOf(lastTokErr) >= 0) { try { localStorage.removeItem(grantKey(m[1])); } catch (e) {} }
+        return null;
+      }
+    }
     const r = await fetch(TOKEN_URL + '?channel=' + encodeURIComponent(channel) + '&expire=86400', { cache: 'no-store' });
     if (!r.ok) return null;
     const d = await r.json();
     return (d && d.token) ? d.token : null;
   } catch (e) { return null; }
 }
+workerV2();
 async function joinVoiceWithFallback(client, room) {
   const candidates = [];
   try { const wt = await fetchWorkerToken(room); if (wt) candidates.push(wt); } catch (e) {}
-  try { const lt = await buildRtcToken(room); if (lt) candidates.push(lt); } catch (e) {}
-  if (room === CHANNEL && typeof TOKEN !== 'undefined' && TOKEN) candidates.push(TOKEN);
+  if (lastTokErr) { try { toast(lastTokErr === 'rate' ? 'محاولات كتير، استنى شوية' : '🔒 الغرفة مقفولة'); } catch (e) {} throw new Error('denied:' + lastTokErr); }
+  if (!lastTokV2) {
+    try { const lt = await buildRtcToken(room); if (lt) candidates.push(lt); } catch (e) {}
+    if (room === CHANNEL && typeof TOKEN !== 'undefined' && TOKEN) candidates.push(TOKEN);
+  }
   let lastErr = null;
   for (const t of candidates) {
     try {
@@ -3468,6 +3503,7 @@ async function join(roomId, roomName, ownerUid) {
 async function tryVoice() {
   if (typeof AgoraRTC === 'undefined') { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; return; }
   client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+  client.on('token-privilege-will-expire', async () => { try { const t = await fetchWorkerToken(curRoom); if (t) await client.renewToken(t); } catch (e) {} });
   client.on('connection-state-change', (cur) => { if (cur === 'DISCONNECTED' && joined && voiceOk) setTimeout(() => { if (joined && client && client.connectionState === 'DISCONNECTED') rejoinVoice(); }, 3000); });
   client.on('user-joined', (user) => {
     if (!members.has(user.uid)) members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
@@ -4094,7 +4130,7 @@ function applyRoomSettings() {
   try { const sg = document.getElementById('seats'); if (sg) sg.classList.toggle('many', seatCount() > 12); } catch (e) {}
   try { renderSeats(); } catch (e) {}
   try { const cr = $('rsCloseRoom'); cr.hidden = !(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); if (cr.hidden) { cr.dataset.arm = ''; cr.textContent = '🚪 إغلاق غرفتي'; } } catch (e) {}
-  try { const own = !!(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); $('rsLockBox').hidden = !own; if (own) $('rsPinState').textContent = myRoomLocked ? '🔒 القفل شغال — اللي يدخل لازم يكتب الرقم' : '🔓 الغرفة مفتوحة للكل'; } catch (e) {}
+  try { const own = !!(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); $('rsLockBox').hidden = !own; if (own) $('rsPinState').textContent = (myRoomLocked ? '🔒 القفل شغال — اللي يدخل لازم يكتب الرقم' : '🔓 الغرفة مفتوحة للكل') + (wv2Info.v ? '' : ' ⚠️ القفل مش مؤمّن بالكامل لحد ما السيرفر الجديد يشتغل، متعتمدش عليه للخصوصية'); } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
   try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
   try {
@@ -7013,6 +7049,7 @@ $('copyUidBtn').addEventListener('click', () => {
 });
 let myRoomActive = false;
 let myRoomLocked = false;
+function lockedOf(r) { return !!r && (wv2Info.v ? !!r.lkOn : !!(r.lk && r.lk.h)); }
 async function pinHash(pin, salt) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
@@ -7020,13 +7057,20 @@ async function pinHash(pin, salt) {
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function myLockLoad() {
-  try { if (!fbUser || !db) return; const sn = await db.collection('users').doc(fbUser.uid).get(); const r = sn.exists && sn.data().room; myRoomLocked = !!(r && r.lk && r.lk.h); applyRoomSettings(); } catch (e) {}
+  try { if (!fbUser || !db) return; const sn = await db.collection('users').doc(fbUser.uid).get(); const r = sn.exists && sn.data().room; myRoomLocked = lockedOf(r); applyRoomSettings(); } catch (e) {}
 }
 $('rsPinSet').addEventListener('click', async () => {
   if (!fbUser || !db || String(curRoomKey) !== 'room_' + fbUser.uid) return;
   const pin = ($('rsPin').value || '').trim();
   if (!/^\d{4}$/.test(pin)) { toast('اكتب 4 أرقام بس'); return; }
   try {
+    if (await workerV2()) {
+      const x = await wPost('/lock/set', { pin });
+      if (x.st !== 200) { toast('تعذر تفعيل القفل'); return; }
+      await db.collection('users').doc(fbUser.uid).set({ room: { lkOn: true, lk: firebase.firestore.FieldValue.delete() } }, { merge: true });
+      $('rsPin').value = ''; myRoomLocked = true; applyRoomSettings(); toast('🔒 اتقفلت الغرفة بالرقم'); try { loadRooms(); } catch (e) {}
+      return;
+    }
     const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
     const h = await pinHash(pin, salt + fbUser.uid);
     await db.collection('users').doc(fbUser.uid).set({ room: { lk: { s: salt, h } } }, { merge: true });
@@ -7037,7 +7081,8 @@ $('rsPinSet').addEventListener('click', async () => {
 $('rsPinOff').addEventListener('click', async () => {
   if (!fbUser || !db || String(curRoomKey) !== 'room_' + fbUser.uid) return;
   try {
-    await db.collection('users').doc(fbUser.uid).set({ room: { lk: firebase.firestore.FieldValue.delete() } }, { merge: true });
+    if (await workerV2()) { const x = await wPost('/lock/clear', {}); if (x.st !== 200) { toast('تعذر إلغاء القفل'); return; } }
+    await db.collection('users').doc(fbUser.uid).set({ room: { lk: firebase.firestore.FieldValue.delete(), lkOn: firebase.firestore.FieldValue.delete() } }, { merge: true });
     myRoomLocked = false; applyRoomSettings(); toast('🔓 اتفتحت الغرفة للكل'); try { loadRooms(); } catch (e) {}
   } catch (e) { toast('تعذر إلغاء القفل'); }
 });
@@ -7055,21 +7100,32 @@ function pinAsk(lk, ownerUid, roomName) {
       const pin = ($('pinInput').value || '').trim();
       if (!/^\d{4}$/.test(pin)) { $('pinMsg').textContent = 'اكتب 4 أرقام'; return; }
       $('pinGo').disabled = true;
-      let ok = false; try { ok = (await pinHash(pin, lk.s + ownerUid)) === lk.h; } catch (e) {}
+      let ok = false, rate = false;
+      if (!lk) {
+        try { const x = await wPost('/rtc-token', { channel: 'room_' + ownerUid, pin }); if (x.st === 200 && x.d && x.d.grant) { ok = true; try { localStorage.setItem(grantKey(ownerUid), x.d.grant); } catch (e) {} } else if (x.st === 429) rate = true; } catch (e) {}
+      } else { try { ok = (await pinHash(pin, lk.s + ownerUid)) === lk.h; } catch (e) {} }
       $('pinGo').disabled = false;
       if (ok) {
-        try { localStorage.setItem('il_unl_' + ownerUid, lk.h); localStorage.removeItem('il_pinfail'); } catch (e) {}
+        try { if (lk) localStorage.setItem('il_unl_' + ownerUid, lk.h); localStorage.removeItem('il_pinfail'); } catch (e) {}
         $('pinGo').onclick = null; closeSheets(); const r = pinResolve; pinResolve = null; if (r) r(true);
       } else {
         f.n = (f.n || 0) + 1; if (f.n >= 5) { f.u = Date.now() + 300000; f.n = 0; }
         try { localStorage.setItem('il_pinfail', JSON.stringify(f)); } catch (e) {}
-        $('pinMsg').textContent = f.u > Date.now() ? 'محاولات كتير، استنى 5 دقايق' : 'الرقم غلط ❌'; $('pinInput').value = '';
+        $('pinMsg').textContent = rate ? 'محاولات كتير، استنى شوية' : f.u > Date.now() ? 'محاولات كتير، استنى 5 دقايق' : 'الرقم غلط ❌'; $('pinInput').value = '';
       }
     };
     $('pinGo').onclick = go; $('pinInput').onkeydown = (e) => { if (e.key === 'Enter') go(); };
   });
 }
 async function roomGate(roomId, roomName, ownerUid) {
+  if (await workerV2()) {
+    let locked = true;
+    try { const r = await fetch(TOK_BASE + '/lock/status?o=' + encodeURIComponent(ownerUid), { cache: 'no-store' }); const d = await r.json(); if (!r.ok) throw new Error('st'); locked = !!d.locked; } catch (e) { toast('تعذر التحقق من الغرفة، جرب تاني'); return false; }
+    if (!locked) return true;
+    let g = null; try { g = localStorage.getItem(grantKey(ownerUid)); } catch (e) {}
+    if (g) { try { const x = await wPost('/rtc-token', { channel: 'room_' + ownerUid, grant: g }); if (x.st === 200) return true; } catch (e) {} }
+    return await pinAsk(null, ownerUid, roomName);
+  }
   let lk = null;
   try {
     if (!db) throw new Error('nodb');
@@ -7162,10 +7218,10 @@ async function loadRooms() {
       div.dataset.cat = 'party';
       const rphoto = d.room.photo || d.photo || '';
       const cstyle = rphoto ? `background:linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('${esc(rphoto)}') center/cover no-repeat` : 'background:linear-gradient(135deg,#4a2f3a,#6b3d5a)';
-      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}${d.room.lk && d.room.lk.h ? ' 🔒' : ''}</div></div>`;
+      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}${lockedOf(d.room) ? ' 🔒' : ''}</div></div>`;
       div.addEventListener('click', () => { try { joinFlow('room_' + doc.id, d.room.name, doc.id); } catch (e) { showErr('card: ' + (e.message || e)); } });
       div.dataset.rid = 'room_' + doc.id; if (d.room.cc) { div.dataset.cc = d.room.cc; const fl = document.createElement('span'); fl.className = 'flagchip'; fl.textContent = ccFlag(d.room.cc); div.appendChild(fl); }
-      if (mine) myRoomLocked = !!(d.room.lk && d.room.lk.h);
+      if (mine) myRoomLocked = lockedOf(d.room);
       if (mine) grid.insertBefore(div, $('createRoomCard')); else grid.appendChild(div);
     });
     $('createRoomCard').hidden = myRoomActive;
@@ -7234,7 +7290,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.118';
+const APP_VERSION = 'v1.14.119';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
