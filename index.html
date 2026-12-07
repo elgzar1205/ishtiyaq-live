@@ -1301,9 +1301,9 @@
   </div>
   <div class="herobn hcar" id="hCar">
     <div class="hs on"><img src="hero.webp" alt="اشتياق لايف"></div>
-    <div class="hs hs2"><div class="hst"><b>🎁 Send gifts, level up</b><span>Every gift raises your level and rank</span></div></div>
-    <div class="hs hs3" data-act="create"><div class="hst"><b>➕ Open your own room</b><span>Your own ID, your settings, you are the owner 👑</span></div></div>
-    <div class="hs hs4"><div class="hst"><b>🏆 Room Cup</b><span>The top gift sender takes the cup</span></div></div>
+    <div class="hs hs2"><div class="hst"><b data-en="🎁 Send gifts, level up" data-ar="🎁 ابعت هدية وارفع مستواك">🎁 Send gifts, level up</b><span data-en="Every gift raises your level and rank" data-ar="كل هدية بتزود مستواك وترتيبك">Every gift raises your level and rank</span></div></div>
+    <div class="hs hs3" data-act="create"><div class="hst"><b data-en="➕ Open your own room" data-ar="➕ افتح غرفتك الخاصة">➕ Open your own room</b><span data-en="Your own ID, your settings, you are the owner 👑" data-ar="ID خاص + إعداداتك + أنت المالك 👑">Your own ID, your settings, you are the owner 👑</span></div></div>
+    <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
     <div class="hdots" id="hDots"></div>
   </div>
   <div class="chips" id="chipsRow">
@@ -1320,7 +1320,7 @@
     <div class="qtile" data-q="fav"><div class="qic">⭐</div>المفضلة</div>
     <div class="qtile" data-q="contest"><div class="qic">🏆</div>المسابقات</div>
   </div>
-  <div class="sectitle">Popular Rooms</div>
+  <div class="sectitle" data-en="Popular Rooms" data-ar="الغرف الشائعة">Popular Rooms</div>
   <div class="rooms" id="roomsGrid">
     <div class="roomcard create" id="createRoomCard" data-cat="hot party games music">
       <div class="cover" style="background:rgba(255,214,90,.08);border:2px dashed var(--gold);font-size:38px;color:var(--gold)">➕</div>
@@ -1847,7 +1847,7 @@
   <button class="backbtn" id="settingsBack">‹ رجوع</button>
   <div class="sectitle" style="font-size:18px">الإعدادات</div>
   <div class="card2" style="padding:0">
-    <div class="setrow" data-set="lang"><span class="sic2">🌐</span>اللغة<span class="sval">العربية</span></div>
+    <div class="setrow" id="langRow"><span class="sic2">🌐</span>اللغة / Language<span class="sval" id="langVal">English</span></div>
     <div class="setrow"><span class="sic2">🔔</span>الإشعارات<span class="sval"><button class="tswitch" id="notifToggle" aria-label="تفعيل الإشعارات"></button></span></div>
     <div class="setrow" data-set="mic"><span class="sic2">🎙️</span>الصوت والميكروفون<span class="sval">‹</span></div>
     <div class="setrow" data-set="quality"><span class="sic2">📶</span>جودة الصوت<span class="sval">عالية</span></div>
@@ -2501,7 +2501,7 @@ $('collectBtn').addEventListener('click', () => {
   cloudSave();
   $('checkinModal').hidden = true;
   refreshProfileUI();
-  pushNotif('🎁', `Daily gift received 🪙${REWARDS[Math.min(prev, 6)] + vbonus}`, 'system');
+  pushNotif('🎁', LT('Daily gift received 🪙','استلمت هديتك اليومية 🪙') + (REWARDS[Math.min(prev, 6)] + vbonus), 'system');
   toast(vbonus ? `مبروك! استلمت نقاطك + مكافأة VIP 🪙${vbonus} 🎁` : 'مبروك! استلمت نقاطك 🎁');
 });
 
@@ -3239,7 +3239,7 @@ function showWinBanner(w) {
     const el = document.createElement('div');
     document.querySelectorAll('.winbanner').forEach(x => x.remove());
     el.className = 'winbanner';
-    el.innerHTML = `<span class="wbx">✖${w.mult || kFmt(w.win)}${w.mult ? '<small>Times</small>' : ''}</span><span class="wb2"><b>${esc(w.n)}</b> won 🪙${kFmt(w.win)}${w.game ? `<small style="display:block;font-size:10px;color:#f0d98c">${esc(w.game)}</small>` : ''}</span><span class="wb3">Highest</span>`;
+    el.innerHTML = `<span class="wbx">✖${w.mult || kFmt(w.win)}${w.mult ? '<small>Times</small>' : ''}</span><span class="wb2"><b>${esc(w.n)}</b> ${LT('won','أربح')} 🪙${kFmt(w.win)}${w.game ? `<small style="display:block;font-size:10px;color:#f0d98c">${esc(w.game)}</small>` : ''}</span><span class="wb3">Highest</span>`;
     (document.querySelector('.roompage') || document.body).appendChild(el);
     setTimeout(() => el.remove(), 5200);
   } catch (e) {}
@@ -4250,10 +4250,10 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
     store.earned = store.earned + win;
-    if (mult >= 250) resultTxt = ` 🔥🔥 Lucky hit x${mult}! Won 🪙${kFmt(win)} 👑`;
-    else if (mult >= 25) resultTxt = ` 🔥 Lucky hit x${mult}! Won 🪙${kFmt(win)} 🍀`;
-    else if (win > cost) resultTxt = ` and won 🪙${kFmt(win)} (x${mult})! 🍀`;
-    else if (win > 0) resultTxt = ` and got back 🪙${kFmt(win)}`;
+    if (mult >= 250) resultTxt = LT(` 🔥🔥 Lucky hit x${mult}! Won 🪙${kFmt(win)} 👑`,` 🔥🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 👑`);
+    else if (mult >= 25) resultTxt = LT(` 🔥 Lucky hit x${mult}! Won 🪙${kFmt(win)} 🍀`,` 🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 🍀`);
+    else if (win > cost) resultTxt = LT(` and won 🪙${kFmt(win)} (x${mult})! 🍀`,` وكسب 🪙${kFmt(win)} (x${mult})! 🍀`);
+    else if (win > 0) resultTxt = LT(` and got back 🪙${kFmt(win)}`,` ورجعله 🪙${kFmt(win)}`);
     else resultTxt = ' وخسرها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
     if (mult >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult);
@@ -4279,7 +4279,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   flyGiftToSeat(g, qty, comboState.n, ts);
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
-  pushNotif(g.e, `Sent ${g.n}${qty > 1 ? ' x' + qty : ''} — earned 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
+  pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
@@ -4318,7 +4318,7 @@ async function doSendGiftAll(g, qty) {
   showGiftBanner(myName, g, qty);
   armCombo(g);
   flyGiftAll(g, qty, comboState.n, seatUids);
-  pushNotif(g.e, `Sent ${g.n} to all (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
+  pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n} ${LT('to all','للكل')} (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
@@ -5126,8 +5126,8 @@ function gameSettle(res, win) {
     res = res.split('🪙' + kFmt(win)).join('🪙' + kFmt(scaled)).split('🪙' + win).join('🪙' + kFmt(scaled));
     win = scaled;
   }
-  if (win > MAX_WIN) { win = MAX_WIN; res += ' (Win cap 🪙' + kFmt(MAX_WIN) + ')'; }
-  if (win > betVal) res += ' — Net +' + kFmt(win - betVal);
+  if (win > MAX_WIN) { win = MAX_WIN; res += LT(' (Win cap 🪙',' (حد الفوز 🪙') + kFmt(MAX_WIN) + ')'; }
+  if (win > betVal) res += LT(' — Net +',' — الصافي +') + kFmt(win - betVal);
   store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
   store.spent = store.spent + betVal;
   if (win) store.earned = store.earned + win;
@@ -6144,6 +6144,11 @@ document.querySelectorAll('.setrow[data-set]').forEach(r => r.addEventListener('
   else if (k === 'share') { try { navigator.share({ title: 'اشتياق لايف', text: 'تعالى نسولف صوت في اشتياق لايف 🎙️', url: location.origin + location.pathname }); } catch (e) { toast('انسخ اللينك وابعته لأصحابك 🔗'); } }
   else toast('قريباً ✨');
 }));
+document.getElementById('langRow').addEventListener('click', () => { localStorage.setItem('il_lang', ILANG() === 'ar' ? 'en' : 'ar'); applyLang(); toast(ILANG() === 'ar' ? 'تم التبديل للعربية' : 'Switched to English'); });
+function ILANG() { return localStorage.getItem('il_lang') === 'ar' ? 'ar' : 'en'; }
+function LT(en, ar) { return ILANG() === 'ar' ? ar : en; }
+function applyLang() { document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset[ILANG()]; }); const lv = document.getElementById('langVal'); if (lv) lv.textContent = ILANG() === 'ar' ? 'العربية' : 'English'; }
+applyLang();
 function showErr2(title, body) {
   let m = $('infoModal');
   if (!m) { m = document.createElement('div'); m.id = 'infoModal'; m.className = 'modalwrap'; m.innerHTML = '<div class="modal"><h3 id="infoT"></h3><p id="infoB" style="font-size:13px;line-height:1.9"></p><button class="btn-gold" style="width:100%" id="infoOk">تمام</button></div>'; document.body.appendChild(m); m.querySelector('#infoOk').addEventListener('click', () => { m.hidden = true; }); }
@@ -6257,7 +6262,7 @@ async function claimBag(b, el) {
     refreshProfileUI(); try { cloudSave(); } catch (e) {}
     if (el && el.parentNode) el.remove(); if (bagEl === el) bagEl = null;
     toast('💰 استلمت 🪙' + kFmt(amt) + ' من الكيس!');
-    try { pushNotif('💰', 'Received 🪙' + kFmt(amt) + ' from the coin bag', 'system'); } catch (e) {}
+    try { pushNotif('💰', LT('Received 🪙' + kFmt(amt) + ' from the coin bag','استلمت 🪙' + kFmt(amt) + ' من كيس الكوينز'), 'system'); } catch (e) {}
     if (joined) { addMsg(`💰 <b>${esc(myName || 'أنت')}</b> استلم 🪙${kFmt(amt)} من الكيس`, 'sys'); try { broadcast({ k: 'bagclaim', a: amt }); } catch (e) {} }
   } catch (e) {
     const m = String(e && e.message || e);
