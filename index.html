@@ -464,6 +464,7 @@
   .seatring { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; background:radial-gradient(circle at 50% 35%,rgba(70,45,10,.85),rgba(12,8,4,.92)); border:2px solid #f0b030; box-shadow:0 0 0 2px rgba(255,200,90,.18), 0 0 14px rgba(255,170,40,.55), inset 0 0 10px rgba(255,180,50,.35); filter:saturate(1.2); }
   .seatring.host { border-color:#ffe27a; box-shadow:0 0 0 3px rgba(255,226,122,.3), 0 0 20px rgba(255,200,60,.8), inset 0 0 12px rgba(255,200,60,.5); }
   .seats.many .seatring { width:46px; height:46px; font-size:19px; }
+  .seatring.lkring { background:radial-gradient(circle at 50% 35%,#ff9ec4,#c2185b) !important; border-color:#ffc2da !important; box-shadow:0 0 14px rgba(255,105,170,.7), inset 0 0 8px rgba(255,255,255,.35) !important; filter:none; }
   .seat.empty .avatar { width:auto; height:auto; }
   .seat.occupied .avatar { border:2px solid #f0b030; box-shadow:0 0 12px rgba(255,170,40,.55); }
   .seat .snum, .seat .sname { color:#fff3d2; text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); font-weight:700; }
@@ -1607,6 +1608,8 @@
   <div style="display:flex;flex-direction:column;gap:6px;padding:6px 0">
     <button class="btn-gold" id="miInv" type="button" style="background:rgba(255,255,255,.07);color:#ffe9a8;border:1px solid rgba(240,217,140,.35)">🎙️ الدعوة على الميك</button>
     <div id="miList" style="display:none;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto"></div>
+    <button class="btn-gold" id="miLock" type="button" style="background:rgba(255,120,170,.16);color:#ffd0e2;border:1px solid rgba(255,150,190,.5)">🔒 قفل المقعد</button>
+    <button class="btn-gold" id="miLockAll" type="button" style="background:rgba(255,120,170,.16);color:#ffd0e2;border:1px solid rgba(255,150,190,.5)">🔒 قفل كل المايكات الفاضية</button>
     <button class="btn-gold" id="miSit" type="button">🪑 أخذ الميك بنفسي</button>
     <button class="btn-gold" id="miCancel" type="button" style="background:rgba(255,255,255,.07);color:#cfc;border:1px solid rgba(255,255,255,.2)">إلغاء</button>
   </div>
@@ -1645,6 +1648,7 @@
       <button class="btn-gold exbtn" id="ucMentionBtn" type="button">🗣 منشن</button>
       <button class="btn-gold exbtn" id="ucInviteBtn" type="button" style="display:none">🎙️ دعوة للمايك</button>
       <button class="btn-gold exbtn" id="ucPullBtn" type="button" style="display:none">⬆️ رفع للمايك مباشرة</button>
+      <button class="btn-gold exbtn" id="ucModBtn" type="button" style="display:none">🛡️ إشراف</button>
       <button class="btn-gold exbtn" id="ucCpBtn" type="button" style="display:none">💔 إنهاء السي بي</button>
     </div>
     <div id="ucSeatCtl" style="display:none; flex-wrap:wrap; gap:6px; justify-content:center; border-top:1px solid var(--line); padding:8px 0">
@@ -1887,6 +1891,11 @@ async function joinVoiceWithFallback(client, room) {
 }
 const MAX_SEATS = 12;
 let roomSettings = { chat: 0, seats: 12, bg: 'mosque' };
+let lkForce = false, lkPass = {};
+function seatLk(i) { return Array.isArray(roomSettings.lk) && roomSettings.lk.indexOf(Number(i)) >= 0; }
+function isModFu(fu) { return !!fu && Array.isArray(roomSettings.mods) && roomSettings.mods.indexOf(String(fu)) >= 0; }
+function amMod() { try { return !!(fbUser && isModFu(fbUser.uid)); } catch (e) { return false; } }
+function canBypassLk() { try { return iAmRoomOwner() || amMod(); } catch (e) { return false; } }
 function iAmRoomOwner() { try { return isOwnerUser() || !!(curRoomOwner && fbUser && String(curRoomOwner) === String(fbUser.uid)); } catch (e) { return false; } }
 function seatCount() { return roomSettings.seats || MAX_SEATS; }
 const REWARDS = [5, 10, 15, 20, 30, 40, 60];
@@ -2801,11 +2810,12 @@ function renderSeatsNow(speakingUids) {
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
         <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
-        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
     } else {
-      const ico = i === 0
+      const _lk = seatLk(i);
+      const ico = _lk ? '<span class="seatring lkring">🔒</span>' : (i === 0
         ? '<span class="seatring host">🎙️</span>'
-        : '<span class="seatring">🎙️</span>';
+        : '<span class="seatring">🎙️</span>');
       const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
       html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">0 ❤</div></div>`;
     }
@@ -3325,9 +3335,9 @@ async function tryVoice() {
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'rb') { try { rbRecv(uid, data, m); } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
-      if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); } }
+      if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); try { if (iAmRoomOwner() && !m.own && data.s >= 0 && seatLk(data.s) && !isModFu(m.fu) && !(lkPass[data.s] && Date.now() - lkPass[data.s] < 90000) && String(uid) !== String(myUid)) broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); } catch (e5) {} } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '' }); if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); try { bgCheck(data); } catch (e3) {} if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; const wasMod = amMod(); roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '', lk: Array.isArray(data.lk) ? data.lk.map(Number) : [], mods: Array.isArray(data.mods) ? data.mods.map(String) : [] }); try { if (!wasMod && amMod()) toast('🛡️ المالك عيّنك مشرف: تقدر تطلع على المايك المقفول'); else if (wasMod && !amMod()) toast('المالك شال الإشراف منك'); } catch (e4) {} if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); try { bgCheck(data); } catch (e3) {} if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
       if (data.k === 'rbgreq') { try { if (iAmRoomOwner() && joined && roomSettings.bg === 'custom' && Date.now() - bgSendLast > 12000) { bgSendLast = Date.now(); broadcastRoomset(); } } catch (e) {} }
       if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; bgGot = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
@@ -3443,6 +3453,8 @@ setTimeout(() => {
 }, 2000);
 
 async function takeMic(i) {
+  const _force = lkForce; lkForce = false;
+  if (seatLk(i) && !_force && !canBypassLk()) { toast('🔒 المقعد مقفول'); return; }
   if (mySeat >= 0) { toast('أنت على المايك بالفعل 🎙️'); return; }
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
   if (seated.has(i)) return;
@@ -3477,6 +3489,7 @@ function seatTap(i) {
   const seated = new Map(); members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, uid); });
   const occUid = seated.get(i);
   if (occUid != null && occUid !== undefined) { openUserCard(occUid); return; }
+  if (seatLk(i) && !canBypassLk()) { toast('🔒 المقعد مقفول من المالك'); return; }
   if (iAmRoomOwner()) { openMicInvite(i); return; }
   if (mySeat >= 0) { openSeatOptions(i); return; }
   takeMic(i);
@@ -3485,6 +3498,7 @@ function seatTap(i) {
 let micInvTarget = -1;
 function openMicInvite(i) {
   micInvTarget = i;
+  try { $('miLock').textContent = seatLk(i) ? '🔓 فتح المقعد' : '🔒 قفل المقعد'; const lkn = (roomSettings.lk || []).length; $('miLockAll').textContent = lkn ? '🔓 فتح كل المايكات' : '🔒 قفل كل المايكات الفاضية'; } catch (e) {}
   try { $('miList').style.display = 'none'; } catch (e) {}
   try { $('miSit').textContent = mySeat < 0 ? '🪑 أخذ الميك بنفسي' : '🔀 انقلني للمقعد ده'; } catch (e) {}
   const list = [];
@@ -3513,11 +3527,27 @@ function openMicInvite(i) {
   closeSheets();
   openSheet('micInvSheet');
 }
+$('miLock').addEventListener('click', () => {
+  const t = micInvTarget; if (t < 0 || !iAmRoomOwner()) return;
+  const lk = (roomSettings.lk || []).slice(), ix = lk.indexOf(t);
+  if (ix >= 0) lk.splice(ix, 1); else lk.push(t);
+  setRoomSettings({ lk }); closeSheet('micInvSheet');
+  toast(ix >= 0 ? '🔓 المقعد اتفتح' : '🔒 المقعد اتقفل');
+});
+$('miLockAll').addEventListener('click', () => {
+  if (!iAmRoomOwner()) return;
+  const cur = (roomSettings.lk || []).slice();
+  if (cur.length) { setRoomSettings({ lk: [] }); closeSheet('micInvSheet'); toast('🔓 كل المايكات اتفتحت'); return; }
+  const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
+  const lk = []; for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) lk.push(i);
+  setRoomSettings({ lk }); closeSheet('micInvSheet'); toast('🔒 اتقفلت كل المايكات الفاضية');
+});
 $('miInv').addEventListener('click', () => { const l = $('miList'); l.style.display = l.style.display === 'none' ? 'flex' : 'none'; });
 $('miCancel').addEventListener('click', () => closeSheet('micInvSheet'));
 $('miSit').addEventListener('click', async () => { const t = micInvTarget; closeSheet('micInvSheet'); if (t >= 0) { if (mySeat < 0) await takeMic(t); else await moveSeat(t); } });
 
 function inviteListenerToSeat(name, seat) {
+  if (typeof seat === 'number' && seat >= 0) lkPass[seat] = Date.now();
   broadcast({ k: 'invite', to: name, from: myName, seat: seat });
   toast('أرسلت دعوة لـ ' + name + ' 🎙️');
 }
@@ -3550,6 +3580,7 @@ async function openUserCard(uid) {
   $('ucInviteBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
   $('ucSeatCtl').style.display = (iAmRoomOwner() && !isMe && m.seat >= 0) ? 'flex' : 'none';
   $('ucPullBtn').style.display = (iAmRoomOwner() && !isMe && m.seat < 0) ? '' : 'none';
+  try { const mb = $('ucModBtn'); mb.style.display = (iAmRoomOwner() && !isMe && m.fu) ? '' : 'none'; mb.textContent = isModFu(m.fu) ? '🛡️ شيل الإشراف' : '🛡️ إشراف (يطلع على المايك المقفول)'; } catch (e) {}
   try { const fb = $('ucFollowBtn'); fb.style.display = (isMe || !m.fu) ? 'none' : ''; if (m.fu) updFollowBtn(m.fu); } catch (e) {}
   closeSheets();
   openSheet('userCardSheet');
@@ -3710,6 +3741,7 @@ $('soLeave').addEventListener('click', () => { closeSheet('seatSheet'); leaveMic
 async function moveSeat(i) {
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
   if (i === mySeat || seated.has(i)) return;
+  if (seatLk(i) && !canBypassLk()) { toast('🔒 المقعد مقفول'); return; }
   try { if (micTrack && voiceOk) await client.unpublish([micTrack]); } catch (e) {}
   let micOkNow = false;
   if (voiceOk && !muted) {
@@ -3731,11 +3763,19 @@ function pullListener(uid, seat) {
   const m = members.get(uid) || members.get(String(uid)); if (!m || m.seat >= 0) return;
   const taken = new Set(); members.forEach(x => { if (x.seat >= 0) taken.add(x.seat); });
   let t = (typeof seat === 'number' && seat >= 0 && seat < seatCount() && !taken.has(seat)) ? seat : -1;
-  if (t < 0) for (let i = 0; i < seatCount(); i++) if (!taken.has(i)) { t = i; break; }
-  if (t < 0) { toast('المقاعد كلها مشغولة 😅'); return; }
+  if (t < 0) for (let i = 0; i < seatCount(); i++) if (!taken.has(i) && !seatLk(i)) { t = i; break; }
+  if (t < 0) { toast('المقاعد كلها مشغولة أو مقفولة 😅'); return; }
+  lkPass[t] = Date.now();
   broadcast({ k: 'admincmd', t: String(uid), pull: t });
   toast('⬆️ رفعت ' + m.name + ' على المايك 🎙️');
 }
+$('ucModBtn').addEventListener('click', () => {
+  const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m || !m.fu || !iAmRoomOwner()) return;
+  const mods = (roomSettings.mods || []).map(String), fu = String(m.fu), ix = mods.indexOf(fu);
+  if (ix >= 0) mods.splice(ix, 1); else mods.push(fu);
+  setRoomSettings({ mods }); closeSheets();
+  toast(ix >= 0 ? 'شلت الإشراف من ' + m.name : '🛡️ ' + m.name + ' بقى مشرف');
+});
 $('ucPullBtn').addEventListener('click', () => {
   const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); if (!m) return;
   closeSheets(); pullListener(uid, -1);
@@ -3760,9 +3800,9 @@ let pendingInviteSeat = -1;
 $('inviteYes').addEventListener('click', () => {
   $('inviteModal').hidden = true;
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
-  if (pendingInviteSeat >= 0 && pendingInviteSeat < seatCount() && !seated.has(pendingInviteSeat)) { const t = pendingInviteSeat; pendingInviteSeat = -1; takeMic(t); return; }
+  if (pendingInviteSeat >= 0 && pendingInviteSeat < seatCount() && !seated.has(pendingInviteSeat)) { const t = pendingInviteSeat; pendingInviteSeat = -1; lkForce = true; takeMic(t); return; }
   pendingInviteSeat = -1;
-  for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) { takeMic(i); return; }
+  for (let i = 0; i < seatCount(); i++) if (!seated.has(i) && (!seatLk(i) || canBypassLk())) { takeMic(i); return; }
   toast('المقاعد كلها مشغولة 😅');
 });
 $('inviteNo').addEventListener('click', () => { $('inviteModal').hidden = true; });
@@ -3805,7 +3845,7 @@ async function toggleMic() {
 }
 function takeMicFirstFree() {
   const seated = new Set(); members.forEach(m => { if (m.seat >= 0) seated.add(m.seat); });
-  for (let i = 0; i < seatCount(); i++) if (!seated.has(i)) { takeMic(i); toast('أخدت المايك 🎙️ اتكلم!'); return; }
+  for (let i = 0; i < seatCount(); i++) if (!seated.has(i) && (!seatLk(i) || canBypassLk())) { takeMic(i); toast('أخدت المايك 🎙️ اتكلم!'); return; }
   toast('المقاعد كلها مشغولة 😅 هنرفع إيدك');
   toggleHand();
 }
@@ -3843,7 +3883,7 @@ function shrinkBg(d, maxLen) {
   });
 }
 async function broadcastRoomset() {
-  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '' };
+  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '', lk: roomSettings.lk || [], mods: roomSettings.mods || [] };
   try { await broadcast(meta); } catch (e) {}
   if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
     const tok = ++bgSendTok;
@@ -6860,7 +6900,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.110';
+const APP_VERSION = 'v1.14.111';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
