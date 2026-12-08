@@ -2325,7 +2325,7 @@ function renderVip() {
   $('vipBig').textContent = isOwnerUser() ? 'VIP 9 👑 المالك' : VIP_NAMES[vip];
   const next = VIP_TIERS[vip + 1];
   if (next === undefined) { $('vipBar').style.width = '100%'; $('vipProgText').textContent = 'وصلت أعلى مستوى VIP 👑'; }
-  else { const prevT = VIP_TIERS[vip]; $('vipBar').style.width = Math.min(100, Math.round((store.spent - prevT) / (next - prevT) * 100)) + '%'; $('vipProgText').textContent = `جمعت 🪙${store.spent} — باقي 🪙${next - store.spent} للمستوى التالي`; }
+  else { const prevT = VIP_TIERS[vip], ch = store.vipPts || 0; $('vipBar').style.width = Math.max(0, Math.min(100, Math.round((ch - prevT) / (next - prevT) * 100))) + '%'; $('vipProgText').textContent = `مشحون 🪙${kFmt(ch)} — باقي 🪙${kFmt(Math.max(0, next - ch))} للمستوى التالي`; }
   $('vipTabs').innerHTML = VIP_NAMES.slice(1).map((nm, i) => `<button class="vtab${i + 1 === vipSel ? ' on' : ''}" data-v="${i + 1}">${nm}</button>`).join('');
   document.querySelectorAll('#vipTabs .vtab').forEach(b => b.addEventListener('click', () => { vipSel = parseInt(b.dataset.v, 10); renderVip(); }));
   const perks = VIP_PERKS[vipSel] || [];
@@ -7630,7 +7630,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.130';
+const APP_VERSION = 'v1.14.131';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
