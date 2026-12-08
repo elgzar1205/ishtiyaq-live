@@ -92,6 +92,7 @@
   .pgear { position:absolute; top:14px; left:14px; width:38px; height:38px; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:17px; display:flex; align-items:center; justify-content:center; padding:0; }
   .phead2 { position:relative; }
   .backbtn { background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:8px 18px; font-size:13px; margin-bottom:12px; }
+  .dmdot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#e5484d; margin-inline-start:6px; box-shadow:0 0 0 2px rgba(229,72,77,.3); }
   .badge3 { position:absolute; top:2px; left:calc(50% - 16px); background:#e5484d; color:#fff; font-size:9px; font-weight:800; min-width:15px; height:15px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 3px; }
   .qtiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
   .qtile { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 4px 10px; text-align:center; font-size:11px; font-weight:700; color:var(--ink); }
@@ -1980,7 +1981,7 @@
   <button data-tab="home" class="active"><span class="ic">🏠</span>الرئيسية</button>
   <button data-tab="notif" style="position:relative"><span class="ic">🔔</span>الإشعارات<span class="badge3" id="notifBadge" hidden>•</span></button>
   <div class="fabwrap"><button class="fab" id="fabBtn">🎙️</button><span class="fablbl">غرفتي</span></div>
-  <button data-tab="messages"><span class="ic">💬</span>الرسائل</button>
+  <button data-tab="messages" style="position:relative"><span class="ic">💬</span>الرسائل<span class="badge3" id="msgBadge" hidden>•</span></button>
   <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
 </nav>
 
@@ -2446,6 +2447,7 @@ try {
         try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
         try { loadSocial(); } catch (e) {}
+        try { dmInit(); } catch (e) {}
       }
       refreshProfileUI();
       cloudSave();
@@ -7239,6 +7241,7 @@ function watchFriends() {
       if (d.status === 'pending' && d.from !== fbUser.uid) reqs.push({ id: doc.id, name });
       else if (d.status === 'accepted') frs.push({ id: doc.id, name });
     }
+    try { dmWatchPairs(frs.map(f => f.id)); } catch (e) {}
     $('friendReqsCard').hidden = !reqs.length;
     $('friendReqs').innerHTML = reqs.map(r => `<div class="menuitem"><span>👤 ${esc(r.name)}</span><span><button class="btn-gold" style="padding:4px 10px" data-acc="${r.id}">قبول</button> <button class="btn-gold" style="padding:4px 10px;background:linear-gradient(135deg,#a33,#6b1d1d)" data-dec="${r.id}">رفض</button></span></div>`).join('');
     $('friendReqs').querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', async () => { try { await db.collection('friends').doc(b.dataset.acc).set({ status: 'accepted' }, { merge: true }); } catch (e) {} }));
@@ -7248,9 +7251,11 @@ function watchFriends() {
   }, () => {});
 }
 let dmUnsub = null, dmPair = null;
+try { const mo = new MutationObserver(() => { try { dmDecorate(); } catch (e) {} }); ['friendsList', 'socInbox'].forEach(id => { const el = $(id); if (el) mo.observe(el, { childList: true }); }); } catch (e) {}
 function openDm(pair, name) {
   if (!fbUser) return;
   dmPair = pair;
+  try { dmMarkSeen(pair); } catch (e) {}
   $('dmTitle').textContent = '💬 ' + name;
   $('dmModal').hidden = false;
   if (dmUnsub) dmUnsub();
@@ -7258,7 +7263,66 @@ function openDm(pair, name) {
     const box = $('dmMsgs');
     box.innerHTML = snap.docs.map(d => { const m = d.data(); const mine = m.from === fbUser.uid; return `<div class="msg" style="${mine ? 'align-self:flex-end;background:rgba(157,78,221,.35)' : ''}">${esc(m.text || '')}</div>`; }).join('');
     box.scrollTop = box.scrollHeight;
+    try { dmMarkSeen(pair); } catch (e) {}
   }, () => {});
+}
+/* ===== private message alerts (v1.14.164) ===== */
+let dmSeen = {}, dmBase = 0, dmUnread = {}, dmWatch = {}, dmWatchUid = null;
+try { dmSeen = JSON.parse(localStorage.getItem('dmSeen') || '{}') || {}; } catch (e) { dmSeen = {}; }
+try { dmBase = +localStorage.getItem('dmBase') || 0; if (!dmBase) { dmBase = Date.now(); localStorage.setItem('dmBase', String(dmBase)); } } catch (e) { dmBase = Date.now(); }
+function dmSaveSeen() { try { localStorage.setItem('dmSeen', JSON.stringify(dmSeen)); } catch (e) {} }
+function dmBadgeUpdate() {
+  const n = Object.keys(dmUnread).length;
+  const b = $('msgBadge'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+  dmDecorate();
+}
+function dmMarkSeen(pair) {
+  dmSeen[pair] = Date.now(); dmSaveSeen();
+  if (dmUnread[pair]) { delete dmUnread[pair]; dmBadgeUpdate(); }
+}
+function dmDecorate() {
+  try {
+    const rows = [];
+    document.querySelectorAll('#friendsList [data-chat]').forEach(el => rows.push([el, el.dataset.chat]));
+    document.querySelectorAll('#socInbox [data-socchat]').forEach(el => { if (fbUser) rows.push([el, pairId(fbUser.uid, el.dataset.socchat)]); });
+    rows.forEach(([el, pair]) => {
+      const has = !!dmUnread[pair], dot = el.querySelector('.dmdot');
+      if (has && !dot) { const sp = el.querySelector('span'); if (sp) { const i = document.createElement('i'); i.className = 'dmdot'; sp.appendChild(i); } }
+      else if (!has && dot) dot.remove();
+    });
+  } catch (e) {}
+}
+function dmWatchPairs(pairs) {
+  if (!fbUser || !db) return;
+  if (dmWatchUid !== fbUser.uid) { Object.keys(dmWatch).forEach(k => { try { dmWatch[k](); } catch (e) {} }); dmWatch = {}; dmUnread = {}; dmWatchUid = fbUser.uid; }
+  pairs.forEach(pair => {
+    if (dmWatch[pair] || Object.keys(dmWatch).length >= 60) return;
+    let first = true;
+    dmWatch[pair] = db.collection('dms').doc(pair).collection('msgs').orderBy('ts').limitToLast(1).onSnapshot(snap => {
+      const wasFirst = first; first = false;
+      if (!snap.docs.length) return;
+      const m = snap.docs[0].data();
+      if (!m || m.from === fbUser.uid) return;
+      if (dmPair === pair && !$('dmModal').hidden) { dmMarkSeen(pair); return; }
+      const seen = dmSeen[pair] != null ? dmSeen[pair] : dmBase;
+      const ts = +m.ts || 0;
+      if (ts <= seen) return;
+      const isNew = !dmUnread[pair] || dmUnread[pair] < ts;
+      dmUnread[pair] = ts; dmBadgeUpdate();
+      if (isNew && !wasFirst) {
+        const other = pair.split('_').filter(x => x !== fbUser.uid)[0];
+        const nm = m.name || '';
+        const say = (n) => { try { toast('💬 رسالة جديدة' + (n ? ' من ' + n : '')); } catch (e) {} try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} };
+        if (nm) say(nm); else socFetch(other).then(u => say(u && u.name)).catch(() => say(''));
+      }
+    }, () => {});
+  });
+}
+async function dmInit() {
+  if (!fbUser || !db) return;
+  try { await loadSocial(); } catch (e) {}
+  const uids = Array.from(new Set([].concat(socFollowing || [], socFollowers || []))).slice(0, 50);
+  dmWatchPairs(uids.map(u => pairId(fbUser.uid, u)));
 }
 $('dmSend').addEventListener('click', sendDm);
 $('dmInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendDm(); });
@@ -8404,7 +8468,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.163';
+const APP_VERSION = 'v1.14.164';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
