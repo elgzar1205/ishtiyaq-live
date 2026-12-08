@@ -2846,6 +2846,10 @@ const SHOP = {
     { id: 'royal', n: 'الوصول الملكي', p: 1500, pv: '👑' },
     { id: 'comet', n: 'النيزك الذهبي', p: 3500, pv: '☄️' },
     { id: 'drum', n: 'طبول الاحتفال', p: 6000, pv: '🥁' },
+    { id: 'vip3', n: 'حلقة VIP الذهبية', p: 8000, pv: '💫' },
+    { id: 'galaxy', n: 'المجرة', p: 25000, pv: '🌌', d: 7 },
+    { id: 'phoenix', n: 'العنقاء النارية', p: 40000, pv: '🦅', d: 7 },
+    { id: 'dragonred', n: 'التنين الأحمر', p: 60000, pv: '🐲', d: 7 },
     { id: 'vjet', n: 'الطائرة الذهبية', p: 30000, img: 'vjet.webp', d: 7 },
     { id: 'vlambo', n: 'لامبو الذهب', p: 25000, img: 'vlambo.webp', d: 7 },
     { id: 'vtiger', n: 'وحش النمر', p: 20000, img: 'vtiger.webp', d: 7 },
@@ -2902,13 +2906,15 @@ const SHOP = {
   ]
 };
 const SHOP_CATS = [
-  { k: 'enters', n: 'الدخولة', ic: '🚗' },
+  { k: 'enters', n: 'دخولة', ic: '✨' },
+  { k: 'veh', n: 'مركبة', ic: '🏎️' },
   { k: 'frames', n: 'الإطار', ic: '🖼️' },
   { k: 'badges', n: 'ايدي مميز', ic: '🆔' },
   { k: 'rings', n: 'الخاتم', ic: '💍' },
   { k: 'pbgs', n: 'خلفية الصفحة', ic: '🌃' },
   { k: 'banners', n: 'الركوبة', ic: '🎏' },
-  { k: 'bubbles', n: 'اطار الفقاعات', ic: '💬' }
+  { k: 'bubbles', n: 'اطار الفقاعات', ic: '💬' },
+  { k: 'mine', n: 'عندي', ic: '🎒' }
 ];
 let shopCat = 'enters';
 const SHOP_KINDS = ['frames', 'badges', 'enters', 'rings', 'bubbles', 'banners', 'pbgs'];
@@ -2962,9 +2968,13 @@ function renderShop() {
   const o = shopGet(), e = eqGet(), exp = shopexpGet(), now = Date.now();
   $('storeCoins').textContent = store.coins;
   $('storeSide').innerHTML = SHOP_CATS.map(c => `<button class="sidecat${shopCat === c.k ? ' on' : ''}" data-cat="${c.k}"><span class="sic">${c.ic}</span><span class="slb">${c.n}</span></button>`).join('');
-  const kind = shopCat;
-  if (!SHOP[kind]) return;
-  $('storeMain').innerHTML = SHOP[kind].map(it => {
+  let pairs = [];
+  if (shopCat === 'mine') SHOP_KINDS.forEach(k => SHOP[k].forEach(it => { if (it.p > 0 && o[k].includes(it.id)) pairs.push({ kind: k, it }); }));
+  else if (shopCat === 'veh') SHOP.enters.forEach(it => { if (it.img) pairs.push({ kind: 'enters', it }); });
+  else if (SHOP[shopCat]) SHOP[shopCat].forEach(it => { if (shopCat === 'enters' && it.img) return; pairs.push({ kind: shopCat, it }); });
+  else return;
+  if (!pairs.length) { $('storeMain').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;opacity:.7">مفيش حاجة هنا لسه</div>'; return; }
+  $('storeMain').innerHTML = pairs.map(({ kind, it }) => {
     const has = o[kind].includes(it.id);
     const eqd = e[SHOP_KEY[kind]] === it.id;
     const pv = it.img ? `<img src="${it.img}" alt="">` : `<div class="cspv">${it.pv || '🎁'}</div>`;
@@ -2984,7 +2994,7 @@ function renderShop() {
     const [k, id] = b.dataset.pv.split(':');
     const card = document.querySelector(`[data-item="${k}:${id}"]`);
     if (card) { card.classList.remove('playing'); void card.offsetWidth; card.classList.add('playing'); setTimeout(() => card.classList.remove('playing'), 1300); }
-    if (k === 'enters' && id !== 'none') fxSound(SHOP.enters.find(x => x.id === id) && ['royal', 'comet', 'drum'].includes(id) ? id : 'comet');
+    if (k === 'enters' && id !== 'none') { try { showEntryBanner(myName, store.photo, id, eqGet().n); } catch (e) { fxSound('comet'); } }
   }));
 }
 $('menuStore').addEventListener('click', () => { renderShop(); navTo('store'); });
@@ -3264,12 +3274,28 @@ function joinFlowReal(roomId, roomName, ownerUid) {
   join(roomId || CHANNEL, roomName || 'غرفة اشتياق لايف 🎙️', ownerUid || null);
 }
 
+function entryCss() {
+  if (document.getElementById('egCss')) return;
+  const st = document.createElement('style'); st.id = 'egCss';
+  st.textContent = '.egrand{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden;--egc:255,190,60;animation:egFade 4.2s ease forwards}.eg-galaxy{--egc:150,90,255}.eg-phoenix{--egc:255,110,30}.eg-dragonred{--egc:230,30,40}.eg-vip3{--egc:255,215,106}.egglow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(var(--egc),.55),rgba(var(--egc),.12) 45%,rgba(0,0,0,.45) 80%);animation:egGlow 4.2s ease forwards}.egstreaks i{position:absolute;left:-40%;height:3px;width:60%;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(var(--egc),.9),transparent);animation:egStreak 1.2s linear infinite}.egstreaks i:nth-child(1){top:22%;animation-delay:0s}.egstreaks i:nth-child(2){top:30%;animation-delay:.25s}.egstreaks i:nth-child(3){top:38%;animation-delay:.5s}.egstreaks i:nth-child(4){top:46%;animation-delay:.15s}.egstreaks i:nth-child(5){top:54%;animation-delay:.4s}@keyframes egStreak{to{transform:translateX(280%)}}.egveh{position:absolute;top:24%;left:0;width:84vw;max-width:430px;object-fit:contain;filter:drop-shadow(0 0 26px rgba(var(--egc),.95)) drop-shadow(0 8px 14px rgba(0,0,0,.7));animation:egDrive 3.8s cubic-bezier(.3,.6,.4,1) forwards}@keyframes egDrive{0%{transform:translateX(-110%) scale(.7);opacity:0}15%{opacity:1}55%{transform:translateX(8vw) scale(1.12)}100%{transform:translateX(125vw) scale(1.05);opacity:1}}.egemo{position:absolute;top:26%;left:0;right:0;text-align:center;font-size:130px;line-height:1;filter:drop-shadow(0 0 30px rgba(var(--egc),1));animation:egPop 3.8s ease forwards}@keyframes egPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}20%{transform:scale(1.25) rotate(6deg);opacity:1}35%{transform:scale(1) rotate(0)}85%{transform:scale(1.06);opacity:1}100%{transform:scale(1.5);opacity:0}}.egring{position:absolute;top:calc(26% + 65px);left:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid rgba(var(--egc),.95);box-shadow:0 0 18px rgba(var(--egc),.9);animation:egRing 1.6s ease-out infinite}.egring:nth-of-type(2){animation-delay:.5s}.egring:nth-of-type(3){animation-delay:1s}@keyframes egRing{to{transform:scale(14);opacity:0}}.egbar{position:absolute;top:calc(92px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);min-width:250px;max-width:92vw;display:flex;align-items:center;gap:10px;padding:8px 20px 8px 10px;border-radius:40px;background:linear-gradient(90deg,#5a0f1c,#a8212f 45%,#5a0f1c);border:2.5px solid #ffd45a;box-shadow:0 0 24px rgba(var(--egc),.9),inset 0 0 12px rgba(255,200,90,.35);animation:egBar 4.2s ease forwards}.egav{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;border:2px solid #ffd45a;background:#2a1545;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}.egav img{width:100%;height:100%;object-fit:cover}.egtx{display:flex;flex-direction:column;min-width:0}.egtx b{color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.egtx small{color:#ffe27a;font-size:11px}@keyframes egBar{0%{transform:translate(120%,0);opacity:0}12%{transform:translate(-50%,0);opacity:1}85%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}@keyframes egGlow{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes egFade{0%,92%{opacity:1}100%{opacity:0}}';
+  document.head.appendChild(st);
+}
+function entryGrand(name, photo, fx) {
+  const it = SHOP.enters.find(x => x.id === fx); if (!it || it.id === 'none') return;
+  entryCss();
+  const ov = document.createElement('div'); ov.className = 'egrand eg-' + fx;
+  const av = photo ? '<img src="' + photo + '" alt="">' : esc((name || '؟').slice(0, 1));
+  const art = it.img ? '<img class="egveh" src="' + it.img + '" alt="">' : '<div class="egring"></div><div class="egring"></div><div class="egring"></div><div class="egemo">' + (it.pv || '✨') + '</div>';
+  ov.innerHTML = '<div class="egglow"></div><div class="egstreaks"><i></i><i></i><i></i><i></i><i></i></div>' + art + '<div class="egbar"><span class="egav">' + av + '</span><span class="egtx"><b>' + esc(name) + '</b><small>دخل الغرفة · ' + esc(it.n) + '</small></span></div>';
+  document.body.appendChild(ov); setTimeout(() => ov.remove(), 4300);
+}
 function showEntryBanner(name, photo, fx, banner) {
+  try { if (fx && fx !== 'none' && !invOn()) entryGrand(name, photo, fx); } catch (e) {}
   const el = document.createElement('div');
   el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '') + (banner && banner !== 'none' ? ' ebn-' + banner : '');
   const icon = fx === 'royal' ? '👑 ' : fx === 'comet' ? '☄️ ' : fx === 'drum' ? '🥁 ' : '';
   const av = photo ? `<span class="eav"><img src="${photo}" alt=""></span>` : `<span class="eav">${esc((name || '؟').slice(0, 1))}</span>`;
-  const veh = (SHOP.enters.find(x => x.id === fx) || {}).img;
+  const veh = '';
   el.innerHTML = `${av}<span>${icon}${esc(name)} دخل الغرفة 🎉</span><span class="ecn">🪙</span>${veh ? `<img class="ebv" src="${veh}" alt="">` : ''}`;
   document.querySelector('.roompage').appendChild(el);
   if (fx && fx !== 'none') fxSound(['royal', 'comet', 'drum'].includes(fx) ? fx : 'comet');
@@ -7802,7 +7828,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.147';
+const APP_VERSION = 'v1.14.148';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
