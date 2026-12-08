@@ -520,6 +520,10 @@
   @keyframes lgst { 0% { opacity:0; transform:translateX(30%) } 20% { opacity:1 } 100% { opacity:0; transform:translateX(-40%) } }
   .lgfx .lgname { left:0; right:0; bottom:10%; text-align:center; font-size:26px; font-weight:900; color:#ffe9a8; text-shadow:0 0 16px #b05cff,0 2px 0 #5a2b00; animation:lgnm 7s ease both; }
   @keyframes lgnm { 0%,10% { opacity:0; transform:translateY(20px) scale(.7) } 20%,92% { opacity:1; transform:none } 100% { opacity:0 } }
+  .giftfx.ultra3d .fx { filter:drop-shadow(0 0 22px rgba(255,215,0,.9)) !important; }
+  .g3fly, .g3fly.t3 { filter:none !important; }
+  .giftfx .fx { filter:drop-shadow(0 0 16px rgba(240,217,140,.9)) !important; }
+  body.lite #cine .cnfl, body.lite .cnh .cb::after, body.lite .giftfx .fx::before, body.lite #haniFx .hnsp, body.lite #haniFx .hnsw { display:none !important; }
   body.lite .g3rays, body.lite .lgrays, body.lite .lgstars, body.lite .lgref, body.lite .lgstreak, body.lite .hrays { display:none !important; }
   body.lite .giftfx .fx, body.lite .lgfx .lghero, body.lite .lgfx .lgcar { filter:none !important; }
   .g3fly { position:fixed; left:0; top:0; z-index:120; pointer-events:none; perspective:320px; opacity:0; will-change:transform,opacity; filter:drop-shadow(0 0 8px rgba(255,205,90,.7)); }
@@ -3741,7 +3745,7 @@ function showLuckyResult(g, qty, mult, win, cost) {
     if (win > 0) {
       const p = document.createElement('div'); p.className = 'lkpill';
       p.innerHTML = '🍀 ' + g.e + ' كسبت <b>🪙' + kFmt(win) + '</b> · <b>' + mult + '</b> مرات';
-      const box = $('lkPills'); box.appendChild(p); while (box.children.length > 3) box.firstChild.remove();
+      const box = $('lkPills'); box.appendChild(p); while (box.children.length > 2) box.firstChild.remove();
       setTimeout(() => p.remove(), 2700);
     }
     if (mult >= 100) {
@@ -3845,8 +3849,8 @@ const PERF = { lite: false };
     if (t - last >= 1500) {
       const fps = fr * 1000 / (t - last); fr = 0; last = t;
       try {
-        const busy = document.querySelector('.g3fly,.giftfx,.lgfx,.hamofx');
-        if (busy && !document.hidden) { if (fps < 38) bad++; else bad = Math.max(0, bad - 1); if (bad >= 2 && !PERF.lite) { PERF.lite = true; document.body.classList.add('lite'); } }
+        const busy = document.querySelector('.g3fly,.giftfx,.lgfx,.hamofx,#cine,#haniFx');
+        if (busy && !document.hidden) { if (fps < 45) bad++; else bad = Math.max(0, bad - 1); if (bad >= 1 && !PERF.lite) { PERF.lite = true; document.body.classList.add('lite'); } }
       } catch (e) {}
     }
     requestAnimationFrame(loop);
@@ -3869,7 +3873,7 @@ function g3Burst(x, y, tier, toEl) {
     r.style.cssText = 'left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px';
     document.body.appendChild(r);
     r.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(' + (2 + tier) + ')', opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => r.remove();
-    const sy = ['✨', '⭐', '💛', '💫'], n = PERF.lite ? 0 : 3 + tier * 2;
+    const sy = ['✨', '⭐', '💛', '💫'], n = 0; { const _bn = Date.now(); if (!PERF.lite && _bn - (g3Burst._t || 0) > 700) { g3Burst._t = _bn; n = 3 + tier; } }
     for (let i = 0; i < n; i++) {
       const p = document.createElement('div'); p.className = 'g3sp'; p.textContent = sy[i % 4];
       p.style.left = (x - 7) + 'px'; p.style.top = (y - 7) + 'px';
@@ -3886,7 +3890,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
   const s = [0, 38, 46, 58][tier], dur = [0, 1000, 1200, 1450][tier];
   const el = document.createElement('div');
   el.className = 'g3fly' + (tier === 3 ? ' t3' : '');
-  el.innerHTML = '<div class="g3o" style="--s:' + s + 'px">' + g3Layers(g.e, s, 5 + tier * 2) + '</div>' + (qty > 1 ? '<span class="fqty">x' + qty + '</span>' : '') + (combo > 1 ? '<span class="fcombo">x' + combo + '</span>' : '');
+  el.innerHTML = '<div class="g3o" style="--s:' + s + 'px">' + g3Layers(g.e, s, combo > 1 ? 2 : 5 + tier * 2) + '</div>' + (qty > 1 ? '<span class="fqty">x' + qty + '</span>' : '') + (combo > 1 ? '<span class="fcombo">x' + combo + '</span>' : '');
   el.style.left = (cx - s / 2) + 'px'; el.style.top = (cy - s / 2) + 'px';
   document.body.appendChild(el);
   const dx = tx - cx, dy = ty - cy, H = 90 + tier * 40 + Math.min(80, Math.abs(dx) * 0.15), N = 14, kf = [];
@@ -3910,7 +3914,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
 function flyGiftToSeat(g, qty, combo, seat, nofx) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
-    if (document.hidden || document.querySelectorAll('.g3fly').length >= (PERF.lite ? 3 : 5)) return;
+    if (document.hidden || document.querySelectorAll('.g3fly').length >= (PERF.lite ? 2 : 3)) return;
     const rb = room.getBoundingClientRect();
     const fromEl = $('giftBtn');
     const fb = fromEl ? fromEl.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.bottom - 60, width: 0, height: 0 };
@@ -3996,6 +4000,7 @@ function showHamoFx(g, combo) {
 function showGiftFx(g, combo) {
   if (document.hidden) return;
   if (roomSettings && roomSettings.nofx) return;
+  if (combo > 1 && !(g && (g.celeb || g.lg))) { const _n = Date.now(); if (_n - (showGiftFx._t || 0) < 1800) return; showGiftFx._t = _n; }
   try { if (localStorage.getItem('il_gvib') === '1' && navigator.vibrate) navigator.vibrate(60); } catch (e) {}
   if (g && g.celeb) { showHamoFx(g, combo); return; }
   if (g && g.lg) { showLegendFx(g, combo); return; }
@@ -4058,6 +4063,8 @@ function cineShow(from, g, qty) {
   try {
     const cx = cineCtx; cineCtx = null;
     if (!cx || (roomSettings && roomSettings.nofx) || document.hidden) return;
+    if (PERF.lite && !g.celeb) return;
+    { const nw = Date.now(); if (cineEl && cineEl.isConnected && nw - (cineShow._t || 0) < 5500) { try { const q = cineEl.querySelector('.qq'); if (q) q.textContent = 'x' + (qty || 1); } catch (e) {} return; } cineShow._t = nw; }
     if (!(g.lg || g.celeb || g.fx === 'ultra' || g.p * qty >= 10000)) return;
     if (!document.getElementById('cineSt')) {
       const st = document.createElement('style'); st.id = 'cineSt';
@@ -5175,7 +5182,7 @@ function armCombo(g) {
   const tick = () => {
     const left = comboState.deadline - Date.now();
     if (left <= 0) { btn.hidden = true; return; }
-    fg.style.strokeDashoffset = (163.4 * (1 - left / COMBO_MS)).toFixed(1);
+    const _tn = Date.now(); if (_tn - (tick._l || 0) > 90) { tick._l = _tn; fg.style.strokeDashoffset = (163.4 * (1 - left / COMBO_MS)).toFixed(1); }
     comboState.raf = requestAnimationFrame(tick);
   };
   tick();
@@ -8568,7 +8575,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.168';
+const APP_VERSION = 'v1.14.169';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
