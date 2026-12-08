@@ -1515,6 +1515,7 @@
     <div class="menuitem" id="pfPageBtn"><span>👑 ملفي الشخصي الملكي</span><span>‹</span></div>
     <div class="menuitem" id="raBtn" style="display:none"><span>🏦 وكالة الشحن</span><span>‹</span></div>
     <div class="menuitem" id="agencyBtn"><span>🏢 وكالتي</span><span>‹</span></div>
+    <div class="menuitem" id="salBtn"><span>💼 رواتب المضيف والوكالة</span><span>‹</span></div>
     <div class="menuitem" id="staffBtn" style="display:none"><span>🛡️ لوحة الموظفين</span><span>‹</span></div>
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
@@ -3409,6 +3410,91 @@ function showWinBanner(w) {
     setTimeout(() => el.remove(), 5200);
   } catch (e) {}
 }
+function giftDia(g, q) { return Math.max(0, Math.floor((+g.p || 0) * (+q || 1) * (g && g.lucky ? 0.1 : 1))); }
+const SAL_T = [[250000, 2.6, 0.5, 3.1], [500000, 5.1, 1, 6.1], [1000000, 11.6, 2, 13.6], [1500000, 15.3, 3, 18.3], [3000000, 30.6, 6, 36.6], [5000000, 51, 10, 61], [10000000, 102, 20, 122], [15000000, 153, 30, 183], [40000000, 408, 80, 488], [60000000, 612, 120, 732], [100000000, 1020, 200, 1220], [150000000, 1530, 300, 1830], [300000000, 3060, 600, 3660], [500000000, 5100, 1000, 6100], [1000000000, 10200, 2000, 12200], [2000000000, 20400, 4000, 24400], [3000000000, 30600, 6000, 36600], [6000000000, 61200, 12000, 73200]];
+const NEWAG = [[1, 100, 5000000, 250000, 250000], [2, 200, 10000000, 500000, 500000], [3, 300, 15000000, 750000, 750000], [4, 500, 25000000, 1250000, 1250000], [5, 1000, 50000000, 2500000, 2500000], [6, 4000, 200000000, 10000000, 10000000]];
+const RCH_T = [[700, 'vip7*5', 'الداعم*7'], [1500, 'vip8*5', 'S الداعم*7'], [2000, 'vip9*5', 'SS الداعم*7'], [3000, 'vip9*7', 'SS الداعم*7'], [5000, 'vip10*5', 'SSS الداعم*7'], [10000, 'vip10*7', 'SSS الداعم*7']];
+let SAL = null;
+function salNum(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function salTier(d) { let r = null; for (const t of SAL_T) { if (d >= t[0]) r = t; } return r; }
+function salCalc(d) {
+  const r = salTier(d); if (!r) return { dia: d, row: null, rem: d, host: 0, agent: 0, extra: 0 };
+  const rem = d - r[0]; let extra = 0; if (d > 1500000) extra = rem * (r[1] / r[0]) * 0.5;
+  return { dia: d, row: r, rem, host: r[1] + extra, agent: r[2], extra };
+}
+function salWeek(off) { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); const e = new Date(d); e.setDate(e.getDate() + 6); return [dayKey(d), dayKey(e)]; }
+function salPend() { try { return JSON.parse(localStorage.getItem(AG_PEND) || '{}'); } catch (e) { return {}; } }
+function salMine(f, t) { return agSum(SAL.me.earnLog, f, t) + agSum(salPend(), f, t); }
+async function salOpen() {
+  const o = agOv(); o.innerHTML = agHead('💼 رواتب المضيف والوكالة') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  let me = {}, rows = [], own = false;
+  if (fbUser && db) {
+    try {
+      me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}; own = !!(me.agency && me.agency.name);
+      if (own) { const qs = await db.collection('users').where('agencyOf', '==', fbUser.uid).get(); rows.push({ uid: fbUser.uid, d: me }); qs.forEach(doc => { if (doc.id === fbUser.uid) return; if (me.removed && me.removed[doc.id]) return; rows.push({ uid: doc.id, d: doc.data() }); }); }
+    } catch (e) {}
+  }
+  SAL = { me, rows, own, tab: 'me', wk: 0 };
+  salRender();
+}
+function salTbl(head, body) { return '<div style="' + AG_BOX + 'overflow:hidden;margin-bottom:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><tr style="background:#2a2008;color:#f5cf6a;font-weight:800">' + head.map(h => '<td style="padding:8px 4px;border:1px solid #3a2f14">' + h + '</td>').join('') + '</tr>' + body + '</table></div>'; }
+function salRow(cells, hi) { return '<tr style="' + (hi ? 'background:rgba(245,207,106,.18);font-weight:800' : '') + '">' + cells.map(c => '<td style="padding:7px 4px;border:1px solid #2c2410">' + c + '</td>').join('') + '</tr>'; }
+function salBox(h, b) { return '<div style="' + AG_BOX + 'padding:12px;margin-bottom:12px"><b style="color:#f5cf6a">' + h + '</b><div style="font-size:12px;line-height:1.9;margin-top:6px;opacity:.92">' + b + '</div></div>'; }
+function salRender() {
+  const o = agOv(), S = SAL; if (!S) return;
+  const tabs = [['me', '💎 راتبي'], ['tbl', '📊 الجدول']].concat(S.own ? [['ag', '🏢 مضيفيني']] : []).concat([['new', '🆕 وكالة جديدة'], ['rc', '💳 شحن أسبوعي'], ['rules', '📜 القواعد']]);
+  let h = agHead('💼 رواتب المضيف والوكالة') + '<div style="display:flex;gap:6px;padding:10px 12px 4px;overflow-x:auto;scrollbar-width:none">' + tabs.map(t => '<button data-sal="' + t[0] + '" class="rkTab' + (S.tab === t[0] ? ' on' : '') + '" style="flex:none;padding:8px 12px;white-space:nowrap">' + t[1] + '</button>').join('') + '</div><div style="padding:8px 12px 30px">';
+  if (S.tab === 'me') {
+    if (!fbUser) h += '<div style="text-align:center;padding:30px;opacity:.7">سجّل دخول بحسابك عشان تشوف راتبك</div>';
+    else {
+      const [f, t] = salWeek(0), [pf, pt] = salWeek(-1), cur = salCalc(salMine(f, t)), prev = salCalc(salMine(pf, pt));
+      const nx = SAL_T.find(r => r[0] > cur.dia), base = cur.row ? cur.row[0] : 0, pr = nx ? Math.min(100, (cur.dia - base) / (nx[0] - base) * 100) : 100;
+      h += '<div style="' + AG_BOX + 'padding:16px;text-align:center;margin-bottom:12px"><div style="font-size:12px;opacity:.7">الأسبوع الحالي (' + f + ' ← ' + t + ')</div><div style="font-size:30px;font-weight:900;color:#f5cf6a;margin:6px 0">💎 ' + cur.dia.toLocaleString('en-US') + '</div><div style="font-size:13px">' + (cur.row ? 'وصلت تارجي <b>' + cur.row[0].toLocaleString('en-US') + '</b> ← راتبك <b style="color:#7dffb0">$' + salNum(cur.host) + '</b>' : 'لسه ما وصلتش لأول تارجي (250,000 ماسة)') + '</div>'
+        + '<div style="height:8px;background:#2a2008;border-radius:6px;margin:12px 6px 4px;overflow:hidden"><div style="height:100%;width:' + pr + '%;background:linear-gradient(90deg,#f5cf6a,#ff8a3a)"></div></div>'
+        + (nx ? '<div style="font-size:11px;opacity:.7">باقي ' + (nx[0] - cur.dia).toLocaleString('en-US') + ' ماسة للتارجي الجاي (' + nx[0].toLocaleString('en-US') + ' ← $' + salNum(nx[1]) + ')</div>' : '<div style="font-size:11px;opacity:.7">وصلت لأعلى تارجي 🏆</div>') + '</div>';
+      h += salBox('🧾 كشف الأسبوع الماضي (' + pf + ' ← ' + pt + ')', 'ماسات الأسبوع: <b>' + prev.dia.toLocaleString('en-US') + '</b><br>' + (prev.row ? 'التارجي اللي وصلته: <b>' + prev.row[0].toLocaleString('en-US') + '</b><br>راتب المضيف: <b style="color:#7dffb0">$' + salNum(prev.row[1]) + '</b><br>راتب وكيلك عنك: $' + salNum(prev.row[2]) + '<br>' + (prev.dia > 1500000 ? 'الماس المتبقي (' + prev.rem.toLocaleString('en-US') + ') بيتحول لراتب بنسبة 50%: <b style="color:#7dffb0">+$' + salNum(prev.extra) + '</b>' : 'الماس المتبقي (' + prev.rem.toLocaleString('en-US') + ') بيفضل في محفظة الماس بتاعتك وتقدر تحوله لكوينز.') : 'مفيش راتب الأسبوع ده (أقل من أول تارجي).') + '<div style="font-size:10px;opacity:.55;margin-top:6px">راتب الأسبوع الماضي بيتحسب كل يوم اثنين. حساب ماسات الهدايا بس (الهدية العادية 1 كوينز = 1 ماسة، والحظ 1 كوينز = 0.1 ماسة). تسليم الراتب بيتم من الإدارة.</div>');
+    }
+  } else if (S.tab === 'tbl') {
+    const cur = salCalc(fbUser ? salMine(...salWeek(0)) : 0);
+    h += '<div style="text-align:center;font-weight:900;color:#f5cf6a;font-size:16px;margin:6px 0 10px">سياسة المضيف</div>' + salTbl(['تارجي الماس', 'راتب المضيف $', 'راتب وكيل المضيف (20%) $', 'إجمالي الراتب $'], SAL_T.map(r => salRow([r[0].toLocaleString('en-US'), salNum(r[1]), salNum(r[2]), salNum(r[3])], cur.row === r)).join(''))
+      + '<div style="font-size:11px;opacity:.7;line-height:1.8">• راتب الأسبوع الماضي بيتحسب كل يوم اثنين حسب التارجي.<br>• لو دخلك عدّى تارجي الماسات، الماس المتبقي بيتحول لرصيد كوينز، 10 ماسات = 5 كوينز.</div>';
+  } else if (S.tab === 'ag' && S.own) {
+    const [f, t] = salWeek(S.wk), list = S.rows.map(r => { const d = agSum(r.d.earnLog, f, t) + (r.uid === fbUser.uid ? agSum(salPend(), f, t) : 0); return { r, c: salCalc(d) }; }).sort((a, b) => b.c.dia - a.c.dia);
+    const sumA = list.reduce((x, y) => x + y.c.agent, 0), sumH = list.reduce((x, y) => x + y.c.host, 0);
+    h += '<div style="display:flex;gap:6px;margin-bottom:10px"><button data-sal="wk0" class="rkTab' + (S.wk === 0 ? ' on' : '') + '">الأسبوع الحالي</button><button data-sal="wk-1" class="rkTab' + (S.wk === -1 ? ' on' : '') + '">الأسبوع الماضي</button></div><div style="text-align:center;font-size:11px;opacity:.7;margin-bottom:8px">' + f + ' ← ' + t + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div style="' + AG_BOX + 'padding:12px;text-align:center"><div style="font-size:11px;opacity:.7">راتب الوكيل (من مضيفينك)</div><div style="font-size:22px;font-weight:900;color:#7dffb0">$' + salNum(sumA) + '</div></div><div style="' + AG_BOX + 'padding:12px;text-align:center"><div style="font-size:11px;opacity:.7">رواتب المضيفين</div><div style="font-size:22px;font-weight:900;color:#f5cf6a">$' + salNum(sumH) + '</div></div></div>'
+      + salTbl(['المضيف', 'الماس', 'التارجي', 'راتب المضيف', 'راتب الوكيل'], list.map(x => salRow([esc(x.r.d.name || 'مستخدم') + (x.r.uid === fbUser.uid ? ' 👑' : ''), x.c.dia.toLocaleString('en-US'), x.c.row ? kFmt(x.c.row[0]) : '-', '$' + salNum(x.c.host), '$' + salNum(x.c.agent)])).join(''))
+      + '<div style="font-size:11px;opacity:.65;line-height:1.8">راتب الوكيل وراتب المضيف مستقلين عن بعض، وبيتحسبوا على كل مضيف لوحده، مش على مجموع ماس الوكالة كلها. لو مضيف حقق تارجي واحد، الوكيل بياخد راتب واحد عنه.</div>';
+  } else if (S.tab === 'new') {
+    h += '<div style="text-align:center;font-weight:900;color:#f5cf6a;font-size:16px;margin:6px 0 10px">مكافآت الوكالة الجديدة (الشهر الأول)</div>' + salTbl(['مستوى', '$ راتب الشهر الأول', 'دخل الوكالة في الشهر الأول', 'مكافأة وكيل المضيف (كوينز)', 'مكافأة الداعي (كوينز)'], NEWAG.map(r => salRow([r[0], r[1], r[2].toLocaleString('en-US'), r[3].toLocaleString('en-US'), r[4].toLocaleString('en-US')])).join(''))
+      + salBox('الشرط', 'على الأقل 5 مضيفين، ودخل كل مضيف أكبر من 10000 ماسة.')
+      + salBox('🎁 مكافأة حصرية لوكالات دول الخليج', '• الداعي (BD) اللي يدعو وكالات خليجية يقدر ينسّق مكافأة إضافية بنسبة 0.5% من راتب الشهر الأول على شكل كوينز.<br>• الوكالات الجديدة في الخليج تاخد مكافأة إضافية بنسبة 1% من راتب الشهر الأول على شكل كوينز.<br>• لازم التحقق من وكالات دول الخليج من المسؤولين أولاً، وبعدين بيتم إرسال المكافأة.');
+    if (S.own) {
+      const st = (S.me.agency && S.me.agency.ts) || Date.now(), f = dayKey(new Date(st)), t = dayKey(new Date(st + 30 * 864e5));
+      const per = S.rows.map(r => agSum(r.d.earnLog, f, t)), inc = per.reduce((a, b) => a + b, 0), q = per.filter(v => v > 10000).length;
+      let lv = 0; if (q >= 5) NEWAG.forEach(r => { if (inc >= r[2]) lv = r[0]; });
+      h += salBox('📈 وكالتك في أول 30 يوم (' + f + ' ← ' + t + ')', 'دخل الوكالة: <b>' + inc.toLocaleString('en-US') + '</b> ماسة<br>المضيفين اللي فوق 10000 ماسة: <b>' + q + '</b> / 5<br>المستوى الحالي: <b style="color:#7dffb0">' + (lv ? lv : 'لسه') + '</b>' + (lv ? '<br>مكافأة الوكيل: ' + NEWAG[lv - 1][3].toLocaleString('en-US') + ' كوينز' : '') + '<div style="font-size:10px;opacity:.55;margin-top:6px">المكافآت بتتسلّم من الإدارة.</div>');
+    }
+  } else if (S.tab === 'rc') {
+    h += '<div style="text-align:center;font-weight:900;color:#f5cf6a;font-size:16px;margin:6px 0 10px">مكافأة الشحن الأسبوعية</div>' + salTbl(['الشحن الأسبوعي', 'مكافأة VIP', 'إطار وشارة', 'علامة الهوية'], RCH_T.map(r => salRow(['$' + r[0].toLocaleString('en-US'), r[1], 'أيام 7', r[2]])).join(''))
+      + '<div style="font-size:11px;opacity:.7;line-height:1.8;text-align:center">التوزيع كل يوم اثنين بشكل يدوي، وإذا صادف عطلة رسمية بيتأخر يوم واحد.</div>';
+  } else {
+    h += salBox('قواعد استلام الهدايا للمضيف', 'يحصل المضيف على الماس عند استلام الهدايا: الهدية العادية بقيمة 1 كوينز = 1 ماسة، وهدية المحظوظة / السحرية بقيمة 1 كوينز = 0.1 ماسة.')
+      + salBox('قواعد الراتب: راتب المضيف', 'عند الوصول إلى تارجي الماس المطلوب في سياسة المضيف، تحصل على الراتب المقابل.')
+      + salBox('قواعد الراتب: راتب وكيل المضيف', 'يتم النظر فقط إلى إجمالي الماس الأسبوعي لكل مضيف على حدة تحت وكالتك. إذا حققت مضيفة واحدة التارجي يحصل وكيل المضيف على راتب واحد، وإذا حققت عدة مضيفات التارجي يحصل على عدة رواتب.')
+      + salBox('ملاحظة مهمة', 'راتب وكيل المضيف وراتب المضيف مستقلان عن بعضهما. ويتم حساب راتب وكيل المضيف بناءً على كل مضيف على حدة، وليس بجمع ماس الوكالة كلها معاً.')
+      + salBox('طريقة صرف الرواتب', 'إذا لم تتجاوز رواتب الماس 1,500,000 ماسة: عندما يتجاوز الدخل تارجي الماس، يتم إيداع الماس المتبقي مباشرة في محفظة الماس، ويتم تحويله إلى كوينز بنسبة 50%.<br>إذا تجاوزت رواتب الماس 1,500,000 ماسة: عندما يتجاوز الدخل هدف الألماس، يتم تحويل الألماسات المتبقية إلى راتب بنسبة 50% من الألماسات وصرفها.<br>"الماس المتبقي" يعني الجزء الذي يتجاوز التارجي المحددة.')
+      + salBox('قواعد التارجي', 'يمكن للمضيف ووكيل المضيف الحصول على الراتب والمكافأة لفئة واحدة فقط من الفئات التي حققت تارجيها.')
+      + salBox('قواعد مغادرة الوكالة', 'عندما تخرج المضيف من الوكالة، يتم إرسال الماس غير المسوّى مباشرة إلى محفظة الماس. وبعد الانضمام إلى وكالة جديدة، يتم حساب الراتب من الصفر، ولا يتم نقل تقدم الوكالة القديمة.');
+  }
+  o.innerHTML = h + '</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sal]'); if (!b || !SAL) return;
+  const k = b.getAttribute('data-sal'); if (k === 'wk0') SAL.wk = 0; else if (k === 'wk-1') SAL.wk = -1; else SAL.tab = k;
+  salRender();
+});
+$('salBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} salOpen(); });
 let jackpotEl = null;
 
 /* ---- gift rankings + lucky result ---- */
@@ -3768,8 +3854,8 @@ async function tryVoice() {
         if (g && String(uid) !== String(myUid)) { const ts2 = (typeof data.s === 'number') ? data.s : 0; addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); flyGiftToSeat(g, data.q || 1, giftCombo(g.id), ts2); roomCoinEvent(from, g.p * (data.q || 1));
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
           const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState(); }
-          if (seated2.get(ts2) === myUid) { const dn = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); try { earnLogAdd(dn); giverAdd(uid, dn); } catch (e) {} }
-          if (data.t && String(data.t) === String(myUid)) { const dn2 = g.p * (data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
+          if (seated2.get(ts2) === myUid) { const dn = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); try { earnLogAdd(dn); giverAdd(uid, dn); } catch (e) {} }
+          if (data.t && String(data.t) === String(myUid)) { const dn2 = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
       if (data.k === 'admincmd' && (String(data.t) === String(myUid) || (data.fu && fbUser && data.fu === fbUser.uid)) && grantFresh(data.gid)) {
         if (typeof data.dc === 'number' && data.dc) { try { if (data.dc > 0 && data.fn) rcptAdd(data.dc, data.fn, data.fc, data.gid); } catch (e) {} if (data.gid && data.dc > 0) store.vipPts = (store.vipPts || 0) + data.dc; store.coins = Math.min(MAX_COINS, Math.max(0, store.coins + data.dc)); if (data.dc > 0) store.earned = (store.earned || 0) + data.dc; refreshProfileUI(); cloudSave(); toast(data.dc > 0 ? '🪙 الإدارة ضافتلك ' + data.dc : '🪙 الإدارة خصمت ' + (-data.dc)); }
@@ -3791,7 +3877,7 @@ async function tryVoice() {
           roomCoinEvent(from, g.p * q2);
           (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + g.p * q2; });
           renderSeats(); saveRoomState();
-          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = g.p * q2; store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); giverAdd(uid, dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
+          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = giftDia(g, q2); store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); giverAdd(uid, dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
           flyGiftAll(g, q2, giftCombo(g.id), data.seats || []);
         }
       }
@@ -4586,7 +4672,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   armCombo(g);
   flyGiftToSeat(g, qty, comboState.n, ts);
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
-  if (!tuid || String(tuid) === String(myUid)) { const dn = g.p * qty; store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
+  if (!tuid || String(tuid) === String(myUid)) { const dn = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
   pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
@@ -4618,7 +4704,7 @@ async function doSendGiftAll(g, qty) {
   }
   const seatUids = [], lisUids = [];
   recips.forEach(([u, m]) => { if (m.seat >= 0) { seatUids.push(u); seatHearts[u] = (seatHearts[u] || 0) + g.p * qty; } else lisUids.push(u); });
-  if (recips.some(([u]) => String(u) === String(myUid))) { const dnS = g.p * qty; store.diamonds = (store.diamonds || 0) + dnS; try { earnLogAdd(dnS); } catch (e) {} showDiamondPop(dnS); }
+  if (recips.some(([u]) => String(u) === String(myUid))) { const dnS = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dnS; try { earnLogAdd(dnS); } catch (e) {} showDiamondPop(dnS); }
   renderSeats(); saveRoomState();
   roomCoinEvent(myName, cost);
   refreshProfileUI();
@@ -7524,7 +7610,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.126';
+const APP_VERSION = 'v1.14.127';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
