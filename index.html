@@ -641,6 +641,8 @@
   .snum { font-size:9px; color:rgba(212,175,55,.6); }
   .chat { display:flex; flex-direction:column; overflow:hidden; min-height:150px; margin-top:6px; }
   .msgs { flex:1; overflow-y:auto; padding:8px 6px 46px 58px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
+  .chav { display:inline-flex; vertical-align:middle; width:22px; height:22px; border-radius:50%; background:#3a2766 center/cover no-repeat; margin-inline-end:6px; font-size:11px; font-weight:800; color:#ffd45a; align-items:center; justify-content:center; flex:none; font-style:normal; border:1px solid rgba(255,215,106,.55); }
+  .chav.dmav { width:30px; height:30px; margin-inline-end:0; font-size:13px; vertical-align:baseline; }
   .msg { font-size:13px; line-height:1.5; background:rgba(0,0,0,.3); border-radius:12px; padding:7px 11px; align-self:flex-start; max-width:92%; }
   .msg b { color:var(--gold2); }
   .msg.sys { color:var(--gold2); font-size:11px; text-align:center; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; align-self:center; }
@@ -3088,6 +3090,7 @@ function addMsg(html, cls) {
   const div = document.createElement('div');
   div.className = 'msg' + (cls ? ' ' + cls : '');
   div.innerHTML = html;
+  try { chAvFill(div); } catch (e) {}
   msgsEl.appendChild(div);
   addMsg._last = div; addMsg._h = html; addMsg._t = nowT; addMsg._n = 1;
   while (msgsEl.children.length > 60) msgsEl.removeChild(msgsEl.firstChild);
@@ -4133,7 +4136,7 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat' && data.i) { const ck = uid + ':' + data.i; chatSeen._s = chatSeen._s || new Set(); if (chatSeen._s.has(ck)) data.k = 'chat-dup'; else { chatSeen._s.add(ck); if (chatSeen._s.size > 300) chatSeen._s.clear(); } }
-      if (data.k === 'chat') addMsg(`<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
+      if (data.k === 'chat') addMsg(`${chAv(m)}<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'rb') { try { rbRecv(uid, data, m); } catch (e) {} }
@@ -5046,7 +5049,7 @@ async function sendChat() {
   if (roomSettings.chat && !iAmRoomOwner()) { toast('الشات مقفل من المالك 🔒'); return; }
   chatInput.value = '';
   const q = eqGet();
-  addMsg(`<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
+  addMsg(`${chAv({ photo: store.photo, name: myName })}<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
   const cid = Math.random().toString(36).slice(2, 9);
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { try { toast('الاتصال بالغرفة لسه بيجهز، رسالتك ممكن متوصلش لحد ما يتصل'); } catch (e) {} }
   await broadcast({ k: 'chat', t, u: q.u, i: cid });
@@ -7267,13 +7270,14 @@ function openDm(pair, name) {
   if (!fbUser) return;
   dmPair = pair;
   try { dmMarkSeen(pair); } catch (e) {}
+  dmPeer = null; dmLastDocs = [];
+  try { const o = pair.split('_').filter(x => x !== fbUser.uid)[0]; socFetch(o).then(u => { if (dmPair === pair) { dmPeer = u; dmPaint(); } }).catch(() => {}); } catch (e) {}
   $('dmTitle').textContent = '💬 ' + name;
   $('dmModal').hidden = false;
   if (dmUnsub) dmUnsub();
   dmUnsub = db.collection('dms').doc(pair).collection('msgs').orderBy('ts').limitToLast(60).onSnapshot(snap => {
     const box = $('dmMsgs');
-    box.innerHTML = snap.docs.map(d => { const m = d.data(); const mine = m.from === fbUser.uid; return `<div class="msg" style="${mine ? 'align-self:flex-end;background:rgba(157,78,221,.35)' : ''}">${esc(m.text || '')}</div>`; }).join('');
-    box.scrollTop = box.scrollHeight;
+    dmLastDocs = snap.docs.map(d => d.data()); dmPaint();
     try { dmMarkSeen(pair); } catch (e) {}
   }, () => {});
 }
@@ -7282,6 +7286,27 @@ let dmSeen = {}, dmBase = 0, dmUnread = {}, dmWatch = {}, dmWatchUid = null;
 try { dmSeen = JSON.parse(localStorage.getItem('dmSeen') || '{}') || {}; } catch (e) { dmSeen = {}; }
 try { dmBase = +localStorage.getItem('dmBase') || 0; if (!dmBase) { dmBase = Date.now(); localStorage.setItem('dmBase', String(dmBase)); } } catch (e) { dmBase = Date.now(); }
 function dmSaveSeen() { try { localStorage.setItem('dmSeen', JSON.stringify(dmSeen)); } catch (e) {} }
+let dmPeer = null, dmLastDocs = [], chKeyN = 0; const chPhotoMap = {};
+function chAv(u, cls) {
+  const p = u && typeof u.photo === 'string' ? u.photo : '', c = 'chav' + (cls ? ' ' + cls : '');
+  if (/^(https?:|data:image)/.test(p)) { const k = 'k' + (++chKeyN); chPhotoMap[k] = p; return '<i class="' + c + '" data-pk="' + k + '"></i>'; }
+  return '<i class="' + c + '">' + esc((((u && u.name) || '؟') + '').trim().charAt(0) || '؟') + '</i>';
+}
+function chAvFill(root) {
+  root.querySelectorAll('[data-pk]').forEach(el => { const k = el.dataset.pk, p = chPhotoMap[k]; if (p) { el.style.backgroundImage = 'url("' + p + '")'; } delete chPhotoMap[k]; el.removeAttribute('data-pk'); });
+}
+function dmPaint() {
+  const box = $('dmMsgs'); if (!box || !fbUser) return;
+  const me = { photo: store.photo, name: store.name || myName };
+  box.innerHTML = dmLastDocs.map(m => {
+    const mine = m.from === fbUser.uid;
+    const a = chAv(mine ? me : (dmPeer || { name: m.name }), 'dmav');
+    const b = '<div class="msg" style="' + (mine ? 'background:rgba(157,78,221,.35)' : '') + '">' + esc(m.text || '') + '</div>';
+    return '<div style="display:flex;align-items:flex-end;gap:6px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:92%">' + (mine ? b + a : a + b) + '</div>';
+  }).join('');
+  chAvFill(box);
+  box.scrollTop = box.scrollHeight;
+}
 let dmFriendsReady = false, dmToasted = {}, dmUnreadNm = {};
 function dmNotify(pair, ts, nm) {
   if ((dmToasted[pair] || 0) >= ts) return;
@@ -8511,7 +8536,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.166';
+const APP_VERSION = 'v1.14.167';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
