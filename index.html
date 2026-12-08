@@ -7208,13 +7208,13 @@ $('audNone').addEventListener('click', () => { audSel.clear(); audRender(); });
 async function audReadFile(it) {
   const CH = 1536 * 1024, parts = []; let off = 0;
   while (off < it.size) {
-    const r = await AUDLIB.readChunk({ id: it.id, offset: off, length: CH });
+    let r; try { r = await AUDLIB.readChunk({ id: it.id, offset: off, length: CH }); } catch (e1) { throw new Error('read: ' + ((e1 && (e1.message || e1.errorMessage)) || e1)); }
     if (!r || !r.n) break;
     const bin = atob(r.data), u8 = new Uint8Array(bin.length);
     for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
     parts.push(u8); off += r.n;
   }
-  if (off < it.size * 0.98) throw new Error('partial');
+  if (off < it.size * 0.98) throw new Error('partial off=' + off + ' size=' + it.size + ' id=' + it.id);
   const ext = ((it.name || '').split('.').pop() || '').toLowerCase();
   const mime = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' }[ext] || 'audio/mpeg';
   return new File(parts, it.name || ('song' + it.id), { type: mime });
@@ -7228,12 +7228,13 @@ $('audAdd').addEventListener('click', async () => {
     const it = todo[k], nm = (it.name || '').replace(/\.[^.]+$/, '');
     $('audProg').textContent = '⏳ ' + (k + 1) + '/' + todo.length + ' — ' + nm; try { $('mp3Prog').textContent = '⏳ بنحمّل ' + (k + 1) + '/' + todo.length + ' — ' + nm + ' (الأغاني بتظهر تحت واحدة واحدة)'; } catch (e) {}
     if (mp3Tracks.some(t => t.name === nm)) { skip++; continue; }
-    try { const f = await audReadFile(it); await mp3AddOne(f); ok++; } catch (e) { fail++; }
+    try { const f = await audReadFile(it); await mp3AddOne(f); ok++; } catch (e) { fail++; if (!window._audErr) window._audErr = String((e && (e.message || e.errorMessage)) || e).slice(0, 140); }
     if (ok % 3 === 0) mp3Render();
   }
   audBusy = false; mp3Render(); audCount();
+  const _er = (fail && window._audErr) ? ' — السبب: ' + window._audErr : ''; window._audErr = '';
   $('audProg').textContent = '✅ تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : '');
-  try { $('mp3Prog').textContent = '✅ تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : ''); } catch (e) {}
+  try { $('mp3Prog').textContent = (ok ? '✅ ' : '⚠️ ') + 'تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : '') + _er; } catch (e) {}
   toast('✅ تمت إضافة ' + ok + ' أغنية');
   audSel.clear(); audRender();
 });
@@ -7761,7 +7762,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.145';
+const APP_VERSION = 'v1.14.146';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
