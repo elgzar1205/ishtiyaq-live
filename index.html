@@ -1442,18 +1442,6 @@
       <div class="cover" style="background:linear-gradient(135deg,#4a2f3d,#6b3a4d)">🎙️<span class="livebadge">مباشر</span><span class="flagchip">🇪🇬</span></div>
       <div class="rbody"><div class="rname">غرفة اشتياق لايف</div><div class="rmeta">🎧 <span id="roomCount">0</span> · الغرفة العامة</div></div>
     </div>
-    <div class="roomcard locked" data-cat="party">
-      <div class="cover" style="background:linear-gradient(135deg,#2f3a4a,#3d4a6b)">💛<span class="soonbadge">قريباً</span><span class="flagchip">🇸🇦</span></div>
-      <div class="rbody"><div class="rname">سوالف قبل النوم</div><div class="rmeta">✨ تحت التجهيز</div></div>
-    </div>
-    <div class="roomcard locked" data-cat="music">
-      <div class="cover" style="background:linear-gradient(135deg,#3d2f4a,#5a3d6b)">🎶<span class="soonbadge">قريباً</span><span class="flagchip">🇲🇦</span></div>
-      <div class="rbody"><div class="rname">طرب وليل</div><div class="rmeta">✨ تحت التجهيز</div></div>
-    </div>
-    <div class="roomcard locked" data-cat="games">
-      <div class="cover" style="background:linear-gradient(135deg,#2f4a3a,#3d6b4f)">🎮<span class="soonbadge">قريباً</span><span class="flagchip">🇦🇪</span></div>
-      <div class="rbody"><div class="rname">تحدي الألعاب</div><div class="rmeta">✨ تحت التجهيز</div></div>
-    </div>
   </div>
   <button class="explorebtn" id="exploreBtn">استكشف المزيد ←</button>
 
@@ -8335,7 +8323,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.159';
+const APP_VERSION = 'v1.14.160';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
