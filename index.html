@@ -7091,6 +7091,42 @@ $('mClearBtn').addEventListener('click', () => {
   closeSheets(); toast('اتمسحت الشاشة 🧹');
 });
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
+(function mpFloatInit() {
+  const st = document.createElement('style');
+  st.textContent = '#mpFloat{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;z-index:90;display:none;align-items:center;justify-content:center;font-size:22px;background:radial-gradient(circle at 35% 30%,#b266ff,#5a1fa8);border:2px solid #ffd45a;box-shadow:0 4px 14px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#mpFloat.on{display:flex}#mpFloat.play span{display:inline-block;animation:mpSpin 3s linear infinite}#mpFloat.drag{cursor:grabbing;transform:scale(1.12)}@keyframes mpSpin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'mpFloat'; el.setAttribute('aria-label', 'مشغل الأغاني'); el.innerHTML = '<span>🎵</span>'; document.body.appendChild(el);
+  let pos = null; try { pos = JSON.parse(localStorage.getItem('il_mpfloat') || 'null'); } catch (e) {}
+  const W = 46;
+  function clamp(p) { return { x: Math.max(0, Math.min(window.innerWidth - W, p.x)), y: Math.max(0, Math.min(window.innerHeight - W, p.y)) }; }
+  function place(p) { pos = clamp(p); el.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)'; }
+  function defPos() {
+    try { const r = $('swRocket').getBoundingClientRect(); if (r.width) return { x: r.left + (r.width - W) / 2, y: r.top - W - 10 }; } catch (e) {}
+    return { x: 8, y: window.innerHeight * 0.45 };
+  }
+  let drag = null;
+  el.addEventListener('pointerdown', e => { drag = { sx: e.clientX, sy: e.clientY, ox: pos ? pos.x : 0, oy: pos ? pos.y : 0, moved: false }; try { el.setPointerCapture(e.pointerId); } catch (er) {} });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+    drag.moved = true; el.classList.add('drag'); place({ x: drag.ox + dx, y: drag.oy + dy }); e.preventDefault();
+  });
+  function end() {
+    if (!drag) return; const d = drag; drag = null; el.classList.remove('drag');
+    if (d.moved) { try { localStorage.setItem('il_mpfloat', JSON.stringify(pos)); } catch (e) {} }
+    else { try { closeSheets(); } catch (e) {} openSheet('mp3Sheet'); }
+  }
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => { if (drag) { drag.moved = true; } end(); });
+  function tick() {
+    try {
+      const rp = $('roomPage'); const inRoom = !!(rp && !rp.hidden);
+      el.classList.toggle('on', inRoom);
+      if (inRoom) { if (!pos) place(defPos()); else place(pos); }
+      el.classList.toggle('play', !!(typeof mp3El !== 'undefined' && mp3El && !mp3El.paused));
+    } catch (e) {}
+  }
+  setInterval(tick, 1000); window.addEventListener('resize', tick); tick();
+})();
 $('mMuteFxBtn').addEventListener('click', () => {
   try { localStorage.setItem('il_mutefx', fxMuted() ? '0' : '1'); } catch (e) {}
   $('mMuteFxState').textContent = fxMuted() ? 'مكتوم 🔇' : 'شغال 🔔';
@@ -7705,7 +7741,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.139';
+const APP_VERSION = 'v1.14.140';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
