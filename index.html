@@ -2275,7 +2275,7 @@ function toast(t) {
   toast._t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
-const VIP_TIERS = [0, 500, 2000, 6000, 15000, 40000, 100000, 300000, 800000, 2000000];
+const VIP_TIERS = [0, 100000, 500000, 2000000, 6000000, 15000000, 40000000, 100000000, 250000000, 600000000];
 const VIP_NAMES = ['VIP 0', 'VIP 1', 'VIP 2', 'VIP 3', 'VIP 4', 'VIP 5', 'VIP 6', 'VIP 7', 'VIP 8', 'VIP 9'];
 const VIP_CREST = ['🌙', '🐂', '🐺', '🦅', '🦁', '👑', '🐯', '🦄', '🐉', '🔥'];
 const VIP_PRIVS = [0, 9, 11, 13, 15, 17, 20, 24, 28, 32];
@@ -2561,7 +2561,39 @@ async function cloudLoad() {
       refreshProfileUI();
     }
     await econReset();
+    await vipReset();
+    await coinReset();
   } catch (e) { console.warn('cloud load', e); }
+}
+const COIN_RESET_ID = 'c1-20261208';
+async function coinReset() {
+  try {
+    if (!fbUser || !db || isOwner()) return;
+    if (localStorage.getItem('il_coinreset') === COIN_RESET_ID) return;
+    await db.collection('users').doc(fbUser.uid).set({ coins: 0, coinReset: COIN_RESET_ID }, { merge: true });
+    store.coins = 0; lastCloudCoins = 0;
+    localStorage.setItem('il_coinreset', COIN_RESET_ID);
+    try { refreshProfileUI(); } catch (e) {}
+  } catch (e) { console.warn('coin reset', e); }
+}
+const VIP_RESET_ID = 'v1-20261208';
+async function vipReset() {
+  try {
+    if (!fbUser || isOwner()) return;
+    if (localStorage.getItem('il_vipreset') === VIP_RESET_ID) return;
+    const vip = vipLevel(store.vipPts || 0), keep = new Set(), drop = [];
+    for (let l = 1; l <= 9; l++) (VIP_GRANTS[l] || []).forEach(([k, id]) => { if (l <= vip) keep.add(k + ':' + id); else drop.push([k, id]); });
+    const o = shopGet(), eq = eqGet(), EQK = { frames: 'f', badges: 'b', enters: 'x', rings: 'r', bubbles: 'u', banners: 'n' };
+    drop.forEach(([k, id]) => {
+      if (keep.has(k + ':' + id) || (k === 'frames' && id === 'gold')) return;
+      o[k] = (o[k] || []).filter(x => x !== id);
+      if (EQK[k] && eq[EQK[k]] === id) eq[EQK[k]] = k === 'frames' ? 'gold' : 'none';
+    });
+    localStorage.setItem('il_shop', JSON.stringify(o)); localStorage.setItem('il_eq', JSON.stringify(eq));
+    if (db) await db.collection('users').doc(fbUser.uid).set({ shop: o, eq, vipReset: VIP_RESET_ID }, { merge: true });
+    localStorage.setItem('il_vipreset', VIP_RESET_ID);
+    try { refreshProfileUI(); shopBroadcast(); } catch (e) {}
+  } catch (e) { console.warn('vip reset', e); }
 }
 const ECON_RESET_ID = 'r1-20261208';
 async function econReset() {
@@ -7643,7 +7675,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.132';
+const APP_VERSION = 'v1.14.133';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
