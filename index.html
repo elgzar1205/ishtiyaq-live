@@ -4724,6 +4724,7 @@ function ucDecorate(uid, m, isMe) {
     st.textContent = '#userCardSheet.gsheet{background:#0e0b14;border-top:0;border-radius:22px 22px 0 0;color:#fff;max-height:78vh;overflow:visible;padding-top:46px}#userCardSheet .gt,#userCardSheet .statrow,#userCardSheet #ucSeatCtl,#userCardSheet .ucold{display:none!important}#userCardSheet #ucAvatarWrap{position:absolute!important;top:-56px;left:50%;margin:0!important;transform:translateX(-50%);width:112px!important;height:112px!important;border:3px solid #fff;border-radius:50%}#userCardSheet #ucAvatarWrap img{width:100%;height:100%}#userCardSheet>div:nth-child(2){text-align:right!important;padding:0 16px 8px;overflow-y:auto}#userCardSheet #ucName{margin-top:6px;font-size:20px;color:#fff}#userCardSheet #ucId{margin:6px 0}.ucgold{display:inline-block;background:linear-gradient(135deg,#f3c25a,#a8741a);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;letter-spacing:1px}.ucchips{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}.ucchip{border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;background:#3a1dff;color:#fff}.ucchip.v{background:linear-gradient(135deg,#6a7a6a,#2e3a30);color:#e8ffe8}#userCardSheet #ucFullBtn{display:flex!important;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;padding:12px 18px!important;font-size:15px!important;margin:6px 0 16px!important;box-shadow:none!important}#userCardSheet #ucFullBtn::after{content:"‹";font-size:22px;transform:scaleX(-1)}.ucrow{display:flex;justify-content:space-around;gap:6px;margin:6px 0 16px;direction:rtl}.ucact{background:none;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;min-width:64px}.ucact i{font-style:normal;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:#6a5cff}.ucrow2{display:flex;justify-content:flex-start;gap:20px;flex-wrap:wrap;direction:rtl;padding:6px 6px 4px}.ucrow2 .ucact{font-size:11px;min-width:54px;color:#ccc;gap:4px}.ucrow2 .ucact i{width:40px;height:40px;background:none;font-size:26px;filter:grayscale(.2)}';
     document.head.appendChild(st);
   }
+  if (!document.getElementById('ucStyle2')) { const s2 = document.createElement('style'); s2.id = 'ucStyle2'; s2.textContent = ".ucact i{width:44px!important;height:44px!important;font-size:22px!important}.ucact{font-size:12px!important;gap:5px!important;min-width:56px!important}.ucrow{margin:4px 0 10px!important}.ucrow2{justify-content:space-around!important;flex-wrap:nowrap!important;gap:4px!important;border-top:1px solid rgba(255,255,255,.08);padding-top:10px!important;margin-top:4px}.ucrow2 .ucact{min-width:0!important;flex:1}.ucrow2 .ucact span{display:none}.ucrow2 .ucact i{width:34px!important;height:34px!important;font-size:21px!important;filter:grayscale(1) brightness(1.7) contrast(.9);opacity:.8;background:none!important}#userCardSheet.gsheet{padding-top:38px!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}#userCardSheet #ucAvatarWrap{top:-42px!important;width:84px!important;height:84px!important}#userCardSheet #ucName{font-size:17px!important;margin-top:2px!important}.ucgold{font-size:12px!important;padding:1px 8px!important}.ucchips{margin:4px 0 8px!important}.ucchip{font-size:11px!important;padding:2px 9px!important}#userCardSheet #ucFullBtn,.ucmed{font-size:13px!important;padding:9px 16px!important;margin:4px 0 8px!important}.ucmed{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:999px;font-family:inherit}.ucmed::after{content:'\u2039';font-size:20px}"; document.head.appendChild(s2); }
   try { $('ucGiftBtn').parentNode.classList.add('ucold'); } catch (e) {}
   const old = document.getElementById('ucNew'); if (old) old.remove();
   const idv = $('ucId').textContent.replace('🆔', '').trim();
@@ -4746,6 +4747,10 @@ function ucDecorate(uid, m, isMe) {
   if (r2) h += '<div class="ucrow2">' + r2 + '</div>';
   wrap.innerHTML = h;
   const full = $('ucFullBtn'); full.parentNode.insertBefore(wrap, full.nextSibling);
+  const om = document.getElementById('ucMed'); if (om) om.remove();
+  const mb = document.createElement('button'); mb.type = 'button'; mb.id = 'ucMed'; mb.className = 'ucmed'; mb.innerHTML = '<span>الميداليات</span>';
+  mb.addEventListener('click', () => { try { if (isMe) { closeSheets(); $('medalsBtn').click(); } else toast('ميداليات ' + ((m && m.name) || '') + ' قريباً ✨'); } catch (e) {} });
+  full.parentNode.insertBefore(mb, full);
   wrap.addEventListener('click', (e) => {
     const b = e.target.closest('.ucact'); if (!b) return; const k = b.dataset.p;
     try {
@@ -8249,7 +8254,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.156';
+const APP_VERSION = 'v1.14.157';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
