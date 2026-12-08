@@ -2562,7 +2562,6 @@ async function cloudLoad() {
     }
     await econReset();
     await vipReset();
-    await coinReset();
   } catch (e) { console.warn('cloud load', e); }
 }
 const COIN_RESET_ID = 'c1-20261208';
@@ -7675,7 +7674,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.133';
+const APP_VERSION = 'v1.14.134';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
