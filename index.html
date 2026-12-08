@@ -3578,13 +3578,42 @@ async function spendFlush() {
   try { await db.collection('users').doc(fbUser.uid).set({ spendLog: o }, { merge: true }); const q = JSON.parse(localStorage.getItem(SP_PEND) || '{}'); ks.forEach(k => { q[k] = (q[k] || 0) - p[k]; if (q[k] <= 0) delete q[k]; }); localStorage.setItem(SP_PEND, JSON.stringify(q)); } catch (e) {}
 }
 setInterval(spendFlush, 60000);
+const LKS = { n: 0, win: 0, cost: 0, t: 0, hideT: 0 };
+function lkCss() {
+  if (document.getElementById('lkCss')) return;
+  const st = document.createElement('style'); st.id = 'lkCss';
+  st.textContent = '#lkHud{position:fixed;left:10px;right:10px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:96;display:none;pointer-events:none;max-width:460px;margin:0 auto}#lkHud.on{display:block}#lkHud .lkbar{position:relative;height:30px;border-radius:16px;background:linear-gradient(180deg,#3a0f14,#1c0508);border:2px solid #ffd45a;box-shadow:0 0 14px rgba(255,190,60,.55),inset 0 0 8px rgba(0,0,0,.6);overflow:hidden}#lkHud .lkfill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff9a1f,#ffe27a,#ffb300);transition:width .35s ease;box-shadow:0 0 12px #ffcf5a}#lkHud .lkt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:800;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}#lkHud .lkx{font-size:18px;color:#ffe27a}#lkHud.bump .lkx{animation:lkBump .25s ease}@keyframes lkBump{50%{transform:scale(1.5)}}#lkPills{position:fixed;left:0;right:0;top:calc(150px + env(safe-area-inset-top,0px));z-index:97;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}.lkpill{padding:6px 14px;border-radius:18px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(90deg,rgba(40,90,200,.92),rgba(110,60,220,.92));border:1.5px solid #9fd0ff;box-shadow:0 0 12px rgba(120,170,255,.7);animation:lkPill 2.6s ease forwards}.lkpill b{color:#ffe27a}@keyframes lkPill{0%{transform:translateY(14px) scale(.8);opacity:0}12%{transform:none;opacity:1}85%{opacity:1}100%{transform:translateY(-10px);opacity:0}}#lkTimes{position:fixed;left:0;right:0;top:calc(80px + env(safe-area-inset-top,0px));z-index:98;display:none;justify-content:center;pointer-events:none}#lkTimes.on{display:flex}#lkTimes .lkcrest{min-width:210px;padding:12px 26px;border-radius:40px;text-align:center;background:linear-gradient(180deg,#8a2bd6,#4a0f8c);border:3px solid #ffd45a;box-shadow:0 0 28px rgba(255,200,70,.85),0 0 60px rgba(160,80,255,.6);animation:lkCrest 2.4s ease forwards}#lkTimes .lkn{font-size:34px;font-weight:900;color:#ffe27a;text-shadow:0 2px 6px #000;line-height:1}#lkTimes .lkl{font-size:13px;font-weight:800;color:#fff;letter-spacing:2px}@keyframes lkCrest{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.15);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{transform:scale(1.05);opacity:0}}#lkBanner{position:fixed;left:8px;right:8px;bottom:calc(172px + env(safe-area-inset-bottom,0px));z-index:96;display:none;max-width:460px;margin:0 auto;pointer-events:none}#lkBanner.on{display:block}#lkBanner div{padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:700;color:#fff;text-align:center;background:linear-gradient(90deg,rgba(20,60,150,.95),rgba(40,110,200,.95));border:1.5px solid #8fd0ff;animation:lkPill 4.2s ease forwards}';
+  document.head.appendChild(st);
+  const mk = (id) => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; };
+  mk('lkHud').innerHTML = '<div class="lkbar"><div class="lkfill" id="lkFill"></div><div class="lkt"><span id="lkWin">🪙 0+</span><span class="lkx" id="lkX">x0</span></div></div>';
+  mk('lkPills'); mk('lkTimes'); mk('lkBanner');
+}
 function showLuckyResult(g, qty, mult, win, cost) {
-  document.querySelectorAll('.lkres').forEach(x => x.remove());
-  const el = document.createElement('div');
-  el.className = 'lkres ' + (mult >= 100 ? 'big' : mult >= 10 ? 'mid' : win > cost ? 'ok' : win > 0 ? 'back' : 'lose');
-  el.innerHTML = '<div class="lke">' + g.e + '</div><div class="lkm">' + (mult > 0 ? 'x' + mult : '😅') + '</div><div class="lkw">' + (win > 0 ? '+🪙' + kFmt(win) : 'حظ أوفر المرة الجاية') + '</div>';
-  document.body.appendChild(el);
-  setTimeout(() => el.classList.add('out'), 2300); setTimeout(() => el.remove(), 2700);
+  try {
+    lkCss();
+    const now = Date.now();
+    if (now - LKS.t > 5000) { LKS.n = 0; LKS.win = 0; LKS.cost = 0; }
+    LKS.t = now; LKS.n++; LKS.win += win; LKS.cost += cost;
+    const hud = $('lkHud'); hud.classList.add('on'); hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump');
+    $('lkFill').style.width = Math.max(4, Math.min(100, (LKS.win / Math.max(1, LKS.cost)) * 50)) + '%';
+    $('lkWin').textContent = '🪙 ' + kFmt(LKS.win) + '+';
+    $('lkX').textContent = 'x' + LKS.n;
+    clearTimeout(LKS.hideT); LKS.hideT = setTimeout(() => { hud.classList.remove('on'); LKS.n = 0; LKS.win = 0; LKS.cost = 0; }, 5000);
+    if (win > 0) {
+      const p = document.createElement('div'); p.className = 'lkpill';
+      p.innerHTML = '🍀 ' + g.e + ' كسبت <b>🪙' + kFmt(win) + '</b> · <b>' + mult + '</b> مرات';
+      const box = $('lkPills'); box.appendChild(p); while (box.children.length > 3) box.firstChild.remove();
+      setTimeout(() => p.remove(), 2700);
+    }
+    if (mult >= 100) {
+      const t = $('lkTimes'); t.innerHTML = '<div class="lkcrest"><div class="lkn">' + mult + '</div><div class="lkl">TIMES · مرة</div></div>';
+      t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2500);
+    }
+    if (mult >= 20) {
+      const b = $('lkBanner'); b.innerHTML = '<div>🎊 مبروك .. تم الحصول عليها من خلال تقديم هدايا الحظ .. ' + mult + ' مرات إعادة الكوينزات</div>';
+      b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 4300);
+    }
+  } catch (e) {}
 }
 var RK = { kind: 'w', per: 'd', rows: null, t: 0 };
 function weekStartKey() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); }
@@ -7205,10 +7234,21 @@ $('audLibBtn').addEventListener('click', async () => {
 $('audSearch').addEventListener('input', audRender);
 $('audAll').addEventListener('click', () => { audShown().forEach(i => audSel.add(i.id)); audRender(); });
 $('audNone').addEventListener('click', () => { audSel.clear(); audRender(); });
+async function audReadViaFetch(it) {
+  const C = window.Capacitor; if (!C || !C.convertFileSrc) throw new Error('no convertFileSrc');
+  const r = await fetch(C.convertFileSrc('content://media/external/audio/media/' + it.id));
+  if (!r.ok) throw new Error('fetch ' + r.status);
+  const b = await r.blob();
+  if (!b.size || (it.size && b.size < it.size * 0.98)) throw new Error('fetch partial ' + b.size + '/' + it.size);
+  const ext = ((it.name || '').split('.').pop() || '').toLowerCase();
+  const mime = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' }[ext] || 'audio/mpeg';
+  return new File([b], it.name || ('song' + it.id), { type: mime });
+}
 async function audReadFile(it) {
+  if (window._audNoNative) return audReadViaFetch(it);
   const CH = 1536 * 1024, parts = []; let off = 0;
   while (off < it.size) {
-    let r; try { r = await AUDLIB.readChunk({ id: it.id, offset: off, length: CH }); } catch (e1) { throw new Error('read: ' + ((e1 && (e1.message || e1.errorMessage)) || e1)); }
+    let r; try { r = await AUDLIB.readChunk({ id: it.id, offset: off, length: CH }); } catch (e1) { const em = String((e1 && (e1.message || e1.errorMessage)) || e1); if (/bad args/.test(em)) { window._audNoNative = 1; return audReadViaFetch(it); } throw new Error('read: ' + em); }
     if (!r || !r.n) break;
     const bin = atob(r.data), u8 = new Uint8Array(bin.length);
     for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
@@ -7762,7 +7802,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.146';
+const APP_VERSION = 'v1.14.147';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
