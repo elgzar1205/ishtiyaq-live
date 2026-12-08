@@ -3034,16 +3034,17 @@ function renderSeatsNow(speakingUids) {
   const seated = new Map();
   const listeners = [];
   try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
-  members.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); });
-  try { const sk = new Set(); const kf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || ''); seated.forEach(([u, m]) => sk.add(kf(m))); members.forEach((m, uid) => { if (m.seat >= 0) return; const k = kf(m); if (sk.has(k) && m.name) return; sk.add(k); listeners.push([uid, m]); }); } catch (e) { members.forEach((m, uid) => { if (m.seat < 0) listeners.push([uid, m]); }); }
-  $('roomCount').textContent = members.size;
-  $('roomCount2').textContent = members.size;
+  const _mm = invOn() ? new Map([...members].filter(([u]) => String(u) !== String(myUid))) : members;
+  _mm.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); });
+  try { const sk = new Set(); const kf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || ''); seated.forEach(([u, m]) => sk.add(kf(m))); _mm.forEach((m, uid) => { if (m.seat >= 0) return; const k = kf(m); if (sk.has(k) && m.name) return; sk.add(k); listeners.push([uid, m]); }); } catch (e) { _mm.forEach((m, uid) => { if (m.seat < 0) listeners.push([uid, m]); }); }
+  $('roomCount').textContent = _mm.size;
+  $('roomCount2').textContent = _mm.size;
   try {
     const seenK = new Set(), arr = [];
     const keyOf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || '');
-    members.forEach((m) => { if (m.seat >= 0) seenK.add(keyOf(m)); });
-    let uniq = new Set(); members.forEach((m) => { uniq.add(keyOf(m)); });
-    members.forEach((m) => { const k = keyOf(m); if (m.seat < 0 && !seenK.has(k) && m.name) { seenK.add(k); if (arr.length < 3) arr.push(m); } });
+    _mm.forEach((m) => { if (m.seat >= 0) seenK.add(keyOf(m)); });
+    let uniq = new Set(); _mm.forEach((m) => { uniq.add(keyOf(m)); });
+    _mm.forEach((m) => { const k = keyOf(m); if (m.seat < 0 && !seenK.has(k) && m.name) { seenK.add(k); if (arr.length < 3) arr.push(m); } });
     $('roomCount2').textContent = uniq.size;
     $('lstack').innerHTML = arr.map(m => m.photo && typeof m.photo === 'string' ? `<i style="background-image:url('${String(m.photo).replace(/'/g, '%27')}')"></i>` : `<i style="background:${color(m.name || '?')}">${esc(((m.name || '?').trim()[0]) || '?')}</i>`).join('');
     const rk = String(curRoomKey || CHANNEL); const rd = $('roomIdTxt'); if (rd) rd.textContent = 'ID:' + roomIdFor(rk);
@@ -7629,7 +7630,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.129';
+const APP_VERSION = 'v1.14.130';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
