@@ -3921,7 +3921,7 @@ async function tryVoice() {
         const from = m ? m.name : 'ضيف';
         if (g && String(uid) !== String(myUid)) { const ts2 = (typeof data.s === 'number') ? data.s : 0; addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); showGiftBanner(from, g, data.q || 1); flyGiftToSeat(g, data.q || 1, giftCombo(g.id), ts2); roomCoinEvent(from, g.p * (data.q || 1));
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
-          const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + g.p * (data.q || 1); renderSeats(); saveRoomState(); }
+          const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + giftDia(g, data.q || 1); renderSeats(); saveRoomState(); }
           if (seated2.get(ts2) === myUid) { const dn = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); try { earnLogAdd(dn); giverAdd(uid, dn); } catch (e) {} }
           if (data.t && String(data.t) === String(myUid)) { const dn2 = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
@@ -3943,7 +3943,7 @@ async function tryVoice() {
           addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${q2 > 1 ? ' x' + q2 : ''} للكل`, 'gift');
           showGiftBanner(from, g, q2);
           roomCoinEvent(from, g.p * q2);
-          (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + g.p * q2; });
+          (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + giftDia(g, q2); });
           renderSeats(); saveRoomState();
           if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = giftDia(g, q2); store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); giverAdd(uid, dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
           flyGiftAll(g, q2, giftCombo(g.id), data.seats || []);
@@ -4744,9 +4744,9 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   showGiftBanner(myName, g, qty);
   armCombo(g);
   flyGiftToSeat(g, qty, comboState.n, ts);
-  if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + g.p * qty; renderSeats(); saveRoomState(); }
+  if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + giftDia(g, qty); renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
-  pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${g.p * qty}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
+  pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${giftDia(g, qty)}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
   await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
@@ -4777,7 +4777,7 @@ async function doSendGiftAll(g, qty) {
     try { showLuckyResult(g, qty, best, win, cost); } catch (e) {}
   }
   const seatUids = [], lisUids = [];
-  recips.forEach(([u, m]) => { if (m.seat >= 0) { seatUids.push(u); seatHearts[u] = (seatHearts[u] || 0) + g.p * qty; } else lisUids.push(u); });
+  recips.forEach(([u, m]) => { if (m.seat >= 0) { seatUids.push(u); seatHearts[u] = (seatHearts[u] || 0) + giftDia(g, qty); } else lisUids.push(u); });
   if (recips.some(([u]) => String(u) === String(myUid))) { const dnS = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dnS; try { earnLogAdd(dnS); } catch (e) {} showDiamondPop(dnS); }
   renderSeats(); saveRoomState();
   roomCoinEvent(myName, cost);
@@ -7685,7 +7685,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.136';
+const APP_VERSION = 'v1.14.137';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
