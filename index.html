@@ -1953,7 +1953,6 @@
     <div class="setrow"><span class="sic2">🔔</span>الإشعارات<span class="sval"><button class="tswitch" id="notifToggle" aria-label="تفعيل الإشعارات"></button></span></div>
     <div class="setrow" data-set="mic"><span class="sic2">🎙️</span>الصوت والميكروفون<span class="sval">‹</span></div>
     <div class="setrow" data-set="quality"><span class="sic2">📶</span>جودة الصوت<span class="sval">عالية</span></div>
-    <div class="setrow" data-set="privacy"><span class="sic2">🔒</span>الخصوصية والأمان<span class="sval">‹</span></div>
     <div class="setrow" data-set="help"><span class="sic2">🎧</span>مساعدة ودعم<span class="sval">‹</span></div>
     <div class="setrow" data-set="share"><span class="sic2">📤</span>مشاركة التطبيق<span class="sval">‹</span></div>
   </div>
@@ -6777,7 +6776,7 @@ $('notifToggle').classList.toggle('on', store.notifOn);
 $('notifToggle').addEventListener('click', () => { store.notifOn = !store.notifOn; $('notifToggle').classList.toggle('on', store.notifOn); toast(store.notifOn ? 'الإشعارات شغالة 🔔' : 'الإشعارات مقفولة 🔕'); });
 document.querySelectorAll('.setrow[data-set]').forEach(r => r.addEventListener('click', () => {
   const k = r.dataset.set;
-  if (k === 'privacy') showErr2('🔒 الخصوصية والأمان', 'بياناتك (اسمك ونقاطك) بتتحفظ في حسابك بس، ومش بنشاركها مع حد. النقاط والماس عملة لعب بس — ملهاش قيمة حقيقية.');
+  if (k === 'privacy') { }
   else if (k === 'help') showErr2('🎧 مساعدة ودعم', 'ادخل الغرفة، اطلع المايك وكلم أصحابك 🎙️ — ابعت هدايا واجمع ماس 💎 — العب ألعاب الحظ وكسب نقاط 🪙 — ولو واجهتك مشكلة قول لمحمد.');
   else if (k === 'share') { try { navigator.share({ title: 'اشتياق لايف', text: 'تعالى نسولف صوت في اشتياق لايف 🎙️', url: location.origin + location.pathname }); } catch (e) { toast('انسخ اللينك وابعته لأصحابك 🔗'); } }
   else toast('قريباً ✨');
@@ -7686,7 +7685,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.135';
+const APP_VERSION = 'v1.14.136';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
