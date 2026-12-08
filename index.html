@@ -3966,6 +3966,7 @@ function showHamoFx(g, combo) {
 }
 function showGiftFx(g, combo) {
   if (document.hidden) return;
+  if (roomSettings && roomSettings.nofx) return;
   if (g && g.celeb) { showHamoFx(g, combo); return; }
   if (g && g.lg) { showLegendFx(g, combo); return; }
   if (!giftFxEl || !giftFxEl.isConnected) {
@@ -4094,7 +4095,8 @@ async function tryVoice() {
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
       if (data.k === 'seat') { if (m) { m.seat = data.s; renderSeats(); try { if (iAmRoomOwner() && !m.own && data.s >= 0 && seatLk(data.s) && !isModFu(m.fu) && !(lkPass[data.s] && Date.now() - lkPass[data.s] < 90000) && String(uid) !== String(myUid)) broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); } catch (e5) {} } }
       if (data.k === 'hand') { if (m) { m.hand = data.h; renderSeats(); } }
-      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; const wasMod = amMod(); roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '', lk: Array.isArray(data.lk) ? data.lk.map(Number) : [], mods: Array.isArray(data.mods) ? data.mods.map(String) : [] }); try { if (!wasMod && amMod()) toast('🛡️ المالك عيّنك مشرف: تقدر تطلع على المايك المقفول'); else if (wasMod && !amMod()) toast('المالك شال الإشراف منك'); } catch (e4) {} if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); try { bgCheck(data); } catch (e3) {} if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
+      if (data.k === 'rlog') { try { if (iAmRoomOwner() && data.e && m && m.fu && isModFu(m.fu)) { const e = data.e; rlogStore({ t: +e.t || Date.now(), w: String(e.w || '').slice(0, 80), c: ['kick', 'mic', 'room', 'bg'].indexOf(e.c) >= 0 ? e.c : 'room', n: String(e.n || '').slice(0, 24), id: String(e.id || '').slice(0, 12), ph: String(e.ph || '').slice(0, 4000) }); } } catch (er) {} }
+      if (data.k === 'roomset') { if (m && m.own) { const hadChat = roomSettings.chat; const wasMod = amMod(); roomSettings = Object.assign({}, roomSettings, { chat: data.chat ? 1 : 0, seats: data.seats || 12, bg: data.bg || 'mosque', ann: data.ann || '', lk: Array.isArray(data.lk) ? data.lk.map(Number) : [], mods: Array.isArray(data.mods) ? data.mods.map(String) : [], nofx: data.nofx ? 1 : 0, rn: String(data.rn || '').slice(0, 40) }); try { if (!wasMod && amMod()) toast('🛡️ المالك عيّنك مشرف: تقدر تطلع على المايك المقفول'); else if (wasMod && !amMod()) toast('المالك شال الإشراف منك'); } catch (e4) {} if (data.bgt) roomSettings.bgt = data.bgt; applyRoomSettings(); try { bgCheck(data); } catch (e3) {} if (roomSettings.chat !== hadChat) addMsg(roomSettings.chat ? '🔒 المالك قفل الشات' : '🔓 المالك فتح الشات', 'sys'); } }
       if (data.k === 'rbgreq') { try { if (iAmRoomOwner() && joined && roomSettings.bg === 'custom' && Date.now() - bgSendLast > 12000) { bgSendLast = Date.now(); broadcastRoomset(); } } catch (e) {} }
       if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; bgGot = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
@@ -4471,9 +4473,9 @@ document.querySelectorAll('#ucAdmin [data-a]').forEach(b => b.addEventListener('
   const uid = ucTargetUid; if (!uid) return;
   const a = b.dataset.a;
   if (a === 'give' || a === 'take' || a === 'ban') { await adminAction(String(uid), a); return; }
-  if (a === 'mute') { try { await broadcast({ k: 'admincmd', t: String(uid), mute: true }); toast('🔇 اتكتم ✅'); } catch (e) {} return; }
-  if (a === 'micoff') { try { await broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); toast('🎙️ اتنزّل من المايك ✅'); } catch (e) {} return; }
-  if (a === 'kick') { try { await broadcast({ k: 'admincmd', t: String(uid), kick: true }); toast('🚪 اتطرد ✅'); } catch (e) {} return; }
+  if (a === 'mute') { try { await broadcast({ k: 'admincmd', t: String(uid), mute: true }); rlogW('كتم المستخدم ' + rlName(uid), 'kick'); toast('🔇 اتكتم ✅'); } catch (e) {} return; }
+  if (a === 'micoff') { try { await broadcast({ k: 'admincmd', t: String(uid), seat: -1 }); rlogW('إنزال المستخدم ' + rlName(uid) + ' من المايك', 'kick'); toast('🎙️ اتنزّل من المايك ✅'); } catch (e) {} return; }
+  if (a === 'kick') { try { await broadcast({ k: 'admincmd', t: String(uid), kick: true }); rlogW('طرد المستخدم ' + rlName(uid) + ' من الغرفة', 'kick'); toast('🚪 اتطرد ✅'); } catch (e) {} return; }
 }));
 
 document.querySelectorAll('#ucSeatCtl [data-sc]').forEach(b => b.addEventListener('click', async () => {
@@ -4567,7 +4569,7 @@ $('inviteYes').addEventListener('click', () => {
 });
 $('inviteNo').addEventListener('click', () => { $('inviteModal').hidden = true; });
 $('annText').addEventListener('click', () => {
-  if (iAmRoomOwner()) { try { applyRoomSettings(); closeSheets(); openSheet('roomSetSheet'); } catch (e) {} return; }
+  if (iAmRoomOwner()) { try { applyRoomSettings(); closeSheets(); rsPgOpen(); } catch (e) {} return; }
   try { showRoomAnn(curRoomName); } catch (e) {}
 });
 
@@ -4643,7 +4645,7 @@ function shrinkBg(d, maxLen) {
   });
 }
 async function broadcastRoomset() {
-  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '', lk: roomSettings.lk || [], mods: roomSettings.mods || [] };
+  const meta = { k: 'roomset', chat: roomSettings.chat, seats: roomSettings.seats, bg: roomSettings.bg, bgt: roomSettings.bgt || 0, ann: roomSettings.ann || '', lk: roomSettings.lk || [], mods: roomSettings.mods || [], nofx: roomSettings.nofx ? 1 : 0, rn: roomSettings.rn || '' };
   try { await broadcast(meta); } catch (e) {}
   if (roomSettings.bg === 'custom' && roomSettings.bgImg) {
     const tok = ++bgSendTok;
@@ -4696,6 +4698,7 @@ function applyRoomSettings() {
   try { renderSeats(); } catch (e) {}
   try { const cr = $('rsCloseRoom'); cr.hidden = !(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); if (cr.hidden) { cr.dataset.arm = ''; cr.textContent = '🚪 إغلاق غرفتي'; } } catch (e) {}
   try { const own = !!(fbUser && curRoomKey && String(curRoomKey) === 'room_' + fbUser.uid); $('rsLockBox').hidden = !own; if (own) $('rsPinState').textContent = (myRoomLocked ? '🔒 القفل شغال — اللي يدخل لازم يكتب الرقم' : '🔓 الغرفة مفتوحة للكل') + (wv2Info.v ? '' : ' ⚠️ القفل مش مؤمّن بالكامل لحد ما السيرفر الجديد يشتغل، متعتمدش عليه للخصوصية'); } catch (e) {}
+  try { if (roomSettings.rn && joined) { $('roomTitle').textContent = roomSettings.rn; curRoomName = roomSettings.rn; } } catch (e) {}
   const locked = !!roomSettings.chat && !iAmRoomOwner();
   try { chatInput.disabled = locked; sendBtn.disabled = locked; chatInput.placeholder = locked ? 'الشات مقفل من المالك 🔒' : 'اكتب رسالة…'; } catch (e) {}
   try {
@@ -4706,6 +4709,126 @@ function applyRoomSettings() {
     document.querySelectorAll('#rsBgs button').forEach(b => b.classList.toggle('on', b.dataset.bg === (roomSettings.bg || 'mosque')));
   } catch (e) {}
 }
+
+// ---------- room settings page (v155) ----------
+function rsLogKey() { return 'il_rslog_' + rsKeyName(); }
+function rlName(u) { try { const m = members.get(u) || members.get(+u) || members.get(String(u)); return (m && m.name) || ''; } catch (e) { return ''; } }
+function rlogStore(e) {
+  let a = []; try { a = JSON.parse(localStorage.getItem(rsLogKey()) || '[]'); } catch (x) {}
+  if (a.some(y => y.t === e.t && y.w === e.w && y.id === e.id)) return;
+  a.unshift(e); a.sort((x, y) => y.t - x.t);
+  try { localStorage.setItem(rsLogKey(), JSON.stringify(a.slice(0, 150))); } catch (x) {}
+}
+function rlogW(w, c) {
+  const ph = (function () { try { return store.photo || ''; } catch (x) { return ''; } })();
+  const e = { t: Date.now(), w, c: c || 'room', n: String(myName || '').slice(0, 24), id: String(displayId()), ph: ph && ph.length < 4000 ? ph : '' };
+  if (iAmRoomOwner()) rlogStore(e); else { try { broadcast({ k: 'rlog', e }); } catch (x) {} }
+}
+function rsLogAdd(p) {
+  if (!p || typeof p !== 'object') return;
+  if (p.lk !== undefined) {
+    const old = (roomSettings.lk || []).map(Number), nw = (p.lk || []).map(Number);
+    if (!nw.length) rlogW('فتح كل مواقف الميكروفون', 'mic');
+    else { nw.filter(x => old.indexOf(x) < 0).forEach(x => rlogW('قفل موقف الميكروفون ' + (x + 1), 'mic')); old.filter(x => nw.indexOf(x) < 0).forEach(x => rlogW('فتح قفل موقف الميكروفون ' + (x + 1), 'mic')); }
+  }
+  if (p.chat !== undefined) rlogW(p.chat ? 'قفل الشات' : 'فتح الشات', 'room');
+  if (p.seats !== undefined) rlogW('ضبط عدد المقاعد إلى ' + p.seats, 'room');
+  if (p.ann !== undefined) rlogW('تغيير إعلان الغرفة', 'room');
+  if (p.bg !== undefined) rlogW('ضبط خلفية الغرفة', 'bg');
+  if (p.nofx !== undefined) rlogW(p.nofx ? 'إيقاف تأثير هدية الغرفة' : 'تشغيل تأثير هدية الغرفة', 'room');
+  if (p.rn !== undefined) rlogW('تغيير اسم الغرفة إلى ' + p.rn, 'room');
+}
+let rsPgEl = null, rsPgTimer = null, rsPgSub = null;
+function rsPgBuild() {
+  const st = document.createElement('style');
+  st.textContent = '#rsPg .rlf{display:flex;align-items:center;gap:10px;padding:6px 0 12px;font-size:16px}#rsPg .rlf select{width:150px;padding:8px;border-radius:10px;border:none;background:linear-gradient(135deg,#a24bff,#6a2bd9);color:#fff;font-size:14px}.rlr{display:flex;align-items:center;gap:12px;padding:14px 0}.rla{width:60px;height:60px;border-radius:50%;background:#2a1450 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}.rli{display:flex;flex-direction:column;font-size:14px;min-width:0}.rli small{color:rgba(255,255,255,.75);margin-top:4px}.rlt{margin-right:auto;text-align:right;font-size:14px;max-width:48%;direction:ltr}.rlt em{display:block;font-style:normal;margin-top:6px;font-size:14px;direction:rtl;color:#fff}#rsPg{position:fixed;top:0;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;z-index:130;background:#150033;color:#fff;display:flex;flex-direction:column;direction:rtl}#rsPg[hidden]{display:none}.rph{position:relative;text-align:center;font-size:19px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px}.rph b{font-weight:600}.rph .rpb{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:40px;height:40px;border:none;background:none;color:#fff;font-size:34px;line-height:36px}.rpbody{flex:1;overflow-y:auto;padding:0 18px calc(20px + env(safe-area-inset-bottom,0px))}.rpr{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:17px;min-height:34px}.rpr .v{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.55);font-size:16px;max-width:60%}.rpr .v span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpr .v i{font-style:normal;font-size:24px;color:#9c8ad8}.rpr .th{width:72px;height:72px;border-radius:50%;background:#2a1450 center/cover no-repeat}.rpsep{height:8px;background:#0b0020;margin:0 -18px}.rpsub{padding-top:6px}.rpsub .rslabel{margin-top:14px}.rpe{padding:30px 0;text-align:center;color:rgba(255,255,255,.5);font-size:15px}.rplg{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}.rplg small{display:block;color:rgba(255,255,255,.5);margin-top:4px;font-size:12px}.rpin{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:16px;margin-top:14px}.rpsave{width:100%;margin-top:14px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#a24bff,#6a2bd9);color:#fff;font-size:16px;font-weight:700}';
+  document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'rsPg'; el.hidden = true;
+  el.innerHTML = '<div class="rph"><button class="rpb" id="rpBack" aria-label="رجوع">›</button><b id="rpTitle">إعدادات الغرفة</b></div>'
+    + '<div class="rpbody" id="rpMain">'
+    + '<div class="rpr" data-g="name"><span>اسم الغرفة</span><span class="v"><span id="rpName"></span><i>‹</i></span></div>'
+    + '<div class="rpr" data-g="cover"><span>صورة غرفة</span><span class="v"><span class="th" id="rpCover"></span><i>‹</i></span></div>'
+    + '<div class="rpr" data-g="theme"><span>موضوع</span><span class="v"><span id="rpTheme"></span><i>‹</i></span></div>'
+    + '<div class="rpsep"></div>'
+    + '<div class="rpr" data-g="admin"><span>ادارة</span><span class="v"><i>‹</i></span></div>'
+    + '<div class="rpr" data-g="log"><span>سجل عمليات الغرفة</span><span class="v"><i>‹</i></span></div>'
+    + '<div class="rpr" data-g="ban"><span>المستخدمون المحظورون في الغرفة</span><span class="v"><i>‹</i></span></div>'
+    + '<div class="rpr" data-g="fx"><span>تأثير هدية الغرفة</span><button class="tswitch on" id="rpFx" role="switch" aria-checked="true" aria-label="تأثير هدية الغرفة"></button></div>'
+    + '</div>'
+    + '<div class="rpbody rpsub" id="rpSub" hidden></div>';
+  document.body.appendChild(el);
+  rsPgEl = el;
+  // views
+  const mk = (id) => { const d = document.createElement('div'); d.id = id; d.hidden = true; $('rpSub').appendChild(d); return d; };
+  const vName = mk('rpvName'), vTheme = mk('rpvTheme'), vAdmin = mk('rpvAdmin'), vLog = mk('rpvLog'), vBan = mk('rpvBan');
+  vName.innerHTML = '<input class="rpin" id="rpNameIn" maxlength="30" placeholder="اسم الغرفة"><button class="rpsave" id="rpNameSave">حفظ</button>';
+  vBan.innerHTML = '<div class="rpe">لا يوجد مستخدمون محظورون في هذه الغرفة</div>';
+  // move existing controls into views
+  const body = document.querySelector('#roomSetSheet > div:nth-child(2)');
+  const kids = [...body.children];
+  const bgLabel = kids.find(k => k.classList && k.classList.contains('rslabel') && k.textContent.indexOf('خلفية') >= 0);
+  const bgi = kids.indexOf(bgLabel);
+  kids.slice(bgi, bgi + 4).forEach(k => vTheme.appendChild(k));
+  kids.filter(k => k.parentNode === body).forEach(k => vAdmin.appendChild(k));
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('#rpBack')) { if (rsPgSub) rsPgShow(null); else rsPgClose(); return; }
+    const r = e.target.closest('.rpr'); if (!r) return;
+    const g = r.dataset.g;
+    if (g === 'cover') { try { $('rsCoverFile').click(); } catch (e2) {} return; }
+    if (g === 'fx') { const on = !roomSettings.nofx; setRoomSettings({ nofx: on ? 1 : 0 }); rsPgFill(); return; }
+    rsPgShow(g);
+  });
+  $('rpNameSave').addEventListener('click', () => {
+    const n = $('rpNameIn').value.trim().slice(0, 30); if (!n) { toast('اكتب اسم الغرفة'); return; }
+    try { curRoomName = n; $('roomTitle').textContent = n; } catch (e) {}
+    try { if (fbUser) { localStorage.setItem('il_roomname_' + fbUser.uid, n); if (String(curRoomKey) === 'room_' + fbUser.uid) db.collection('users').doc(fbUser.uid).set({ room: { name: n } }, { merge: true }).catch(() => {}); } } catch (e) {}
+    setRoomSettings({ rn: n });
+    toast('اتغير اسم الغرفة ✅'); rsPgShow(null);
+  });
+}
+function rsLogRender(v) {
+  const f = (v.querySelector('select') || {}).value || 'all';
+  let a = []; try { a = JSON.parse(localStorage.getItem(rsLogKey()) || '[]'); } catch (e) {}
+  if (f !== 'all') a = a.filter(x => x.c === f);
+  const pad = (n) => String(n).padStart(2, '0');
+  const rows = a.map(x => { const d = new Date(x.t); const ts = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); return '<div class="rlr"><span class="rla" style="background-image:' + (x.ph ? 'url(&quot;' + esc(x.ph) + '&quot;)' : 'none') + '">' + (x.ph ? '' : esc((x.n || '?').slice(0, 1))) + '</span><span class="rli"><b>' + esc(x.n || '') + '</b><small>ID:' + esc(x.id || '') + '</small></span><span class="rlt">' + ts + '<em>' + esc(x.w) + '</em></span></div>'; }).join('');
+  v.innerHTML = '<div class="rlf"><span>نوع العملية</span><select id="rlSel"><option value="all">الكل</option><option value="kick">الطرد والإدارة</option><option value="mic">المايكات</option><option value="room">الغرفة</option><option value="bg">الخلفية</option></select></div>' + (rows || '<div class="rpe">لا توجد عمليات بعد</div>');
+  const s = v.querySelector('select'); s.value = f; s.onchange = () => rsLogRender(v);
+}
+function rsPgFill() {
+  try {
+    const nm = String(curRoomName || '').replace(/\s*🎙️\s*$/, '');
+    $('rpName').textContent = roomSettings.rn || nm;
+    const B = { mosque: 'المسجد', night: 'سهرة', sunset: 'غروب', ocean: 'بحر', custom: 'مخصصة' };
+    $('rpTheme').textContent = B[roomSettings.bg || 'mosque'] || '';
+    let ph = ''; try { ph = localStorage.getItem('il_roomcover') || ''; } catch (e) {}
+    if (!ph) { try { ph = store.photo || ''; } catch (e) {} }
+    $('rpCover').style.backgroundImage = ph ? 'url("' + ph + '")' : '';
+    const fx = $('rpFx'); const on = !roomSettings.nofx; fx.classList.toggle('on', on); fx.setAttribute('aria-checked', on ? 'true' : 'false');
+  } catch (e) {}
+}
+function rsPgShow(g) {
+  rsPgSub = g;
+  $('rpMain').hidden = !!g; $('rpSub').hidden = !g;
+  ['Name', 'Theme', 'Admin', 'Log', 'Ban'].forEach(x => { $('rpv' + x).hidden = true; });
+  const T = { name: 'اسم الغرفة', theme: 'موضوع', admin: 'ادارة', log: 'سجل عمليات الغرفة', ban: 'المستخدمون المحظورون في الغرفة' };
+  $('rpTitle').textContent = g ? T[g] : 'إعدادات الغرفة';
+  if (!g) { rsPgFill(); return; }
+  const v = $('rpv' + g.charAt(0).toUpperCase() + g.slice(1)); v.hidden = false;
+  if (g === 'name') $('rpNameIn').value = roomSettings.rn || String(curRoomName || '').replace(/\s*🎙️\s*$/, '');
+  if (g === 'log') {
+    let a = []; try { a = JSON.parse(localStorage.getItem(rsLogKey()) || '[]'); } catch (e) {}
+    rsLogRender(v);
+  }
+  try { applyRoomSettings(); } catch (e) {}
+}
+function rsPgOpen() {
+  if (!rsPgEl) rsPgBuild();
+  try { applyRoomSettings(); } catch (e) {}
+  rsPgShow(null); rsPgEl.hidden = false;
+  clearInterval(rsPgTimer); rsPgTimer = setInterval(() => { if (rsPgEl.hidden) { clearInterval(rsPgTimer); return; } if (!rsPgSub) rsPgFill(); }, 1200);
+}
+function rsPgClose() { try { rsPgEl.hidden = true; clearInterval(rsPgTimer); } catch (e) {} }
 // ---------- room settings persistence (local + IndexedDB + owner's user doc) ----------
 function rsKeyName() { return String(curRoomKey || CHANNEL).replace(/[^A-Za-z0-9_]/g, '_'); }
 function rsIdb(mode, key, val) {
@@ -4738,6 +4861,7 @@ async function loadRS() {
   }
 }
 function setRoomSettings(patch) {
+  try { rsLogAdd(patch); } catch (e) {}
   roomSettings = Object.assign({}, roomSettings, patch);
   if (patch && patch.ann !== undefined) { try { localStorage.setItem('il_ann_' + (curRoomKey || CHANNEL), patch.ann || ''); } catch (e) {} }
   applyRoomSettings();
@@ -6568,7 +6692,7 @@ async function stClick(e) {
     else if (a === 'mod') {
       const k = b.getAttribute('data-k'), act = b.getAttribute('data-a'); const m = members.get(k) || members.get(+k); const t = String(k);
       const cmd = { k: 'admincmd', t }; if (act === 'mute') cmd.mute = true; else if (act === 'down') cmd.seat = -1; else if (act === 'kick') { if (!confirm('طرد ' + ((m && m.name) || '') + '؟')) return; cmd.kick = true; }
-      await broadcast(cmd); toast('✅ اتنفذ');
+      await broadcast(cmd); rlogW((act === 'kick' ? 'طرد المستخدم ' : act === 'down' ? 'إنزال من المايك المستخدم ' : 'كتم المستخدم ') + ((m && m.name) || ''), 'kick'); toast('✅ اتنفذ');
     }
   } catch (er) { toast('حصلت مشكلة ❌'); }
 }
@@ -7224,7 +7348,7 @@ function ownerCtlRender() {
 }
 $('mCtlBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} ownerCtlRender(); openSheet('ownerCtlSheet'); clearInterval(ownerCtlT); ownerCtlT = setInterval(() => { const sh = $('ownerCtlSheet'); if (!sh || sh.hidden) { clearInterval(ownerCtlT); return; } ownerCtlRender(); }, 1000); });
 $('mBagBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} dropBag(); });
-$('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); openSheet('roomSetSheet'); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
+$('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); rsPgOpen(); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
 $('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
 $('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rsBgCustomBtn') { try { $('rsBgFile').click(); } catch (e2) {} return; } setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); });
@@ -7732,7 +7856,8 @@ $('myRoomBtn').addEventListener('click', async () => { try {
   if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
   myName = store.name || fbUser.displayName || '';
   if (!myName) { obShow(2); toast('اكتب اسمك الأول 🙏'); return; }
-  const roomName = 'غرفة ' + myName;
+  let roomName = 'غرفة ' + myName;
+  try { const sn = localStorage.getItem('il_roomname_' + fbUser.uid); if (sn) roomName = sn; } catch (e) {}
   try { db.collection('users').doc(fbUser.uid).set({ room: { name: roomName, active: 'yes', photo: (function () { try { return localStorage.getItem('il_roomcover') || ''; } catch (e) { return ''; } })() || store.photo || '' } }, { merge: true }).catch(e => console.warn(e)); } catch (e) { console.warn(e); }
   joinFlow('room_' + fbUser.uid, roomName + ' 🎙️', fbUser.uid);
   } catch (e) { showErr('myroom: ' + (e.message || e)); }
@@ -7781,14 +7906,14 @@ $('rsPinSet').addEventListener('click', async () => {
       const x = await wPost('/lock/set', { pin });
       if (x.st !== 200) { toast('تعذر تفعيل القفل'); return; }
       await db.collection('users').doc(fbUser.uid).set({ room: { lkOn: true, lk: firebase.firestore.FieldValue.delete() } }, { merge: true });
-      $('rsPin').value = ''; myRoomLocked = true; applyRoomSettings(); toast('🔒 اتقفلت الغرفة بالرقم'); try { loadRooms(); } catch (e) {}
+      $('rsPin').value = ''; myRoomLocked = true; applyRoomSettings(); rlogW('قفل الغرفة', 'room'); toast('🔒 اتقفلت الغرفة بالرقم'); try { loadRooms(); } catch (e) {}
       return;
     }
     const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
     const h = await pinHash(pin, salt + fbUser.uid);
     await db.collection('users').doc(fbUser.uid).set({ room: { lk: { s: salt, h } } }, { merge: true });
     try { localStorage.setItem('il_unl_' + fbUser.uid, h); } catch (e) {}
-    $('rsPin').value = ''; myRoomLocked = true; applyRoomSettings(); toast('🔒 اتقفلت الغرفة بالرقم'); try { loadRooms(); } catch (e) {}
+    $('rsPin').value = ''; myRoomLocked = true; applyRoomSettings(); rlogW('قفل الغرفة', 'room'); toast('🔒 اتقفلت الغرفة بالرقم'); try { loadRooms(); } catch (e) {}
   } catch (e) { toast('تعذر تفعيل القفل'); }
 });
 $('rsPinOff').addEventListener('click', async () => {
@@ -7796,7 +7921,7 @@ $('rsPinOff').addEventListener('click', async () => {
   try {
     if (await workerV2()) { const x = await wPost('/lock/clear', {}); if (x.st !== 200) { toast('تعذر إلغاء القفل'); return; } }
     await db.collection('users').doc(fbUser.uid).set({ room: { lk: firebase.firestore.FieldValue.delete(), lkOn: firebase.firestore.FieldValue.delete() } }, { merge: true });
-    myRoomLocked = false; applyRoomSettings(); toast('🔓 اتفتحت الغرفة للكل'); try { loadRooms(); } catch (e) {}
+    myRoomLocked = false; applyRoomSettings(); rlogW('فتح الغرفة', 'room'); toast('🔓 اتفتحت الغرفة للكل'); try { loadRooms(); } catch (e) {}
   } catch (e) { toast('تعذر إلغاء القفل'); }
 });
 let pinResolve = null;
@@ -8013,7 +8138,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.154';
+const APP_VERSION = 'v1.14.155';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
