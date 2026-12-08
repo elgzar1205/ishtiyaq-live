@@ -3967,6 +3967,7 @@ function showHamoFx(g, combo) {
 function showGiftFx(g, combo) {
   if (document.hidden) return;
   if (roomSettings && roomSettings.nofx) return;
+  try { if (localStorage.getItem('il_gvib') === '1' && navigator.vibrate) navigator.vibrate(60); } catch (e) {}
   if (g && g.celeb) { showHamoFx(g, combo); return; }
   if (g && g.lg) { showLegendFx(g, combo); return; }
   if (!giftFxEl || !giftFxEl.isConnected) {
@@ -4344,6 +4345,7 @@ async function openUserCard(uid) {
   try { const fb = $('ucFollowBtn'); fb.style.display = (isMe || !m.fu) ? 'none' : ''; if (m.fu) updFollowBtn(m.fu); } catch (e) {}
   closeSheets();
   openSheet('userCardSheet');
+  try { ucDecorate(uid, m, isMe); } catch (e) {}
 }
 // ---------- follow / friends (stored in users/<uid>.following, free) ----------
 let socFollowing = [], socFollowers = [];
@@ -4569,7 +4571,7 @@ $('inviteYes').addEventListener('click', () => {
 });
 $('inviteNo').addEventListener('click', () => { $('inviteModal').hidden = true; });
 $('annText').addEventListener('click', () => {
-  if (iAmRoomOwner()) { try { applyRoomSettings(); closeSheets(); rsPgOpen(); } catch (e) {} return; }
+  if (iAmRoomOwner()) { try { applyRoomSettings(); closeSheets(); rsGridOpen(); } catch (e) {} return; }
   try { showRoomAnn(curRoomName); } catch (e) {}
 });
 
@@ -4710,6 +4712,115 @@ function applyRoomSettings() {
   } catch (e) {}
 }
 
+
+
+// ---------- user card + profile restyle (v156) ----------
+let ucDecArgs = null;
+function ucDecorate(uid, m, isMe) {
+  ucDecArgs = [uid, m, isMe];
+  const sh = $('userCardSheet');
+  if (!document.getElementById('ucStyle')) {
+    const st = document.createElement('style'); st.id = 'ucStyle';
+    st.textContent = '#userCardSheet.gsheet{background:#0e0b14;border-top:0;border-radius:22px 22px 0 0;color:#fff;max-height:78vh;overflow:visible;padding-top:46px}#userCardSheet .gt,#userCardSheet .statrow,#userCardSheet #ucSeatCtl,#userCardSheet .ucold{display:none!important}#userCardSheet #ucAvatarWrap{position:absolute!important;top:-56px;left:50%;margin:0!important;transform:translateX(-50%);width:112px!important;height:112px!important;border:3px solid #fff;border-radius:50%}#userCardSheet #ucAvatarWrap img{width:100%;height:100%}#userCardSheet>div:nth-child(2){text-align:right!important;padding:0 16px 8px;overflow-y:auto}#userCardSheet #ucName{margin-top:6px;font-size:20px;color:#fff}#userCardSheet #ucId{margin:6px 0}.ucgold{display:inline-block;background:linear-gradient(135deg,#f3c25a,#a8741a);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;letter-spacing:1px}.ucchips{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}.ucchip{border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;background:#3a1dff;color:#fff}.ucchip.v{background:linear-gradient(135deg,#6a7a6a,#2e3a30);color:#e8ffe8}#userCardSheet #ucFullBtn{display:flex!important;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;padding:12px 18px!important;font-size:15px!important;margin:6px 0 16px!important;box-shadow:none!important}#userCardSheet #ucFullBtn::after{content:"‹";font-size:22px;transform:scaleX(-1)}.ucrow{display:flex;justify-content:space-around;gap:6px;margin:6px 0 16px;direction:rtl}.ucact{background:none;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;min-width:64px}.ucact i{font-style:normal;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:#6a5cff}.ucrow2{display:flex;justify-content:flex-start;gap:20px;flex-wrap:wrap;direction:rtl;padding:6px 6px 4px}.ucrow2 .ucact{font-size:11px;min-width:54px;color:#ccc;gap:4px}.ucrow2 .ucact i{width:40px;height:40px;background:none;font-size:26px;filter:grayscale(.2)}';
+    document.head.appendChild(st);
+  }
+  try { $('ucGiftBtn').parentNode.classList.add('ucold'); } catch (e) {}
+  const old = document.getElementById('ucNew'); if (old) old.remove();
+  const idv = $('ucId').textContent.replace('🆔', '').trim();
+  $('ucId').innerHTML = '<span class="ucgold">ID ' + esc(idv) + '</span>';
+  const wrap = document.createElement('div'); wrap.id = 'ucNew';
+  const lv = $('ucLvl').textContent, vp = $('ucVip').textContent;
+  let h = '<div class="ucchips">' + (lv && lv !== '—' ? '<span class="ucchip">' + esc(lv) + '</span>' : '') + (vp && vp !== '—' ? '<span class="ucchip v">' + esc(vp) + '</span>' : '') + '</div>';
+  const vis = (id) => { const b = $(id); return b && b.style.display !== 'none'; };
+  const A = (id, ic, lb) => '<button class="ucact" data-p="' + id + '"><i>' + ic + '</i><span>' + lb + '</span></button>';
+  const fl = ($('ucFollowBtn').textContent || '').replace(/^[^\u0600-\u06FF]+/, '').trim() || 'متابعة';
+  h += '<div class="ucrow">' + (vis('ucGiftBtn') ? A('ucGiftBtn', '🎁', 'إرسال هدية') : '') + (vis('ucMentionBtn') ? A('chatmsg', '💬', 'الدردشة') : '') + (vis('ucFollowBtn') ? A('ucFollowBtn', '🤍', fl) : '') + (vis('ucMentionBtn') ? A('ucMentionBtn', '@', 'منشن') : '') + '</div>';
+  let r2 = '';
+  if (vis('ucInviteBtn')) r2 += A('ucInviteBtn', '🎙️', 'دعوة للمايك');
+  if (vis('ucPullBtn')) r2 += A('ucPullBtn', '⬆️', 'رفع للمايك');
+  if (vis('ucModBtn')) r2 += A('ucModBtn', '🛡️', isModFu(m.fu) ? 'شيل الإشراف' : 'إشراف');
+  if (vis('ucCpBtn')) r2 += A('ucCpBtn', '💔', 'إنهاء السي بي');
+  const sc = $('ucSeatCtl');
+  if (sc && sc.style.display !== 'none') r2 += A('sc:mute', '🔇', 'كتم') + A('sc:down', '⬇️', 'إنزال');
+  if (!isMe && iAmRoomOwner() && m.fu) r2 += A('kickroom', '🚪', 'طرد');
+  if (r2) h += '<div class="ucrow2">' + r2 + '</div>';
+  wrap.innerHTML = h;
+  const full = $('ucFullBtn'); full.parentNode.insertBefore(wrap, full.nextSibling);
+  wrap.addEventListener('click', (e) => {
+    const b = e.target.closest('.ucact'); if (!b) return; const k = b.dataset.p;
+    try {
+      if (k === 'chatmsg') { toast('الدردشة الخاصة قريباً ✨'); return; }
+      if (k === 'kickroom') { if (!confirm('طرد ' + ((m && m.name) || '') + '؟')) return; broadcast({ k: 'admincmd', t: String(uid), kick: true }); rlogW('طرد المستخدم ' + ((m && m.name) || '') + ' من الغرفة', 'kick'); toast('🚪 اتطرد ✅'); closeSheets(); return; }
+      if (k.indexOf('sc:') === 0) { const t = sh.querySelector('#ucSeatCtl [data-sc="' + k.slice(3) + '"]'); if (t) t.click(); return; }
+      const t = $(k); if (t) t.click();
+      setTimeout(() => { try { if (ucDecArgs && !sh.hidden) ucDecorate.apply(null, ucDecArgs); } catch (e2) {} }, 900);
+    } catch (er) {}
+  });
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '#profilePage{background:linear-gradient(180deg,#3a0d7a 0%,#1c0645 35%,#110330 100%)!important;color:#fff!important}#profilePage .pf-head{flex-direction:column;align-items:center;gap:8px;margin-top:20px}#profilePage .pf-id{align-items:center;padding-top:0;order:2}#profilePage .pavatar{order:1;width:104px;height:104px;border:3px solid rgba(255,255,255,.9)}#profilePage .pf-icons{left:0;top:-4px}#profilePage .pname{color:#fff;font-size:20px;text-align:center}#profilePage .pf-badges{justify-content:center}#profilePage .pf-idb{background:linear-gradient(135deg,#f3c25a,#a8741a)}#profilePage #copyUidBtn,#profilePage .pgear{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;box-shadow:none}#profilePage .pf-chips{justify-content:center}#profilePage .socrow button{background:none!important;border:none!important;color:#fff!important;box-shadow:none!important}#profilePage .socrow b{font-size:24px;color:#fff}#profilePage .socrow span{color:rgba(255,255,255,.55)}#profilePage .pf-stats .stat{background:rgba(255,255,255,.08);box-shadow:none}#profilePage .pf-stats .stat b{color:#fff}#profilePage .pf-stats .stat span{color:rgba(255,255,255,.6)}#profilePage .pf-banner{background:linear-gradient(100deg,#0e1a3a,#3b2a10 60%,#7a5a14)!important;border:1px solid rgba(243,194,90,.5);color:#ffe9a8}#profilePage .pf-coin,#profilePage .pf-dia{background:rgba(255,255,255,.08)}#profilePage .pf-card small{color:rgba(255,255,255,.65)}#profilePage .pf-dia small{color:rgba(255,255,255,.65)}#profilePage .pf-card b{color:#fff}#profilePage .pf-vipstrip{background:linear-gradient(90deg,#3a2a10,#6a4a14)}#profilePage .pf-vt b{color:#ffe9a8}#profilePage .pf-vt small{color:#d8b878}#profilePage .pf-grid,#profilePage .card2{background:rgba(255,255,255,.06)!important;box-shadow:none!important}#profilePage .pf-grid button{color:#fff}#profilePage .menuitem{color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}#profilePage .menuitem span:last-child{color:#9c8ad8}#pfBig{display:flex;gap:12px;margin:0 0 12px;direction:rtl}#pfBig>div{flex:1;border-radius:14px;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:900;font-size:22px;font-style:italic}.pfbL{border:1.5px solid #b06bff;background:linear-gradient(135deg,#2a0b57,#4b1a8a);color:#d8a8ff}.pfbV{border:1.5px solid #f3c25a;background:linear-gradient(135deg,#3a2a10,#6a4a14);color:#ffd878}#pfEdit{position:absolute;left:4px;top:-2px;background:none;border:none;color:#fff;font-size:26px}';
+  document.head.appendChild(st);
+  setInterval(() => {
+    try {
+      const pg = $('profilePage'); if (!pg || pg.hidden) return;
+      let b = $('pfBig');
+      if (!b) {
+        b = document.createElement('div'); b.id = 'pfBig';
+        b.innerHTML = '<div class="pfbV" id="pfbV"><span>VIP</span><span id="pfbVn"></span></div><div class="pfbL" id="pfbL"><span>Level</span><span id="pfbLn"></span></div>';
+        const bn = $('pfBanner'); bn.parentNode.insertBefore(b, bn.nextSibling);
+        $('pfbV').addEventListener('click', () => { try { $('vipCardWrap').click(); } catch (e) {} });
+        $('pfbL').addEventListener('click', () => toast('مستواك ' + $('pLvl').textContent));
+        const ic = pg.querySelector('.pf-icons'); const eb = document.createElement('button'); eb.id = 'pfEdit'; eb.textContent = '✏️'; eb.setAttribute('aria-label', 'تعديل'); ic.appendChild(eb); eb.addEventListener('click', () => { try { $('editProfileBtn').click(); } catch (e) {} });
+      }
+      $('pfbLn').textContent = ($('pLvl').textContent || '').replace('LV.', 'Lv');
+      $('pfbVn').textContent = ($('pfVipChip').textContent || '').replace('VIP', '').trim();
+    } catch (e) {}
+  }, 1500);
+})();
+// ---------- room settings icon grid (v156) ----------
+let rsGridEl = null;
+function rsGridBuild() {
+  const st = document.createElement('style');
+  st.textContent = '#rsGrid{position:fixed;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;z-index:131;background:#0e0b14;border-radius:22px 22px 0 0;color:#fff;direction:rtl;padding:18px 10px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6)}#rsGridBk{position:fixed;top:0;bottom:0;right:0;left:0;z-index:130;background:rgba(0,0,0,.5)}#rsGrid[hidden],#rsGridBk[hidden]{display:none}#rsGrid h4{margin:6px 0 18px;text-align:center;font-size:18px;font-weight:600}.rgg{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 4px;margin-bottom:22px}.rgi{background:none;border:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:1.3;padding:0;min-width:0;text-align:center}.rgc{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a1d4a,#150f26);display:flex;align-items:center;justify-content:center;font-size:26px}.rgd{position:absolute;right:-2px;bottom:-4px;width:20px;height:11px;border-radius:99px;background:#555;box-shadow:0 0 0 2px #0e0b14}.rgd::after{content:"";position:absolute;top:2px;left:2px;width:7px;height:7px;border-radius:50%;background:#fff;transition:transform .2s}.rgd.on{background:#9b4dff}.rgd.on::after{transform:translateX(9px)}';
+  document.head.appendChild(st);
+  const bk = document.createElement('div'); bk.id = 'rsGridBk'; bk.hidden = true;
+  const el = document.createElement('div'); el.id = 'rsGrid'; el.hidden = true;
+  const I = (k, ic, lb, tg) => '<button class="rgi" data-k="' + k + '"><span class="rgc">' + ic + (tg ? '<i class="rgd" data-d="' + k + '"></i>' : '') + '</span><span>' + lb + '</span></button>';
+  el.innerHTML = '<h4>إعدادات الغرفة</h4><div class="rgg">'
+    + I('chat', '💬', 'الدردشة النصية', 1) + I('lock', '🔒', 'قفل الغرفة') + I('grav', '💜', 'الجاذبية') + I('wait', '👥', 'القائمة الانتظار') + I('mic', '🔢', 'وضع الميك')
+    + I('bima', '👕', 'البيمة') + I('miclook', '✨', 'مظهر الميكروفون') + I('gear', '⚙️', 'إعدادات الغرفة') + I('pk', '⚔️', 'PK')
+    + '</div><h4>تبديل سريع</h4><div class="rgg">'
+    + I('snd', '🔊', 'الصوت', 1) + I('fx', '🎁', 'تأثير الهدية', 1) + I('speed', '⚡', 'وضع السرعة') + I('float', '🌠', 'شاشة عائمة بالنصر') + I('vib', '📳', 'اهتزاز الهدية', 1)
+    + '</div>';
+  document.body.appendChild(bk); document.body.appendChild(el); rsGridEl = el;
+  bk.addEventListener('click', rsGridClose);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('.rgi'); if (!b) return; const k = b.dataset.k;
+    try {
+      if (k === 'gear') { rsGridClose(); rsPgOpen(); return; }
+      if (k === 'lock') { rsGridClose(); rsPgOpen(); rsPgShow('admin'); return; }
+      if (k === 'mic') { rsGridClose(); rsPgOpen(); rsPgShow('admin'); return; }
+      if (k === 'chat') { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); }
+      else if (k === 'fx') { setRoomSettings({ nofx: roomSettings.nofx ? 0 : 1 }); }
+      else if (k === 'snd') { $('roomMuteBtn').click(); }
+      else if (k === 'vib') { const on = localStorage.getItem('il_gvib') === '1'; localStorage.setItem('il_gvib', on ? '0' : '1'); if (!on && navigator.vibrate) navigator.vibrate(60); }
+      else { toast('قريباً ✨'); return; }
+      rsGridFill();
+    } catch (er) {}
+  });
+}
+function rsGridFill() {
+  try {
+    const on = { chat: !roomSettings.chat, fx: !roomSettings.nofx, snd: !roomMuted, vib: localStorage.getItem('il_gvib') === '1' };
+    Object.keys(on).forEach(k => { const d = rsGridEl.querySelector('[data-d="' + k + '"]'); if (d) d.classList.toggle('on', !!on[k]); });
+  } catch (e) {}
+}
+function rsGridOpen() {
+  if (!rsGridEl) rsGridBuild();
+  rsGridFill(); rsGridEl.hidden = false; $('rsGridBk').hidden = false;
+}
+function rsGridClose() { try { rsGridEl.hidden = true; $('rsGridBk').hidden = true; } catch (e) {} }
 // ---------- room settings page (v155) ----------
 function rsLogKey() { return 'il_rslog_' + rsKeyName(); }
 function rlName(u) { try { const m = members.get(u) || members.get(+u) || members.get(String(u)); return (m && m.name) || ''; } catch (e) { return ''; } }
@@ -7348,7 +7459,7 @@ function ownerCtlRender() {
 }
 $('mCtlBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} ownerCtlRender(); openSheet('ownerCtlSheet'); clearInterval(ownerCtlT); ownerCtlT = setInterval(() => { const sh = $('ownerCtlSheet'); if (!sh || sh.hidden) { clearInterval(ownerCtlT); return; } ownerCtlRender(); }, 1000); });
 $('mBagBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} dropBag(); });
-$('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); rsPgOpen(); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
+$('mRoomSetBtn').addEventListener('click', () => { try { if (!iAmRoomOwner()) { toast('إعدادات الغرفة للمالك بس 👑'); return; } applyRoomSettings(); closeSheet('menuSheet'); rsGridOpen(); } catch (e) { showErr('roomset: ' + (e.message || e)); } });
 $('rsChatLock').addEventListener('click', () => { setRoomSettings({ chat: roomSettings.chat ? 0 : 1 }); addMsg(roomSettings.chat ? '🔒 قفلت الشات — الكتابة ليك بس' : '🔓 فتحت الشات للكل', 'sys'); });
 $('rsSeats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { setRoomSettings({ seats: +b.dataset.s }); toast('عدد المقاعد بقى ' + b.dataset.s + ' 🎙️'); } });
 $('rsBgs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rsBgCustomBtn') { try { $('rsBgFile').click(); } catch (e2) {} return; } setRoomSettings({ bg: b.dataset.bg }); toast('غيرت خلفية الروم 🖼️'); });
@@ -8138,7 +8249,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.155';
+const APP_VERSION = 'v1.14.156';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
