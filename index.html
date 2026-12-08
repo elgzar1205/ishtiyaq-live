@@ -2398,19 +2398,13 @@ try {
     measurementId: "G-RNCWL8Z2EG"
   });
   db = firebase.firestore();
-  try {
-    db.collection('wins').orderBy('cts', 'desc').limit(1).onSnapshot(snap => {
-      snap.docChanges().forEach(ch => {
-        if (ch.type === 'added') { const w = ch.doc.data(); if (w.game === 'bag') { if (w.cts > winsBoot - 60000) { const pp = String(w.n).split('|'); showBag({ id: pp[1], total: w.win, shares: w.mult, cts: w.cts }); } } else if (w.cts > winsBoot && w.n !== myName) showWinBanner(w); }
-      });
-    }, () => {});
-  } catch (e) {}
   firebase.auth().getRedirectResult().then(r => { if (r && r.user) toast('تم تسجيل الدخول ✅'); }).catch(e => {
     console.warn('redirect result', e);
     if (e && e.code) toast('مشكلة في تسجيل الدخول: ' + e.code);
   });
   firebase.auth().onAuthStateChanged(async (u) => {
     fbUser = u;
+    try { winsStart(); } catch (e) {}
     if (u) {
       wasAuthed = true;
       try {
@@ -3464,10 +3458,42 @@ function rocketBoom() {
 }
 // ---------- big win banners (room + global) ----------
 const winsBoot = Date.now();
+let winsUnsub = null, winsFor = '', winsRetry = 0; const winsSeen = new Set();
+function winsStart() {
+  if (!db) return;
+  const who = fbUser ? fbUser.uid : '';
+  if (winsUnsub && winsFor === who) return;
+  try { if (winsUnsub) winsUnsub(); } catch (e) {}
+  winsFor = who;
+  winsUnsub = db.collection('wins').orderBy('cts', 'desc').limit(60).onSnapshot(snap => {
+    snap.docChanges().forEach(ch => {
+      if (ch.type !== 'added') return;
+      if (winsSeen.has(ch.doc.id)) return; winsSeen.add(ch.doc.id); if (winsSeen.size > 400) winsSeen.clear();
+      const w = ch.doc.data();
+      try {
+        if (w.game === 'bag') { if (w.cts > winsBoot - 60000) { const pp = String(w.n).split('|'); showBag({ id: pp[1], total: w.win, shares: w.mult, cts: w.cts }); } }
+        else if (w.game === 'rb') { if (w.cts > Date.now() - 45000) rbRecv(0, { k: 'rb', g: w.g, r: w.r, fu: w.fu, n: w.n, b: w.b }, null); }
+        else if (w.cts > winsBoot && !(w.fu ? w.fu === rbMyFu() : w.n === myName)) showWinBanner(w);
+      } catch (e) {}
+    });
+  }, err => { console.warn('wins feed', err && err.code); winsUnsub = null; clearTimeout(winsRetry); winsRetry = setTimeout(() => { try { winsStart(); } catch (e) {} }, 15000); });
+}
+let rbGlobT = {}, rbGlobSig = {};
+function rbGlobalSchedule(g) {
+  clearTimeout(rbGlobT[g]);
+  rbGlobT[g] = setTimeout(() => {
+    try {
+      if (!db || !fbUser || invOn()) return;
+      const inf = rInfo(g), b = rndBetsOf(g); if (!Object.keys(b).length) return;
+      const sig = g + inf.id + JSON.stringify(b); if (rbGlobSig[g] === sig) return; rbGlobSig[g] = sig;
+      db.collection('wins').add({ game: 'rb', g: g, r: inf.id, fu: fbUser.uid, n: String(myName || '').slice(0, 20), b: Object.assign({}, b), cts: Date.now() }).catch(e => console.warn('rb global', e && e.code));
+    } catch (e) {}
+  }, 2200);
+}
 function announceBigWin(name, win, game, mult) {
   showWinBanner({ n: name, win, game, mult });
   try { broadcast({ k: 'win', n: name, win, game, mult }); } catch (e) {}
-  try { if (db && fbUser) db.collection('wins').add({ n: name, win, game, mult, cts: Date.now() }).catch(() => {}); } catch (e) {}
+  try { if (db && fbUser && !invOn()) db.collection('wins').add({ n: name, win, game, mult, fu: fbUser.uid, cts: Date.now() }).catch(() => {}); } catch (e) {}
 }
 function bigSmack() {
   try {
@@ -5234,6 +5260,7 @@ function rbSendNow(g) {
     rbSet(g, inf.id, 'me', myName, mine ? Object.assign({}, mine) : null);
     broadcast({ k: 'rb', g: g, r: inf.id, fu: rbMyFu(), n: myName, b: mine || {} });
     rbLastSent = sig;
+    rbGlobalSchedule(g);
   } catch (e) {}
 }
 function rbSchedule(g) { const now = Date.now(); if (now - rbSendT < 900) { setTimeout(() => rbSendNow(g), 950); return; } rbSendT = now; rbSendNow(g); }
@@ -7849,7 +7876,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.149';
+const APP_VERSION = 'v1.14.150';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
