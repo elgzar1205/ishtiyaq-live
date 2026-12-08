@@ -401,6 +401,8 @@
     .hcar .hs2 { background:linear-gradient(135deg,#ff9a3c,#e8453c); }
     .hcar .hs3 { background:linear-gradient(135deg,#7b3fe4,#d44fa8); cursor:pointer; }
     .hcar .hs4 { background:linear-gradient(135deg,#e8b53a,#b8741a); }
+    .hcar .hs5 { background:linear-gradient(135deg,#7a2fd0,#e0447c); aspect-ratio:780 / 360; align-items:center; justify-content:center; text-align:center; color:#fff; padding:14px; box-sizing:border-box; }
+    .hcar .hs5.on { display:flex; }
     .hcar .hst b { display:block; font-size:19px; font-weight:900; text-shadow:0 2px 6px rgba(0,0,0,.35); margin-bottom:6px; }
     .hcar .hst span { font-size:12.5px; opacity:.95; }
     .hdots { position:absolute; bottom:6px; left:0; right:0; display:flex; justify-content:center; gap:5px; z-index:3; pointer-events:none; }
@@ -1401,7 +1403,8 @@
     <div class="hs on"><img src="hero.webp" alt="اشتياق لايف"></div>
     <div class="hs hs2"><div class="hst"><b data-en="🎁 Send gifts, level up" data-ar="🎁 ابعت هدية وارفع مستواك">🎁 Send gifts, level up</b><span data-en="Every gift raises your level and rank" data-ar="كل هدية بتزود مستواك وترتيبك">Every gift raises your level and rank</span></div></div>
     <div class="hs hs3" data-act="create"><div class="hst"><b data-en="➕ Open your own room" data-ar="➕ افتح غرفتك الخاصة">➕ Open your own room</b><span data-en="Your own ID, your settings, you are the owner 👑" data-ar="ID خاص + إعداداتك + أنت المالك 👑">Your own ID, your settings, you are the owner 👑</span></div></div>
-    <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
+    <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span id="hsTop" data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
+    <div class="hs hs5"><div class="hst"><b>🔥 أحدث الفائزين</b><span id="hsWin">لسه محدش كسب، العب وكون أول فايز 🎰</span></div></div>
     <div class="hdots" id="hDots"></div>
   </div>
   <div class="chips" id="chipsRow">
@@ -3458,8 +3461,57 @@ function rocketBoom() {
 }
 // ---------- big win banners (room + global) ----------
 const winsBoot = Date.now();
+const recentWins = [];
+function homeWinNote(n, win, game) {
+  try {
+    recentWins.unshift({ n: String(n || 'لاعب'), win: +win || 0, game: String(game || '') }); recentWins.length = Math.min(recentWins.length, 3);
+    const el = document.getElementById('hsWin'); if (!el) return;
+    el.innerHTML = recentWins.map(x => '🏅 <b>' + esc(x.n) + '</b> 🪙' + kFmt(x.win) + (x.game ? ' · ' + esc(x.game) : '')).join('<br>');
+  } catch (e) {}
+}
+let homeLiveAt = 0;
+async function homeLive() {
+  try {
+    if (!db || !fbUser || Date.now() - homeLiveAt < 20000) return; homeLiveAt = Date.now();
+    const qs = await db.collection('users').orderBy('giftSpent', 'desc').limit(3).get();
+    const rows = []; qs.forEach(d => { const x = d.data() || {}; if ((x.giftSpent || 0) > 0) rows.push({ n: x.name || 'مستخدم', v: x.giftSpent || 0 }); });
+    const el = document.getElementById('hsTop'); if (!el || !rows.length) return;
+    const med = ['🥇', '🥈', '🥉'];
+    el.removeAttribute('data-ar'); el.removeAttribute('data-en');
+    el.innerHTML = rows.map((r, i) => med[i] + ' <b>' + esc(String(r.n).slice(0, 16)) + '</b> · 🎁 ' + kFmt(r.v)).join('<br>');
+  } catch (e) { console.warn('homeLive', e && e.code); }
+}
+setInterval(() => { try { if (!document.hidden && !$('homePage').hidden) homeLive(); } catch (e) {} }, 60000);
+let lvUnsub = null, lvFor = '', lvRetry = 0; const lvSeen = {};
+function lvPost(o) {
+  try {
+    if (!db || !fbUser || invOn()) return;
+    const t = Date.now();
+    db.collection('users').doc(fbUser.uid).set({ lvT: t, lv: Object.assign({ t: t, fu: fbUser.uid, n: String(myName || '').slice(0, 20) }, o) }, { merge: true }).catch(e => { console.warn('lv post', e && e.code); try { window._lvErr = String(e && e.code); } catch (x) {} });
+  } catch (e) {}
+}
+function lvStart() {
+  if (!db || !fbUser) return;
+  if (lvUnsub && lvFor === fbUser.uid) return;
+  try { if (lvUnsub) lvUnsub(); } catch (e) {}
+  lvFor = fbUser.uid;
+  lvUnsub = db.collection('users').where('lvT', '>', Date.now() - 60000).onSnapshot(snap => {
+    snap.docChanges().forEach(ch => {
+      if (ch.type === 'removed') return;
+      const d = ch.doc.data(), v = d && d.lv; if (!v || !v.t || ch.doc.id === fbUser.uid) return;
+      const key = ch.doc.id; if (lvSeen[key] === v.t) return; lvSeen[key] = v.t;
+      if (v.t < Date.now() - 45000) return;
+      try {
+        if (v.k === 'rb') rbRecv(0, { k: 'rb', g: v.g, r: v.r, fu: ch.doc.id, n: v.n, b: v.b }, null);
+        else if (v.k === 'win') { if (v.t > winsBoot - 5000 && !winsSeen.has('lv' + key + v.t)) { winsSeen.add('lv' + key + v.t); showWinBanner({ n: v.n, win: v.win, game: v.game, mult: v.mult }); homeWinNote(v.n, v.win, v.game); } }
+      } catch (e) {}
+    });
+  }, err => { console.warn('lv feed', err && err.code); try { window._lvErr = String(err && err.code); } catch (x) {} lvUnsub = null; clearTimeout(lvRetry); lvRetry = setTimeout(() => { try { lvStart(); } catch (e) {} }, 15000); });
+}
 let winsUnsub = null, winsFor = '', winsRetry = 0; const winsSeen = new Set();
 function winsStart() {
+  try { lvStart(); } catch (e) {}
+  try { homeLive(); } catch (e) {}
   if (!db) return;
   const who = fbUser ? fbUser.uid : '';
   if (winsUnsub && winsFor === who) return;
@@ -3473,7 +3525,7 @@ function winsStart() {
       try {
         if (w.game === 'bag') { if (w.cts > winsBoot - 60000) { const pp = String(w.n).split('|'); showBag({ id: pp[1], total: w.win, shares: w.mult, cts: w.cts }); } }
         else if (w.game === 'rb') { if (w.cts > Date.now() - 45000) rbRecv(0, { k: 'rb', g: w.g, r: w.r, fu: w.fu, n: w.n, b: w.b }, null); }
-        else if (w.cts > winsBoot && !(w.fu ? w.fu === rbMyFu() : w.n === myName)) showWinBanner(w);
+        else if (w.cts > winsBoot && !(w.fu ? w.fu === rbMyFu() : w.n === myName)) { showWinBanner(w); homeWinNote(w.n, w.win, w.game); }
       } catch (e) {}
     });
   }, err => { console.warn('wins feed', err && err.code); winsUnsub = null; clearTimeout(winsRetry); winsRetry = setTimeout(() => { try { winsStart(); } catch (e) {} }, 15000); });
@@ -3486,6 +3538,7 @@ function rbGlobalSchedule(g) {
       if (!db || !fbUser || invOn()) return;
       const inf = rInfo(g), b = rndBetsOf(g); if (!Object.keys(b).length) return;
       const sig = g + inf.id + JSON.stringify(b); if (rbGlobSig[g] === sig) return; rbGlobSig[g] = sig;
+      lvPost({ k: 'rb', g: g, r: inf.id, b: Object.assign({}, b) });
       db.collection('wins').add({ game: 'rb', g: g, r: inf.id, fu: fbUser.uid, n: String(myName || '').slice(0, 20), b: Object.assign({}, b), cts: Date.now() }).catch(e => console.warn('rb global', e && e.code));
     } catch (e) {}
   }, 2200);
@@ -3493,6 +3546,7 @@ function rbGlobalSchedule(g) {
 function announceBigWin(name, win, game, mult) {
   showWinBanner({ n: name, win, game, mult });
   try { broadcast({ k: 'win', n: name, win, game, mult }); } catch (e) {}
+  try { lvPost({ k: 'win', win: win, game: String(game || ''), mult: mult || 0 }); homeWinNote(name, win, game); } catch (e) {}
   try { if (db && fbUser && !invOn()) db.collection('wins').add({ n: name, win, game, mult, fu: fbUser.uid, cts: Date.now() }).catch(() => {}); } catch (e) {}
 }
 function bigSmack() {
@@ -7876,7 +7930,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.150';
+const APP_VERSION = 'v1.14.151';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
