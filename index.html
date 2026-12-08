@@ -401,6 +401,15 @@
     .hcar .hs2 { background:linear-gradient(135deg,#ff9a3c,#e8453c); }
     .hcar .hs3 { background:linear-gradient(135deg,#7b3fe4,#d44fa8); cursor:pointer; }
     .hcar .hs4 { background:linear-gradient(135deg,#e8b53a,#b8741a); }
+    .hcar .hs4 .hst { width:100%; }
+    .hcar .hs4 .hst b { font-size:16px; margin-bottom:8px; }
+    .hstop.on { display:flex; justify-content:space-around; align-items:flex-start; gap:6px; direction:rtl; }
+    .hstop .tp { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .hstop .tpav { position:relative; width:58px; height:58px; border-radius:50%; border:2.5px solid #fff3c4; background:rgba(0,0,0,.25); overflow:visible; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+    .hstop .tpav img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+    .hstop .tpav i { position:absolute; right:-6px; bottom:-4px; font-style:normal; font-size:17px; }
+    .hstop .tpn { max-width:100%; font-size:11px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; unicode-bidi:isolate; }
+    .hstop .tpi { font-size:10px; opacity:.9; unicode-bidi:isolate; direction:ltr; }
     .hcar .hs5 { background:linear-gradient(135deg,#7a2fd0,#e0447c); aspect-ratio:780 / 360; align-items:center; justify-content:center; text-align:center; color:#fff; padding:14px; box-sizing:border-box; }
     .hcar .hs5.on { display:flex; }
     .hcar .hst b { display:block; font-size:19px; font-weight:900; text-shadow:0 2px 6px rgba(0,0,0,.35); margin-bottom:6px; }
@@ -1403,7 +1412,7 @@
     <div class="hs on"><img src="hero.webp" alt="اشتياق لايف"></div>
     <div class="hs hs2"><div class="hst"><b data-en="🎁 Send gifts, level up" data-ar="🎁 ابعت هدية وارفع مستواك">🎁 Send gifts, level up</b><span data-en="Every gift raises your level and rank" data-ar="كل هدية بتزود مستواك وترتيبك">Every gift raises your level and rank</span></div></div>
     <div class="hs hs3" data-act="create"><div class="hst"><b data-en="➕ Open your own room" data-ar="➕ افتح غرفتك الخاصة">➕ Open your own room</b><span data-en="Your own ID, your settings, you are the owner 👑" data-ar="ID خاص + إعداداتك + أنت المالك 👑">Your own ID, your settings, you are the owner 👑</span></div></div>
-    <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span id="hsTop" data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
+    <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span id="hsTop" class="hstop" data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
     <div class="hs hs5"><div class="hst"><b>🔥 أحدث الفائزين</b><span id="hsWin">لسه محدش كسب، العب وكون أول فايز 🎰</span></div></div>
     <div class="hdots" id="hDots"></div>
   </div>
@@ -3474,11 +3483,12 @@ async function homeLive() {
   try {
     if (!db || !fbUser || Date.now() - homeLiveAt < 20000) return; homeLiveAt = Date.now();
     const qs = await db.collection('users').orderBy('giftSpent', 'desc').limit(3).get();
-    const rows = []; qs.forEach(d => { const x = d.data() || {}; if ((x.giftSpent || 0) > 0) rows.push({ n: x.name || 'مستخدم', v: x.giftSpent || 0 }); });
+    const rows = []; qs.forEach(d => { const x = d.data() || {}; if ((x.giftSpent || 0) > 0) rows.push({ n: x.name || 'مستخدم', v: x.giftSpent || 0, p: x.photo || '', id: String(x.customId || numericId(d.id)) }); });
     const el = document.getElementById('hsTop'); if (!el || !rows.length) return;
     const med = ['🥇', '🥈', '🥉'];
     el.removeAttribute('data-ar'); el.removeAttribute('data-en');
-    el.innerHTML = rows.map((r, i) => med[i] + ' <b>' + esc(String(r.n).slice(0, 16)) + '</b> · 🎁 ' + kFmt(r.v)).join('<br>');
+    el.classList.add('on');
+    el.innerHTML = rows.map((r, i) => '<div class="tp"><div class="tpav">' + (r.p ? '<img src="' + String(r.p).replace(/"/g, '') + '" alt="">' : esc(String(r.n).slice(0, 1))) + '<i>' + med[i] + '</i></div><div class="tpn" dir="auto"><bdi>' + esc(String(r.n).slice(0, 18)) + '</bdi></div><div class="tpi">ID ' + esc(r.id) + '</div></div>').join('');
   } catch (e) { console.warn('homeLive', e && e.code); }
 }
 setInterval(() => { try { if (!document.hidden && !$('homePage').hidden) homeLive(); } catch (e) {} }, 60000);
@@ -7930,7 +7940,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.151';
+const APP_VERSION = 'v1.14.152';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
