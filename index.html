@@ -1653,8 +1653,8 @@
       <button class="btn-gold exbtn" id="audAll" type="button" style="flex:1">☑️ تحديد الكل</button>
       <button class="btn-gold exbtn" id="audNone" type="button" style="flex:1">⬜ إلغاء التحديد</button>
     </div>
-    <div id="audList" class="soclist" style="max-height:42dvh"></div>
-    <button class="btn-gold" id="audAdd" type="button" style="width:100%;margin-top:8px">➕ إضافة المحدد (0)</button>
+    <button class="btn-gold" id="audAdd" type="button" style="width:100%;margin:0 0 8px;padding:13px 10px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(255,200,60,.35)">➕ إضافة المحدد (0)</button>
+    <div id="audList" class="soclist" style="max-height:34dvh"></div>
     <div id="audProg" style="font-size:12px;color:var(--ink2);text-align:center;margin-top:6px"></div>
   </div>
 </div>
@@ -1678,6 +1678,7 @@
 <div class="gsheet" id="mp3Sheet" hidden>
   <div class="gt"><span>🎵 مشغل الأغاني</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="padding:10px 4px; overflow-y:auto">
+    <div id="mp3Now"><div class="mpdisc"><i></i></div><div class="mpnm"><b id="mp3NowT">اختار أغنية</b><small id="mp3NowS">⏸ متوقف</small></div></div>
     <button class="btn-gold exbtn" id="audLibBtn" type="button" hidden style="width:100%;margin-bottom:8px">📱 مكتبة الهاتف (تحديد الكل)</button>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:4px">📂 اختار أكتر من أغنية مرة واحدة (علّم على كل أغنية ثم «تم»)</div>
     <input type="file" id="mp3File" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
@@ -7094,13 +7095,13 @@ $('mClearBtn').addEventListener('click', () => {
 $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sheet'); });
 (function mpFloatInit() {
   const st = document.createElement('style');
-  st.textContent = '#mpFloat{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;z-index:90;display:none;align-items:center;justify-content:center;font-size:22px;background:radial-gradient(circle at 35% 30%,#b266ff,#5a1fa8);border:2px solid #ffd45a;box-shadow:0 4px 14px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#mpFloat.on{display:flex}#mpFloat.play span{display:inline-block;animation:mpSpin 3s linear infinite}#mpFloat.drag{cursor:grabbing;transform:scale(1.12)}@keyframes mpSpin{to{transform:rotate(360deg)}}';
+  st.textContent = '#mp3Sheet.gsheet{background:linear-gradient(180deg,#2a1450 0%,#140726 60%,#0b0418 100%);border-top:2px solid #ffd45a;box-shadow:0 -10px 40px rgba(120,60,220,.45)}#mp3Sheet .gt span{color:#ffd45a;letter-spacing:.5px}#mp3Now{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border-radius:16px;background:linear-gradient(135deg,rgba(255,212,90,.16),rgba(150,80,255,.18));border:1px solid rgba(255,212,90,.45)}.mpdisc{width:58px;height:58px;flex:none;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#15151a 0 2px,#23232b 2px 4px);box-shadow:0 0 0 2px #ffd45a,0 4px 14px rgba(0,0,0,.6);position:relative;display:flex;align-items:center;justify-content:center}.mpdisc i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe68a,#c8891a);box-shadow:0 0 0 3px #15151a}.mpdisc.play{animation:mpSpin 3.5s linear infinite}.mpnm{min-width:0;display:flex;flex-direction:column;gap:3px}.mpnm b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpnm small{font-size:11px;color:#ffd45a}#mp3Sheet #mp3List .menuitem{border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,212,90,.18);margin-bottom:6px}#mp3Sheet .exbtn{border-radius:12px}#mpFloat{position:fixed;left:0;top:0;width:34px;height:34px;border-radius:50%;z-index:90;display:none;align-items:center;justify-content:center;font-size:0;background:repeating-radial-gradient(circle at 50% 50%,#15151a 0 1.5px,#2a2a33 1.5px 3px);border:1.5px solid #ffd45a;box-shadow:0 3px 10px rgba(0,0,0,.6),0 0 8px rgba(255,212,90,.35);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#mpFloat.on{display:flex}#mpFloat span{display:block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe68a,#c8891a);box-shadow:0 0 0 2px #15151a}#mpFloat::after{content:"♪";position:absolute;right:-3px;top:-6px;font-size:12px;color:#ffd45a;text-shadow:0 1px 3px #000}#mpFloat.play{animation:mpSpin 3s linear infinite}#mpFloat.drag{cursor:grabbing;transform:scale(1.12)}@keyframes mpSpin{to{transform:rotate(360deg)}}';
   document.head.appendChild(st);
-  const el = document.createElement('div'); el.id = 'mpFloat'; el.setAttribute('aria-label', 'مشغل الأغاني'); el.innerHTML = '<span>🎵</span>'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'mpFloat'; el.setAttribute('aria-label', 'مشغل الأغاني'); el.innerHTML = '<span></span>'; document.body.appendChild(el);
   let pos = null; try { pos = JSON.parse(localStorage.getItem('il_mpfloat') || 'null'); } catch (e) {}
-  const W = 46;
+  const W = 34;
   function clamp(p) { return { x: Math.max(0, Math.min(window.innerWidth - W, p.x)), y: Math.max(0, Math.min(window.innerHeight - W, p.y)) }; }
-  function place(p) { pos = clamp(p); el.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)'; }
+  function place(p) { pos = clamp(p); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; }
   function defPos() {
     try { const r = $('swRocket').getBoundingClientRect(); if (r.width) return { x: r.left + (r.width - W) / 2, y: r.top - W - 10 }; } catch (e) {}
     return { x: 8, y: window.innerHeight * 0.45 };
@@ -7123,7 +7124,9 @@ $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sh
       const rp = $('roomPage'); const inRoom = !!(rp && !rp.hidden);
       el.classList.toggle('on', inRoom);
       if (inRoom) { if (!pos) place(defPos()); else place(pos); }
-      el.classList.toggle('play', !!(typeof mp3El !== 'undefined' && mp3El && !mp3El.paused));
+      const pl = !!(typeof mp3El !== 'undefined' && mp3El && !mp3El.paused);
+      el.classList.toggle('play', pl);
+      try { const d = document.querySelector('#mp3Now .mpdisc'); if (d) { d.classList.toggle('play', pl); const t = mp3Tracks[mp3Current]; $('mp3NowT').textContent = t ? t.name : 'اختار أغنية'; $('mp3NowS').textContent = pl ? '▶ شغال الآن' : (t ? '⏸ متوقف' : 'اختار أغنية من القائمة'); } } catch (e) {}
     } catch (e) {}
   }
   setInterval(tick, 1000); window.addEventListener('resize', tick); tick();
@@ -7742,7 +7745,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.141';
+const APP_VERSION = 'v1.14.142';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
