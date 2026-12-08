@@ -4798,7 +4798,16 @@ function ucDecorate(uid, m, isMe) {
   wrap.addEventListener('click', (e) => {
     const b = e.target.closest('.ucact'); if (!b) return; const k = b.dataset.p;
     try {
-      if (k === 'chatmsg') { toast('الدردشة الخاصة قريباً ✨'); return; }
+      if (k === 'chatmsg') {
+        if (!fbUser) { toast('سجل دخولك بجوجل الأول 🙏'); return; }
+        if (!m || !m.fu) { toast('الضيف ده مش مسجّل — مينفعش تراسله 🙂'); return; }
+        if (String(m.fu) === String(fbUser.uid)) { toast('ده أنت 😅'); return; }
+        const pr = pairId(fbUser.uid, String(m.fu));
+        closeSheets();
+        try { dmWatchPairs([pr]); } catch (e3) {}
+        openDm(pr, (m && m.name) || 'صديق');
+        return;
+      }
       if (k === 'kickroom') { if (!confirm('طرد ' + ((m && m.name) || '') + '؟')) return; broadcast({ k: 'admincmd', t: String(uid), kick: true }); rlogW('طرد المستخدم ' + ((m && m.name) || '') + ' من الغرفة', 'kick'); toast('🚪 اتطرد ✅'); closeSheets(); return; }
       if (k.indexOf('sc:') === 0) { const t = sh.querySelector('#ucSeatCtl [data-sc="' + k.slice(3) + '"]'); if (t) t.click(); return; }
       const t = $(k); if (t) t.click();
@@ -8468,7 +8477,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.164';
+const APP_VERSION = 'v1.14.165';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
