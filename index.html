@@ -506,8 +506,10 @@
   @keyframes lgst { 0% { opacity:0; transform:translateX(30%) } 20% { opacity:1 } 100% { opacity:0; transform:translateX(-40%) } }
   .lgfx .lgname { left:0; right:0; bottom:10%; text-align:center; font-size:26px; font-weight:900; color:#ffe9a8; text-shadow:0 0 16px #b05cff,0 2px 0 #5a2b00; animation:lgnm 7s ease both; }
   @keyframes lgnm { 0%,10% { opacity:0; transform:translateY(20px) scale(.7) } 20%,92% { opacity:1; transform:none } 100% { opacity:0 } }
-  .g3fly { position:fixed; left:0; top:0; z-index:120; pointer-events:none; perspective:320px; opacity:0; will-change:transform,opacity; filter:drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,205,90,.75)); }
-  .g3fly.t3 { filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,120,220,.85)) drop-shadow(0 0 34px rgba(255,205,90,.7)); }
+  body.lite .g3rays, body.lite .lgrays, body.lite .lgstars, body.lite .lgref, body.lite .lgstreak, body.lite .hrays { display:none !important; }
+  body.lite .giftfx .fx, body.lite .lgfx .lghero, body.lite .lgfx .lgcar { filter:none !important; }
+  .g3fly { position:fixed; left:0; top:0; z-index:120; pointer-events:none; perspective:320px; opacity:0; will-change:transform,opacity; filter:drop-shadow(0 0 8px rgba(255,205,90,.7)); }
+  .g3fly.t3 { filter:drop-shadow(0 0 12px rgba(255,150,220,.8)); }
   .g3o { position:relative; width:var(--s); height:var(--s); transform-style:preserve-3d; }
   .g3o i { position:absolute; left:0; top:0; width:var(--s); height:var(--s); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:var(--s); line-height:1; backface-visibility:visible; }
   .g3fly .fqty { position:absolute; top:-10px; left:-18px; font-size:12px; font-weight:900; color:#fff; background:linear-gradient(135deg,#e0447c,#b8912a); border-radius:999px; padding:2px 7px; border:1px solid #f0d98c; }
@@ -3722,13 +3724,31 @@ function fxRain(emoji) {
 function flyGiftAll(g, qty, combo, uids) {
   const seats = []; (uids || []).forEach(u => { const mm = members.get(u) || members.get(Number(u)); if (mm && mm.seat >= 0 && seats.indexOf(mm.seat) < 0) seats.push(mm.seat); });
   if (!seats.length) { flyGiftToSeat(g, qty, combo, -1); return; }
-  seats.slice(0, 6).forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
+  seats.slice(0, PERF.lite ? 2 : 3).forEach((st, i) => setTimeout(() => flyGiftToSeat(g, qty, combo, st, i > 0), i * 150));
 }
+const PERF = { lite: false };
+(function () {
+  let last = performance.now(), fr = 0, bad = 0;
+  function loop(t) {
+    fr++;
+    if (t - last >= 1500) {
+      const fps = fr * 1000 / (t - last); fr = 0; last = t;
+      try {
+        const busy = document.querySelector('.g3fly,.giftfx,.lgfx,.hamofx');
+        if (busy && !document.hidden) { if (fps < 38) bad++; else bad = Math.max(0, bad - 1); if (bad >= 2 && !PERF.lite) { PERF.lite = true; document.body.classList.add('lite'); } }
+      } catch (e) {}
+    }
+    requestAnimationFrame(loop);
+  }
+  try { requestAnimationFrame(loop); } catch (e) {}
+})();
 function g3Layers(e, s, n) {
   let h = '';
+  n = PERF.lite ? Math.min(n, 3) : Math.min(n, 6);
+  const sp = (s / 20) * 1.8;
   for (let k = 0; k < n; k++) {
-    const z = (k - (n - 1) / 2) * (s / 20), br = k === n - 1 ? 1 : (0.42 + 0.4 * k / n);
-    h += '<i style="transform:translateZ(' + z.toFixed(1) + 'px);filter:brightness(' + br.toFixed(2) + ')">' + e + '</i>';
+    const z = (k - (n - 1) / 2) * sp, op = k === n - 1 ? 1 : 0.7;
+    h += '<i style="transform:translateZ(' + z.toFixed(1) + 'px);opacity:' + op + '">' + e + '</i>';
   }
   return h;
 }
@@ -3738,7 +3758,7 @@ function g3Burst(x, y, tier, toEl) {
     r.style.cssText = 'left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px';
     document.body.appendChild(r);
     r.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(' + (2 + tier) + ')', opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => r.remove();
-    const sy = ['✨', '⭐', '💛', '💫'], n = 6 + tier * 5;
+    const sy = ['✨', '⭐', '💛', '💫'], n = PERF.lite ? 0 : 3 + tier * 2;
     for (let i = 0; i < n; i++) {
       const p = document.createElement('div'); p.className = 'g3sp'; p.textContent = sy[i % 4];
       p.style.left = (x - 7) + 'px'; p.style.top = (y - 7) + 'px';
@@ -3765,7 +3785,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
   }
   const spin = el.firstChild.animate([{ transform: 'rotateX(20deg) rotateY(0deg) rotateZ(0deg)' }, { transform: 'rotateX(20deg) rotateY(' + (tier === 1 ? 540 : 900) + 'deg) rotateZ(' + (tier === 3 ? 14 : 0) + 'deg)' }], { duration: dur, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
   const a = el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' });
-  if (tier >= 2) for (let i = 1; i < 10; i++) setTimeout(() => {
+  if (tier >= 3 && !PERF.lite) for (let i = 1; i < 10; i += 3) setTimeout(() => {
     try {
       const u = i / 10, q = document.createElement('div'); q.className = 'g3sp'; q.textContent = tier === 3 ? '💫' : '✨';
       q.style.left = (cx + dx * u - 7) + 'px'; q.style.top = (cy + dy * u - 4 * H * u * (1 - u) - 7) + 'px';
@@ -3779,7 +3799,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
 function flyGiftToSeat(g, qty, combo, seat, nofx) {
   try {
     const room = document.querySelector('.roompage'); if (!room) return;
-    if (document.hidden || document.querySelectorAll('.g3fly').length >= 8) return;
+    if (document.hidden || document.querySelectorAll('.g3fly').length >= (PERF.lite ? 3 : 5)) return;
     const rb = room.getBoundingClientRect();
     const fromEl = $('giftBtn');
     const fb = fromEl ? fromEl.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.bottom - 60, width: 0, height: 0 };
@@ -3851,7 +3871,7 @@ function showGiftFx(g, combo) {
   }
   const wrap = giftFxEl.firstChild;
   const _bs = g.fx === 'ultra' ? 120 : 92;
-  wrap.lastChild.innerHTML = `<div class="g3rays"></div><div class="g3p"><div class="g3o" style="--s:${_bs}px">${g3Layers(g.e, _bs, 11)}</div></div>${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}`;
+  wrap.lastChild.innerHTML = `<div class="g3rays"></div><div class="g3p"><div class="g3o" style="--s:${_bs}px">${g3Layers(g.e, _bs, 6)}</div></div>${combo > 1 ? `<span class="fxcombo">x${combo}</span>` : ''}`;
   wrap.style.animation = 'none'; void wrap.offsetWidth; wrap.style.animation = '';
   clearTimeout(giftFxEl._t);
   giftFxEl._t = setTimeout(() => { try { giftFxEl.remove(); } catch (e) {} giftFxEl = null; }, 2700);
@@ -3864,14 +3884,15 @@ function lgBolts(cv, delay) {
       const iv = setInterval(() => {
         if (!cv.isConnected) { clearInterval(iv); return; }
         c.clearRect(0, 0, 360, 640);
-        const nb = 2 + Math.floor(Math.random() * 3);
+        if (PERF.lite) return;
+        const nb = 2 + Math.floor(Math.random() * 2);
         for (let b = 0; b < nb; b++) {
           let x = 30 + Math.random() * 300, y = 0; const tx = 30 + Math.random() * 300, ly = 150 + Math.random() * 330;
           c.beginPath(); c.moveTo(x, y);
           while (y < ly) { y += 16 + Math.random() * 26; x += (tx - x) * 0.12 + (Math.random() - 0.5) * 34; c.lineTo(x, y); }
-          c.strokeStyle = 'rgba(225,180,255,.95)'; c.lineWidth = 1.6; c.shadowColor = '#b05cff'; c.shadowBlur = 14; c.stroke();
+          c.strokeStyle = 'rgba(225,180,255,.95)'; c.lineWidth = 1.6; c.shadowColor = '#b05cff'; c.shadowBlur = 5; c.stroke();
         }
-      }, 90);
+      }, 140);
     } catch (e) {}
   }, delay);
 }
@@ -7828,7 +7849,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.148';
+const APP_VERSION = 'v1.14.149';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
