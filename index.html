@@ -7869,25 +7869,52 @@ $('mp3Vol').addEventListener('input', (e) => { mp3El.volume = (+e.target.value) 
 async function mp3Play(i) {
   const t = mp3Tracks[i]; if (!t) return;
   if (!(mySeat >= 0)) { toast('🎙️ لازم تكون على المايك علشان تشغّل أغاني'); return; }
+  try { mp3Ctx = mp3Ctx || new (window.AudioContext || window.webkitAudioContext)(); if (mp3Ctx.state === 'suspended') mp3Ctx.resume(); } catch (e) {}
   await mp3Stop(false);
   mp3Current = i; mp3Render();
   mp3El.src = URL.createObjectURL(t.file);
   mp3El.volume = (+$('mp3Vol').value) / 100;
   mp3El.onended = () => { if (mp3Current >= 0 && mp3Current + 1 < mp3Tracks.length) mp3Play(mp3Current + 1); else mp3Stop(false); };
-  let mixed = false;
-  if (client && voiceOk && typeof AgoraRTC !== 'undefined' && typeof AgoraRTC.createCustomAudioTrack === 'function') {
-    try {
-      mp3Ctx = mp3Ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (mp3Ctx.state === 'suspended') await mp3Ctx.resume();
-      if (!mp3Src) { mp3Src = mp3Ctx.createMediaElementSource(mp3El); mp3Dest = mp3Ctx.createMediaStreamDestination(); mp3Src.connect(mp3Ctx.destination); mp3Src.connect(mp3Dest); }
-      mp3MixTrack = await AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: mp3Dest.stream.getAudioTracks()[0] });
-      await client.publish(mp3MixTrack);
-      mixed = true;
-    } catch (e) { try { if (mp3MixTrack) { mp3MixTrack.close(); mp3MixTrack = null; } } catch (e2) {} }
+  let mixed = false, mixErr = '';
+  if (!client || !voiceOk) mixErr = 'مفيش اتصال صوت بالغرفة';
+  else if (typeof AgoraRTC === 'undefined' || typeof AgoraRTC.createCustomAudioTrack !== 'function') mixErr = 'الجهاز مش بيدعم';
+  else {
+    for (let att = 0; att < 2 && !mixed; att++) {
+      try {
+        mp3Ctx = mp3Ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (mp3Ctx.state !== 'running') { try { await mp3Ctx.resume(); } catch (e0) {} }
+        if (!mp3Src) { mp3Src = mp3Ctx.createMediaElementSource(mp3El); mp3Dest = mp3Ctx.createMediaStreamDestination(); mp3Src.connect(mp3Ctx.destination); mp3Src.connect(mp3Dest); }
+        mp3MixTrack = await AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: mp3Dest.stream.getAudioTracks()[0], encoderConfig: 'music_standard' });
+        await client.publish(mp3MixTrack);
+        mixed = true;
+      } catch (e) {
+        mixErr = String((e && (e.message || e.code)) || e).slice(0, 60);
+        try { if (mp3MixTrack) { try { await client.unpublish(mp3MixTrack); } catch (e3) {} mp3MixTrack.close(); mp3MixTrack = null; } } catch (e2) {}
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
   }
   try { await mp3El.play(); }
   catch (e) { toast('مش قادر أشغل الصوت — اضغط تشغيل تاني 🎵'); mp3Current = -1; mp3Render(); return; }
-  toast('شغال: ' + t.name + ' 🎵' + (mixed ? ' (في الغرفة 🎧)' : ''));
+  toast('شغال: ' + t.name + ' 🎵' + (mixed ? ' (في الغرفة 🎧)' : ' — عندك بس، مش طالع للغرفة (' + mixErr + ')'));
+  if (mixed) {
+    const myTrack = mp3MixTrack, myIdx = i;
+    setTimeout(async () => {
+      try {
+        if (mp3Current !== myIdx || mp3MixTrack !== myTrack || mp3El.paused) return;
+        if (myTrack.getVolumeLevel() > 0) return;
+        const cs = mp3El.captureStream || mp3El.mozCaptureStream;
+        const at = cs ? cs.call(mp3El).getAudioTracks()[0] : null;
+        if (!at) { toast('⚠️ الصوت مش واصل للغرفة على جهازك'); return; }
+        try { await client.unpublish(myTrack); } catch (e) {}
+        try { myTrack.close(); } catch (e) {}
+        mp3MixTrack = await AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: at, encoderConfig: 'music_standard' });
+        await client.publish(mp3MixTrack);
+        try { mp3MixTrack.setVolume(+$('mp3Vol').value); } catch (e) {}
+        toast('🔁 غيّرت طريقة بث الأغنية للغرفة');
+      } catch (e) { toast('⚠️ الأغنية مش طالعة للغرفة: ' + String((e && e.message) || e).slice(0, 50)); }
+    }, 3000);
+  }
 }
 mp3db.open().then(() => mp3db.all()).then(rows => {
   if (rows && rows.length) { mp3Tracks = rows.map(r => ({ id: r.id, name: r.name, file: r.blob })); mp3Render(); }
@@ -8377,7 +8404,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.162';
+const APP_VERSION = 'v1.14.163';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
