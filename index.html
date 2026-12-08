@@ -2304,7 +2304,7 @@ const VIP_GRANTS = {
 };
 const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
-function lvlOf(sp) { return Math.min(999, Math.floor((+sp || 0) / 100000) + 1); }
+function lvlOf(sp) { sp = +sp || 0; return Math.min(999, Math.floor(Math.pow(sp / 200000, 1 / 1.8)) + 1); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
 function currentVip() { return isOwnerUser() ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
@@ -2562,6 +2562,7 @@ async function cloudLoad() {
     }
     await econReset();
     await vipReset();
+    await levelReset();
   } catch (e) { console.warn('cloud load', e); }
 }
 const COIN_RESET_ID = 'c1-20261208';
@@ -2574,6 +2575,17 @@ async function coinReset() {
     localStorage.setItem('il_coinreset', COIN_RESET_ID);
     try { refreshProfileUI(); } catch (e) {}
   } catch (e) { console.warn('coin reset', e); }
+}
+const LVL_RESET_ID = 'l1-20261208';
+async function levelReset() {
+  try {
+    if (!fbUser || !db || isOwner()) return;
+    if (localStorage.getItem('il_lvlreset') === LVL_RESET_ID) return;
+    await db.collection('users').doc(fbUser.uid).set({ giftSpent: 0, lvlReset: LVL_RESET_ID }, { merge: true });
+    store.giftSpent = 0;
+    localStorage.setItem('il_lvlreset', LVL_RESET_ID);
+    try { refreshProfileUI(); } catch (e) {}
+  } catch (e) { console.warn('level reset', e); }
 }
 const VIP_RESET_ID = 'v1-20261208';
 async function vipReset() {
@@ -7674,7 +7686,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.134';
+const APP_VERSION = 'v1.14.135';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
