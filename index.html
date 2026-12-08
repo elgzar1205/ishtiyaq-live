@@ -3493,12 +3493,22 @@ async function homeLive() {
 }
 setInterval(() => { try { if (!document.hidden && !$('homePage').hidden) homeLive(); } catch (e) {} }, 60000);
 let lvUnsub = null, lvFor = '', lvRetry = 0; const lvSeen = {};
+const lvQ = []; let lvBusy = false, lvLastT = 0;
 function lvPost(o) {
   try {
     if (!db || !fbUser || invOn()) return;
-    const t = Date.now();
+    if (lvQ.length > 12) lvQ.shift();
+    lvQ.push(o); if (!lvBusy) { lvBusy = true; lvDrain(); }
+  } catch (e) {}
+}
+function lvDrain() {
+  try {
+    const o = lvQ.shift(); if (!o) { lvBusy = false; return; }
+    if (!db || !fbUser || invOn()) { lvBusy = false; lvQ.length = 0; return; }
+    const t = Math.max(Date.now(), lvLastT + 1); lvLastT = t;
     db.collection('users').doc(fbUser.uid).set({ lvT: t, lv: Object.assign({ t: t, fu: fbUser.uid, n: String(myName || '').slice(0, 20) }, o) }, { merge: true }).catch(e => { console.warn('lv post', e && e.code); try { window._lvErr = String(e && e.code); } catch (x) {} });
   } catch (e) {}
+  setTimeout(lvDrain, 900);
 }
 function lvStart() {
   if (!db || !fbUser) return;
@@ -3512,7 +3522,8 @@ function lvStart() {
       const key = ch.doc.id; if (lvSeen[key] === v.t) return; lvSeen[key] = v.t;
       if (v.t < Date.now() - 45000) return;
       try {
-        if (v.k === 'rb') rbRecv(0, { k: 'rb', g: v.g, r: v.r, fu: ch.doc.id, n: v.n, b: v.b }, null);
+        if (v.k === 'gwin') { if (joined && v.t && !(Array.from(members.values()).some(mm => mm && mm.fu === ch.doc.id))) addMsg(`🏆 <b>${esc(v.n || 'ضيف')}</b> ${esc(String(v.tx || '').slice(0, 160))}`, 'gwin'); }
+        else if (v.k === 'rb') rbRecv(0, { k: 'rb', g: v.g, r: v.r, fu: ch.doc.id, n: v.n, b: v.b }, null);
         else if (v.k === 'win') { if (v.t > winsBoot - 5000 && !winsSeen.has('lv' + key + v.t)) { winsSeen.add('lv' + key + v.t); showWinBanner({ n: v.n, win: v.win, game: v.game, mult: v.mult }); homeWinNote(v.n, v.win, v.game); } }
       } catch (e) {}
     });
@@ -5941,6 +5952,7 @@ function gameSettle(res, win) {
     const txt = `فاز في لعبة ${gname} وحصل على 🪙${kFmt(win)} وأصبح ${title}`;
     addMsg(`🏆 <b>${esc(myName || 'أنت')}</b> ${esc(txt)}`, 'gwin');
     broadcast({ k: 'gwin', t: txt });
+    try { lvPost({ k: 'gwin', tx: txt }); } catch (e) {}
   }
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
@@ -7940,7 +7952,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.152';
+const APP_VERSION = 'v1.14.153';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
