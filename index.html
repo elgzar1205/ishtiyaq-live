@@ -1517,6 +1517,7 @@
     <div class="menuitem" id="agencyBtn"><span>🏢 وكالتي</span><span>‹</span></div>
     <div class="menuitem" id="salBtn"><span>💼 رواتب المضيف والوكالة</span><span>‹</span></div>
     <div class="menuitem" id="staffBtn" style="display:none"><span>🛡️ لوحة الموظفين</span><span>‹</span></div>
+    <div class="menuitem" id="invBtn" style="display:none"><span id="invLbl">👻 وضع الإخفاء</span><span>‹</span></div>
     <div class="menuitem" id="adminBtn" style="display:none"><span>👑 لوحة تحكم المالك</span><span>‹</span></div>
     <div class="menuitem" id="googleBtn" style="display:none"><span>🔐 تسجيل الخروج</span><span>‹</span></div>
     <div class="menuitem" id="inviteBtn"><span>✉️ دعوة أصدقاء</span><span>‹</span></div>
@@ -2438,7 +2439,7 @@ try {
             else { try { $('bannedModal').hidden = false; } catch (e) {} return; }
           }
         } catch (e) {}
-        try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; } catch (e) {}
+        try { $('adminBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; $('invBtn').style.display = (u.email === 'elgzar1205@gmail.com') ? '' : 'none'; invRefresh(); } catch (e) {}
         try { $('mCtlBtn').style.display = isOwnerUser() ? '' : 'none'; $('mFbBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { $('mRoomSetBtn').style.display = isOwnerUser() ? '' : 'none'; $('mBagBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {}
         try { watchFriends(); } catch (e) {}
@@ -2680,7 +2681,7 @@ $('rsCountry').addEventListener('change', () => {
 // live viewer counts: one signed-in member per room (lowest uid) publishes the count
 function presPush() {
   try {
-    if (!joined || !db || !fbUser) return;
+    if (!joined || !db || !fbUser || invOn()) return;
     let minFu = null; members.forEach(m => { if (m && m.fu && (minFu === null || String(m.fu) < minFu)) minFu = String(m.fu); });
     if (minFu !== null && minFu !== String(fbUser.uid)) return;
     const seen = new Set(); members.forEach(m => { seen.add(m && m.fu ? 'f:' + m.fu : 'n:' + (m && m.name)); });
@@ -3162,12 +3163,14 @@ function cpDrawOne(p) {
   } catch (e) {}
 }
 async function broadcast(obj) {
+  if (invOn()) return;
   try { if (client) await client.sendStreamMessage(JSON.stringify(obj)); } catch (e) { console.warn(e); }
 }
 const PH_CHUNK = 700;
 const phBuf = {};
 const rbgBuf = {};
 async function broadcastHello() {
+  if (invOn()) return;
   const q = eqGet();
   const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
@@ -3495,6 +3498,17 @@ document.addEventListener('click', e => {
   salRender();
 });
 $('salBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} salOpen(); });
+function invOn() { try { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com' && localStorage.getItem('il_invis') === '1'); } catch (e) { return false; } }
+function invGuard() { if (invOn()) { try { toast('👻 وضع الإخفاء شغال - اقفله الأول عشان تتفاعل'); } catch (e) {} return true; } return false; }
+function invRefresh() { try { $('invLbl').textContent = '👻 وضع الإخفاء: ' + (invOn() ? 'شغال ✅' : 'مقفول'); } catch (e) {} }
+$('invBtn').addEventListener('click', () => {
+  if (!(fbUser && fbUser.email === 'elgzar1205@gmail.com')) return;
+  const on = !invOn();
+  try { localStorage.setItem('il_invis', on ? '1' : '0'); } catch (e) {}
+  invRefresh();
+  if (on) toast(joined ? '👻 اتفعّل. الناس اللي جوه شافوك قبل كده، اخرج وادخل تاني عشان تبقى مخفي' : '👻 وضع الإخفاء شغال: ادخل أي غرفة من غير ما حد يشوفك');
+  else { toast('👀 وضع الإخفاء اتقفل'); try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); } } catch (e) {} }
+});
 let jackpotEl = null;
 
 /* ---- gift rankings + lucky result ---- */
@@ -3804,9 +3818,9 @@ async function join(roomId, roomName, ownerUid) {
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
     renderSeats();
-    try { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n); } catch (e) {}
+    try { if (!invOn()) { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n); } } catch (e) {}
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
-    addMsg('دخلت الغرفة 👋', 'sys');
+    addMsg(invOn() ? '👻 دخلت مخفي، محدش شايفك' : 'دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
   setTimeout(() => { tryVoice().catch(e => { console.warn(e); roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }); }, 600);
 }
@@ -3816,8 +3830,6 @@ async function tryVoice() {
   client.on('token-privilege-will-expire', async () => { try { const t = await fetchWorkerToken(curRoom); if (t) await client.renewToken(t); } catch (e) {} });
   client.on('connection-state-change', (cur) => { if (cur === 'DISCONNECTED' && joined && voiceOk) setTimeout(() => { if (joined && client && client.connectionState === 'DISCONNECTED') rejoinVoice(); }, 3000); });
   client.on('user-joined', (user) => {
-    if (!members.has(user.uid)) members.set(user.uid, { name: 'ضيف ' + user.uid, muted: false, seat: -1, photo: '' });
-    renderSeats();
     setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (couples.length) broadcast({ k: 'couple', pairs: couples, sync: 1 }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
   });
   client.on('user-left', (user) => {
@@ -3959,6 +3971,7 @@ setTimeout(() => {
 }, 2000);
 
 async function takeMic(i) {
+  if (invGuard()) return;
   const _force = lkForce; lkForce = false;
   if (seatLk(i) && !_force && !canBypassLk()) { toast('🔒 المقعد مقفول'); return; }
   if (mySeat >= 0) { toast('أنت على المايك بالفعل 🎙️'); return; }
@@ -4495,6 +4508,7 @@ function chatSeen() {}
 async function sendChat() {
   const t = chatInput.value.trim();
   if (!t) return;
+  if (invGuard()) return;
   if (roomSettings.chat && !iAmRoomOwner()) { toast('الشات مقفل من المالك 🔒'); return; }
   chatInput.value = '';
   const q = eqGet();
@@ -4623,6 +4637,7 @@ const LUCKY_TABLE = [[500, 0.005], [250, 0.01], [1000, 0.005], [500, 0.01], [100
 const LUCKY_SCALE = 0.01;
 function luckyMult() { let r = Math.random() * 100; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; return m >= 250 && i < 2 ? m : m > 1 ? Math.round((1 + (m - 1) * LUCKY_SCALE) * 100) / 100 : m; } } return 0; }
 async function doSendGift(g, qty, targetSeat, targetUid) {
+  if (invGuard()) return false;
   const occ = seatOccupants();
   let ts = (typeof targetSeat === 'number' && occ.has(targetSeat)) ? targetSeat : (occ.has(0) ? 0 : -1);
   let tuid = null, tm = null;
@@ -4678,6 +4693,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   return true;
 }
 async function doSendGiftAll(g, qty) {
+  if (invGuard()) return false;
   const recips = [...members.entries()];
   if (recips.length <= 1) return doSendGift(g, qty, rcpSeat, rcpUid);
   const cost = g.p * qty * recips.length;
@@ -7610,7 +7626,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.127';
+const APP_VERSION = 'v1.14.128';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
