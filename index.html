@@ -6084,6 +6084,21 @@ async function earnFlush() {
   try { await db.collection('users').doc(fbUser.uid).set({ earnLog: o }, { merge: true }); const q = JSON.parse(localStorage.getItem(AG_PEND) || '{}'); ks.forEach(k => { q[k] = (q[k] || 0) - p[k]; if (q[k] <= 0) delete q[k]; }); localStorage.setItem(AG_PEND, JSON.stringify(q)); } catch (e) {}
 }
 setInterval(earnFlush, 60000);
+async function idSetApply() {
+  try {
+    if (!fbUser || !db) return;
+    const qs = await db.collection('users').where('isOwner', '==', true).get();
+    let best = null; qs.forEach(doc => { const sx = ((doc.data() || {}).idSets || {})[fbUser.uid]; if (sx && sx.cid && (!best || sx.ts > best.ts)) best = sx; });
+    const last = +(localStorage.getItem('il_idsets_ts') || 0);
+    if (best && best.ts > last) {
+      localStorage.setItem('il_idsets_ts', String(best.ts)); localStorage.setItem('il_custom_id', String(best.cid)); window.myCustomId = String(best.cid);
+      await db.collection('users').doc(fbUser.uid).set({ customId: String(best.cid) }, { merge: true });
+      refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} toast('🆔 الإدارة غيرت الـ ID بتاعك');
+    }
+  } catch (e) {}
+}
+setInterval(() => { try { idSetApply(); } catch (e) {} }, 120000);
+setTimeout(() => { try { idSetApply(); } catch (e) {} }, 6000);
 /* grants */
 function grantFresh(gid) {
   if (!gid) return true;
@@ -6732,8 +6747,13 @@ async function adminAction(uid, a) {
       const dup = await db.collection('users').where('customId', '==', nid).get();
       if (!dup.empty && dup.docs[0].id !== uid) { toast('الـ ID ده مستخدم ❌'); return; }
       if (inRoom) { try { await broadcast({ k: 'admincmd', t: String(uid), cid: nid }); } catch (e) {} }
-      try { await ref.set({ customId: nid }, { merge: true }); } catch (e) {}
-      toast('اتحدّث الـ ID ✅');
+      let direct = false;
+      try { await ref.set({ customId: nid }, { merge: true }); direct = true; } catch (e) {}
+      if (direct) { toast('اتحدّث الـ ID ✅'); }
+      else {
+        try { await db.collection('users').doc(fbUser.uid).set({ isOwner: true, idSets: { [uid]: { cid: nid, ts: Date.now() } } }, { merge: true }); toast(inRoom ? 'اتحفظ ✅ هيتغير عنده خلال ثواني' : 'اتحفظ ✅ هيتغير عند المستخدم أول ما يفتح التطبيق (مش فوري)'); }
+        catch (e2) { toast('فشل ❌ الـ ID ما اتغيرش'); }
+      }
     }
   } catch (e) { toast('فشل — راجع صلاحيات قاعدة البيانات'); }
   loadAdminUsers();
@@ -7685,7 +7705,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.138';
+const APP_VERSION = 'v1.14.139';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
