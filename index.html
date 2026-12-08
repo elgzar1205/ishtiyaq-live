@@ -2560,7 +2560,20 @@ async function cloudLoad() {
       if (d.eq && !localStorage.getItem('il_eq')) localStorage.setItem('il_eq', JSON.stringify(d.eq));
       refreshProfileUI();
     }
+    await econReset();
   } catch (e) { console.warn('cloud load', e); }
+}
+const ECON_RESET_ID = 'r1-20261208';
+async function econReset() {
+  try {
+    if (!fbUser || !db || isOwner()) return;
+    if (localStorage.getItem('il_econreset') === ECON_RESET_ID) return;
+    await db.collection('users').doc(fbUser.uid).set({ diamonds: 0, earnLog: firebase.firestore.FieldValue.delete(), econReset: ECON_RESET_ID }, { merge: true });
+    store.diamonds = 0; lastCloudDiamonds = 0;
+    localStorage.setItem('il_earnpend', '{}');
+    localStorage.setItem('il_econreset', ECON_RESET_ID);
+    refreshProfileUI();
+  } catch (e) { console.warn('econ reset', e); }
 }
 
 const GOOGLE_WEB_CLIENT_ID = '790392705387-3nig0me06i14mhuh5ctu985p5d7h1pp4.apps.googleusercontent.com';
@@ -7630,7 +7643,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.131';
+const APP_VERSION = 'v1.14.132';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
