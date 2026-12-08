@@ -6974,6 +6974,7 @@ function pfClick(e) {
   else if (a === 'tab') { PF.tab = b.getAttribute('data-t'); pfRender(); }
   else if (a === 'cplist') pfCpPopup();
 }
+try { const pa = $('pAvatar'); pa.style.cursor = 'pointer'; pa.addEventListener('click', () => { try { openProfilePage(fbUser ? fbUser.uid : null, null); } catch (e) {} }); } catch (e) {}
 $('pfPageBtn').addEventListener('click', () => { try { openProfilePage(fbUser ? fbUser.uid : null, null); } catch (e) {} });
 try { const _w = $('ucAvatarWrap'); _w.style.cursor = 'pointer'; _w.addEventListener('click', () => { try { $('ucFullBtn').click(); } catch (e) {} }); } catch (e) {}
 $('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); const me = String(uid) === String(myUid); closeSheets(); openProfilePage(me ? (fbUser && fbUser.uid) : (m && m.fu), m, !me); } catch (e) {} });
@@ -8334,7 +8335,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.158';
+const APP_VERSION = 'v1.14.159';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
