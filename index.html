@@ -410,7 +410,9 @@
     .hstop .tpav i { position:absolute; right:-6px; bottom:-4px; font-style:normal; font-size:17px; }
     .hstop .tpn { max-width:100%; font-size:11px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; unicode-bidi:isolate; }
     .hstop .tpi { font-size:10px; opacity:.9; unicode-bidi:isolate; direction:ltr; }
-    .hcar .hs5 { background:linear-gradient(135deg,#7a2fd0,#e0447c); aspect-ratio:780 / 360; align-items:center; justify-content:center; text-align:center; color:#fff; padding:14px; box-sizing:border-box; }
+    .hcar .hs5 .hst { width:100%; }
+    .hcar .hs5 .hst b { font-size:16px; margin-bottom:8px; }
+    .hcar .hs5 { background:linear-gradient(135deg,#e8b53a,#b8741a); aspect-ratio:780 / 360; align-items:center; justify-content:center; text-align:center; color:#fff; padding:14px; box-sizing:border-box; }
     .hcar .hs5.on { display:flex; }
     .hcar .hst b { display:block; font-size:19px; font-weight:900; text-shadow:0 2px 6px rgba(0,0,0,.35); margin-bottom:6px; }
     .hcar .hst span { font-size:12.5px; opacity:.95; }
@@ -1413,7 +1415,7 @@
     <div class="hs hs2"><div class="hst"><b data-en="🎁 Send gifts, level up" data-ar="🎁 ابعت هدية وارفع مستواك">🎁 Send gifts, level up</b><span data-en="Every gift raises your level and rank" data-ar="كل هدية بتزود مستواك وترتيبك">Every gift raises your level and rank</span></div></div>
     <div class="hs hs3" data-act="create"><div class="hst"><b data-en="➕ Open your own room" data-ar="➕ افتح غرفتك الخاصة">➕ Open your own room</b><span data-en="Your own ID, your settings, you are the owner 👑" data-ar="ID خاص + إعداداتك + أنت المالك 👑">Your own ID, your settings, you are the owner 👑</span></div></div>
     <div class="hs hs4"><div class="hst"><b data-en="🏆 Room Cup" data-ar="🏆 كأس الغرفة">🏆 Room Cup</b><span id="hsTop" class="hstop" data-en="The top gift sender takes the cup" data-ar="أكتر واحد بيبعت هدايا بياخد الكأس">The top gift sender takes the cup</span></div></div>
-    <div class="hs hs5"><div class="hst"><b>🔥 أحدث الفائزين</b><span id="hsWin">لسه محدش كسب، العب وكون أول فايز 🎰</span></div></div>
+    <div class="hs hs5"><div class="hst"><b>🔥 أحدث الفائزين</b><span id="hsWin" class="hstop">لسه محدش كسب، العب وكون أول فايز 🎰</span></div></div>
     <div class="hdots" id="hDots"></div>
   </div>
   <div class="chips" id="chipsRow">
@@ -1620,6 +1622,7 @@
     <div class="menuitem" id="mFbBtn" style="display:none"><span>⚽ إعدادات Goal Rush (للمالك)</span><span>‹</span></div>
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
+    <div class="menuitem" id="mBgReqBtn" style="display:none"><span>🖼️ طلبات خلفيات الغرف (للمالك)</span><span>‹</span></div>
   </div>
 </div>
 <div class="gsheet" id="medalSheet" hidden>
@@ -3471,11 +3474,12 @@ function rocketBoom() {
 // ---------- big win banners (room + global) ----------
 const winsBoot = Date.now();
 const recentWins = [];
-function homeWinNote(n, win, game) {
+function homeWinNote(n, win, game, photo, id) {
   try {
-    recentWins.unshift({ n: String(n || 'لاعب'), win: +win || 0, game: String(game || '') }); recentWins.length = Math.min(recentWins.length, 3);
+    recentWins.unshift({ n: String(n || 'لاعب'), win: +win || 0, game: String(game || ''), p: photo || '', id: id ? String(id) : '' }); recentWins.length = Math.min(recentWins.length, 3);
     const el = document.getElementById('hsWin'); if (!el) return;
-    el.innerHTML = recentWins.map(x => '🏅 <b>' + esc(x.n) + '</b> 🪙' + kFmt(x.win) + (x.game ? ' · ' + esc(x.game) : '')).join('<br>');
+    el.removeAttribute('data-ar'); el.removeAttribute('data-en'); el.classList.add('on');
+    el.innerHTML = recentWins.map(x => '<div class="tp"><div class="tpav">' + (x.p ? '<img src="' + String(x.p).replace(/"/g, '') + '" alt="">' : esc(x.n.slice(0, 1))) + '<i>🏅</i></div><div class="tpn" dir="auto"><bdi>' + esc(x.n.slice(0, 18)) + '</bdi></div><div class="tpi">' + (x.id ? 'ID ' + esc(x.id) + ' · ' : '') + '🪙' + kFmt(x.win) + '</div></div>').join('');
   } catch (e) {}
 }
 let homeLiveAt = 0;
@@ -3524,7 +3528,7 @@ function lvStart() {
       try {
         if (v.k === 'gwin') { if (joined && v.t && !(Array.from(members.values()).some(mm => mm && mm.fu === ch.doc.id))) addMsg(`🏆 <b>${esc(v.n || 'ضيف')}</b> ${esc(String(v.tx || '').slice(0, 160))}`, 'gwin'); }
         else if (v.k === 'rb') rbRecv(0, { k: 'rb', g: v.g, r: v.r, fu: ch.doc.id, n: v.n, b: v.b }, null);
-        else if (v.k === 'win') { if (v.t > winsBoot - 5000 && !winsSeen.has('lv' + key + v.t)) { winsSeen.add('lv' + key + v.t); showWinBanner({ n: v.n, win: v.win, game: v.game, mult: v.mult }); homeWinNote(v.n, v.win, v.game); } }
+        else if (v.k === 'win') { if (v.t > winsBoot - 5000 && !winsSeen.has('lv' + key + v.t)) { winsSeen.add('lv' + key + v.t); showWinBanner({ n: v.n, win: v.win, game: v.game, mult: v.mult }); homeWinNote(v.n, v.win, v.game, d.photo || '', String(d.customId || numericId(ch.doc.id))); } }
       } catch (e) {}
     });
   }, err => { console.warn('lv feed', err && err.code); try { window._lvErr = String(err && err.code); } catch (x) {} lvUnsub = null; clearTimeout(lvRetry); lvRetry = setTimeout(() => { try { lvStart(); } catch (e) {} }, 15000); });
@@ -3567,7 +3571,7 @@ function rbGlobalSchedule(g) {
 function announceBigWin(name, win, game, mult) {
   showWinBanner({ n: name, win, game, mult });
   try { broadcast({ k: 'win', n: name, win, game, mult }); } catch (e) {}
-  try { lvPost({ k: 'win', win: win, game: String(game || ''), mult: mult || 0 }); homeWinNote(name, win, game); } catch (e) {}
+  try { lvPost({ k: 'win', win: win, game: String(game || ''), mult: mult || 0 }); homeWinNote(name, win, game, store.photo || '', displayId()); } catch (e) {}
   try { if (db && fbUser && !invOn()) db.collection('wins').add({ n: name, win, game, mult, fu: fbUser.uid, cts: Date.now() }).catch(() => {}); } catch (e) {}
 }
 function bigSmack() {
@@ -7065,6 +7069,7 @@ document.querySelectorAll('.exbtn[data-c]').forEach(b => b.addEventListener('cli
 }));
 $('menuBtn').addEventListener('click', () => { closeSheet('giftSheet'); closeSheet('gameSheet'); openSheet('menuSheet'); });
 try { $('mRoomSetBtn').style.display = iAmRoomOwner() ? '' : 'none'; } catch (e) {}
+setInterval(() => { try { $('mRoomSetBtn').style.display = iAmRoomOwner() ? '' : 'none'; $('mBgReqBtn').style.display = isOwnerUser() ? '' : 'none'; } catch (e) {} }, 1500);
 
 // ---------- coin bag drop (owner drops, everyone signed in can claim a share) ----------
 const bagSeen = new Set(); let bagEl = null;
@@ -7248,6 +7253,61 @@ $('rsCoverFile').addEventListener('change', async (e) => {
     } else toast('سجّل دخول جوجل عشان الغلاف يتحفظ 🔐');
   } catch (e2) { showErr('cover: ' + (e2.message || e2)); }
 });
+async function bgSubmit(durl) {
+  if (!fbUser || !db) { toast('سجّل دخول جوجل الأول 🔐'); return; }
+  const small = await shrinkBg(durl, 300000);
+  if (small.length > 420000) { toast('الصورة كبيرة قوي، جرب صورة أصغر 🙏'); return; }
+  await db.collection('users').doc(fbUser.uid).set({ bgReq: { img: small, ts: Date.now(), rk: String(curRoomKey || CHANNEL), rn: String(curRoomName || '').slice(0, 30), n: String(myName || '').slice(0, 20), st: 'p' } }, { merge: true });
+  toast('الخلفية اتبعتت لمراجعة المالك ⏳ هتظهر بعد الموافقة');
+  try { addMsg('🖼️ طلب الخلفية مستني موافقة الإدارة', 'sys'); } catch (e) {}
+}
+let bgChkBusy = false;
+async function bgCheck() {
+  try {
+    if (!fbUser || !db || isOwnerUser() || bgChkBusy) return; bgChkBusy = true;
+    const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}, rq = me.bgReq;
+    if (!rq || rq.st !== 'p') return;
+    const qs = await db.collection('users').where('isOwner', '==', true).get();
+    let dec = null; qs.forEach(doc => { const x = ((doc.data() || {}).bgDec || {})[fbUser.uid]; if (x && x.ts === rq.ts) dec = x; });
+    if (!dec) return;
+    if (dec.st === 'ok') {
+      if (!(joined && iAmRoomOwner() && String(curRoomKey || CHANNEL) === String(rq.rk))) return;
+      roomSettings = Object.assign({}, roomSettings, { bg: 'custom', bgImg: rq.img, bgt: Date.now() % 1000000 });
+      applyRoomSettings(); try { saveRoomState(); } catch (e) {} try { persistRS(); } catch (e) {} try { await broadcastRoomset(); } catch (e) {}
+      addMsg('🖼️ الإدارة وافقت على خلفية الروم', 'sys');
+      await db.collection('users').doc(fbUser.uid).set({ bgReq: { st: 'ok', ts: rq.ts } }, { merge: true });
+      toast('✅ الإدارة وافقت على الخلفية');
+    } else {
+      await db.collection('users').doc(fbUser.uid).set({ bgReq: { st: 'no', ts: rq.ts, img: '' } }, { merge: true });
+      toast('❌ الإدارة رفضت صورة الخلفية، اختار صورة تانية');
+    }
+  } catch (e) { console.warn('bgCheck', e && e.code); } finally { bgChkBusy = false; }
+}
+setInterval(() => { try { bgCheck(); } catch (e) {} }, 60000);
+setTimeout(() => { try { bgCheck(); } catch (e) {} }, 9000);
+async function bgPendingList() {
+  const me = (await db.collection('users').doc(fbUser.uid).get()).data() || {}, dec = me.bgDec || {};
+  const qs = await db.collection('users').where('bgReq.st', '==', 'p').limit(30).get(); const out = [];
+  qs.forEach(doc => { const d = doc.data() || {}, r = d.bgReq; if (!r || !r.img) return; const x = dec[doc.id]; if (x && x.ts === r.ts) return; out.push({ uid: doc.id, r: r }); });
+  return out;
+}
+async function bgReqOpen() {
+  const o = agOv(); o.innerHTML = agHead('🖼️ طلبات خلفيات الغرف') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  try {
+    const list = await bgPendingList();
+    let h = agHead('🖼️ طلبات خلفيات الغرف') + '<div style="padding:14px">';
+    if (!list.length) h += '<div style="text-align:center;padding:30px;opacity:.7">مفيش طلبات مستنية ✅</div>';
+    list.forEach((x, i) => { h += '<div style="' + AG_BOX + 'padding:12px;margin-bottom:12px"><div style="font-size:13px;margin-bottom:8px"><b style="color:#f5cf6a">' + esc(x.r.rn || 'غرفة') + '</b> · ' + esc(x.r.n || '') + '</div><img src="' + String(x.r.img).replace(/"/g, '') + '" style="width:100%;max-height:340px;object-fit:contain;border-radius:10px;background:#000"><div style="display:flex;gap:8px;margin-top:10px"><button data-bgd="ok" data-i="' + i + '" style="' + AG_BTN + '">✅ موافقة</button><button data-bgd="no" data-i="' + i + '" style="' + AG_BTN + 'background:#7a1f1f;color:#fff">✖ رفض</button></div></div>'; });
+    o.innerHTML = h + '</div>';
+    o.querySelectorAll('[data-bgd]').forEach(b => b.addEventListener('click', async () => {
+      const x = list[+b.dataset.i]; if (!x) return; b.disabled = true;
+      try { await db.collection('users').doc(fbUser.uid).set({ isOwner: true, bgDec: { [x.uid]: { ts: x.r.ts, st: b.dataset.bgd } } }, { merge: true }); toast(b.dataset.bgd === 'ok' ? 'تمت الموافقة ✅' : 'تم الرفض'); bgReqOpen(); } catch (e) { toast('حصلت مشكلة، جرب تاني'); b.disabled = false; }
+    }));
+  } catch (e) { o.innerHTML = agHead('🖼️ طلبات خلفيات الغرف') + '<div style="padding:30px;text-align:center">مقدرتش أحمّل الطلبات</div>'; }
+}
+$('mBgReqBtn').addEventListener('click', () => { if (!isOwnerUser() || !fbUser || !db) return; try { closeSheets(); } catch (e) {} bgReqOpen(); });
+let bgNotT = 0;
+setInterval(async () => { try { if (!isOwnerUser() || !fbUser || !db) return; const l = await bgPendingList(); const mx = l.reduce((a, x) => Math.max(a, x.r.ts), 0); if (mx > bgNotT) { bgNotT = mx; toast('🖼️ فيه ' + l.length + ' طلب خلفية مستني موافقتك'); } } catch (e) {} }, 120000);
 $('rsBgFile').addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -7256,6 +7316,7 @@ $('rsBgFile').addEventListener('change', async (e) => {
     toast('الصورة بتتجهز... ⏳');
     const durl = await fileToBgDataURL(f);
     if (durl.length > 520000) { toast('الصورة كبيرة قوي، جرب صورة أصغر 🙏'); return; }
+    if (!isOwnerUser()) { await bgSubmit(durl); return; }
     roomSettings = Object.assign({}, roomSettings, { bg: 'custom', bgImg: durl, bgt: Date.now() % 1000000 });
     applyRoomSettings();
     try { saveRoomState(); } catch (e2) {}
@@ -7952,7 +8013,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.153';
+const APP_VERSION = 'v1.14.154';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
