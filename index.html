@@ -643,6 +643,13 @@
   .msgs { flex:1; overflow-y:auto; padding:8px 6px 46px 58px; display:flex; flex-direction:column; gap:6px; max-height:30vh; }
   .chav { display:inline-flex; vertical-align:middle; width:22px; height:22px; border-radius:50%; background:#3a2766 center/cover no-repeat; margin-inline-end:6px; font-size:11px; font-weight:800; color:#ffd45a; align-items:center; justify-content:center; flex:none; font-style:normal; border:1px solid rgba(255,215,106,.55); }
   .chav.dmav { width:30px; height:30px; margin-inline-end:0; font-size:13px; vertical-align:baseline; }
+  .sysbanner { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.35); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer; font-size:15px; }
+  .convrow { display:flex; align-items:center; gap:10px; padding:11px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .chav.convav { width:46px; height:46px; font-size:18px; margin:0; }
+  .convmid { flex:1; min-width:0; } .convmid b { display:block; font-size:14px; } .convmid small { opacity:.7; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .convside { display:flex; flex-direction:column; align-items:flex-end; gap:4px; } .convside small { opacity:.6; font-size:10.5px; }
+  .dmcnt { background:#e5484d; color:#fff; font-size:11px; font-weight:800; min-width:18px; height:18px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; padding:0 5px; font-style:normal; }
+  .convempty { padding:14px; text-align:center; color:var(--ink2); font-size:12px; }
   .msg { font-size:13px; line-height:1.5; background:rgba(0,0,0,.3); border-radius:12px; padding:7px 11px; align-self:flex-start; max-width:92%; }
   .msg b { color:var(--gold2); }
   .msg.sys { color:var(--gold2); font-size:11px; text-align:center; background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; align-self:center; }
@@ -1925,6 +1932,8 @@
 
 <div class="page" id="messagesPage" hidden>
   <div class="sectitle" style="font-size:18px">الرسائل 💬</div>
+  <div class="sysbanner" id="sysBanner"><span style="font-size:20px">🔔</span><b>رسالة السيستم</b><span style="flex:1"></span><span>‹</span></div>
+  <div class="card2" id="convCard" style="padding:0;margin-bottom:10px"><div class="sectitle">رسائل الأعضاء 💬</div><div id="convList"><div class="convempty">مفيش محادثات لسه — ابدأ من الأصدقاء تحت</div></div></div>
   <div class="card2" style="padding:10px;margin-bottom:10px">
     <div style="display:flex;gap:6px">
       <input id="friendIdInput" placeholder="أضف صديق بالـ ID" inputmode="numeric" style="flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font-size:13px">
@@ -2794,7 +2803,7 @@ function showTab(tab) {
   $('settingsPage').hidden = tab !== 'settings';
   $('storePage').hidden = tab !== 'store';
   $('messagesPage').hidden = tab !== 'messages';
-  if (tab === 'messages') { try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} try { rcptRender(); } catch (e) {} }
+  if (tab === 'messages') { try { dmConvRender(); } catch (e) {} try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} try { rcptRender(); } catch (e) {} }
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -7286,6 +7295,22 @@ let dmSeen = {}, dmBase = 0, dmUnread = {}, dmWatch = {}, dmWatchUid = null;
 try { dmSeen = JSON.parse(localStorage.getItem('dmSeen') || '{}') || {}; } catch (e) { dmSeen = {}; }
 try { dmBase = +localStorage.getItem('dmBase') || 0; if (!dmBase) { dmBase = Date.now(); localStorage.setItem('dmBase', String(dmBase)); } } catch (e) { dmBase = Date.now(); }
 function dmSaveSeen() { try { localStorage.setItem('dmSeen', JSON.stringify(dmSeen)); } catch (e) {} }
+let dmLast = {}, dmCnt = {}, convT = 0;
+function dmConvSoon() { clearTimeout(convT); convT = setTimeout(() => { try { dmConvRender(); } catch (e) {} }, 300); }
+function dmFmtT(ts) { const d = new Date(ts), n = new Date(), p = x => String(x).padStart(2, '0'); return d.toDateString() === n.toDateString() ? p(d.getHours()) + ':' + p(d.getMinutes()) : p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); }
+async function dmConvRender() {
+  const box = $('convList'); if (!box || !fbUser || !db) return;
+  const pairs = Object.keys(dmLast).filter(p => dmLast[p].ts).sort((a, b) => dmLast[b].ts - dmLast[a].ts).slice(0, 50);
+  if (!pairs.length) { box.innerHTML = '<div class="convempty">مفيش محادثات لسه — ابدأ من الأصدقاء تحت</div>'; return; }
+  const us = await Promise.all(pairs.map(p => socFetch(p.split('_').filter(x => x !== fbUser.uid)[0]).catch(() => ({ name: 'مستخدم' }))));
+  box.innerHTML = pairs.map((p, i) => {
+    const l = dmLast[p], u = us[i] || {}, c = dmCnt[p] || (dmUnread[p] ? 1 : 0);
+    return '<div class="convrow" data-cp="' + esc(p) + '">' + chAv(u, 'convav') + '<div class="convmid"><b>' + esc(u.name || 'مستخدم') + '</b><small>' + (l.from === fbUser.uid ? 'أنت: ' : '') + esc((l.text || '💬').slice(0, 40)) + '</small></div><div class="convside"><small>' + dmFmtT(l.ts) + '</small>' + (c ? '<i class="dmcnt">' + (c > 99 ? '99+' : c) + '</i>' : '') + '</div></div>';
+  }).join('');
+  chAvFill(box);
+  box.querySelectorAll('[data-cp]').forEach(el => el.addEventListener('click', () => { const p = el.dataset.cp, i = pairs.indexOf(p); openDm(p, (us[i] && us[i].name) || 'محادثة'); }));
+}
+try { $('sysBanner').addEventListener('click', () => navTo('notif')); } catch (e) {}
 let dmPeer = null, dmLastDocs = [], chKeyN = 0; const chPhotoMap = {};
 function chAv(u, cls) {
   const p = u && typeof u.photo === 'string' ? u.photo : '', c = 'chav' + (cls ? ' ' + cls : '');
@@ -7316,18 +7341,21 @@ function dmNotify(pair, ts, nm) {
   if (nm) say(nm); else socFetch(other).then(u => say(u && u.name)).catch(() => say(''));
 }
 function dmFromDoc(pair, d) {
-  if (!fbUser || !d || !d.dmFrom || d.dmFrom === fbUser.uid) return;
+  if (!fbUser || !d || !d.dmFrom) return;
   const ts = +d.dmTs || 0;
+  { const cur = dmLast[pair]; if (ts && (!cur || cur.ts < ts)) { dmLast[pair] = { ts: ts, text: d.dmText || '', from: d.dmFrom }; dmConvSoon(); } }
+  if (d.dmFrom === fbUser.uid) return;
   if (dmPair === pair && !$('dmModal').hidden) { dmMarkSeen(pair); return; }
   const seen = dmSeen[pair] != null ? dmSeen[pair] : dmBase;
   if (ts <= seen) return;
   const isNew = !dmUnread[pair] || dmUnread[pair] < ts;
-  dmUnread[pair] = ts; if (d.dmName) dmUnreadNm[pair] = d.dmName; dmBadgeUpdate();
+  dmUnread[pair] = ts; if (d.dmName) dmUnreadNm[pair] = d.dmName; if (!dmCnt[pair]) dmCnt[pair] = 1; dmBadgeUpdate();
   if (isNew && dmFriendsReady) dmNotify(pair, ts, d.dmName || '');
 }
 function dmBadgeUpdate() {
   const keys = Object.keys(dmUnread), n = keys.length;
-  const b = $('msgBadge'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+  let tot = 0; keys.forEach(k => { tot += dmCnt[k] || 1; });
+  const b = $('msgBadge'); if (b) { b.hidden = !n; b.textContent = tot > 99 ? '99+' : String(tot); }
   try {
     let chip = $('dmChip');
     if (!chip) {
@@ -7344,7 +7372,7 @@ function dmBadgeUpdate() {
   dmDecorate();
 }
 function dmMarkSeen(pair) {
-  dmSeen[pair] = Date.now(); dmSaveSeen();
+  dmSeen[pair] = Date.now(); dmSaveSeen(); delete dmCnt[pair];
   if (dmUnread[pair]) { delete dmUnread[pair]; dmBadgeUpdate(); }
 }
 function dmDecorate() {
@@ -7365,10 +7393,14 @@ function dmWatchPairs(pairs) {
   pairs.forEach(pair => {
     if (dmWatch[pair] || Object.keys(dmWatch).length >= 60) return;
     let first = true;
-    dmWatch[pair] = db.collection('dms').doc(pair).collection('msgs').orderBy('ts').limitToLast(1).onSnapshot(snap => {
+    dmWatch[pair] = db.collection('dms').doc(pair).collection('msgs').orderBy('ts').limitToLast(20).onSnapshot(snap => {
       const wasFirst = first; first = false;
       if (!snap.docs.length) return;
-      const m = snap.docs[0].data();
+      const all = snap.docs.map(x => x.data()), m = all[all.length - 1];
+      dmLast[pair] = { ts: +m.ts || 0, text: m.text || '', from: m.from };
+      const seen0 = dmSeen[pair] != null ? dmSeen[pair] : dmBase;
+      dmCnt[pair] = all.filter(x => x.from !== fbUser.uid && (+x.ts || 0) > seen0).length;
+      dmConvSoon();
       if (!m || m.from === fbUser.uid) return;
       if (dmPair === pair && !$('dmModal').hidden) { dmMarkSeen(pair); return; }
       const seen = dmSeen[pair] != null ? dmSeen[pair] : dmBase;
@@ -7394,7 +7426,7 @@ async function sendDm() {
   $('dmInput').value = '';
   const sts = Date.now();
   try { await db.collection('dms').doc(dmPair).collection('msgs').add({ from: fbUser.uid, name: store.name || '', text: t, ts: sts }); } catch (e) { toast('فشل الإرسال'); return; }
-  try { const oth = dmPair.split('_').filter(x => x !== fbUser.uid)[0]; if (oth) await db.collection('friends').doc(dmPair).set({ users: [fbUser.uid, oth], dmFrom: fbUser.uid, dmTs: sts, dmName: store.name || '' }, { merge: true }); } catch (e) { console.warn('dm ping', e && e.code); }
+  try { const oth = dmPair.split('_').filter(x => x !== fbUser.uid)[0]; if (oth) await db.collection('friends').doc(dmPair).set({ users: [fbUser.uid, oth], dmFrom: fbUser.uid, dmTs: sts, dmName: store.name || '', dmText: String(t).slice(0, 60) }, { merge: true }); } catch (e) { console.warn('dm ping', e && e.code); }
 }
 $('dmClose').addEventListener('click', () => { $('dmModal').hidden = true; if (dmUnsub) { dmUnsub(); dmUnsub = null; } dmPair = null; });
 async function adminAction(uid, a) {
@@ -8536,7 +8568,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.167';
+const APP_VERSION = 'v1.14.168';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
