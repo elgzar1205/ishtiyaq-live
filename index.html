@@ -4169,6 +4169,7 @@ async function socOpenList(type) {
       const a = e.target.closest('[data-act]');
       if (a && a.dataset.act === 'msg') { socMsg(uid); return; }
       if (a && a.dataset.act === 'fol') { socToggle(uid).then(() => socOpenList(socListType)); return; }
+      if (e.target.closest('.sc-av')) { try { closeSheets(); } catch (e2) {} openProfilePage(uid, null, true); return; }
       socOpenProf(uid);
     });
   });
@@ -4195,6 +4196,7 @@ async function socOpenProf(uid) {
     '<div style="font-size:13px;margin-bottom:10px">LV.' + lv + (socRel(uid) ? ' · ' + socRel(uid) : '') + '</div>' +
     '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button class="btn-gold exbtn" id="spMsg" type="button">💬 رسالة</button><button class="btn-gold exbtn" id="spFol" type="button">' + (socFollowing.indexOf(uid) >= 0 ? '✔ بتتابعه' : '➕ متابعة') + '</button><button class="btn-gold exbtn" id="spBack" type="button">‹ رجوع</button></div>';
   openSheet('socProfSheet');
+  try { const _a = $('spAv'); _a.style.cursor = 'pointer'; _a.addEventListener('click', () => { try { closeSheets(); } catch (e) {} openProfilePage(uid, null, true); }); } catch (e) {}
   $('spMsg').addEventListener('click', () => socMsg(uid));
   $('spFol').addEventListener('click', () => socToggle(uid).then(() => socOpenProf(uid)));
   $('spBack').addEventListener('click', () => socOpenList(socListType));
@@ -6396,6 +6398,7 @@ function pfClick(e) {
   else if (a === 'cplist') pfCpPopup();
 }
 $('pfPageBtn').addEventListener('click', () => { try { openProfilePage(fbUser ? fbUser.uid : null, null); } catch (e) {} });
+try { const _w = $('ucAvatarWrap'); _w.style.cursor = 'pointer'; _w.addEventListener('click', () => { try { $('ucFullBtn').click(); } catch (e) {} }); } catch (e) {}
 $('ucFullBtn').addEventListener('click', () => { try { const uid = ucTargetUid; const m = members.get(uid) || members.get(String(uid)); const me = String(uid) === String(myUid); closeSheets(); openProfilePage(me ? (fbUser && fbUser.uid) : (m && m.fu), m, !me); } catch (e) {} });
 /* ===== recharge agencies (owner-only, v1.14.106) ===== */
 function raFD() { return firebase.firestore.FieldValue; }
@@ -7626,7 +7629,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.128';
+const APP_VERSION = 'v1.14.129';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
