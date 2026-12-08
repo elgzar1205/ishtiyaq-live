@@ -3866,7 +3866,7 @@ async function join(roomId, roomName, ownerUid) {
       const _setAv = (ph) => { if (ph) { _img.src = ph; _img.hidden = false; } else { _img.hidden = true; } };
       if (ownerUid && fbUser && ownerUid === fbUser.uid) _setAv(localStorage.getItem('il_roomcover') || store.photo);
       else if (ownerUid && typeof db !== 'undefined' && db) { db.collection('users').doc(ownerUid).get().then(d => { const dd = d.exists ? d.data() : {}; _setAv((dd.room && (dd.room.cover || dd.room.photo)) || dd.photo || ''); }).catch(() => _setAv('')); }
-      else _setAv(store.photo || '');
+      else _setAv(iAmRoomOwner() ? (store.photo || '') : '');
     } catch (e) {}
     $('annText').textContent = '📢 أهلاً بكم في ' + roomName + ' 💛';
     joined = true;
@@ -7694,6 +7694,16 @@ sendBtn.addEventListener('click', sendChat);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
 leaveBtn.addEventListener('click', leave);
 $('listenersBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} openSheet('listenersSheet'); });
+setInterval(() => {
+  try {
+    if (!joined) return;
+    const img = $('roomOwnerAv'); if (!img) return;
+    let ph = '';
+    members.forEach((mm, u) => { if (!ph && mm && mm.photo && (mm.own || (curRoomOwner && mm.fu && String(mm.fu) === String(curRoomOwner)))) ph = mm.photo; });
+    if (!ph && curRoomOwner && fbUser && curRoomOwner === fbUser.uid) ph = store.photo || '';
+    if (ph && img.getAttribute('src') !== ph) { img.src = ph; img.hidden = false; }
+  } catch (e) {}
+}, 3000);
 $('minBtn').addEventListener('click', () => {
   try { closeSheets(); } catch (e) {}
   const b = $('roomBubble');
@@ -7751,7 +7761,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.144';
+const APP_VERSION = 'v1.14.145';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
