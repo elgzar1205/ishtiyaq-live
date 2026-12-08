@@ -1679,6 +1679,7 @@
   <div class="gt"><span>🎵 مشغل الأغاني</span><button class="gx" aria-label="إغلاق">✕</button></div>
   <div style="padding:10px 4px; overflow-y:auto">
     <div id="mp3Now"><div class="mpdisc"><i></i></div><div class="mpnm"><b id="mp3NowT">اختار أغنية</b><small id="mp3NowS">⏸ متوقف</small></div></div>
+    <div id="mp3Prog" style="font-size:12px;color:#ffd45a;text-align:center;margin:-2px 0 8px;min-height:0"></div>
     <button class="btn-gold exbtn" id="audLibBtn" type="button" hidden style="width:100%;margin-bottom:8px">📱 مكتبة الهاتف (تحديد الكل)</button>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:4px">📂 اختار أكتر من أغنية مرة واحدة (علّم على كل أغنية ثم «تم»)</div>
     <input type="file" id="mp3File" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple style="width:100%; color:var(--ink,#fff); font-size:13px; margin-bottom:8px">
@@ -7213,6 +7214,7 @@ async function audReadFile(it) {
     for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
     parts.push(u8); off += r.n;
   }
+  if (off < it.size * 0.98) throw new Error('partial');
   const ext = ((it.name || '').split('.').pop() || '').toLowerCase();
   const mime = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' }[ext] || 'audio/mpeg';
   return new File(parts, it.name || ('song' + it.id), { type: mime });
@@ -7220,16 +7222,18 @@ async function audReadFile(it) {
 $('audAdd').addEventListener('click', async () => {
   if (audBusy || !audSel.size) { if (!audSel.size) toast('اختار أغاني الأول'); return; }
   audBusy = true; audCount();
+  try { closeSheets(); openSheet('mp3Sheet'); } catch (e) {}
   const todo = audItems.filter(i => audSel.has(i.id)); let ok = 0, skip = 0, fail = 0;
   for (let k = 0; k < todo.length; k++) {
     const it = todo[k], nm = (it.name || '').replace(/\.[^.]+$/, '');
-    $('audProg').textContent = '⏳ ' + (k + 1) + '/' + todo.length + ' — ' + nm;
+    $('audProg').textContent = '⏳ ' + (k + 1) + '/' + todo.length + ' — ' + nm; try { $('mp3Prog').textContent = '⏳ بنحمّل ' + (k + 1) + '/' + todo.length + ' — ' + nm + ' (الأغاني بتظهر تحت واحدة واحدة)'; } catch (e) {}
     if (mp3Tracks.some(t => t.name === nm)) { skip++; continue; }
     try { const f = await audReadFile(it); await mp3AddOne(f); ok++; } catch (e) { fail++; }
     if (ok % 3 === 0) mp3Render();
   }
   audBusy = false; mp3Render(); audCount();
   $('audProg').textContent = '✅ تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : '');
+  try { $('mp3Prog').textContent = '✅ تمت إضافة ' + ok + (skip ? ' · موجودة قبل كده ' + skip : '') + (fail ? ' · فشل ' + fail : ''); } catch (e) {}
   toast('✅ تمت إضافة ' + ok + ' أغنية');
   audSel.clear(); audRender();
 });
@@ -7747,7 +7751,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.143';
+const APP_VERSION = 'v1.14.144';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
