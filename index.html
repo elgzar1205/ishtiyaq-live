@@ -7244,6 +7244,7 @@ function watchFriends() {
     const reqs = [], frs = [];
     for (const doc of snap.docs) {
       const d = doc.data();
+      try { dmFromDoc(doc.id, d); } catch (e) {}
       const other = d.users.find(x => x !== fbUser.uid);
       let name = 'مستخدم';
       try { const u = await db.collection('users').doc(other).get(); if (u.exists) name = u.data().name || name; } catch (e) {}
@@ -7251,6 +7252,7 @@ function watchFriends() {
       else if (d.status === 'accepted') frs.push({ id: doc.id, name });
     }
     try { dmWatchPairs(frs.map(f => f.id)); } catch (e) {}
+    dmFriendsReady = true;
     $('friendReqsCard').hidden = !reqs.length;
     $('friendReqs').innerHTML = reqs.map(r => `<div class="menuitem"><span>👤 ${esc(r.name)}</span><span><button class="btn-gold" style="padding:4px 10px" data-acc="${r.id}">قبول</button> <button class="btn-gold" style="padding:4px 10px;background:linear-gradient(135deg,#a33,#6b1d1d)" data-dec="${r.id}">رفض</button></span></div>`).join('');
     $('friendReqs').querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', async () => { try { await db.collection('friends').doc(b.dataset.acc).set({ status: 'accepted' }, { merge: true }); } catch (e) {} }));
@@ -7280,9 +7282,40 @@ let dmSeen = {}, dmBase = 0, dmUnread = {}, dmWatch = {}, dmWatchUid = null;
 try { dmSeen = JSON.parse(localStorage.getItem('dmSeen') || '{}') || {}; } catch (e) { dmSeen = {}; }
 try { dmBase = +localStorage.getItem('dmBase') || 0; if (!dmBase) { dmBase = Date.now(); localStorage.setItem('dmBase', String(dmBase)); } } catch (e) { dmBase = Date.now(); }
 function dmSaveSeen() { try { localStorage.setItem('dmSeen', JSON.stringify(dmSeen)); } catch (e) {} }
+let dmFriendsReady = false, dmToasted = {}, dmUnreadNm = {};
+function dmNotify(pair, ts, nm) {
+  if ((dmToasted[pair] || 0) >= ts) return;
+  dmToasted[pair] = ts; if (nm) dmUnreadNm[pair] = nm;
+  const other = pair.split('_').filter(x => fbUser && x !== fbUser.uid)[0];
+  const say = (n) => { if (n) dmUnreadNm[pair] = n; try { toast('💬 رسالة جديدة' + (n ? ' من ' + n : '')); } catch (e) {} try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} dmBadgeUpdate(); };
+  if (nm) say(nm); else socFetch(other).then(u => say(u && u.name)).catch(() => say(''));
+}
+function dmFromDoc(pair, d) {
+  if (!fbUser || !d || !d.dmFrom || d.dmFrom === fbUser.uid) return;
+  const ts = +d.dmTs || 0;
+  if (dmPair === pair && !$('dmModal').hidden) { dmMarkSeen(pair); return; }
+  const seen = dmSeen[pair] != null ? dmSeen[pair] : dmBase;
+  if (ts <= seen) return;
+  const isNew = !dmUnread[pair] || dmUnread[pair] < ts;
+  dmUnread[pair] = ts; if (d.dmName) dmUnreadNm[pair] = d.dmName; dmBadgeUpdate();
+  if (isNew && dmFriendsReady) dmNotify(pair, ts, d.dmName || '');
+}
 function dmBadgeUpdate() {
-  const n = Object.keys(dmUnread).length;
+  const keys = Object.keys(dmUnread), n = keys.length;
   const b = $('msgBadge'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+  try {
+    let chip = $('dmChip');
+    if (!chip) {
+      chip = document.createElement('div'); chip.id = 'dmChip';
+      chip.style.cssText = 'position:fixed;top:64px;right:10px;z-index:300;display:none;align-items:center;gap:6px;background:#e5484d;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;max-width:70vw';
+      chip.addEventListener('click', () => { const p = chip.dataset.pair; if (p) openDm(p, dmUnreadNm[p] || 'محادثة'); });
+      document.body.appendChild(chip);
+    }
+    if (n && $('dmModal').hidden) {
+      const last = keys.sort((x, y) => dmUnread[y] - dmUnread[x])[0];
+      chip.dataset.pair = last; chip.textContent = '💬 ' + (dmUnreadNm[last] || 'رسالة جديدة') + (n > 1 ? ' +' + (n - 1) : ''); chip.style.display = 'flex';
+    } else chip.style.display = 'none';
+  } catch (e) {}
   dmDecorate();
 }
 function dmMarkSeen(pair) {
@@ -7318,12 +7351,7 @@ function dmWatchPairs(pairs) {
       if (ts <= seen) return;
       const isNew = !dmUnread[pair] || dmUnread[pair] < ts;
       dmUnread[pair] = ts; dmBadgeUpdate();
-      if (isNew && !wasFirst) {
-        const other = pair.split('_').filter(x => x !== fbUser.uid)[0];
-        const nm = m.name || '';
-        const say = (n) => { try { toast('💬 رسالة جديدة' + (n ? ' من ' + n : '')); } catch (e) {} try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} };
-        if (nm) say(nm); else socFetch(other).then(u => say(u && u.name)).catch(() => say(''));
-      }
+      if (isNew && !wasFirst) dmNotify(pair, ts, m.name || '');
     }, () => {});
   });
 }
@@ -7339,7 +7367,9 @@ async function sendDm() {
   const t = $('dmInput').value.trim();
   if (!t || !dmPair || !fbUser) return;
   $('dmInput').value = '';
-  try { await db.collection('dms').doc(dmPair).collection('msgs').add({ from: fbUser.uid, name: store.name || '', text: t, ts: Date.now() }); } catch (e) { toast('فشل الإرسال'); }
+  const sts = Date.now();
+  try { await db.collection('dms').doc(dmPair).collection('msgs').add({ from: fbUser.uid, name: store.name || '', text: t, ts: sts }); } catch (e) { toast('فشل الإرسال'); return; }
+  try { const oth = dmPair.split('_').filter(x => x !== fbUser.uid)[0]; if (oth) await db.collection('friends').doc(dmPair).set({ users: [fbUser.uid, oth], dmFrom: fbUser.uid, dmTs: sts, dmName: store.name || '' }, { merge: true }); } catch (e) { console.warn('dm ping', e && e.code); }
 }
 $('dmClose').addEventListener('click', () => { $('dmModal').hidden = true; if (dmUnsub) { dmUnsub(); dmUnsub = null; } dmPair = null; });
 async function adminAction(uid, a) {
@@ -7512,14 +7542,14 @@ const bagSeen = new Set(); let bagEl = null;
 function showBag(b) {
   try {
     if (!b || !b.id || bagSeen.has(b.id)) return;
-    if (Date.now() - (b.cts || Date.now()) > 90000) return;
+    if (Date.now() - (b.cts || Date.now()) > 600000) return;
     bagSeen.add(b.id);
     if (bagEl) bagEl.remove();
     const el = document.createElement('div'); el.className = 'bagfab';
     el.innerHTML = '<div class="bi">💰</div><div class="bt">كيس كوينز! اضغط</div>';
     el.addEventListener('click', () => claimBag(b, el));
     document.body.appendChild(el); bagEl = el;
-    setTimeout(() => { if (el.parentNode) el.remove(); if (bagEl === el) bagEl = null; }, Math.max(5000, 90000 - (Date.now() - (b.cts || Date.now()))));
+    setTimeout(() => { if (el.parentNode) el.remove(); if (bagEl === el) bagEl = null; }, 90000);
     toast('💰 نزل كيس كوينز! اضغط عليه تستلم نصيبك');
   } catch (e) { console.warn('bag', e); }
 }
@@ -7560,10 +7590,14 @@ async function dropBag() {
   let shares = parseInt(String(prompt('كام واحد يقدر يستلم من الكيس؟', String(def)) || '').replace(/[^0-9]/g, ''), 10) || def;
   shares = Math.max(1, Math.min(100, shares, total));
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cts = Date.now();
+  let winsOk = true;
   try {
     await db.collection('wins').add({ n: 'bag|' + id + '|' + (myName || 'المالك'), win: total, game: 'bag', mult: shares, cts });
-  } catch (e) { toast('مقدرتش أنزّل الكيس دلوقتي 🙏'); return; }
-  try { broadcast({ k: 'bag', id, total, shares, cts, n: myName || '' }); } catch (e) {}
+  } catch (e) { winsOk = false; }
+  const bagMsg = JSON.stringify({ k: 'bag', id, total, shares, cts, n: myName || '' });
+  const bagSend = async () => { try { if (client) await client.sendStreamMessage(bagMsg); } catch (e) { console.warn('bag send', e); } };
+  bagSend(); setTimeout(bagSend, 2500); setTimeout(bagSend, 6000);
+  if (!winsOk) toast('الكيس نزل للي في الغرفة بس — مقدرتش أبعته للغرف التانية');
   showBag({ id, total, shares, cts });
   if (joined) addMsg(`💰 <b>${esc(myName || 'المالك')}</b> نزّل كيس كوينز 🪙${kFmt(total)} للكل!`, 'sys');
   toast('نزّلت الكيس 💰 بيظهر لكل الغرف');
@@ -8477,7 +8511,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.165';
+const APP_VERSION = 'v1.14.166';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
