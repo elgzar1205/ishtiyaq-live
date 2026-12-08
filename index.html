@@ -7124,6 +7124,7 @@ $('mMusicBtn').addEventListener('click', () => { closeSheets(); openSheet('mp3Sh
       const rp = $('roomPage'); const inRoom = !!(rp && !rp.hidden);
       el.classList.toggle('on', inRoom);
       if (inRoom) { if (!pos) place(defPos()); else place(pos); }
+      try { if (mySeat < 0 && !mp3El.paused) mp3Stop(false); } catch (e) {}
       const pl = !!(typeof mp3El !== 'undefined' && mp3El && !mp3El.paused);
       el.classList.toggle('play', pl);
       try { const d = document.querySelector('#mp3Now .mpdisc'); if (d) { d.classList.toggle('play', pl); const t = mp3Tracks[mp3Current]; $('mp3NowT').textContent = t ? t.name : 'اختار أغنية'; $('mp3NowS').textContent = pl ? '▶ شغال الآن' : (t ? '⏸ متوقف' : 'اختار أغنية من القائمة'); } } catch (e) {}
@@ -7248,6 +7249,7 @@ $('mp3PrevBtn').addEventListener('click', () => { if (mp3Tracks.length) mp3Play(
 $('mp3Vol').addEventListener('input', (e) => { mp3El.volume = (+e.target.value) / 100; if (mp3MixTrack) try { mp3MixTrack.setVolume(+e.target.value); } catch (err) {} });
 async function mp3Play(i) {
   const t = mp3Tracks[i]; if (!t) return;
+  if (!(mySeat >= 0)) { toast('🎙️ لازم تكون على المايك علشان تشغّل أغاني'); return; }
   await mp3Stop(false);
   mp3Current = i; mp3Render();
   mp3El.src = URL.createObjectURL(t.file);
@@ -7745,7 +7747,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.142';
+const APP_VERSION = 'v1.14.143';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
