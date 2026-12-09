@@ -2878,19 +2878,8 @@ const SHOP = {
     { id: 'vjetski', n: 'جيت سكي نيون', p: 12000, img: 'vjetski.webp', d: 7 },
     { id: 'xwolf', n: 'Moonn Wolf', p: 600000, an: 1, pv: '🐺', d: 7 },
     { id: 'xthunder', n: 'Thunder Ride', p: 300000, an: 1, pv: '⚡', d: 7 },
-    { id: 'xjeep', n: 'Wild Jeep', p: 50000, an: 1, pv: '🚙', d: 7 },
-    { id: 'xmoto', n: 'Motorcycle', p: 130000, an: 1, pv: '🏍️', d: 7 },
-    { id: 'xcarpet', n: 'Flying Carpet', p: 30000, an: 1, pv: '🧞', d: 3 },
-    { id: 'xprism', n: 'Prism Lion', p: 1000000, an: 1, pv: '🦁', d: 15 },
-    { id: 'xtank', n: 'Golden Tank', p: 250000, an: 1, pv: '🪖', d: 7 },
-    { id: 'xrover', n: 'Land Rover', p: 180000, an: 1, pv: '🚙', d: 7 },
-    { id: 'xsoul', n: 'Soul Vehicle', p: 150000, an: 1, pv: '👻', d: 7 },
-    { id: 'xcheetah', n: 'Cheetah', p: 7500000, an: 1, pv: '🐆', d: 15 },
-    { id: 'xmecha', n: 'Mecha Guardian', p: 2000000, an: 1, pv: '🤖', d: 10 },
-    { id: 'xluxury', n: 'Wealth Luxury Car', p: 2000000, an: 1, pv: '🏎️', d: 10 },
     { id: 'xknight', n: 'Dark Night Knight', p: 10000000, an: 1, pv: '🏇', d: 15 },
     { id: 'xfire', n: 'Fire Lion', p: 9000000, an: 1, pv: '🔥', d: 15 },
-    { id: 'xtemple', n: 'Tiger Roar Temple', p: 8000000, an: 1, pv: '🐅', d: 15 },
     { id: 'xtiger', n: 'Tiger King', p: 12000000, an: 1, pv: '👑', d: 15 }
   ],
   frames: [
@@ -5238,7 +5227,7 @@ function oddsApply(c) { ODDS = oddsClean(c); }
 try { oddsApply(JSON.parse(localStorage.getItem('il_odds') || 'null')); } catch (e) {}
 function oddsSub() {
   if (window.__odSub || !(db && fbUser)) return; window.__odSub = 1;
-  try { db.collection('rooms').doc('odds_cfg').onSnapshot(s => { try { const d = s.exists && s.data(); if (d && d.j) { localStorage.setItem('il_odds', d.j); oddsApply(JSON.parse(d.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
+  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; }); if (best) { localStorage.setItem('il_odds', best.j); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
@@ -5980,7 +5969,7 @@ function oddsAdminOpen() {
   document.body.appendChild(m); m.hidden = false;
   const save = async (cfg) => {
     oddsApply(cfg); try { localStorage.setItem('il_odds', JSON.stringify(ODDS)); } catch (e) {}
-    let cloud = false; try { await db.collection('rooms').doc('odds_cfg').set({ j: JSON.stringify(ODDS), ts: Date.now() }); cloud = true; } catch (e) {}
+    let cloud = false; try { await db.collection('users').doc(fbUser.uid).set({ isOwner: true, oddsCfg: JSON.stringify(ODDS), oddsTs: Date.now() }, { merge: true }); cloud = true; } catch (e) {}
     toast(cloud ? '✅ اتحفظ التحكم في الأرباح' : '⚠️ اتحفظ على جهازك بس (السحابة رفضت)'); m.remove();
   };
   $('odClose').addEventListener('click', () => m.remove());
@@ -8662,7 +8651,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.175';
+const APP_VERSION = 'v1.14.176';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
