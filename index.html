@@ -5117,7 +5117,7 @@ async function sendChat() {
 }
 
 // ---------- video live (v182) ----------
-let liveOn = false, liveStream = null, liveVidEl = null, liveCan = null, liveTimer = 0, liveTrack = null, liveFace = 'user', liveUid = null, liveBusy = false, lsTab = 'stk';
+let liveOn = false, liveStream = null, liveVidEl = null, liveCan = null, liveTimer = 0, liveTrack = null, liveFace = 'user', liveUid = null, liveBusy = false, liveGen = 0, lsTab = 'stk';
 const LB = { sm: 0.35, br: 0, wh: 0, ro: 0 };
 let liveFilt = 'none', liveStyle = 'none', liveStk = 'none';
 const LIVE_FILTERS = { none: ['بدون', '', '#777'], gold: ['ذهبي', 'sepia(0.35) saturate(1.3) brightness(1.05)', '#d9a441'], city: ['مدينة', 'contrast(1.12) saturate(0.9) hue-rotate(-8deg)', '#5b7aa6'], calm: ['هادي', 'saturate(0.8) brightness(1.08) contrast(0.95)', '#9bb5a8'], sweet: ['حلو', 'saturate(1.35) brightness(1.08) hue-rotate(8deg)', '#e88aa6'], cool: ['بارد', 'hue-rotate(-14deg) saturate(1.1) brightness(1.04)', '#6ab7d8'], warm: ['دافئ', 'sepia(0.22) saturate(1.2) brightness(1.05)', '#e0894b'], bw: ['أبيض وأسود', 'grayscale(1) contrast(1.1)', '#444'] };
@@ -5187,14 +5187,20 @@ async function liveGetStream() {
 }
 async function liveEnsureCam() {
   if (liveStream && liveVidEl && liveCan) return true;
-  try { liveStream = await liveGetStream(); } catch (e) { toast('الكاميرا مش متاحة: ' + (e && e.name ? e.name : 'خطأ') + ' (لو الابلكيشن قديم لازم تثبّت APK الجديد بصلاحية الكاميرا)'); liveStream = null; return false; }
+  const g = liveGen;
+  let ns = null;
+  try { ns = await liveGetStream(); } catch (e) { if (g === liveGen) toast('الكاميرا مش متاحة: ' + (e && e.name ? e.name : 'خطأ') + ' (لو الابلكيشن قديم لازم تثبّت APK الجديد بصلاحية الكاميرا)'); return false; }
+  if (g !== liveGen) { try { ns.getTracks().forEach(t => t.stop()); } catch (e) {} return false; }
+  liveStream = ns;
   liveVidEl = document.createElement('video'); liveVidEl.muted = true; liveVidEl.setAttribute('playsinline', ''); liveVidEl.srcObject = liveStream;
   try { await liveVidEl.play(); } catch (e) {}
+  if (g !== liveGen) { try { liveRelease(); } catch (e) {} return false; }
   liveCan = document.createElement('canvas'); liveCan.width = 480; liveCan.height = 640;
   liveDraw(); liveTimer = setInterval(liveDraw, 66);
   return true;
 }
 function liveRelease() {
+  liveGen++;
   try { clearInterval(liveTimer); } catch (e) {}
   try { if (liveStream) liveStream.getTracks().forEach(t => t.stop()); } catch (e) {}
   try { if (liveCan && liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
@@ -5206,6 +5212,7 @@ async function livePrepOpen() {
   if (!iAmRoomOwner()) { toast('اللايف فيديو للمضيف بس 👑'); return; }
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('استنى الصوت يتصل الأول وجرب تاني'); return; }
   if (!(await liveEnsureCam())) return;
+  if (!joined) { liveRelease(); return; }
   const v = $('lsView'); v.innerHTML = ''; v.appendChild(liveCan);
   $('lsTitleIn').value = ''; $('lsCnt').textContent = '0/30'; lsMuteRender();
   $('liveSetup').hidden = false;
@@ -5215,12 +5222,15 @@ async function liveStart() {
   if (liveOn || liveBusy) return;
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('الصوت اتقطع، جرب تاني'); return; }
   liveBusy = true;
+  const g = liveGen;
   try {
     if (!(await liveEnsureCam())) return;
+    if (g !== liveGen || !joined) { liveRelease(); return; }
     const title = ($('lsTitleIn').value || '').trim().slice(0, 30);
     const cs = liveCan.captureStream(15);
     liveTrack = AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: cs.getVideoTracks()[0], bitrateMax: 900, bitrateMin: 150, optimizationMode: 'motion' });
     await client.publish([liveTrack]);
+    if (g !== liveGen || !joined) { const lt = liveTrack; liveTrack = null; try { await client.unpublish([lt]); } catch (e) {} try { lt.stop(); lt.close(); } catch (e) {} liveRelease(); return; }
     liveOn = true; liveUid = myUid;
     try { if (liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
     $('liveSetup').hidden = true; lsPanelToggle(false);
@@ -5236,12 +5246,15 @@ async function liveStart() {
 }
 async function liveFlip() {
   if (!liveStream) return;
+  const g = liveGen, prev = liveFace;
   try {
     liveFace = liveFace === 'user' ? 'environment' : 'user';
     const old = liveStream; const ns = await liveGetStream();
+    if (g !== liveGen || !liveStream || !liveVidEl) { try { ns.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
     liveStream = ns; liveVidEl.srcObject = ns; try { await liveVidEl.play(); } catch (e) {}
     try { old.getTracks().forEach(t => t.stop()); } catch (e) {}
-  } catch (e) { toast('مقدرتش أقلب الكاميرا'); }
+    if (g !== liveGen) liveRelease();
+  } catch (e) { liveFace = prev; if (g === liveGen) toast('مقدرتش أقلب الكاميرا'); }
 }
 async function liveStop(quiet) {
   const was = liveOn;
@@ -8854,7 +8867,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.182';
+const APP_VERSION = 'v1.14.183';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
