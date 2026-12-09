@@ -23,6 +23,8 @@
     + '.exp.up{top:auto;bottom:0;animation-name:exrise}.exp.coin{background:none;width:auto;height:auto;font-size:18px;line-height:1}'
     + '@keyframes exfall{0%{transform:translate3d(0,-6vh,0);opacity:0}10%{opacity:.95}100%{transform:translate3d(24px,106vh,0);opacity:.2}}'
     + '@keyframes exrise{0%{transform:translate3d(0,0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate3d(18px,-70vh,0) scale(.3);opacity:0}}'
+    + '.exclip{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:center;transform:translateY(-50%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%)}'
+    + '.exclip video{display:block;width:min(100vw,460px);height:auto;max-height:86vh;object-fit:cover;background:#000}'
     + '.exstill *{animation:none!important}';
 
   function G(a, b, id) { return '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient>'; }
@@ -223,7 +225,33 @@
     }
     return h;
   }
+  var CLIPS = { xthunder: { d: 5.3 }, xwolf: { d: 5.8 }, xtiger: { d: 6.1 }, xfire: { d: 7 }, xknight: { d: 5.9 } };
+  function clipUrl(id, cb) {
+    var c = CLIPS[id];
+    if (c._u) { cb(c._u); return; }
+    var k = 'ENTV_' + id, done = false;
+    function fin(u) { if (done) return; done = true; if (u) c._u = u; cb(u); }
+    function go() { try { fetch(window[k]).then(function (r) { return r.blob(); }).then(function (b) { window[k] = null; fin(URL.createObjectURL(b)); }).catch(function () { fin(null); }); } catch (e) { fin(null); } }
+    if (window[k]) { go(); return; }
+    var sc = document.createElement('script'); sc.src = 'entv-' + id + '.js?v=171'; sc.onload = go; sc.onerror = function () { fin(null); };
+    document.head.appendChild(sc);
+    setTimeout(function () { fin(null); }, 9000);
+  }
+  function playClip(id, barHtml, url) {
+    var t = BYID[id], c = CLIPS[id]; ensureCss();
+    var el = document.createElement('div'); el.className = 'entx'; el.style.setProperty('--c', t.c); el.style.animationDuration = (c.d + 0.5) + 's';
+    el.innerHTML = '<div class="exbg" style="animation-duration:' + (c.d + 0.5) + 's"></div><div class="exclip"><video muted playsinline webkit-playsinline preload="auto" src="' + url + '"></video></div>' + (barHtml || '');
+    document.body.appendChild(el);
+    var v = el.querySelector('video'); try { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { el.remove(); } catch (e) {} }, (c.d + 0.6) * 1000);
+    return el;
+  }
   function play(id, barHtml, lite) {
+    var t = BYID[id]; if (!t) return null; ensureCss();
+    if (CLIPS[id]) { clipUrl(id, function (u) { if (u) playClip(id, barHtml, u); else playVec(id, barHtml, lite); }); return null; }
+    return playVec(id, barHtml, lite);
+  }
+  function playVec(id, barHtml, lite) {
     var t = BYID[id]; if (!t) return null; ensureCss();
     var el = document.createElement('div'); el.className = 'entx'; el.style.setProperty('--c', t.c);
     el.innerHTML = '<div class="exbg"></div><div class="exact' + (t.hi ? ' hi' : '') + '"><div class="exin">' + svg(id, false) + '</div></div>' + parts(t, lite) + (barHtml || '');
@@ -231,5 +259,5 @@
     setTimeout(function () { try { el.remove(); } catch (e) {} }, 4900);
     return el;
   }
-  window.ENTX = { ITEMS: ITEMS, T: T, svg: svg, play: play, css: CSS, ensureCss: ensureCss, name: function (id) { return BYID[id] && BYID[id].n; } };
+  window.ENTX = { pre: function (id) { try { if (CLIPS[id]) clipUrl(id, function () {}); } catch (e) {} }, clips: CLIPS, ITEMS: ITEMS, T: T, svg: svg, play: play, css: CSS, ensureCss: ensureCss, name: function (id) { return BYID[id] && BYID[id].n; } };
 })();
