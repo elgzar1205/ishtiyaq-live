@@ -4196,6 +4196,7 @@ async function tryVoice() {
       if (!members.has(uid)) members.set(uid, { name: 'ضيف ' + uid, muted: false, seat: -1, photo: '' });
       const m = members.get(uid);
       if (data.k === 'chat' && data.i) { const ck = uid + ':' + data.i; chatSeen._s = chatSeen._s || new Set(); if (chatSeen._s.has(ck)) data.k = 'chat-dup'; else { chatSeen._s.add(ck); if (chatSeen._s.size > 300) chatSeen._s.clear(); } }
+      if (data.k === 'pk') { try { pkRecv(uid, data); } catch (e) {} }
       if (data.k === 'chat') addMsg(`${chAv(m)}<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
       if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew && voiceOk && (Date.now() - (window._joinT || 0)) > 8000) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
@@ -5129,7 +5130,7 @@ const LIVE_STK = { none: '', crown: '👑', hearts: '💖', stars: '✨', santa:
 (function () {
   try {
     const st = document.createElement('style');
-    st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;gap:6px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:4px 10px;font-size:12px;font-family:inherit}'
+    st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000;display:grid;gap:2px}#liveVid.g2{grid-template-columns:1fr 1fr}#liveVid.g3,#liveVid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:40vh}#liveVid.g3 .lvt:nth-child(3){grid-column:1/-1}.lvt{position:relative;overflow:hidden;min-height:0;background:#000;cursor:pointer}.lvt>div{width:100%;height:100%}.lvt .lvn{position:absolute;bottom:4px;right:6px;z-index:3;color:#fff;font-size:11px;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:8px;max-width:70%;overflow:hidden;white-space:nowrap}.lvt .lvs{position:absolute;top:4px;left:4px;z-index:3;color:#fff;font-size:12px;font-weight:700;background:rgba(225,29,72,.85);padding:1px 7px;border-radius:9px}#pkBar{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.7);color:#ffd36b;font-size:13px;font-weight:700;padding:2px 12px;border-radius:12px;white-space:nowrap}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;gap:6px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:4px 10px;font-size:12px;font-family:inherit}'
       + '#liveSetup{position:fixed;inset:0;z-index:10000;background:#000;direction:rtl;color:#fff;font-family:inherit;overflow:hidden}#lsView{position:absolute;inset:0}#lsView canvas{width:100%;height:100%;object-fit:cover;display:block}.lsTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px}.lsTop b{font-size:20px;color:#ff9a1f;letter-spacing:.5px}.lsTop button{background:none;border:0;color:#fff;font-size:24px;width:36px}.lsTitle{position:absolute;top:58px;left:12px;right:12px;background:rgba(40,40,40,.62);border-radius:14px;padding:12px;display:flex;align-items:center;gap:8px}.lsTitle input{flex:1;background:none;border:0;color:#fff;font-size:14px;outline:0;font-family:inherit}.lsTitle span{color:#ddd;font-size:13px}.lsRow{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;gap:34px}.lsRow button{background:none;border:0;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}.lsRow button i{font-style:normal;width:46px;height:46px;border-radius:50%;background:rgba(40,40,40,.6);display:flex;align-items:center;justify-content:center;font-size:22px}#lsGo{position:absolute;left:16px;right:16px;bottom:78px;height:48px;border:0;border-radius:26px;background:linear-gradient(90deg,#f7931e,#ffb400);color:#fff;font-size:17px;font-weight:700;font-family:inherit}.lsNote{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:11px;color:#ddd}.lsTabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;background:rgba(0,0,0,.55);padding:10px 0 12px}.lsTabs button{flex:1;background:none;border:0;color:#aaa;font-size:15px;font-family:inherit;padding:6px}.lsTabs button.on{color:#ffb400;font-weight:700;border-bottom:2px solid #ffb400}'
       + '#lsPanel{position:fixed;left:0;right:0;bottom:0;z-index:10001;background:#fff;color:#222;border-radius:14px 14px 0 0;direction:rtl;padding:6px 0 12px;font-family:inherit;box-shadow:0 -4px 18px rgba(0,0,0,.35)}.lpTabs{display:flex;justify-content:space-around;padding:6px 8px;border-bottom:1px solid #eee}.lpTabs button{background:none;border:0;font-size:13px;color:#888;font-family:inherit;padding:6px 8px}.lpTabs button.on{color:#111;font-weight:700;border-bottom:2px solid #111}.lpItems{display:flex;gap:12px;overflow-x:auto;padding:12px 12px 4px}.lpIt{flex:0 0 auto;width:62px;text-align:center;font-size:11px;color:#555;background:none;border:0;font-family:inherit}.lpIt i{font-style:normal;display:flex;width:52px;height:52px;border-radius:50%;margin:0 auto 4px;align-items:center;justify-content:center;font-size:26px;background:#f1f1f1;border:2px solid transparent}.lpIt.on i{border-color:#ff9a1f}.lpIt.on{color:#ff7a00}.lpSl{display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:13px}.lpSl span{width:56px}.lpSl input{flex:1}.lpNote{padding:2px 16px 0;font-size:10.5px;color:#999}'
       + 'body.lsOpen > *:not(#liveSetup):not(#lsPanel):not(#toast):not(script):not(style){visibility:hidden}.livebadge{position:absolute;top:6px;left:6px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;z-index:3}';
@@ -5198,8 +5199,8 @@ function liveCtlRender() {
   const el = $('liveCtl'); if (!el) return;
   if (!liveOn) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  el.innerHTML = '<button data-lf="beauty">✨ فلتر تجميل</button><button data-lf="flip">🔄 قلب</button><button data-lf="audio">🎙️ صوت بس</button>';
-  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'audio') liveStop(); else lsPanelToggle(); }));
+  el.innerHTML = '<button data-lf="beauty">✨ فلتر تجميل</button><button data-lf="flip">🔄 قلب</button><button data-lf="pk">' + (pk ? (pk.own === String(myUid) ? '⏹ وقف التحدي' : '⚔️ تحدي شغال') : '⚔️ تحدي') + '</button><button data-lf="audio">🎙️ صوت بس</button>';
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'pk') pkStart(); else if (k === 'audio') liveStop(); else lsPanelToggle(); }));
 }
 async function liveGetStream() {
   return await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFace, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
@@ -5226,10 +5227,9 @@ function liveRelease() {
   liveStream = null; liveVidEl = null; liveCan = null;
 }
 function lsMuteRender() { try { const on = mySeat >= 0 && !muted; $('lsMuteT').textContent = mySeat < 0 ? 'مفيش مايك' : (muted ? 'صامت' : 'مايك شغال'); $('lsMute').firstChild.textContent = mySeat >= 0 && muted ? '🔇' : '🎙️'; } catch (e) {} }
-function liveOther() { try { return (client && client.remoteUsers || []).some(u => u.hasVideo); } catch (e) { return false; } }
 async function livePrepOpen() {
   if (liveOn || liveBusy) return;
-  if (liveOther()) { toast('في لايف شغال في الغرفة، استنى لما يخلص 📹'); return; }
+  if (liveRemoteCount() >= 4) { toast('اللايف مليان، 4 بس مع بعض 📹'); return; }
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('استنى الصوت يتصل الأول وجرب تاني'); return; }
   if (!(await liveEnsureCam())) return;
   if (!joined) { liveRelease(); return; }
@@ -5244,7 +5244,7 @@ async function liveStart() {
   liveBusy = true;
   const g = liveGen;
   try {
-    if (liveOther()) { toast('حد سبقك بلايف في الغرفة 📹'); livePrepClose(); return; }
+    if (liveRemoteCount() >= 4) { toast('اللايف مليان، 4 بس مع بعض 📹'); livePrepClose(); return; }
     if (!(await liveEnsureCam())) return;
     if (g !== liveGen || !joined) { liveRelease(); return; }
     const title = ($('lsTitleIn').value || '').trim().slice(0, 30);
@@ -5256,7 +5256,7 @@ async function liveStart() {
     try { if (liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
     $('liveSetup').hidden = true; document.body.classList.remove('lsOpen'); lsPanelToggle(false);
     $('liveBox').hidden = false; $('liveBox').setAttribute('data-host', '1');
-    try { liveTrack.play('liveVid', { fit: 'cover' }); } catch (e) {}
+    try { liveDismissed = false; const mt = liveTileAdd(String(myUid)); liveTrack.play(mt, { fit: 'cover' }); } catch (e) {}
     liveCtlRender();
     addMsg('📹 بدأت لايف فيديو', 'sys');
     liveTitleCur = title; liveReg(true);
@@ -5286,27 +5286,106 @@ async function liveStop(quiet) {
   try { if (liveTrack) { liveTrack.stop(); liveTrack.close(); } } catch (e) {}
   liveTrack = null;
   liveRelease();
-  try { const b = $('liveBox'); b.hidden = true; b.removeAttribute('data-host'); $('liveVid').innerHTML = ''; $('liveSetup').hidden = true; document.body.classList.remove('lsOpen'); lsPanelToggle(false); } catch (e) {}
+  try { $('liveBox').removeAttribute('data-host'); if (liveUid != null) liveTileDel(String(liveUid)); liveTileDel(String(myUid)); $('liveSetup').hidden = true; document.body.classList.remove('lsOpen'); lsPanelToggle(false); } catch (e) {}
   liveCtlRender();
   if (was && quiet !== true) addMsg('رجعت صوت بس 🎙️', 'sys');
 }
+function liveTileGet(u) { return $('liveVid').querySelector('[data-u="' + u + '"]'); }
+function liveTileAdd(u) {
+  let t = liveTileGet(u); if (t) return t;
+  t = document.createElement('div'); t.className = 'lvt'; t.setAttribute('data-u', u);
+  t.innerHTML = '<span class="lvn"></span><span class="lvs" hidden></span>';
+  t.addEventListener('click', () => { try { pkVote(u); } catch (e) {} });
+  $('liveVid').appendChild(t); liveBoxSync(); return t;
+}
+function liveTileDel(u) { const t = liveTileGet(u); if (t) t.remove(); liveBoxSync(); }
+function liveBoxSync() {
+  const v = $('liveVid'), n = v.querySelectorAll('.lvt').length; v.className = 'g' + Math.min(n, 4);
+  if (n === 0) { liveDismissed = false; $('liveBox').hidden = true; } else if (!liveDismissed || liveOn) $('liveBox').hidden = false;
+  liveLabels();
+}
+function liveLabels() {
+  try { $('liveVid').querySelectorAll('.lvt').forEach(t => { const u = t.getAttribute('data-u'); const m = members.get(Number(u)) || members.get(u); const n = (liveOn && String(u) === String(myUid)) ? 'أنا' : ((m && m.name) || ''); const e = t.querySelector('.lvn'); if (e && e.textContent !== n) e.textContent = n; }); } catch (e) {}
+}
+function liveRemoteCount() { try { return (client && client.remoteUsers || []).filter(u => u.hasVideo).length; } catch (e) { return 0; } }
 function liveShow(user) {
   try {
-    if (liveOn || !user || !user.videoTrack) return;
-    if (liveDismissed !== null && String(user.uid) === String(liveDismissed)) return;
-    liveUid = user.uid; const b = $('liveBox'); b.hidden = false; b.removeAttribute('data-host');
-    user.videoTrack.play('liveVid', { fit: 'cover' });
+    if (!user || !user.videoTrack || liveDismissed) return;
+    const u = String(user.uid);
+    if (!liveTileGet(u) && $('liveVid').querySelectorAll('.lvt').length >= 4) return;
+    const t = liveTileAdd(u); user.videoTrack.play(t, { fit: 'cover' });
+    if (!liveOn) $('liveBox').removeAttribute('data-host');
   } catch (e) {}
 }
 function liveGone(user) {
-  try { if (user && liveDismissed !== null && String(user.uid) === String(liveDismissed)) liveDismissed = null; } catch (e) {}
-  try { if (!liveOn && user && String(user.uid) === String(liveUid)) { $('liveBox').hidden = true; $('liveVid').innerHTML = ''; liveUid = null; } } catch (e) {}
+  try { if (user) liveTileDel(String(user.uid)); if (!liveRemoteCount()) liveDismissed = false; } catch (e) {}
 }
+function liveClearAll() { try { $('liveVid').innerHTML = ''; liveBoxSync(); pk = null; pkRender(); } catch (e) {} }
+// ---- challenge (PK) ----
+let pk = null, pkVoteLast = 0, pkCnt = {};
+function pkHosts() { return Array.from($('liveVid').querySelectorAll('.lvt')).map(t => t.getAttribute('data-u')); }
+function pkStart() {
+  if (!liveOn) return;
+  if (pk) { if (pk.own === String(myUid)) { broadcast({ k: 'pk', a: 'x', p: pk.p }); pkEnd(true); } else toast('في تحدي شغال'); return; }
+  const h = pkHosts(); if (h.length < 2) { toast('التحدي محتاج 2 لايف على الأقل'); return; }
+  const id = Math.random().toString(36).slice(2, 8);
+  pkBegin({ p: id, d: 120, h: h, own: String(myUid) }); broadcast({ k: 'pk', a: 's', p: id, d: 120, h: h });
+}
+function pkBegin(o) {
+  pk = { p: o.p, end: Date.now() + o.d * 1000, h: o.h.map(String), sc: {}, own: o.own || '' };
+  pk.h.forEach(u => { pk.sc[u] = 0; }); pkCnt = {};
+  addMsg('⚔️ بدأ تحدي! دوس على اللاعب اللي عايز تدعمه 💖', 'sys'); pkRender(); liveCtlRender();
+}
+function pkVote(u) {
+  if (!pk || Date.now() > pk.end) return; u = String(u); if (pk.h.indexOf(u) < 0) return;
+  if (liveOn && u === String(myUid)) return;
+  const n = Date.now(); if (n - pkVoteLast < 120) return; pkVoteLast = n;
+  pk.sc[u] = (pk.sc[u] || 0) + 1; broadcast({ k: 'pk', a: 'v', p: pk.p, t: u }); pkRender();
+}
+function pkMerge(d) { if (d.sc && typeof d.sc === 'object') for (const k in d.sc) if (k in pk.sc) pk.sc[k] = Math.max(pk.sc[k], +d.sc[k] || 0); }
+function pkRecv(uid, d) {
+  const from = String(uid);
+  if (d.a === 's') { if (pk || !liveTileGet(from) || !Array.isArray(d.h)) return; pkBegin({ p: String(d.p).slice(0, 12), d: Math.min(300, +d.d || 120), h: d.h.slice(0, 4), own: from }); return; }
+  if (!pk || String(d.p) !== pk.p) {
+    if (d.a === 'y' && !pk && liveTileGet(from) && Array.isArray(d.h) && +d.rem > 0) { pkBegin({ p: String(d.p).slice(0, 12), d: Math.min(300, +d.rem), h: d.h.slice(0, 4), own: from }); pkMerge(d); pkRender(); }
+    return;
+  }
+  if (d.a === 'v') { const t = String(d.t); if (pk.h.indexOf(t) < 0 || t === from) return; pkCnt[from] = (pkCnt[from] || 0) + 1; if (pkCnt[from] > 400) return; pk.sc[t] = (pk.sc[t] || 0) + 1; pkRender(); }
+  else if (d.a === 'y') { pkMerge(d); pkRender(); }
+  else if (d.a === 'x') { if (from === pk.own) pkEnd(true); }
+}
+function pkRender() {
+  try {
+    let bar = $('pkBar');
+    if (!pk) { if (bar && !bar._res) bar.remove(); $('liveVid').querySelectorAll('.lvs').forEach(e => { e.hidden = true; }); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'pkBar'; $('liveBox').appendChild(bar); }
+    const rem = Math.max(0, Math.ceil((pk.end - Date.now()) / 1000));
+    bar.textContent = '⚔️ تحدي ' + Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0');
+    $('liveVid').querySelectorAll('.lvt').forEach(t => { const u = t.getAttribute('data-u'); const e = t.querySelector('.lvs'); if (!e) return; if (pk.h.indexOf(u) >= 0) { e.hidden = false; e.textContent = '💖 ' + (pk.sc[u] || 0); } else e.hidden = true; });
+  } catch (e) {}
+}
+function pkEnd(manual) {
+  if (!pk) return; const p = pk; pk = null;
+  let best = -1, w = []; p.h.forEach(u => { const sc = p.sc[u] || 0; if (sc > best) { best = sc; w = [u]; } else if (sc === best) w.push(u); });
+  const nm = u => { const m = members.get(Number(u)) || members.get(u); return (liveOn && String(u) === String(myUid)) ? 'إنت' : ((m && m.name) || 'لاعب'); };
+  const plain = (best <= 0 || w.length > 1) ? '⚔️ انتهى التحدي: تعادل 🤝' : '🏆 فاز في التحدي: ' + nm(w[0]) + ' (' + best + ' 💖)';
+  addMsg(esc(plain), 'sys');
+  try { const bar = $('pkBar'); if (bar) { bar.textContent = plain; bar._res = 1; setTimeout(() => { try { bar.remove(); } catch (e) {} }, 7000); } } catch (e) {}
+  pkRender(); liveCtlRender();
+}
+setInterval(() => {
+  try {
+    if (!pk) return;
+    if (Date.now() > pk.end) { pkEnd(); return; }
+    pkRender();
+  } catch (e) {}
+}, 500);
+setInterval(() => { try { if (pk && pk.own === String(myUid) && liveOn) broadcast({ k: 'pk', a: 'y', p: pk.p, h: pk.h, rem: Math.max(1, Math.round((pk.end - Date.now()) / 1000)), sc: pk.sc }); } catch (e) {} }, 6000);
 async function liveRepub() {
-  try { if (liveOn && liveTrack && client) { await client.publish([liveTrack]); liveUid = myUid; } } catch (e) {}
+  try { if (liveOn && liveTrack && client) { const ou = liveUid; await client.publish([liveTrack]); liveUid = myUid; if (ou != null) liveTileDel(String(ou)); const mt = liveTileAdd(String(myUid)); liveTrack.play(mt, { fit: 'cover' }); } } catch (e) {}
 }
 $('mLiveBtn').addEventListener('click', () => { try { closeSheet('menuSheet'); } catch (e) {} if (liveOn) liveStop(); else livePrepOpen(); });
-$('liveX').addEventListener('click', () => { if (liveOn) return; liveDismissed = liveUid; $('liveBox').hidden = true; });
+$('liveX').addEventListener('click', () => { if (liveOn) return; liveDismissed = true; try { (client && client.remoteUsers || []).forEach(u => { if (u.videoTrack) u.videoTrack.stop(); }); } catch (e) {} $('liveVid').innerHTML = ''; $('liveBox').hidden = true; });
 async function liveReg(on) {
   try {
     if (!db || !fbUser) return;
@@ -5333,12 +5412,15 @@ async function liveBadges() {
 setInterval(() => { try { if (!document.hidden && !$('homePage').hidden) liveBadges(); } catch (e) {} }, 30000);
 async function liveScan() {
   try {
-    if (!joined || !voiceOk || !client || liveOn) return;
-    for (const u of (client.remoteUsers || [])) {
-      if (!u.hasVideo) continue;
+    if (!joined || !voiceOk || !client) return;
+    const vids = (client.remoteUsers || []).filter(u => u.hasVideo);
+    if (!vids.length) liveDismissed = false;
+    $('liveVid').querySelectorAll('.lvt').forEach(t => { const u = t.getAttribute('data-u'); if (liveOn && u === String(myUid)) return; if (!vids.some(x => String(x.uid) === u)) liveTileDel(u); });
+    if (liveDismissed) return;
+    for (const u of vids.slice(0, 4)) {
+      if (liveTileGet(String(u.uid))) continue;
       if (!u.videoTrack) await client.subscribe(u, 'video');
-      if (u.videoTrack && String(liveUid) !== String(u.uid)) liveShow(u);
-      else if (u.videoTrack && $('liveBox').hidden) liveShow(u);
+      if (u.videoTrack) liveShow(u);
     }
   } catch (e) {}
 }
@@ -5350,7 +5432,7 @@ $('lsBeauty').addEventListener('click', () => lsPanelToggle());
 $('lsGo').addEventListener('click', liveStart);
 $('lsTitleIn').addEventListener('input', () => { $('lsCnt').textContent = $('lsTitleIn').value.length + '/30'; });
 $('lsMute').addEventListener('click', async () => { try { if (mySeat < 0 || !micTrack) { toast('اقعد على مايك الأول عشان تتحكم في الصوت'); return; } await toggleMic(); lsMuteRender(); } catch (e) {} });
-setInterval(() => { try { const ok = joined; $('mLiveBtn').style.display = ok ? '' : 'none'; $('mLiveBtn').firstChild.textContent = liveOn ? '🎙️ وقف الفيديو (صوت بس)' : '📹 ابدأ لايف فيديو'; if (!joined && (liveOn || !$('liveSetup').hidden)) { liveStop(true); } } catch (e) {} }, 1500);
+setInterval(() => { try { const ok = joined; $('mLiveBtn').style.display = ok ? '' : 'none'; $('mLiveBtn').firstChild.textContent = liveOn ? '🎙️ وقف الفيديو (صوت بس)' : '📹 ابدأ لايف فيديو'; if (!joined && (liveOn || !$('liveSetup').hidden)) { liveStop(true); } if (!joined && $('liveVid').firstChild) liveClearAll(); liveLabels(); } catch (e) {} }, 1500);
 
 async function leave(keepSaved) {
   try { await liveStop(true); } catch (e) {}
@@ -7240,8 +7322,23 @@ async function openProfilePage(fu, m, other) {
 }
 
 // ---------- new full profile page (v158) ----------
+var pfPh = {}, pfTried = {};
+function pfFill() {
+  try {
+    if (!PF || !db || !fbUser) return;
+    const S = PF, d = S.d || {}, need = [];
+    const g = d.givers || {}; Object.keys(g).map(k => ({ k, v: g[k].v || 0 })).sort((a, b) => b.v - a.v).slice(0, 4).forEach(x => need.push(x.k));
+    const keys = S.me ? [myUid] : []; members.forEach((mm, k) => { if (mm.fu === S.fu) keys.push(k); });
+    keys.forEach(k => { cpPairsOf(k).forEach(p => { [p.a, p.b].forEach(u => { const cm = cpMember(u); if (cm && cm.fu) need.push(cm.fu); }); }); });
+    const todo = need.filter((fu, i) => fu && need.indexOf(fu) === i && !pfPh[fu] && !pfTried[fu]);
+    if (!todo.length) return;
+    todo.forEach(fu => { pfTried[fu] = 1; });
+    Promise.all(todo.map(fu => db.collection('users').doc(fu).get().then(x => { const dd = x.exists ? x.data() : null; const p = dd && dd.photo; if (p && typeof p === 'string') pfPh[fu] = p; }).catch(() => {}))).then(() => { if (todo.some(fu => pfPh[fu]) && PF === S) pfRender(); });
+  } catch (e) {}
+}
 function pfRender() {
   const o = pfOv(), S = PF, d = S.d || {}, m = S.m || {};
+  setTimeout(pfFill, 0);
   if (!o._pf2) {
     o._pf2 = 1;
     o.addEventListener('click', (e) => {
@@ -7349,7 +7446,7 @@ function pfCpSection(full) {
   if (S.me) mine = cpPairsOf(myUid);
   const pair = mine[0]; const slot = (ph, nm, q, uu) => '<div style="text-align:center">' + (q ? '<span style="width:54px;height:54px;border-radius:50%;background:#e0409a;color:#fff;font-size:28px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">?</span>' : pfAv(ph, nm, 54, '#ff7ab8')) + (q ? '' : '<div style="font-size:12px;font-weight:900;margin-top:3px;color:#c2185b">' + kFmt(seatHearts[uu] || 0) + ' ❤</div>') + '</div>';
   let inner;
-  if (pair) { const ma = cpMember(pair.a), mb = cpMember(pair.b); inner = slot(ma && ma.photo, pair.an, false, pair.a) + '<div style="font-size:26px;color:#ff4d8a">💓</div>' + slot(mb && mb.photo, pair.bn, false, pair.b); }
+  if (pair) { const ma = cpMember(pair.a), mb = cpMember(pair.b); inner = slot((ma && ma.photo) || (ma && ma.fu && pfPh[ma.fu]) || '', pair.an, false, pair.a) + '<div style="font-size:26px;color:#ff4d8a">💓</div>' + slot((mb && mb.photo) || (mb && mb.fu && pfPh[mb.fu]) || '', pair.bn, false, pair.b); }
   else inner = slot(null, '', true) + '<div style="background:#e0409a;color:#fff;border-radius:14px;padding:6px 14px;font-weight:900">CP</div>' + slot(null, '', true);
   return '<div data-pf="cplist" style="background:linear-gradient(135deg,#ffd6e8,#ff9ec8);border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:space-around;color:#7a1a4a;cursor:pointer">' + inner + '</div><div style="text-align:center;font-size:11px;opacity:.6;margin-top:6px">اضغط لعرض قائمة CP</div>';
 }
@@ -8929,7 +9026,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.184';
+const APP_VERSION = 'v1.14.185';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
