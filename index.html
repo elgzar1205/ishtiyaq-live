@@ -5116,72 +5116,126 @@ async function sendChat() {
   setTimeout(() => { try { if (joined && client && client.connectionState === 'CONNECTED') broadcast({ k: 'chat', t, u: q.u, i: cid }); } catch (e) {} }, 1800);
 }
 
-// ---------- video live (v181) ----------
-let liveOn = false, liveStream = null, liveVidEl = null, liveCan = null, liveTimer = 0, liveTrack = null, liveFace = 'user', liveFilt = 'none', liveSmooth = 0.35, liveUid = null, liveBusy = false;
-const LIVE_FILTERS = { none: '', soft: 'brightness(1.06) saturate(1.05)', bright: 'brightness(1.16) contrast(1.05) saturate(1.1)', warm: 'sepia(0.22) saturate(1.2) brightness(1.05)', cool: 'hue-rotate(-12deg) saturate(1.1) brightness(1.05)' };
+// ---------- video live (v182) ----------
+let liveOn = false, liveStream = null, liveVidEl = null, liveCan = null, liveTimer = 0, liveTrack = null, liveFace = 'user', liveUid = null, liveBusy = false, lsTab = 'stk';
+const LB = { sm: 0.35, br: 0, wh: 0, ro: 0 };
+let liveFilt = 'none', liveStyle = 'none', liveStk = 'none';
+const LIVE_FILTERS = { none: ['بدون', '', '#777'], gold: ['ذهبي', 'sepia(0.35) saturate(1.3) brightness(1.05)', '#d9a441'], city: ['مدينة', 'contrast(1.12) saturate(0.9) hue-rotate(-8deg)', '#5b7aa6'], calm: ['هادي', 'saturate(0.8) brightness(1.08) contrast(0.95)', '#9bb5a8'], sweet: ['حلو', 'saturate(1.35) brightness(1.08) hue-rotate(8deg)', '#e88aa6'], cool: ['بارد', 'hue-rotate(-14deg) saturate(1.1) brightness(1.04)', '#6ab7d8'], warm: ['دافئ', 'sepia(0.22) saturate(1.2) brightness(1.05)', '#e0894b'], bw: ['أبيض وأسود', 'grayscale(1) contrast(1.1)', '#444'] };
+const LIVE_STYLES = { none: { n: 'لا أحد', e: '' }, rose: { n: 'وردي ناعم', e: '🌸', tint: '255,120,150', a: 0.18, sm: 0.45, ro: 0.5 }, glow: { n: 'إشراقة', e: '✨', tint: '255,220,170', a: 0.15, sm: 0.5, br: 0.25 }, peach: { n: 'خوخي', e: '🍑', tint: '255,150,120', a: 0.2, sm: 0.4, ro: 0.3 }, gold: { n: 'ذهبي', e: '🌟', tint: '255,190,90', a: 0.22, sm: 0.3 }, matte: { n: 'مات', e: '🪞', tint: '180,150,140', a: 0.12, sm: 0.35, wh: 0.1 } };
+const LIVE_STK = { none: '', crown: '👑', hearts: '💖', stars: '✨', santa: '🎅', moon: '🌙', rose: '🌹', fire: '🔥', bow: '🎀', cat: '🐱' };
 (function () {
   try {
     const st = document.createElement('style');
-    st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;flex-wrap:wrap;gap:5px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:3px 9px;font-size:12px;font-family:inherit}#liveCtl button.on{background:#c9962a;color:#1a1208}#liveCtl input{width:90px}';
+    st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;gap:6px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:4px 10px;font-size:12px;font-family:inherit}'
+      + '#liveSetup{position:fixed;inset:0;z-index:10000;background:#000;direction:rtl;color:#fff;font-family:inherit;overflow:hidden}#lsView{position:absolute;inset:0}#lsView canvas{width:100%;height:100%;object-fit:cover;display:block}.lsTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px}.lsTop b{font-size:20px;color:#ff9a1f;letter-spacing:.5px}.lsTop button{background:none;border:0;color:#fff;font-size:24px;width:36px}.lsTitle{position:absolute;top:58px;left:12px;right:12px;background:rgba(40,40,40,.62);border-radius:14px;padding:12px;display:flex;align-items:center;gap:8px}.lsTitle input{flex:1;background:none;border:0;color:#fff;font-size:14px;outline:0;font-family:inherit}.lsTitle span{color:#ddd;font-size:13px}.lsRow{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;gap:34px}.lsRow button{background:none;border:0;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}.lsRow button i{font-style:normal;width:46px;height:46px;border-radius:50%;background:rgba(40,40,40,.6);display:flex;align-items:center;justify-content:center;font-size:22px}#lsGo{position:absolute;left:16px;right:16px;bottom:78px;height:48px;border:0;border-radius:26px;background:linear-gradient(90deg,#f7931e,#ffb400);color:#fff;font-size:17px;font-weight:700;font-family:inherit}.lsNote{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:11px;color:#ddd}.lsTabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;background:rgba(0,0,0,.55);padding:10px 0 12px}.lsTabs button{flex:1;background:none;border:0;color:#aaa;font-size:15px;font-family:inherit;padding:6px}.lsTabs button.on{color:#ffb400;font-weight:700;border-bottom:2px solid #ffb400}'
+      + '#lsPanel{position:fixed;left:0;right:0;bottom:0;z-index:10001;background:#fff;color:#222;border-radius:14px 14px 0 0;direction:rtl;padding:6px 0 12px;font-family:inherit;box-shadow:0 -4px 18px rgba(0,0,0,.35)}.lpTabs{display:flex;justify-content:space-around;padding:6px 8px;border-bottom:1px solid #eee}.lpTabs button{background:none;border:0;font-size:13px;color:#888;font-family:inherit;padding:6px 8px}.lpTabs button.on{color:#111;font-weight:700;border-bottom:2px solid #111}.lpItems{display:flex;gap:12px;overflow-x:auto;padding:12px 12px 4px}.lpIt{flex:0 0 auto;width:62px;text-align:center;font-size:11px;color:#555;background:none;border:0;font-family:inherit}.lpIt i{font-style:normal;display:flex;width:52px;height:52px;border-radius:50%;margin:0 auto 4px;align-items:center;justify-content:center;font-size:26px;background:#f1f1f1;border:2px solid transparent}.lpIt.on i{border-color:#ff9a1f}.lpIt.on{color:#ff7a00}.lpSl{display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:13px}.lpSl span{width:56px}.lpSl input{flex:1}.lpNote{padding:2px 16px 0;font-size:10.5px;color:#999}';
     document.head.appendChild(st);
+    const d = document.createElement('div'); d.id = 'liveSetup'; d.hidden = true;
+    d.innerHTML = '<div id="lsView"></div><div class="lsTop"><button id="lsClose" type="button">✕</button><b>اشتياق لايف</b><span style="width:36px"></span></div><div class="lsTitle"><input id="lsTitleIn" maxlength="30" placeholder="اكتب عنواناً للبث"><span id="lsCnt">0/30</span></div><div class="lsRow"><button id="lsMute" type="button"><i>🎙️</i><span id="lsMuteT">مايك شغال</span></button><button id="lsBeauty" type="button"><i>✨</i><span>فلتر تجميل</span></button><button id="lsFlip" type="button"><i>🔄</i><span>تبديل الكاميرا</span></button></div><button id="lsGo" type="button">بدأ البث 🔴</button><div class="lsNote">بدء البث معناه إن كل اللي في الغرفة هيشوفوك</div><div class="lsTabs"><button id="lsVid" class="on" type="button">📹 بث بوحدك</button><button id="lsAud" type="button">🎙️ البث الصوتي</button></div>';
+    document.body.appendChild(d);
+    const p = document.createElement('div'); p.id = 'lsPanel'; p.hidden = true; document.body.appendChild(p);
   } catch (e) {}
 })();
+function liveEff() {
+  const s = LIVE_STYLES[liveStyle] || {};
+  return { sm: Math.min(1, LB.sm + (s.sm || 0)), br: LB.br + (s.br || 0), wh: Math.min(1, LB.wh + (s.wh || 0)), ro: Math.min(1, LB.ro + (s.ro || 0)), tint: s.tint, a: s.a || 0 };
+}
 function liveDraw() {
   try {
     const v = liveVidEl, c = liveCan; if (!v || !c || !v.videoWidth) return;
-    const vw = v.videoWidth, vh = v.videoHeight, tw = vh >= vw ? 360 : 480, th = vh >= vw ? 480 : 360;
+    const vw = v.videoWidth, vh = v.videoHeight, tw = vh >= vw ? 480 : 640, th = vh >= vw ? 640 : 480;
     if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
     let sx = 0, sy = 0, sw = vw, sh = vh; const sar = vw / vh, tar = tw / th;
     if (sar > tar) { sw = vh * tar; sx = (vw - sw) / 2; } else if (sar < tar) { sh = vw / tar; sy = (vh - sh) / 2; }
-    const x = c.getContext('2d'); const f = LIVE_FILTERS[liveFilt] || '';
-    x.globalAlpha = 1; x.filter = f || 'none';
+    const x = c.getContext('2d'); const e = liveEff();
+    const f = ((LIVE_FILTERS[liveFilt] || ['', ''])[1] + ' brightness(' + (1 + e.br * 0.35 + e.wh * 0.12).toFixed(3) + ') contrast(' + (1 - e.wh * 0.08).toFixed(3) + ') saturate(' + (1 - e.wh * 0.1).toFixed(3) + ')').trim();
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = f;
     x.drawImage(v, sx, sy, sw, sh, 0, 0, tw, th);
-    if (liveSmooth > 0) { x.filter = 'blur(' + (1 + liveSmooth * 3).toFixed(1) + 'px) ' + f; x.globalAlpha = Math.min(0.7, liveSmooth * 0.7); x.drawImage(v, sx, sy, sw, sh, 0, 0, tw, th); x.globalAlpha = 1; }
+    if (e.sm > 0) { x.filter = 'blur(' + (1 + e.sm * 3).toFixed(1) + 'px) ' + f; x.globalAlpha = Math.min(0.7, e.sm * 0.7); x.drawImage(v, sx, sy, sw, sh, 0, 0, tw, th); x.globalAlpha = 1; }
     x.filter = 'none';
+    if (e.ro > 0) { x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,110,150,' + (e.ro * 0.55).toFixed(2) + ')'; x.fillRect(0, 0, tw, th); }
+    if (e.tint && e.a) { x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(' + e.tint + ',' + e.a + ')'; x.fillRect(0, 0, tw, th); }
+    x.globalCompositeOperation = 'source-over';
+    const em = LIVE_STK[liveStk];
+    if (em) { x.font = Math.round(tw * 0.16) + 'px sans-serif'; x.textBaseline = 'top'; x.fillText(em, tw * 0.03, th * 0.02); x.fillText(em, tw * 0.78, th * 0.02); x.fillText(em, tw * 0.03, th * 0.84); x.fillText(em, tw * 0.78, th * 0.84); }
   } catch (e) {}
 }
+function lsRender() {
+  const p = $('lsPanel'); if (!p) return;
+  const tabs = [['stk', 'ملصق'], ['bty', 'فلتر تجميلي'], ['sty', 'ستايل أنيق'], ['flt', 'الفلاتر']];
+  let h = '<div class="lpTabs">' + tabs.map(t => '<button data-lt="' + t[0] + '" class="' + (lsTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
+  const none = (cur, k) => '<button class="lpIt ' + (cur === 'none' ? 'on' : '') + '" data-k="none"><i>🚫</i>لا أحد</button>';
+  if (lsTab === 'stk') { h += '<div class="lpItems">' + none(liveStk) + Object.keys(LIVE_STK).filter(k => k !== 'none').map(k => '<button class="lpIt ' + (liveStk === k ? 'on' : '') + '" data-k="' + k + '"><i>' + LIVE_STK[k] + '</i>ملصق</button>').join('') + '</div><div class="lpNote">الملصقات بتتحط في أركان الشاشة. مش بتتابع الوجه.</div>'; }
+  else if (lsTab === 'flt') { h += '<div class="lpItems">' + Object.keys(LIVE_FILTERS).map(k => '<button class="lpIt ' + (liveFilt === k ? 'on' : '') + '" data-k="' + k + '"><i style="background:' + LIVE_FILTERS[k][2] + '">' + (k === 'none' ? '🚫' : '') + '</i>' + LIVE_FILTERS[k][0] + '</button>').join('') + '</div>'; }
+  else if (lsTab === 'sty') { h += '<div class="lpItems">' + Object.keys(LIVE_STYLES).map(k => '<button class="lpIt ' + (liveStyle === k ? 'on' : '') + '" data-k="' + k + '"><i>' + (k === 'none' ? '🚫' : LIVE_STYLES[k].e) + '</i>' + LIVE_STYLES[k].n + '</button>').join('') + '</div><div class="lpNote">ستايل لوني على الصورة كلها. مش مكياج حقيقي على الوجه.</div>'; }
+  else { const sl = [['sm', 'تنعيم'], ['br', 'إشراق'], ['wh', 'تفتيح'], ['ro', 'احمرار']]; h += sl.map(s => '<div class="lpSl"><span>' + s[1] + '</span><input type="range" min="0" max="100" data-s="' + s[0] + '" value="' + Math.round(LB[s[0]] * 100) + '"></div>').join('') + '<div class="lpNote">التجميل على الصورة كلها، مش بيتعرف على الوجه.</div>'; }
+  p.innerHTML = h;
+  p.querySelectorAll('[data-lt]').forEach(b => b.addEventListener('click', () => { lsTab = b.getAttribute('data-lt'); lsRender(); }));
+  p.querySelectorAll('.lpIt').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-k'); if (lsTab === 'stk') liveStk = k; else if (lsTab === 'flt') liveFilt = k; else liveStyle = k; lsRender(); }));
+  p.querySelectorAll('[data-s]').forEach(i => i.addEventListener('input', () => { LB[i.getAttribute('data-s')] = (+i.value) / 100; }));
+}
+function lsPanelToggle(show) { const p = $('lsPanel'); const on = show === undefined ? p.hidden : show; if (on) { lsRender(); p.hidden = false; } else p.hidden = true; }
 function liveCtlRender() {
   const el = $('liveCtl'); if (!el) return;
   if (!liveOn) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  const names = { none: 'بدون', soft: 'ناعم', bright: 'مشرق', warm: 'دافئ', cool: 'بارد' };
-  let h = '';
-  Object.keys(names).forEach(k => { h += '<button data-lf="' + k + '" class="' + (liveFilt === k ? 'on' : '') + '">' + names[k] + '</button>'; });
-  h += '<span style="color:#ffe08a;font-size:12px">✨ تجميل</span><input type="range" id="liveSm" min="0" max="100" value="' + Math.round(liveSmooth * 100) + '">';
-  h += '<button data-lf="flip">🔄 قلب</button><button data-lf="audio">🎙️ صوت بس</button>';
-  el.innerHTML = h;
-  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'audio') liveStop(); else { liveFilt = k; liveCtlRender(); } }));
-  const sm = $('liveSm'); if (sm) sm.addEventListener('input', () => { liveSmooth = (+sm.value) / 100; });
+  el.innerHTML = '<button data-lf="beauty">✨ فلتر تجميل</button><button data-lf="flip">🔄 قلب</button><button data-lf="audio">🎙️ صوت بس</button>';
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'audio') liveStop(); else lsPanelToggle(); }));
 }
 async function liveGetStream() {
   return await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFace, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }, audio: false });
 }
-async function liveStart() {
+async function liveEnsureCam() {
+  if (liveStream && liveVidEl && liveCan) return true;
+  try { liveStream = await liveGetStream(); } catch (e) { toast('الكاميرا مش متاحة: ' + (e && e.name ? e.name : 'خطأ') + ' (لو الابلكيشن قديم لازم تثبّت APK الجديد بصلاحية الكاميرا)'); liveStream = null; return false; }
+  liveVidEl = document.createElement('video'); liveVidEl.muted = true; liveVidEl.setAttribute('playsinline', ''); liveVidEl.srcObject = liveStream;
+  try { await liveVidEl.play(); } catch (e) {}
+  liveCan = document.createElement('canvas'); liveCan.width = 480; liveCan.height = 640;
+  liveDraw(); liveTimer = setInterval(liveDraw, 66);
+  return true;
+}
+function liveRelease() {
+  try { clearInterval(liveTimer); } catch (e) {}
+  try { if (liveStream) liveStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { if (liveCan && liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
+  liveStream = null; liveVidEl = null; liveCan = null;
+}
+function lsMuteRender() { try { const on = mySeat >= 0 && !muted; $('lsMuteT').textContent = mySeat < 0 ? 'مفيش مايك' : (muted ? 'صامت' : 'مايك شغال'); $('lsMute').firstChild.textContent = mySeat >= 0 && muted ? '🔇' : '🎙️'; } catch (e) {} }
+async function livePrepOpen() {
   if (liveOn || liveBusy) return;
   if (!iAmRoomOwner()) { toast('اللايف فيديو للمضيف بس 👑'); return; }
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('استنى الصوت يتصل الأول وجرب تاني'); return; }
+  if (!(await liveEnsureCam())) return;
+  const v = $('lsView'); v.innerHTML = ''; v.appendChild(liveCan);
+  $('lsTitleIn').value = ''; $('lsCnt').textContent = '0/30'; lsMuteRender();
+  $('liveSetup').hidden = false;
+}
+function livePrepClose() { $('liveSetup').hidden = true; lsPanelToggle(false); if (!liveOn) liveRelease(); }
+async function liveStart() {
+  if (liveOn || liveBusy) return;
+  if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('الصوت اتقطع، جرب تاني'); return; }
   liveBusy = true;
   try {
-    try { liveStream = await liveGetStream(); } catch (e) { toast('الكاميرا مش متاحة: ' + (e && e.name ? e.name : 'خطأ') + ' (لو الابلكيشن قديم لازم تثبّت APK الجديد بصلاحية الكاميرا)'); return; }
-    liveVidEl = document.createElement('video'); liveVidEl.muted = true; liveVidEl.setAttribute('playsinline', ''); liveVidEl.srcObject = liveStream;
-    try { await liveVidEl.play(); } catch (e) {}
-    liveCan = document.createElement('canvas'); liveCan.width = 360; liveCan.height = 480;
-    liveDraw(); liveTimer = setInterval(liveDraw, 66);
+    if (!(await liveEnsureCam())) return;
+    const title = ($('lsTitleIn').value || '').trim().slice(0, 30);
     const cs = liveCan.captureStream(15);
-    liveTrack = AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: cs.getVideoTracks()[0], bitrateMax: 700, bitrateMin: 150, optimizationMode: 'motion' });
+    liveTrack = AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: cs.getVideoTracks()[0], bitrateMax: 900, bitrateMin: 150, optimizationMode: 'motion' });
     await client.publish([liveTrack]);
     liveOn = true; liveUid = myUid;
+    try { if (liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
+    $('liveSetup').hidden = true; lsPanelToggle(false);
     $('liveBox').hidden = false; $('liveBox').setAttribute('data-host', '1');
     try { liveTrack.play('liveVid', { fit: 'cover' }); } catch (e) {}
     liveCtlRender();
     addMsg('📹 بدأت لايف فيديو', 'sys');
+    if (title) { try { broadcast({ k: 'chat', t: '📹 ' + title, u: 'none', i: Math.random().toString(36).slice(2, 9) }); addMsg('📹 ' + esc(title), 'sys'); } catch (e) {} }
   } catch (e) {
     toast('تعذر بدء اللايف: ' + (e && e.message ? e.message : e));
     await liveStop(true);
   } finally { liveBusy = false; }
 }
 async function liveFlip() {
-  if (!liveOn) return;
+  if (!liveStream) return;
   try {
     liveFace = liveFace === 'user' ? 'environment' : 'user';
     const old = liveStream; const ns = await liveGetStream();
@@ -5192,13 +5246,11 @@ async function liveFlip() {
 async function liveStop(quiet) {
   const was = liveOn;
   liveOn = false;
-  try { clearInterval(liveTimer); } catch (e) {}
   try { if (liveTrack && client && voiceOk) await client.unpublish([liveTrack]); } catch (e) {}
   try { if (liveTrack) { liveTrack.stop(); liveTrack.close(); } } catch (e) {}
   liveTrack = null;
-  try { if (liveStream) liveStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-  liveStream = null; liveVidEl = null; liveCan = null;
-  try { const b = $('liveBox'); b.hidden = true; b.removeAttribute('data-host'); $('liveVid').innerHTML = ''; } catch (e) {}
+  liveRelease();
+  try { const b = $('liveBox'); b.hidden = true; b.removeAttribute('data-host'); $('liveVid').innerHTML = ''; $('liveSetup').hidden = true; lsPanelToggle(false); } catch (e) {}
   liveCtlRender();
   if (was && quiet !== true) addMsg('رجعت صوت بس 🎙️', 'sys');
 }
@@ -5215,9 +5267,16 @@ function liveGone(user) {
 async function liveRepub() {
   try { if (liveOn && liveTrack && client) { await client.publish([liveTrack]); liveUid = myUid; } } catch (e) {}
 }
-$('mLiveBtn').addEventListener('click', () => { try { closeSheet('menuSheet'); } catch (e) {} if (liveOn) liveStop(); else liveStart(); });
+$('mLiveBtn').addEventListener('click', () => { try { closeSheet('menuSheet'); } catch (e) {} if (liveOn) liveStop(); else livePrepOpen(); });
 $('liveX').addEventListener('click', () => { if (liveOn) return; $('liveBox').hidden = true; });
-setInterval(() => { try { const ok = iAmRoomOwner() && joined; $('mLiveBtn').style.display = ok ? '' : 'none'; $('mLiveBtn').firstChild.textContent = liveOn ? '🎙️ وقف الفيديو (صوت بس)' : '📹 ابدأ لايف فيديو'; if (!joined && liveOn) liveStop(true); } catch (e) {} }, 1500);
+$('lsClose').addEventListener('click', livePrepClose);
+$('lsAud').addEventListener('click', () => { livePrepClose(); toast('إنت في البث الصوتي العادي 🎙️'); });
+$('lsFlip').addEventListener('click', liveFlip);
+$('lsBeauty').addEventListener('click', () => lsPanelToggle());
+$('lsGo').addEventListener('click', liveStart);
+$('lsTitleIn').addEventListener('input', () => { $('lsCnt').textContent = $('lsTitleIn').value.length + '/30'; });
+$('lsMute').addEventListener('click', async () => { try { if (mySeat < 0 || !micTrack) { toast('اقعد على مايك الأول عشان تتحكم في الصوت'); return; } await toggleMic(); lsMuteRender(); } catch (e) {} });
+setInterval(() => { try { const ok = iAmRoomOwner() && joined; $('mLiveBtn').style.display = ok ? '' : 'none'; $('mLiveBtn').firstChild.textContent = liveOn ? '🎙️ وقف الفيديو (صوت بس)' : '📹 ابدأ لايف فيديو'; if (!joined && (liveOn || !$('liveSetup').hidden)) { liveStop(true); } } catch (e) {} }, 1500);
 
 async function leave(keepSaved) {
   try { await liveStop(true); } catch (e) {}
@@ -8795,7 +8854,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.181';
+const APP_VERSION = 'v1.14.182';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
