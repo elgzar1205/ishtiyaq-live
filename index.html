@@ -8333,16 +8333,17 @@ function frameClean(fr) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0);
     const id = x.getImageData(0, 0, w, h), d = id.data;
-    const bad = (i) => d[i + 3] > 200 && d[i] <= 6 && d[i + 1] <= 6 && d[i + 2] <= 6;
+    const bad = (i) => { const k = d[i + 3] / 255; return Math.max(d[i], d[i + 1], d[i + 2]) * k < 70; };
     if (!bad(0)) return;
     const seen = new Uint8Array(w * h), st = [];
     [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].forEach(p => { st.push(p[1] * w + p[0]); });
     while (st.length) {
       const p = st.pop(); if (seen[p]) continue; seen[p] = 1;
-      const i = p * 4; if (!bad(i)) continue; d[i + 3] = 0;
+      const i = p * 4; if (!bad(i)) continue; d[i + 3] = 0; seen[p] = 2;
       const px = p % w, py = (p - px) / w;
       if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1); if (py > 0) st.push(p - w); if (py < h - 1) st.push(p + w);
     }
+    for (let p = 0; p < w * h; p++) { if (seen[p] === 2) continue; const px = p % w; if ((px > 0 && seen[p - 1] === 2) || (px < w - 1 && seen[p + 1] === 2) || (p >= w && seen[p - w] === 2) || (p < w * h - w && seen[p + w] === 2)) d[p * 4 + 3] = d[p * 4 + 3] >> 1; }
     x.putImageData(id, 0, 0);
     fr.img = c.toDataURL('image/png');
     try { renderSeats(); } catch (e2) {}
@@ -8661,7 +8662,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.174';
+const APP_VERSION = 'v1.14.175';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
