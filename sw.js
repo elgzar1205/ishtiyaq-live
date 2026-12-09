@@ -1,4 +1,4 @@
-const CACHE = 'ishtiyaq-v304';
+const CACHE = 'ishtiyaq-v305';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './bg-mosque.webp', './throne.webp', './lantern.webp', './mic.webp', './frame2.webp', './giftfx2.webp', './logo.webp', './splash-bg.webp',
   './login-hero.webp', './banner.webp', './vjet.webp', './vlambo.webp', './vtiger.webp', './vsport.webp', './vkart.webp', './vjetski.webp', './pbg1.webp', './pbg2.webp', './pbg3.webp', './pbg4.webp', './hamo-gift.mp3', './hamo.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
