@@ -3164,14 +3164,14 @@ function renderSeatsNow(speakingUids) {
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
       html += `<div class="seat occupied${speaking ? ' speaking' : ''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
         <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
-        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div><div class="shearts">${kFmt(seatHearts[uid] || 0)} ❤</div></div>`;
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div>${cseats.has(i) ? '<div class="shearts">' + kFmt(seatHearts[uid] || 0) + ' ❤</div>' : '<div class="shearts" style="visibility:hidden">0 ❤</div>'}</div>`;
     } else {
       const _lk = seatLk(i);
       const ico = _lk ? '<span class="seatring lkring">🔒</span>' : (i === 0
         ? '<span class="seatring host">🎙️</span>'
         : '<span class="seatring">🎙️</span>');
       const lbl = i === 0 ? 'مقدم الحدث' : 'No.' + i;
-      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts">0 ❤</div></div>`;
+      html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts" style="visibility:hidden">0 ❤</div></div>`;
     }
   }
   seatsEl.innerHTML = html;
@@ -7090,9 +7090,9 @@ function pfCpSection(full) {
   const S = PF; const key = S.fu; let mine = [];
   members.forEach((mm, k) => { if (mm.fu === key) mine = cpPairsOf(k); });
   if (S.me) mine = cpPairsOf(myUid);
-  const pair = mine[0]; const slot = (ph, nm, q) => '<div style="text-align:center">' + (q ? '<span style="width:54px;height:54px;border-radius:50%;background:#e0409a;color:#fff;font-size:28px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">?</span>' : pfAv(ph, nm, 54, '#ff7ab8')) + '</div>';
+  const pair = mine[0]; const slot = (ph, nm, q, uu) => '<div style="text-align:center">' + (q ? '<span style="width:54px;height:54px;border-radius:50%;background:#e0409a;color:#fff;font-size:28px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">?</span>' : pfAv(ph, nm, 54, '#ff7ab8')) + (q ? '' : '<div style="font-size:12px;font-weight:900;margin-top:3px;color:#c2185b">' + kFmt(seatHearts[uu] || 0) + ' ❤</div>') + '</div>';
   let inner;
-  if (pair) { const ma = cpMember(pair.a), mb = cpMember(pair.b); inner = slot(ma && ma.photo, pair.an) + '<div style="font-size:26px;color:#ff4d8a">💓</div>' + slot(mb && mb.photo, pair.bn); }
+  if (pair) { const ma = cpMember(pair.a), mb = cpMember(pair.b); inner = slot(ma && ma.photo, pair.an, false, pair.a) + '<div style="font-size:26px;color:#ff4d8a">💓</div>' + slot(mb && mb.photo, pair.bn, false, pair.b); }
   else inner = slot(null, '', true) + '<div style="background:#e0409a;color:#fff;border-radius:14px;padding:6px 14px;font-weight:900">CP</div>' + slot(null, '', true);
   return '<div data-pf="cplist" style="background:linear-gradient(135deg,#ffd6e8,#ff9ec8);border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:space-around;color:#7a1a4a;cursor:pointer">' + inner + '</div><div style="text-align:center;font-size:11px;opacity:.6;margin-top:6px">اضغط لعرض قائمة CP</div>';
 }
@@ -8651,7 +8651,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.176';
+const APP_VERSION = 'v1.14.177';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
