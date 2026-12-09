@@ -1578,6 +1578,7 @@
     <div class="cuppop" id="cupPop" hidden></div>
     <div class="lanterns"><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span><span class="lantern"><img src="lantern.webp" alt=""></span></div>
     <div class="cpstrip" id="cpStrip" hidden></div>
+    <div id="liveBox" hidden><span class="lvbadge">🔴 لايف</span><button class="lvx" id="liveX" type="button">✕</button><div id="liveVid"></div><div id="liveCtl" hidden></div></div>
     <div class="seats" id="seats"></div>
     <div class="ractions">
       <button id="menuBtn">▦</button>
@@ -1626,6 +1627,7 @@
     <div class="menuitem" id="mFbBtn" style="display:none"><span>⚽ إعدادات Goal Rush (للمالك)</span><span>‹</span></div>
     <div class="menuitem" id="mBagBtn" style="display:none"><span>💰 نزّل كيس كوينز للكل</span><span>‹</span></div>
     <div class="menuitem" id="mRoomSetBtn" style="display:none"><span>⚙️ إعدادات الغرفة</span><span>‹</span></div>
+    <div class="menuitem" id="mLiveBtn" style="display:none"><span>📹 ابدأ لايف فيديو</span><span>‹</span></div>
     <div class="menuitem" id="mBgReqBtn" style="display:none"><span>🖼️ طلبات خلفيات الغرف (للمالك)</span><span>‹</span></div>
   </div>
 </div>
@@ -4174,7 +4176,9 @@ async function tryVoice() {
   client.on('user-joined', (user) => {
     setTimeout(() => { try { if (joined && voiceOk) { broadcastHello(); if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat }); if (couples.length) broadcast({ k: 'couple', pairs: couples, sync: 1 }); } } catch (e) {} }, 700 + Math.floor(Math.random() * 1800));
   });
+  client.on('user-unpublished', (user, mt) => { try { if (mt === 'video') liveGone(user); } catch (e) {} });
   client.on('user-left', (user) => {
+    try { liveGone(user); } catch (e) {}
     const m = members.get(user.uid);
     members.delete(user.uid);
     if (m) addMsg(`🚪 ${esc(m.name)} خرج من الغرفة`, 'sys');
@@ -4182,6 +4186,7 @@ async function tryVoice() {
   });
   client.on('user-published', async (user, mediaType) => {
     await client.subscribe(user, mediaType);
+    if (mediaType === 'video') { try { liveShow(user); } catch (e) {} }
     if (mediaType === 'audio' && user.audioTrack) { try { const pr = user.audioTrack.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} try { if (roomMuted) user.audioTrack.setVolume(0); } catch (e) {} }
   });
   client.on('stream-message', (uid, payload) => {
@@ -4297,6 +4302,7 @@ async function rejoinVoice() {
     broadcastHello();
     if (mySeat >= 0) broadcast({ k: 'seat', s: mySeat });
     roomStatus.textContent = '';
+    try { liveRepub(); } catch (e) {}
     addMsg('رجع الصوت 🎙️', 'sys');
   } catch (e) { roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً'; }
   rejoining = false;
@@ -5110,7 +5116,112 @@ async function sendChat() {
   setTimeout(() => { try { if (joined && client && client.connectionState === 'CONNECTED') broadcast({ k: 'chat', t, u: q.u, i: cid }); } catch (e) {} }, 1800);
 }
 
+// ---------- video live (v181) ----------
+let liveOn = false, liveStream = null, liveVidEl = null, liveCan = null, liveTimer = 0, liveTrack = null, liveFace = 'user', liveFilt = 'none', liveSmooth = 0.35, liveUid = null, liveBusy = false;
+const LIVE_FILTERS = { none: '', soft: 'brightness(1.06) saturate(1.05)', bright: 'brightness(1.16) contrast(1.05) saturate(1.1)', warm: 'sepia(0.22) saturate(1.2) brightness(1.05)', cool: 'hue-rotate(-12deg) saturate(1.1) brightness(1.05)' };
+(function () {
+  try {
+    const st = document.createElement('style');
+    st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;flex-wrap:wrap;gap:5px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:3px 9px;font-size:12px;font-family:inherit}#liveCtl button.on{background:#c9962a;color:#1a1208}#liveCtl input{width:90px}';
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+function liveDraw() {
+  try {
+    const v = liveVidEl, c = liveCan; if (!v || !c || !v.videoWidth) return;
+    const vw = v.videoWidth, vh = v.videoHeight, tw = vh >= vw ? 360 : 480, th = vh >= vw ? 480 : 360;
+    if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+    let sx = 0, sy = 0, sw = vw, sh = vh; const sar = vw / vh, tar = tw / th;
+    if (sar > tar) { sw = vh * tar; sx = (vw - sw) / 2; } else if (sar < tar) { sh = vw / tar; sy = (vh - sh) / 2; }
+    const x = c.getContext('2d'); const f = LIVE_FILTERS[liveFilt] || '';
+    x.globalAlpha = 1; x.filter = f || 'none';
+    x.drawImage(v, sx, sy, sw, sh, 0, 0, tw, th);
+    if (liveSmooth > 0) { x.filter = 'blur(' + (1 + liveSmooth * 3).toFixed(1) + 'px) ' + f; x.globalAlpha = Math.min(0.7, liveSmooth * 0.7); x.drawImage(v, sx, sy, sw, sh, 0, 0, tw, th); x.globalAlpha = 1; }
+    x.filter = 'none';
+  } catch (e) {}
+}
+function liveCtlRender() {
+  const el = $('liveCtl'); if (!el) return;
+  if (!liveOn) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  const names = { none: 'بدون', soft: 'ناعم', bright: 'مشرق', warm: 'دافئ', cool: 'بارد' };
+  let h = '';
+  Object.keys(names).forEach(k => { h += '<button data-lf="' + k + '" class="' + (liveFilt === k ? 'on' : '') + '">' + names[k] + '</button>'; });
+  h += '<span style="color:#ffe08a;font-size:12px">✨ تجميل</span><input type="range" id="liveSm" min="0" max="100" value="' + Math.round(liveSmooth * 100) + '">';
+  h += '<button data-lf="flip">🔄 قلب</button><button data-lf="audio">🎙️ صوت بس</button>';
+  el.innerHTML = h;
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'audio') liveStop(); else { liveFilt = k; liveCtlRender(); } }));
+  const sm = $('liveSm'); if (sm) sm.addEventListener('input', () => { liveSmooth = (+sm.value) / 100; });
+}
+async function liveGetStream() {
+  return await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFace, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20 } }, audio: false });
+}
+async function liveStart() {
+  if (liveOn || liveBusy) return;
+  if (!iAmRoomOwner()) { toast('اللايف فيديو للمضيف بس 👑'); return; }
+  if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('استنى الصوت يتصل الأول وجرب تاني'); return; }
+  liveBusy = true;
+  try {
+    try { liveStream = await liveGetStream(); } catch (e) { toast('الكاميرا مش متاحة: ' + (e && e.name ? e.name : 'خطأ') + ' (لو الابلكيشن قديم لازم تثبّت APK الجديد بصلاحية الكاميرا)'); return; }
+    liveVidEl = document.createElement('video'); liveVidEl.muted = true; liveVidEl.setAttribute('playsinline', ''); liveVidEl.srcObject = liveStream;
+    try { await liveVidEl.play(); } catch (e) {}
+    liveCan = document.createElement('canvas'); liveCan.width = 360; liveCan.height = 480;
+    liveDraw(); liveTimer = setInterval(liveDraw, 66);
+    const cs = liveCan.captureStream(15);
+    liveTrack = AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: cs.getVideoTracks()[0], bitrateMax: 700, bitrateMin: 150, optimizationMode: 'motion' });
+    await client.publish([liveTrack]);
+    liveOn = true; liveUid = myUid;
+    $('liveBox').hidden = false; $('liveBox').setAttribute('data-host', '1');
+    try { liveTrack.play('liveVid', { fit: 'cover' }); } catch (e) {}
+    liveCtlRender();
+    addMsg('📹 بدأت لايف فيديو', 'sys');
+  } catch (e) {
+    toast('تعذر بدء اللايف: ' + (e && e.message ? e.message : e));
+    await liveStop(true);
+  } finally { liveBusy = false; }
+}
+async function liveFlip() {
+  if (!liveOn) return;
+  try {
+    liveFace = liveFace === 'user' ? 'environment' : 'user';
+    const old = liveStream; const ns = await liveGetStream();
+    liveStream = ns; liveVidEl.srcObject = ns; try { await liveVidEl.play(); } catch (e) {}
+    try { old.getTracks().forEach(t => t.stop()); } catch (e) {}
+  } catch (e) { toast('مقدرتش أقلب الكاميرا'); }
+}
+async function liveStop(quiet) {
+  const was = liveOn;
+  liveOn = false;
+  try { clearInterval(liveTimer); } catch (e) {}
+  try { if (liveTrack && client && voiceOk) await client.unpublish([liveTrack]); } catch (e) {}
+  try { if (liveTrack) { liveTrack.stop(); liveTrack.close(); } } catch (e) {}
+  liveTrack = null;
+  try { if (liveStream) liveStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  liveStream = null; liveVidEl = null; liveCan = null;
+  try { const b = $('liveBox'); b.hidden = true; b.removeAttribute('data-host'); $('liveVid').innerHTML = ''; } catch (e) {}
+  liveCtlRender();
+  if (was && quiet !== true) addMsg('رجعت صوت بس 🎙️', 'sys');
+}
+function liveShow(user) {
+  try {
+    if (liveOn || !user || !user.videoTrack) return;
+    liveUid = user.uid; const b = $('liveBox'); b.hidden = false; b.removeAttribute('data-host');
+    user.videoTrack.play('liveVid', { fit: 'cover' });
+  } catch (e) {}
+}
+function liveGone(user) {
+  try { if (!liveOn && user && String(user.uid) === String(liveUid)) { $('liveBox').hidden = true; $('liveVid').innerHTML = ''; liveUid = null; } } catch (e) {}
+}
+async function liveRepub() {
+  try { if (liveOn && liveTrack && client) { await client.publish([liveTrack]); liveUid = myUid; } } catch (e) {}
+}
+$('mLiveBtn').addEventListener('click', () => { try { closeSheet('menuSheet'); } catch (e) {} if (liveOn) liveStop(); else liveStart(); });
+$('liveX').addEventListener('click', () => { if (liveOn) return; $('liveBox').hidden = true; });
+setInterval(() => { try { const ok = iAmRoomOwner() && joined; $('mLiveBtn').style.display = ok ? '' : 'none'; $('mLiveBtn').firstChild.textContent = liveOn ? '🎙️ وقف الفيديو (صوت بس)' : '📹 ابدأ لايف فيديو'; if (!joined && liveOn) liveStop(true); } catch (e) {} }, 1500);
+
 async function leave(keepSaved) {
+  try { await liveStop(true); } catch (e) {}
+  try { const lb = $('liveBox'); lb.hidden = true; $('liveVid').innerHTML = ''; liveUid = null; } catch (e) {}
   if (keepSaved !== true) { try { localStorage.removeItem('il_room_last'); localStorage.removeItem('il_room_seat'); } catch (e) {} }
   try { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } } catch (e) {}
   try {
@@ -8684,7 +8795,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.180';
+const APP_VERSION = 'v1.14.181';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
