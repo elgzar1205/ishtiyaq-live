@@ -5133,7 +5133,7 @@ const LIVE_STK = { none: '', crown: '👑', hearts: '💖', stars: '✨', santa:
     st.textContent = '#liveBox{position:relative;margin:6px 10px 2px;border-radius:14px;overflow:hidden;background:#000;border:1px solid #c9962a}#liveVid{width:100%;height:30vh;background:#000;display:grid;gap:2px}#liveVid.g2{grid-template-columns:1fr 1fr}#liveVid.g3,#liveVid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:40vh}#liveVid.g3 .lvt:nth-child(3){grid-column:1/-1}.lvt{position:relative;overflow:hidden;min-height:0;background:#000;cursor:pointer}.lvt>div{width:100%;height:100%}.lvt .lvn{position:absolute;bottom:4px;right:6px;z-index:3;color:#fff;font-size:11px;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:8px;max-width:70%;overflow:hidden;white-space:nowrap}.lvt .lvs{position:absolute;top:4px;left:4px;z-index:3;color:#fff;font-size:12px;font-weight:700;background:rgba(225,29,72,.85);padding:1px 7px;border-radius:9px}#pkBar{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.7);color:#ffd36b;font-size:13px;font-weight:700;padding:2px 12px;border-radius:12px;white-space:nowrap}#liveBox .lvbadge{position:absolute;top:6px;right:8px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;z-index:5}#liveBox .lvx{position:absolute;top:4px;left:6px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:26px;height:26px;font-size:13px}#liveCtl{display:flex;gap:6px;padding:5px 6px;background:rgba(0,0,0,.72);align-items:center;justify-content:center}#liveCtl button{background:#2a2118;color:#ffe08a;border:1px solid #c9962a;border-radius:12px;padding:4px 10px;font-size:12px;font-family:inherit}'
       + '#liveSetup{position:fixed;inset:0;z-index:10000;background:#000;direction:rtl;color:#fff;font-family:inherit;overflow:hidden}#lsView{position:absolute;inset:0}#lsView canvas{width:100%;height:100%;object-fit:cover;display:block}.lsTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px}.lsTop b{font-size:20px;color:#ff9a1f;letter-spacing:.5px}.lsTop button{background:none;border:0;color:#fff;font-size:24px;width:36px}.lsTitle{position:absolute;top:58px;left:12px;right:12px;background:rgba(40,40,40,.62);border-radius:14px;padding:12px;display:flex;align-items:center;gap:8px}.lsTitle input{flex:1;background:none;border:0;color:#fff;font-size:14px;outline:0;font-family:inherit}.lsTitle span{color:#ddd;font-size:13px}.lsRow{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;gap:34px}.lsRow button{background:none;border:0;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}.lsRow button i{font-style:normal;width:46px;height:46px;border-radius:50%;background:rgba(40,40,40,.6);display:flex;align-items:center;justify-content:center;font-size:22px}#lsGo{position:absolute;left:16px;right:16px;bottom:78px;height:48px;border:0;border-radius:26px;background:linear-gradient(90deg,#f7931e,#ffb400);color:#fff;font-size:17px;font-weight:700;font-family:inherit}.lsNote{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:11px;color:#ddd}.lsTabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;background:rgba(0,0,0,.55);padding:10px 0 12px}.lsTabs button{flex:1;background:none;border:0;color:#aaa;font-size:15px;font-family:inherit;padding:6px}.lsTabs button.on{color:#ffb400;font-weight:700;border-bottom:2px solid #ffb400}'
       + '#lsPanel{position:fixed;left:0;right:0;bottom:0;z-index:10001;background:#fff;color:#222;border-radius:14px 14px 0 0;direction:rtl;padding:6px 0 12px;font-family:inherit;box-shadow:0 -4px 18px rgba(0,0,0,.35)}.lpTabs{display:flex;justify-content:space-around;padding:6px 8px;border-bottom:1px solid #eee}.lpTabs button{background:none;border:0;font-size:13px;color:#888;font-family:inherit;padding:6px 8px}.lpTabs button.on{color:#111;font-weight:700;border-bottom:2px solid #111}.lpItems{display:flex;gap:12px;overflow-x:auto;padding:12px 12px 4px}.lpIt{flex:0 0 auto;width:62px;text-align:center;font-size:11px;color:#555;background:none;border:0;font-family:inherit}.lpIt i{font-style:normal;display:flex;width:52px;height:52px;border-radius:50%;margin:0 auto 4px;align-items:center;justify-content:center;font-size:26px;background:#f1f1f1;border:2px solid transparent}.lpIt.on i{border-color:#ff9a1f}.lpIt.on{color:#ff7a00}.lpSl{display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:13px}.lpSl span{width:56px}.lpSl input{flex:1}.lpNote{padding:2px 16px 0;font-size:10.5px;color:#999}'
-      + 'body.lsOpen > *:not(#liveSetup):not(#lsPanel):not(#toast):not(script):not(style){visibility:hidden}.livebadge{position:absolute;top:6px;left:6px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;z-index:3}';
+      + '#lsView video{width:100%;height:100%;object-fit:cover;display:block}#lsView.mir canvas,#lsView.mir video{transform:scaleX(-1)}.lvt[data-mir="1"] video{transform:scaleX(-1)!important}body.lsOpen > *:not(#liveSetup):not(#lsPanel):not(#toast):not(script):not(style){visibility:hidden}.livebadge{position:absolute;top:6px;left:6px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;z-index:3}';
     document.head.appendChild(st);
     const d = document.createElement('div'); d.id = 'liveSetup'; d.hidden = true;
     d.innerHTML = '<div id="lsView"></div><div class="lsTop"><button id="lsClose" type="button">✕</button><b>اشتياق لايف</b><span style="width:36px"></span></div><div class="lsTitle"><input id="lsTitleIn" maxlength="30" placeholder="اكتب عنواناً للبث"><span id="lsCnt">0/30</span></div><div class="lsRow"><button id="lsMute" type="button"><i>🎙️</i><span id="lsMuteT">مايك شغال</span></button><button id="lsBeauty" type="button"><i>✨</i><span>فلتر تجميل</span></button><button id="lsFlip" type="button"><i>🔄</i><span>تبديل الكاميرا</span></button></div><button id="lsGo" type="button">بدأ البث 🔴</button><div class="lsNote">بدء البث معناه إن كل اللي في الغرفة هيشوفوك</div><div class="lsTabs"><button id="lsVid" class="on" type="button">📹 بث بوحدك</button><button id="lsAud" type="button">🎙️ البث الصوتي</button></div>';
@@ -5147,7 +5147,7 @@ function liveEff() {
 }
 function liveDraw() {
   try {
-    const v = liveVidEl, c = liveCan; if (!v || !c || !v.videoWidth) return;
+    const v = liveVidEl, c = liveCan; if (!v || !c || !v.videoWidth || !liveUseCanvas()) return;
     const vw = v.videoWidth, vh = v.videoHeight, tw = vh >= vw ? 360 : 480, th = vh >= vw ? 480 : 360;
     if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
     let sx = 0, sy = 0, sw = vw, sh = vh; const sar = vw / vh, tar = tw / th;
@@ -5174,9 +5174,44 @@ function liveDraw() {
     if (em) { x.font = Math.round(tw * 0.16) + 'px sans-serif'; x.textBaseline = 'top'; x.fillText(em, tw * 0.03, th * 0.02); x.fillText(em, tw * 0.78, th * 0.02); x.fillText(em, tw * 0.03, th * 0.84); x.fillText(em, tw * 0.78, th * 0.84); }
   } catch (e) {}
 }
+function liveUseCanvas() { const e = liveEff(); return liveFilt !== 'none' || liveStk !== 'none' || e.sm > 0.02 || e.br > 0.01 || e.wh > 0.01 || e.ro > 0.01 || !!(e.tint && e.a); }
+var liveSwapping = false, liveSrcRaw = false;
+async function liveMakeTrack() {
+  const raw = !liveUseCanvas(); let mst;
+  if (raw) { mst = liveStream.getVideoTracks()[0].clone(); } else { liveDraw(); mst = liveCan.captureStream(12).getVideoTracks()[0]; }
+  liveSrcRaw = raw;
+  return AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: mst, bitrateMax: 400, bitrateMin: 100, optimizationMode: 'motion' });
+}
+function livePlayMine() {
+  const t = liveTileAdd(String(myUid)); t.setAttribute('data-me', '1'); t.setAttribute('data-mir', liveFace === 'user' ? '1' : '0');
+  liveTrack.play(t, { fit: 'cover', mirror: false });
+}
+function liveMirSync() { try { $('lsView').classList.toggle('mir', liveFace === 'user'); const t = liveTileGet(String(myUid)); if (t) t.setAttribute('data-mir', liveFace === 'user' ? '1' : '0'); } catch (e) {} }
+function liveSetPrev() {
+  try {
+    const v = $('lsView'); const want = liveUseCanvas() ? liveCan : liveVidEl; if (!want) return;
+    if (v.firstChild !== want) { v.innerHTML = ''; v.appendChild(want); if (want === liveVidEl) { try { liveVidEl.play(); } catch (e) {} } }
+    v.classList.toggle('mir', liveFace === 'user');
+  } catch (e) {}
+}
+async function liveSwapTrack(force) {
+  if (!liveOn || liveSwapping || !liveStream || !client || !joined) return;
+  if (!force && (!liveUseCanvas()) === liveSrcRaw) return;
+  liveSwapping = true; const g = liveGen;
+  try {
+    const old = liveTrack; liveTrack = null;
+    try { if (old) await client.unpublish([old]); } catch (e) {}
+    try { if (old) { old.stop(); old.close(); } } catch (e) {}
+    if (g !== liveGen || !liveOn) return;
+    const nt = await liveMakeTrack();
+    if (g !== liveGen || !liveOn) { try { nt.stop(); nt.close(); } catch (e) {} return; }
+    liveTrack = nt; await client.publish([nt]); livePlayMine();
+  } catch (e) { toast('حصلت مشكلة في تبديل الفلتر'); }
+  finally { liveSwapping = false; }
+}
 function liveLoop(g) {
   const v = liveVidEl; if (!v || g !== liveGen) return;
-  const step = () => { if (g !== liveGen) return; const n = Date.now(); if (n - liveLast >= 60) { liveLast = n; liveDraw(); } liveLoop(g); };
+  const step = () => { if (g !== liveGen) return; const n = Date.now(); if (n - liveLast >= 80) { liveLast = n; liveDraw(); } liveLoop(g); };
   try { if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(step); return; } } catch (e) {}
   liveTimer = setTimeout(step, 70);
 }
@@ -5203,7 +5238,7 @@ function liveCtlRender() {
   el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-lf'); if (k === 'flip') liveFlip(); else if (k === 'pk') pkStart(); else if (k === 'audio') liveStop(); else lsPanelToggle(); }));
 }
 async function liveGetStream() {
-  return await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFace, width: { ideal: 480 }, height: { ideal: 640 }, frameRate: { ideal: 15, max: 20 } }, audio: false });
+  return await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFace, width: { ideal: 360, max: 480 }, height: { ideal: 480, max: 640 }, frameRate: { ideal: 15, max: 15 } }, audio: false });
 }
 async function liveEnsureCam() {
   if (liveStream && liveVidEl && liveCan) return true;
@@ -5233,7 +5268,7 @@ async function livePrepOpen() {
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { toast('استنى الصوت يتصل الأول وجرب تاني'); return; }
   if (!(await liveEnsureCam())) return;
   if (!joined) { liveRelease(); return; }
-  const v = $('lsView'); v.innerHTML = ''; v.appendChild(liveCan);
+  liveSetPrev();
   $('lsTitleIn').value = ''; $('lsCnt').textContent = '0/30'; lsMuteRender();
   $('liveSetup').hidden = false; document.body.classList.add('lsOpen');
 }
@@ -5248,15 +5283,14 @@ async function liveStart() {
     if (!(await liveEnsureCam())) return;
     if (g !== liveGen || !joined) { liveRelease(); return; }
     const title = ($('lsTitleIn').value || '').trim().slice(0, 30);
-    const cs = liveCan.captureStream(15);
-    liveTrack = AgoraRTC.createCustomVideoTrack({ mediaStreamTrack: cs.getVideoTracks()[0], bitrateMax: 600, bitrateMin: 120, optimizationMode: 'motion' });
+    liveTrack = await liveMakeTrack();
     await client.publish([liveTrack]);
     if (g !== liveGen || !joined) { const lt = liveTrack; liveTrack = null; try { await client.unpublish([lt]); } catch (e) {} try { lt.stop(); lt.close(); } catch (e) {} liveRelease(); return; }
     liveOn = true; liveUid = myUid;
-    try { if (liveCan.parentNode) liveCan.parentNode.removeChild(liveCan); } catch (e) {}
+    try { $('lsView').innerHTML = ''; } catch (e) {}
     $('liveSetup').hidden = true; document.body.classList.remove('lsOpen'); lsPanelToggle(false);
     $('liveBox').hidden = false; $('liveBox').setAttribute('data-host', '1');
-    try { liveDismissed = false; const mt = liveTileAdd(String(myUid)); liveTrack.play(mt, { fit: 'cover' }); } catch (e) {}
+    try { liveDismissed = false; livePlayMine(); } catch (e) {}
     liveCtlRender();
     addMsg('📹 بدأت لايف فيديو', 'sys');
     liveTitleCur = title; liveReg(true);
@@ -5274,6 +5308,7 @@ async function liveFlip() {
     const old = liveStream; const ns = await liveGetStream();
     if (g !== liveGen || !liveStream || !liveVidEl) { try { ns.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
     liveStream = ns; liveVidEl.srcObject = ns; try { await liveVidEl.play(); } catch (e) {}
+    liveMirSync(); if (liveOn && g === liveGen) liveSwapTrack(true);
     try { old.getTracks().forEach(t => t.stop()); } catch (e) {}
     if (g !== liveGen) liveRelease();
   } catch (e) { liveFace = prev; if (g === liveGen) toast('مقدرتش أقلب الكاميرا'); }
@@ -5382,7 +5417,7 @@ setInterval(() => {
 }, 500);
 setInterval(() => { try { if (pk && pk.own === String(myUid) && liveOn) broadcast({ k: 'pk', a: 'y', p: pk.p, h: pk.h, rem: Math.max(1, Math.round((pk.end - Date.now()) / 1000)), sc: pk.sc }); } catch (e) {} }, 6000);
 async function liveRepub() {
-  try { if (liveOn && liveTrack && client) { const ou = liveUid; await client.publish([liveTrack]); liveUid = myUid; if (ou != null) liveTileDel(String(ou)); const mt = liveTileAdd(String(myUid)); liveTrack.play(mt, { fit: 'cover' }); } } catch (e) {}
+  try { if (liveOn && liveTrack && client) { const ou = liveUid; await client.publish([liveTrack]); liveUid = myUid; if (ou != null) liveTileDel(String(ou)); livePlayMine(); } } catch (e) {}
 }
 $('mLiveBtn').addEventListener('click', () => { try { closeSheet('menuSheet'); } catch (e) {} if (liveOn) liveStop(); else livePrepOpen(); });
 $('liveX').addEventListener('click', () => { if (liveOn) return; liveDismissed = true; try { (client && client.remoteUsers || []).forEach(u => { if (u.videoTrack) u.videoTrack.stop(); }); } catch (e) {} $('liveVid').innerHTML = ''; $('liveBox').hidden = true; });
@@ -5425,6 +5460,7 @@ async function liveScan() {
   } catch (e) {}
 }
 setInterval(liveScan, 6000);
+setInterval(() => { try { if (!$('liveSetup').hidden) liveSetPrev(); if (liveOn) liveSwapTrack(); } catch (e) {} }, 800);
 $('lsClose').addEventListener('click', livePrepClose);
 $('lsAud').addEventListener('click', () => { livePrepClose(); toast('إنت في البث الصوتي العادي 🎙️'); });
 $('lsFlip').addEventListener('click', liveFlip);
@@ -9026,7 +9062,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.185';
+const APP_VERSION = 'v1.14.186';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
