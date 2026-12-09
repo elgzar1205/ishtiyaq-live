@@ -233,16 +233,16 @@
     function fin(u) { if (done) return; done = true; if (u) c._u = u; cb(u); }
     function go() { try { fetch(window[k]).then(function (r) { return r.blob(); }).then(function (b) { window[k] = null; fin(URL.createObjectURL(b)); }).catch(function () { fin(null); }); } catch (e) { fin(null); } }
     if (window[k]) { go(); return; }
-    var sc = document.createElement('script'); sc.src = 'entv-' + id + '.js?v=171'; sc.onload = go; sc.onerror = function () { fin(null); };
+    var sc = document.createElement('script'); sc.src = 'entw-' + id + '.js?v=172'; sc.onload = go; sc.onerror = function () { fin(null); };
     document.head.appendChild(sc);
     setTimeout(function () { fin(null); }, 9000);
   }
   function playClip(id, barHtml, url) {
     var t = BYID[id], c = CLIPS[id]; ensureCss();
     var el = document.createElement('div'); el.className = 'entx'; el.style.setProperty('--c', t.c); el.style.animationDuration = (c.d + 0.5) + 's';
-    el.innerHTML = '<div class="exbg" style="animation-duration:' + (c.d + 0.5) + 's"></div><div class="exclip"><video muted playsinline webkit-playsinline preload="auto" src="' + url + '"></video></div>' + (barHtml || '');
+    el.innerHTML = '<div class="exbg" style="animation-duration:' + (c.d + 0.5) + 's"></div><div class="exclip"><video playsinline webkit-playsinline preload="auto" src="' + url + '"></video></div>' + (barHtml || '');
     document.body.appendChild(el);
-    var v = el.querySelector('video'); try { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    var v = el.querySelector('video'); try { v.muted = false; v.volume = 1; var p = v.play(); if (p && p.catch) p.catch(function () { try { v.muted = true; v.play(); } catch (e2) {} }); } catch (e) {}
     setTimeout(function () { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} try { el.remove(); } catch (e) {} }, (c.d + 0.6) * 1000);
     return el;
   }
