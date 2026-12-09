@@ -3364,7 +3364,18 @@ function cpPersist(skipCloud) {
   if (!skipCloud) { try { db.collection('rooms').doc(CHANNEL).set({ couple: { pairs: couples } }, { merge: true }); } catch (e) {} }
 }
 function cpFindByName(nm) { let f = null; members.forEach((m, uid) => { if (f === null && m.name === nm) f = String(uid); }); return f; }
+function cpDedupe() {
+  try {
+    if (couples.length < 2) return;
+    const used = new Set(), keep = [];
+    couples.slice().sort((x, y) => cpKey(x) < cpKey(y) ? -1 : 1).forEach(p => { const a = String(p.a), b = String(p.b); if (used.has(a) || used.has(b)) return; used.add(a); used.add(b); keep.push(p); });
+    if (keep.length === couples.length) return;
+    couples = keep;
+    try { localStorage.setItem('il_couple_' + CHANNEL, JSON.stringify({ pairs: couples })); } catch (e) {}
+  } catch (e) {}
+}
 function healCouple() {
+  cpDedupe();
   if (!couples.length) return;
   let changed = false;
   couples.forEach(p => {
@@ -3392,6 +3403,7 @@ function addCouple(a, b, an, bn) {
   if (a === b || !a || !b || a === 'null' || b === 'null') return null;
   const k = cpKey({ a: a, b: b });
   if (couples.some(p => cpKey(p) === k)) return null;
+  if (cpPairOf(a) || cpPairOf(b)) return null;
   const p = { a: a, b: b, an: an || '', bn: bn || '' };
   couples.push(p);
   return p;
@@ -3417,6 +3429,7 @@ function mergeCouples(pairs) {
     if (!cpMember(p.a) || !cpMember(p.b) || p.a === p.b) return;
     const k = cpKey(p);
     if (couples.some(x => cpKey(x) === k)) return;
+    if (!couples.some(x => p.an && p.bn && ((x.an === p.an && x.bn === p.bn) || (x.an === p.bn && x.bn === p.an))) && (cpPairOf(p.a) || cpPairOf(p.b))) return;
     const same = couples.find(x => p.an && p.bn && ((x.an === p.an && x.bn === p.bn) || (x.an === p.bn && x.bn === p.an)));
     if (same) { same.a = p.a; same.b = p.b; same.an = p.an; same.bn = p.bn; ch = true; return; }
     couples.push(p); ch = true; cpAnnounce(p, true);
@@ -5272,7 +5285,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
         renderSeats();
         cpAnnounce(np);
         broadcast({ k: 'couple', a: myUid, b: cuid, an: myName, bn: cm.name });
-      } else toast('السي بي ده موجود بالفعل 💓');
+      } else toast(cpPairOf(myUid) || cpPairOf(cuid) ? 'كل واحد ليه CP واحد بس 💓 شيل القديم الأول' : 'السي بي ده موجود بالفعل 💓');
     } else toast('اختار حد تاني على المايك علشان السي بي 💓');
   }
   roomCoinEvent(myName, g.p * qty);
@@ -7131,8 +7144,8 @@ function pfCpPopup() {
   let list = couples.slice(); const wrap = document.createElement('div'); wrap.id = 'pfCp'; wrap.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;direction:rtl';
   const rows = list.map((p, i) => { const ma = cpMember(p.a), mb = cpMember(p.b), sc = (seatHearts[p.a] || 0) + (seatHearts[p.b] || 0); const mineP = String(p.a) === String(myUid) || String(p.b) === String(myUid) || isOwnerUser();
     return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f0a8c8">' + (mineP ? '<div style="display:flex;flex-direction:column;gap:5px"><button data-cpa="swap" data-i="' + i + '" style="background:#3a7ad8;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-size:12px">تبديل</button><button data-cpa="del" data-i="' + i + '" style="background:#e03a4a;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-size:12px">إزالة</button></div>' : '<div style="width:62px"></div>') + '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:2px">' + pfAv(ma && ma.photo, p.an, 44, '#ff7ab8') + '<span style="font-size:22px;color:#ff4d8a">💗</span>' + pfAv(mb && mb.photo, p.bn, 44, '#ff7ab8') + '</div><div style="font-size:12px;font-weight:900;color:#c4286a;min-width:54px;text-align:center">' + kFmt(sc) + '</div></div>'; }).join('');
-  wrap.innerHTML = '<div style="width:88%;max-width:360px;max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#ffe3ef,#ffb6d4);border:3px solid #f5cf6a;border-radius:18px;padding:14px;color:#7a1a4a"><div style="text-align:center;font-weight:900;font-size:17px;margin-bottom:6px">قائمة CP</div>' + (rows || '<div style="text-align:center;padding:24px;opacity:.7">لا توجد أزواج CP في الغرفة الحالية</div>') + '<button data-cpa="close" style="margin-top:12px;width:100%;background:#e0409a;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:900">إغلاق ✕</button></div>';
-  wrap.addEventListener('click', e => { const b = e.target.closest('[data-cpa]'); if (e.target === wrap) { wrap.remove(); return; } if (!b) return; const a = b.getAttribute('data-cpa'); if (a === 'close') { wrap.remove(); return; } const p = list[+b.getAttribute('data-i')]; if (!p) return; if (a === 'swap') { wrap.remove(); try { cpSwapPick(p); } catch (er) { toast('تعذر التبديل'); } return; } try { endCouple(true, p.a, p.b); } catch (er) {} wrap.remove(); toast('💔 السي بي اتحلّ'); });
+  wrap.innerHTML = '<div style="width:88%;max-width:360px;max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#ffe3ef,#ffb6d4);border:3px solid #f5cf6a;border-radius:18px;padding:14px;color:#7a1a4a"><div style="text-align:center;font-weight:900;font-size:17px;margin-bottom:6px">قائمة CP</div>' + (rows || '<div style="text-align:center;padding:24px;opacity:.7">لا توجد أزواج CP في الغرفة الحالية</div>') + '' + ((list.length && (isOwnerUser() || iAmRoomOwner())) ? '<button data-cpa="clear" style="margin-top:12px;width:100%;background:#e03a4a;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:900">مسح كل الـ CP 🗑️</button>' : '') + '<button data-cpa="close" style="margin-top:8px;width:100%;background:#e0409a;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:900">إغلاق ✕</button></div>';
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-cpa]'); if (e.target === wrap) { wrap.remove(); return; } if (!b) return; const a = b.getAttribute('data-cpa'); if (a === 'close') { wrap.remove(); return; } if (a === 'clear') { if (!confirm('تمسح كل الـ CP في الغرفة؟')) return; try { endCouple(true); } catch (er) {} wrap.remove(); toast('🗑️ اتمسح كل الـ CP'); return; } const p = list[+b.getAttribute('data-i')]; if (!p) return; if (a === 'swap') { wrap.remove(); try { cpSwapPick(p); } catch (er) { toast('تعذر التبديل'); } return; } try { endCouple(true, p.a, p.b); } catch (er) {} wrap.remove(); toast('💔 السي بي اتحلّ'); });
   document.body.appendChild(wrap);
 }
 function pfClick(e) {
@@ -8671,7 +8684,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.178';
+const APP_VERSION = 'v1.14.179';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
