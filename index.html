@@ -7107,12 +7107,32 @@ function pfIntro(name, id, chips) {
   h += '<div style="' + AG_BOX + 'padding:12px"><b style="color:#f5cf6a">⭐ هوية</b><div style="margin-top:8px">' + chips + '</div></div></div>';
   return h;
 }
+function cpSwapPick(p) {
+  const keep = String(p.b) === String(myUid) ? p.b : p.a, drop = String(keep) === String(p.a) ? p.b : p.a;
+  const keepName = String(keep) === String(p.a) ? (p.an || '') : (p.bn || '');
+  const cands = []; members.forEach((m, uid) => { const u = String(uid); if (u === String(keep) || u === String(drop) || !m || !m.name) return; cands.push([u, m]); });
+  const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;direction:rtl';
+  const rows = cands.map((c, i) => '<button data-sp="' + i + '" style="display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid #f0a8c8;border-radius:12px;padding:8px;margin:5px 0;color:#7a1a4a;font-weight:800;font-size:14px">' + pfAv(c[1].photo, c[1].name, 36, '#ff7ab8') + '<span style="flex:1;text-align:right">' + esc(c[1].name) + (c[1].seat >= 0 ? ' 🎙️' : '') + '</span></button>').join('');
+  w.innerHTML = '<div style="width:88%;max-width:360px;max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#ffe3ef,#ffb6d4);border:3px solid #f5cf6a;border-radius:18px;padding:14px;color:#7a1a4a"><div style="text-align:center;font-weight:900;font-size:16px;margin-bottom:4px">تبديل الشريك</div><div style="text-align:center;font-size:12px;margin-bottom:8px">' + esc(keepName) + ' 💗 اختار الشريك الجديد</div>' + (rows || '<div style="text-align:center;padding:20px;opacity:.7">مفيش حد تاني في الغرفة</div>') + '<button data-sp="x" style="margin-top:10px;width:100%;background:#e0409a;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:900">إلغاء ✕</button></div>';
+  w.addEventListener('click', e => {
+    const b = e.target.closest('[data-sp]'); if (e.target === w || (b && b.getAttribute('data-sp') === 'x')) { w.remove(); return; } if (!b) return;
+    const c = cands[+b.getAttribute('data-sp')]; if (!c) return;
+    w.remove();
+    try { endCouple(true, p.a, p.b); } catch (er) {}
+    const keepM = members.get(keep) || members.get(String(keep));
+    const kn = String(keep) === String(p.a) ? (p.an || (keepM && keepM.name) || '') : (p.bn || (keepM && keepM.name) || '');
+    const np = addCouple(keep, c[0], kn, c[1].name);
+    if (np) { cpPersist(); renderSeats(); cpAnnounce(np); try { broadcast({ k: 'couple', a: keep, b: c[0], an: kn, bn: c[1].name }); } catch (er) {} toast('💞 اتبدّل الشريك'); }
+    else toast('السي بي ده موجود بالفعل 💓');
+  });
+  document.body.appendChild(w);
+}
 function pfCpPopup() {
   let list = couples.slice(); const wrap = document.createElement('div'); wrap.id = 'pfCp'; wrap.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;direction:rtl';
   const rows = list.map((p, i) => { const ma = cpMember(p.a), mb = cpMember(p.b), sc = (seatHearts[p.a] || 0) + (seatHearts[p.b] || 0); const mineP = String(p.a) === String(myUid) || String(p.b) === String(myUid) || isOwnerUser();
     return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #f0a8c8">' + (mineP ? '<div style="display:flex;flex-direction:column;gap:5px"><button data-cpa="swap" data-i="' + i + '" style="background:#3a7ad8;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-size:12px">تبديل</button><button data-cpa="del" data-i="' + i + '" style="background:#e03a4a;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-size:12px">إزالة</button></div>' : '<div style="width:62px"></div>') + '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:2px">' + pfAv(ma && ma.photo, p.an, 44, '#ff7ab8') + '<span style="font-size:22px;color:#ff4d8a">💗</span>' + pfAv(mb && mb.photo, p.bn, 44, '#ff7ab8') + '</div><div style="font-size:12px;font-weight:900;color:#c4286a;min-width:54px;text-align:center">' + kFmt(sc) + '</div></div>'; }).join('');
   wrap.innerHTML = '<div style="width:88%;max-width:360px;max-height:70vh;overflow-y:auto;background:linear-gradient(180deg,#ffe3ef,#ffb6d4);border:3px solid #f5cf6a;border-radius:18px;padding:14px;color:#7a1a4a"><div style="text-align:center;font-weight:900;font-size:17px;margin-bottom:6px">قائمة CP</div>' + (rows || '<div style="text-align:center;padding:24px;opacity:.7">لا توجد أزواج CP في الغرفة الحالية</div>') + '<button data-cpa="close" style="margin-top:12px;width:100%;background:#e0409a;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:900">إغلاق ✕</button></div>';
-  wrap.addEventListener('click', e => { const b = e.target.closest('[data-cpa]'); if (e.target === wrap) { wrap.remove(); return; } if (!b) return; const a = b.getAttribute('data-cpa'); if (a === 'close') { wrap.remove(); return; } const p = list[+b.getAttribute('data-i')]; if (!p) return; try { endCouple(true, p.a, p.b); } catch (er) {} wrap.remove(); toast(a === 'swap' ? '💔 اتحل السي بي، اختار شريك جديد من الغرفة' : '💔 السي بي اتحلّ'); });
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-cpa]'); if (e.target === wrap) { wrap.remove(); return; } if (!b) return; const a = b.getAttribute('data-cpa'); if (a === 'close') { wrap.remove(); return; } const p = list[+b.getAttribute('data-i')]; if (!p) return; if (a === 'swap') { wrap.remove(); try { cpSwapPick(p); } catch (er) { toast('تعذر التبديل'); } return; } try { endCouple(true, p.a, p.b); } catch (er) {} wrap.remove(); toast('💔 السي بي اتحلّ'); });
   document.body.appendChild(wrap);
 }
 function pfClick(e) {
@@ -8651,7 +8671,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.177';
+const APP_VERSION = 'v1.14.178';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
