@@ -5720,13 +5720,13 @@ function armCombo(g) {
 }
 const LUCKY_TABLE = [[500, 0.005], [250, 0.01], [1000, 0.005], [500, 0.01], [100, 0.03], [50, 0.08], [10, 0.5], [5, 1], [2, 2.5], [1, 5]];
 const LUCKY_SCALE = 0.01;
-var ODDS = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1 } };
+var ODDS = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5 } };
 function oddsClean(c) {
-  const n = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1 } }; if (!c || typeof c !== 'object') return n;
+  const n = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5 } }; if (!c || typeof c !== 'object') return n;
   const num = (v, lo, hi, d) => { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : d; };
   n.h = num(c.h, 0, 100, 60);
   if (c.g && typeof c.g === 'object') Object.keys(c.g).forEach(k => { if (!/^[a-z]{2,12}$/.test(k)) return; const o = c.g[k] || {}; n.g[k] = { on: o.on === 0 || o.on === false ? 0 : 1, h: o.h == null || o.h === '' ? null : num(o.h, 0, 100, null) }; });
-  if (c.lk && typeof c.lk === 'object') { n.lk.on = c.lk.on === 0 || c.lk.on === false ? 0 : 1; n.lk.rate = num(c.lk.rate, 0, 300, 100); n.lk.big = c.lk.big === 0 || c.lk.big === false ? 0 : 1; }
+  if (c.lk && typeof c.lk === 'object') { n.lk.on = c.lk.on === 0 || c.lk.on === false ? 0 : 1; n.lk.rate = num(c.lk.rate, 0, 300, 100); n.lk.big = c.lk.big === 0 || c.lk.big === false ? 0 : 1; n.lk.f5 = num(c.lk.f5, 0, 100, 6); n.lk.f10 = num(c.lk.f10, 0, 100, 3); n.lk.f20 = num(c.lk.f20, 0, 100, 1.5); }
   return n;
 }
 function oddsApply(c) { ODDS = oddsClean(c); }
@@ -5737,7 +5737,7 @@ function oddsSub() {
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
-function luckyMult() { if (!ODDS.lk.on) return 0; let r = Math.random() * 100 / Math.max(0.01, ODDS.lk.rate / 100); if (ODDS.lk.rate <= 0) return 0; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; if (!ODDS.lk.big && m >= 250 && i < 2) return LUCKY_TABLE[9][0]; return m >= 250 && i < 2 ? m : m > 1 ? Math.round((1 + (m - 1) * LUCKY_SCALE) * 100) / 100 : m; } } return 0; }
+function luckyMult() { if (!ODDS.lk.on) return 0; const r0 = Math.random() * 100, f5 = +(ODDS.lk.f5 == null ? 6 : ODDS.lk.f5), f10 = +(ODDS.lk.f10 == null ? 3 : ODDS.lk.f10), f20 = +(ODDS.lk.f20 == null ? 1.5 : ODDS.lk.f20); if (r0 < f20) return 20; if (r0 < f20 + f10) return 10; if (r0 < f20 + f10 + f5) return 5; let r = Math.random() * 100 / Math.max(0.01, ODDS.lk.rate / 100); if (ODDS.lk.rate <= 0) return 0; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; if (!ODDS.lk.big && m >= 250 && i < 2) return LUCKY_TABLE[9][0]; return m >= 250 && i < 2 ? m : m > 1 ? Math.round((1 + (m - 1) * LUCKY_SCALE) * 100) / 100 : m; } } return 0; }
 async function doSendGift(g, qty, targetSeat, targetUid) {
   if (invGuard()) return false;
   const occ = seatOccupants();
@@ -6528,6 +6528,7 @@ function oddsAdminOpen() {
     '<div style="margin:6px 0;font-size:12px"><label><input type="checkbox" id="odLkOn"' + (ODDS.lk.on ? ' checked' : '') + '> الأرباح شغالة (لو اتقفلت محدش بيكسب)</label></div>' +
     '<div style="font-size:12px">نسبة الكسب % (100 = الوضع الحالي، 0 = مفيش كسب، 300 = أكتر 3 مرات)</div><input id="odLkRate" type="number" min="0" max="300" value="' + ODDS.lk.rate + '" style="' + IN + ';width:100%;margin:2px 0 8px">' +
     '<div style="margin:6px 0;font-size:12px"><label><input type="checkbox" id="odLkBig"' + (ODDS.lk.big ? ' checked' : '') + '> الضربات الكبيرة (x250 وأكتر) شغالة</label></div>' +
+    '<div style="font-size:12px;margin:4px 0">ضربات سريعة (x5 / x10 / x20 حقيقية): فرصة الكسب % لكل واحدة</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkF5" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f5 + '" style="' + IN + '"><input id="odLkF10" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f10 + '" style="' + IN + '"><input id="odLkF20" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f20 + '" style="' + IN + '"></div>' +
     '<div style="font-size:10px;opacity:.7;margin:6px 0">الروليت والأسد الجشع وعجلة الفواكه نتيجتهم جماعية للكل: التحكم فيهم فتح وقفل بس. Goal Rush ليها إعداداتها (RTP) من القائمة.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-gold" id="odSave" style="flex:1">حفظ</button><button id="odReset" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">الافتراضي</button><button id="odClose" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">إغلاق</button></div>' +
     '<div style="font-size:10px;opacity:.7;margin-top:8px">التغيير بيتحفظ في السحابة ويوصل للاعبين المتصلين. المالك بيقدر يفتح كل الألعاب حتى لو مقفولة — عشان تجرب القفل أو نسبة الخسارة لازم تجرب من حساب تاني مش حسابك.</div></div>';
@@ -6550,7 +6551,7 @@ function oddsAdminOpen() {
   $('odSave').addEventListener('click', () => {
     const g = {}; m.querySelectorAll('.odOn').forEach(x => { g[x.dataset.k] = { on: x.checked ? 1 : 0, h: null }; });
     m.querySelectorAll('.odH').forEach(x => { if (x.value !== '') g[x.dataset.k].h = x.value; });
-    save({ h: $('odH').value, g: g, lk: { on: $('odLkOn').checked ? 1 : 0, rate: $('odLkRate').value, big: $('odLkBig').checked ? 1 : 0 } });
+    save({ h: $('odH').value, g: g, lk: { on: $('odLkOn').checked ? 1 : 0, rate: $('odLkRate').value, big: $('odLkBig').checked ? 1 : 0, f5: $('odLkF5').value, f10: $('odLkF10').value, f20: $('odLkF20').value } });
   });
 }
 $('mOddBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} oddsAdminOpen(); });
@@ -9260,7 +9261,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.194';
+const APP_VERSION = 'v1.14.195';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
