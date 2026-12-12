@@ -1434,6 +1434,47 @@
     body:has(#roomPage:not([hidden])) .lanterns { display:none; }
     body:has(#roomPage:not([hidden])) .roompage .status { display:none; }
   }
+.ilv1, #userCardSheet[data-vip-look="1"]{--ilvip:#ffd6aa;}
+.ilv2, #userCardSheet[data-vip-look="2"]{--ilvip:#73f2de;}
+.ilv3, #userCardSheet[data-vip-look="3"]{--ilvip:#91caff;}
+.ilv4, #userCardSheet[data-vip-look="4"]{--ilvip:#ffd477;}
+.ilv5, #userCardSheet[data-vip-look="5"]{--ilvip:#ff9edb;}
+.ilv6, #userCardSheet[data-vip-look="6"]{--ilvip:#b7ef85;}
+.ilv7, #userCardSheet[data-vip-look="7"]{--ilvip:#d2aaff;}
+#vipPage .viphero{background:radial-gradient(ellipse at 50% 0%,#38314c,#181428 60%);border-color:#9b877b}
+#vipPage .vcrest{animation:none;font-size:68px;min-height:75px}
+#vipPage .vpic,.seat[class*="ilv"] .sname,#pName[class*="ilv"],#ucName span[class*="ilv"],.msg b[class*="ilv"]{color:var(--ilvip,#ffe6b7)}
+#vipPage .vperk{border-color:var(--ilvip,#bbacaa);min-height:82px}
+#vipPage .ilvip-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 10px 12px}
+.ilvip-tools button{padding:9px 13px;border:1px solid #beab90;color:#fff0d7;background:#211b33;border-radius:10px;font-weight:750}
+#vipDemoArt:not(:empty){border:1px solid var(--ilvip);color:var(--ilvip);margin:10px 14px;padding:10px;border-radius:10px;text-align:center}
+.ilvip-badge{display:inline-block;margin-inline-start:3px;color:var(--ilvip);border:1px solid currentColor;padding:0 4px;border-radius:5px;font-size:8px;line-height:1.4;vertical-align:1px}
+.ilvip-frame{position:absolute;inset:-3px;border:2px solid var(--ilvip);border-radius:50%;pointer-events:none;z-index:4;outline:1px dashed var(--ilvip);outline-offset:3px}
+.seat.ilvip-wave.speaking .avatar{box-shadow:0 0 0 3px var(--ilvip);border-color:var(--ilvip)}
+.msg.ilvip-chat{border:1px solid var(--ilvip);border-inline-start:3px solid var(--ilvip)}
+#userCardSheet[data-vip-look]:not([data-vip-look=""]){border-top:2px solid var(--ilvip)}
+.ilvip-entry{position:absolute;z-index:90;bottom:78px;left:12px;right:12px;max-width:380px;margin:auto;border:1px solid var(--ilvip);border-radius:100px;padding:10px;color:var(--ilvip);background:#1d162b;text-align:center;font-weight:800;pointer-events:none;animation:ilVipIn 2.1s ease both}
+@keyframes ilVipIn{0%{opacity:0;transform:translateX(15px)}15%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-8px)}}
+@media(prefers-reduced-motion:reduce){.ilvip-entry{animation:none}}
+
+.ilxp-w{--xpl:#c6adff;--xpa:#6740c5;--xpb:#33176f}.ilxp-c{--xpl:#9de4ff;--xpa:#176fa9;--xpb:#12476f}.ilxp-g{--xpl:#ffcc8f;--xpa:#a56022;--xpb:#66330e}
+.ilxp-row{display:flex;gap:7px;align-items:center;flex-wrap:nowrap;justify-content:center;margin:7px 0;max-width:100%}
+.ilxp-pill{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;border:1px solid var(--xpl);border-radius:999px;color:white;background:linear-gradient(120deg,var(--xpb),var(--xpa));padding:2px 8px 2px 4px;direction:ltr;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;vertical-align:middle;flex:none}
+.ilxp-row button.ilxp-pill{min-height:28px;cursor:pointer}.ilxp-pill svg{width:17px;height:17px;fill:#ffffff25;stroke:var(--xpl);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;filter:drop-shadow(0 1px 1px #21112b)}
+#ilXpDialog{position:fixed;inset:0;max-height:min(86dvh,780px);width:min(96vw,480px);max-width:none;box-sizing:border-box;border:1px solid #9a7ac7;color:#f6efff;background:#190e2c;border-radius:18px;padding:0;overscroll-behavior:contain;box-shadow:0 16px 70px #050209c9}
+#ilXpDialog::backdrop{background:#080214bc}#ilXpDialog[open]{display:flex;flex-direction:column}#ilXpDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#291641}#ilXpDialog header button{font-size:24px;line-height:1;background:transparent;color:#fff;border:0;min-width:36px;min-height:36px}
+#ilXpTabs{display:flex;gap:6px;padding:10px 12px}#ilXpTabs button{flex:1;white-space:nowrap;padding:8px 5px;border-radius:9px;border:1px solid #775c96;color:#fff;background:#251737}#ilXpTabs button[aria-pressed="true"]{background:var(--xpb);border-color:var(--xpl);color:white}
+#ilXpScroll{padding:0 12px 16px;overflow:auto;min-height:0}#ilXpProgress{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--xpb);border:1px solid var(--xpl);padding:9px;border-radius:10px}#ilXpProgress strong{flex:1}#ilXpBar{width:100%;height:11px;accent-color:#b394ff;margin-top:8px}#ilXpNext,#ilXpRule,#ilXpStart{font-size:13px;margin:6px 0;color:#dfd2f1}#ilXpStart{color:#c8b4dd}
+#ilXpDialog table{width:100%;border-collapse:collapse;text-align:center;font-size:13px;margin-top:12px}#ilXpDialog th,#ilXpDialog td{padding:6px 4px;border-bottom:1px solid #4e3866}#ilXpDialog thead{background:#302044}#ilXpDialog tr.current{background:#3c245b}
+
+#profilePage #pLvl[hidden],#vipPage #vipDemo[hidden],#vipPage #vipLook[hidden]{display:none!important}
+.roompage > .ilvip-entry.ilvip-entry{position:absolute;z-index:92}
+.ilvip-entry.ilv7{background:linear-gradient(95deg,#211638,#543275,#211638);box-shadow:0 0 18px #b38bf9a1;border-width:2px}
+#vipPage{padding-bottom:100px}#vipPage .viptabs{position:relative}#ilXpDialog{margin:auto;max-height:min(86dvh,780px)}
+.ilvip-icon{width:1em;height:1em;display:inline-block;vertical-align:middle;fill:#ffffff14;stroke:var(--ilvip,#e9c97e);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}#vipCrest{font-size:68px}#vipDemoArt .ilvip-icon,.ilvip-entry .ilvip-icon{font-size:24px}
+#vipDemoArt.ilv7{box-shadow:0 0 14px #b38bf96f}
+
+.roomcard.urc[class*=ilv]{box-shadow:inset 0 0 0 1px var(--ilvip)}.roomcard.urc[class*=ilv] .rname{color:var(--ilvip)}.roomcard.urc .ilvip-icon{margin-inline-start:4px}.ilvip-frame.ilv4,.ilvip-frame.ilv5,.ilvip-frame.ilv6,.ilvip-frame.ilv7{box-shadow:0 0 7px var(--ilvip)}#vipDemoArt:not(:empty){position:fixed;z-index:980;bottom:90px;left:12px;right:12px;margin:0 auto;max-width:330px;background:#251638;pointer-events:none}#vipPage .vcrest{font-size:62px}
 </style>
 </head>
 <body>
@@ -1513,7 +1554,7 @@
     <div class="pf-id">
       <div class="pname"><span id="pName">ضيف</span> <span style="color:#2c8dff">✓</span></div>
       <div class="pf-badges"><span class="pf-idb">ID <b id="pUid">—</b></span><button id="copyUidBtn">نسخ 📋</button></div>
-      <div class="pf-chips"><span class="lvlbadge" id="pLvl">LV.1</span><span class="pf-chip vip" id="pfVipChip">VIP</span></div>
+      <div class="pf-chips"><span class="lvlbadge" id="pLvl" hidden>LV.1</span><span class="pf-chip vip" id="pfVipChip">VIP</span></div><div id="ilXpProfile"></div>
     </div>
     <div class="pavatar" id="pAvatar">؟</div>
   </div>
@@ -1587,12 +1628,13 @@
     <div class="vcrest" id="vipCrest">👑</div>
     <div class="vbig" id="vipBig">VIP 0</div>
     <div class="vprivs" id="vipPrivs">👑 Privileges 0</div>
-    <p>اجمع نقاط من الهدايا والألعاب عشان تطلع مستويات أعلى — كل الـ VIP بالعملات المجانية 🪙</p>
+    <p>المستوى بيتحدد بنقاط VIP في حسابك، من غير شراء باقة أو اشتراك جديد.</p>
     <div class="vprog"><div class="vbar" id="vipBar" style="width:0%"></div></div>
     <div class="vprogtext" id="vipProgText"></div>
     <div class="vnoble" id="vipNoble"></div>
   </div>
   <div class="vperks" id="vipPerks"></div>
+  <div class="ilvip-tools"><button type="button" id="vipDemo">جرّب شكل الدخلة</button><button type="button" id="vipLook" hidden></button></div><div id="vipDemoArt" aria-live="polite"></div>
   <div style="padding:0 14px 14px"><button class="btn-gold" id="vipBack" style="width:100%">رجوع</button></div>
 </div>
 
@@ -2046,6 +2088,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<dialog id="ilXpDialog" aria-label="وصف المستوى" dir="rtl"><header><strong>وصف المستوى</strong><button id="ilXpClose" type="button" aria-label="إغلاق">×</button></header><nav id="ilXpTabs" aria-label="مسارات المستوى"></nav><div id="ilXpScroll"><div id="ilXpProgress"></div><progress id="ilXpBar" aria-label="التقدم للمستوى القادم"></progress><p id="ilXpNext"></p><p id="ilXpRule"></p><p id="ilXpStart">الخبرة دي بتتحسب من النشاط الجديد. الرصيد والهدايا القديمة زي ما هي.</p><table><thead><tr><th scope="col">المستوى</th><th scope="col">الخبرة المطلوبة</th></tr></thead><tbody id="ilXpRows"></tbody></table></div></dialog>
 <script>
 function showErr(msg) {
   try {
@@ -2410,7 +2453,7 @@ function lvlOf(sp) { sp = +sp || 0; return Math.min(999, Math.floor(Math.pow(sp 
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
 function currentVip() { return (isOwnerUser() && !econ3Done()) ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
-  const vip = currentVip();
+  const vip = vipLevel(store.vipPts||0);
   if (!vip) return;
   const o = shopGet();
   for (let l = 1; l <= vip; l++) (VIP_GRANTS[l] || []).forEach(([kind, id]) => {
@@ -2419,25 +2462,115 @@ function grantVipPerks() {
   });
   localStorage.setItem('il_shop', JSON.stringify(o));
 }
+const VIP_STYLES = [null, ["فجر اللؤلؤ", "🐏", "#ffd6aa"], ["مدّ البحر", "🐬", "#73f2de"], ["سماء الصقيع", "🦌", "#91caff"], ["شعلة العنبر", "🦅", "#ffd477"], ["ورد الليل", "🐅", "#ff9edb"], ["تاج الغابة", "🦁", "#b7ef85"], ["شفق القمر", "🐉", "#d2aaff"]];
+const VIP_ART = ['', 'M7 12C2 10 3 4 7 4s5 5 1 6m9 2c5-2 4-8 0-8s-5 5-1 6M6 11l2 7 4 3 4-3 2-7-6-1Z', 'M3 16c4-9 8-10 12-9l3-3 1 4 3 2-3 1c-2 5-5 7-10 7l-2 3 0-4Z', 'M8 11 5 7 5 3m2 6L2 7m14 4 3-4V3m-2 6 5-2M7 11l2 7 3 3 3-3 2-7-5 2Z', 'M2 8l7 3 3-5 3 5 7-3-4 9-4-2-2 5-2-5-4 2Z', 'M7 7 4 3l-1 8 2 5 7 5 7-5 2-5-1-8-3 4-5-2ZM4 10l4 1m12-1-4 1m-7 4 3 2 3-2m-3-9v5', 'M7 4l5-2 5 2 4 5 1 5-5 5-5 3-6-4-4-4 1-5ZM7 8l-1 6 6 5 6-5-1-6-5 1Z', 'M2 15l4-1 3-7 4 3 1-6 3 3 5 1-2 5-4 1 2 4-6 4-1-5-4 2Z', 'M3 16 7 8l4 3 2-7 3 7 5-3 1 8-3 4H6Z', 'M2 9l5 3 5-8 5 8 5-3-3 11H5Z'];
+function vipArt(v){return `<svg class="ilvip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${VIP_ART[v]||VIP_ART[1]}"/></svg>`;}
+const VIP_MODES = ['auto', 'classic'];
+function vipDesign(v) { return VIP_STYLES[Math.min(7, Math.max(0, Math.trunc(Number(v) || 0)))] || null; }
+function vipAppearance(v) { try { const earned=vipLevel(store.vipPts||0), mode=localStorage.getItem('il_vip_look_' + (fbUser ? fbUser.uid : 'guest')); return mode==='classic'||(earned>7&&mode!=='auto') ? 0 : Math.min(7,earned); } catch (e) { return 0; } }
+function vipClass(v) { return vipDesign(v) ? ' ilv' + Math.min(7, Math.trunc(+v)) : ''; }
+function vipBadge(v) { return vipDesign(v) ? '<span class="ilvip-badge'+vipClass(v)+'" dir="ltr">VIP '+Math.min(9,Math.trunc(+v))+'</span>' : ''; }
+function vipFrame(v) { return vipDesign(v) ? '<span class="ilvip-frame'+vipClass(v)+'" aria-hidden="true"></span>' : ''; }
 let vipSel = null;
 function renderVip() {
   const vip = currentVip();
   if (vipSel === null) vipSel = Math.max(1, vip);
   grantVipPerks();
-  $('vipBig').textContent = isOwnerUser() ? 'VIP 9 👑 المالك' : VIP_NAMES[vip];
-  const next = VIP_TIERS[vip + 1];
-  if (next === undefined) { $('vipBar').style.width = '100%'; $('vipProgText').textContent = 'وصلت أعلى مستوى VIP 👑'; }
-  else { const prevT = VIP_TIERS[vip], ch = store.vipPts || 0; $('vipBar').style.width = Math.max(0, Math.min(100, Math.round((ch - prevT) / (next - prevT) * 100))) + '%'; $('vipProgText').textContent = `مشحون 🪙${kFmt(ch)} — باقي 🪙${kFmt(Math.max(0, next - ch))} للمستوى التالي`; }
-  $('vipTabs').innerHTML = VIP_NAMES.slice(1).map((nm, i) => `<button class="vtab${i + 1 === vipSel ? ' on' : ''}" data-v="${i + 1}">${nm}</button>`).join('');
-  document.querySelectorAll('#vipTabs .vtab').forEach(b => b.addEventListener('click', () => { vipSel = parseInt(b.dataset.v, 10); renderVip(); }));
-  const perks = VIP_PERKS[vipSel] || [];
-  const got = perks.filter(x => x[2]).length;
-  $('vipCrest').textContent = VIP_CREST[vipSel];
-  $('vipCrest').className = 'vcrest vg' + vipSel;
-  $('vipPrivs').textContent = '👑 Privileges ' + VIP_PRIVS[vipSel];
-  $('vipNoble').textContent = `🏅 المظهر النبيل ${got}/${perks.length}`;
-  $('vipPerks').innerHTML = perks.map(x => `<div class="vperk${x[2] && vipSel <= vip ? '' : ' locked'}"><div class="vpic">${x[0]}</div><div class="vpn">${x[1]}</div></div>`).join('');
+  $('vipBig').textContent = VIP_NAMES[vip];
+  const pts = Math.max(0,+store.vipPts || 0), earned=vipLevel(pts), next=VIP_TIERS[earned + 1], base=VIP_TIERS[earned];
+  $('vipBar').style.width = next ? Math.max(0, Math.min(100, (pts-base)/(next-base)*100))+'%' : '100%';
+  $('vipProgText').textContent = 'نقاط VIP: '+pts.toLocaleString('en')+(vip!==earned?' · مستوى النقاط VIP '+earned:'')+(next?' · باقي '+Math.max(0,next-pts).toLocaleString('en'):' · أعلى مستوى 👑');
+  const d=vipDesign(vipSel), active=vip>=vipSel;
+  const rail=$('vipTabs'), at=rail.scrollLeft;
+  rail.innerHTML = VIP_NAMES.slice(1).map((nm,i)=>`<button class="vtab${i+1===vipSel?' on':''}" aria-pressed="${i+1===vipSel}" data-v="${i+1}">${nm}</button>`).join('');
+  rail.scrollLeft=at; const selected=rail.querySelector('.vtab.on'); if(selected && (selected.offsetLeft<rail.scrollLeft || selected.offsetLeft+selected.offsetWidth>rail.scrollLeft+rail.clientWidth)) rail.scrollLeft=selected.offsetLeft-(rail.clientWidth-selected.offsetWidth)/2;
+  rail.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vipSel=+b.dataset.v;renderVip();});
+  $('vipCrest').innerHTML = vipArt(vipSel);
+  $('vipCrest').className='vcrest'+vipClass(vipSel);
+  $('vipPrivs').textContent='VIP '+vipSel+(vipSel<=7?' · '+d[0]:' · مزايا المستوى الأصلية');
+  $('vipNoble').textContent=(active?(vipSel>earned?'معاينة للمالك':'مفتوح لحسابك'):'مقفل · المطلوب '+VIP_TIERS[vipSel].toLocaleString('en')+' نقاط VIP');
+  const extras=[['⌑','شارة المقعد'],['◇','إطار لامع'],['✪','شارة الشات'],['✧','دخلة مضيئة']];
+  const count=Math.min(vipSel-1,extras.length);
+  const tiles=vipSel<=7?[['✦','لون الاسم'],['◉','إطار الصورة'],[vipArt(vipSel),'دخلة الغرفة'],['▱','فقاعة الدردشة'],['≋','موجة المايك'],['▤','بطاقة الغرفة'],...extras.filter((_,i)=>vipSel>=[2,4,6,7][i])]:VIP_PERKS[vipSel].filter(x=>x[2]);
+  $('vipPerks').innerHTML = tiles.map(([icon, label])=>`<div class="vperk${active?'':' locked'}${vipClass(vipSel)}"><div class="vpic">${icon}</div><div class="vpn">${label}</div></div>`).join('');
+  const look=$('vipLook'); look.hidden=!earned; look.textContent=vipAppearance(vip)?'استخدم مظهري العادي':'فعّل مظهر VIP';
+  look.onclick=()=>{try {localStorage.setItem('il_vip_look_'+(fbUser?fbUser.uid:'guest'),vipAppearance(vip)?'classic':'auto');}catch(e){}refreshProfileUI();shopBroadcast();cloudSave();renderVip();};
+  $('vipDemo').hidden=vipSel>7;
+  $('vipDemo').onclick=()=>{const e=$('vipDemoArt');e.className='ilvip-demo'+vipClass(vipSel);e.innerHTML=vipArt(vipSel)+' '+d[0];clearTimeout(e._timer);e._timer=setTimeout(()=>{e.className='';e.textContent='';},1700);};
 }
+// Separate earned XP from wallet balances and legacy mixed spend totals.
+function xpBand(start, step, n=10) { return Array.from({length:n}, (_,i)=>start+step*i); }
+const XP_SOCIAL = [0,1500,6000,10500,15000,21000,27000,33000,39000,45000, ...xpBand(90000,225000), ...xpBand(3000000,900000), ...xpBand(13500000,4500000), ...xpBand(75000000,22500000), ...xpBand(375000000,45000000), ...xpBand(1200000000,135000000), ...xpBand(3000000000,225000000), ...xpBand(6000000000,315000000), ...xpBand(11250000000,450000000), 19800000000];
+const XP_GAME = [0,10000,100000,200000,300000,400000,500000,660000,780000,900000,1800000,...xpBand(6300000,4500000,9),...xpBand(60000000,18000000),...xpBand(270000000,90000000),...xpBand(1500000000,450000000),...xpBand(7500000000,900000000),...xpBand(24000000000,2700000000),...xpBand(60000000000,4500000000),...xpBand(120000000000,6300000000),...xpBand(225000000000,9000000000),...xpBand(318000000000,12000000000,51)];
+const XP_TRACKS = {
+  w:['الثروة','كل عملة في الهدية العادية بنقطة خبرة، وهدية الحظ بتحسب 10٪.',XP_SOCIAL],
+  c:['السحر','كل ماسة بتستلمها من هدية بنقطة خبرة.',XP_SOCIAL],
+  g:['اللعبة','كل عملة بتتحسب في رهان لعبة بنقطة خبرة. المكسب واللفات المجانية مش بيتحسبوا.',XP_GAME]
+};
+const xpViews = new Map(), xpSeen = new Map();
+const xpKey = () => fbUser ? fbUser.uid : 'guest';
+function xpVal(x) { return typeof x === 'number' && x > 0 && Number.isFinite(x) ? Math.min(Number.MAX_SAFE_INTEGER,Math.trunc(x)) : 0; }
+function xpHere() {
+  const key=xpKey();
+  if (key==='guest' && !xpViews.has(key)) try { xpRead(key,JSON.parse(localStorage.getItem('il_xp_guest')||'{}')||{}); } catch(e) {}
+  return xpViews.get(key)||{};
+}
+function xpRead(key, data) { const next={w:xpVal(data?.wt)/10,c:xpVal(data?.c),g:xpVal(data?.g)}, old=xpViews.get(key)||{}; xpViews.set(key,next); return ['w','c','g'].some(k=>next[k]!==xpVal(old[k])); }
+function xpAdd(track,n) {
+  if (!Object.hasOwn(XP_TRACKS,track) || !Number.isFinite(n) || !(n>0)) return;
+  const field=track==='w'?'wt':track, raw=xpVal(track==='w'?Math.round(n*10):n); if(!raw)return;
+  const key=xpKey();
+  if (fbUser && db) {
+    // Increment instead of saving a read/modify/write total; concurrent devices can both contribute.
+    db.collection('users').doc(key).set({xpV1:{[field]:firebase.firestore.FieldValue.increment(raw)}},{merge:true}).catch(e=>{ if(xpKey()===key) toast('نقاط الخبرة ما اتحفظتش، راجع اتصالك'); console.warn('xp save',e); });
+    return;
+  }
+  const cur=xpHere(), next={wt:Math.round((cur.w||0)*10),c:cur.c,g:cur.g,[field]:xpVal((track==='w'?Math.round((cur.w||0)*10):xpVal(cur[track]))+raw)};
+  xpRead(key,next); try{ localStorage.setItem('il_xp_guest',JSON.stringify(next)); }catch(e){}
+  xpPaint();
+}
+function xpGiftId() { return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'_'+Math.random().toString(36).slice(2); }
+function xpGiftOnce(sender,id,g,q) {
+  if (!g || !Number.isSafeInteger(q) || q<=0) return;
+  if(typeof id==='string' && /^[\w-]{8,80}$/.test(id)) {
+    const key=xpKey()+'|'+String(sender)+'|'+id;
+    if(xpSeen.has(key)) return;
+    xpSeen.set(key,true);
+    if(xpSeen.size>2048) xpSeen.delete(xpSeen.keys().next().value);
+  }
+  xpAdd('c',giftDia(g,q));
+}
+function xpLvl(track,x) {const t=XP_TRACKS[track][2]; let i=0; while(i+1<t.length && x>=t[i+1]) i++; return i;}
+const XP_ICONS={w:'<path d="M6 10 3 5l5 2 4-5 4 5 5-2-3 5-1 5H7zM7 18h10M5 14c-3 0-3-3-3-3m17 3c3 0 3-3 3-3M6 20c-3 0-4-2-4-2m16 2c3 0 4-2 4-2"/>',c:'<path d="M12 20 3.8 12a5 5 0 0 1 7-7l1.2 1.2L13.2 5a5 5 0 0 1 7 7L12 20ZM8 10l2 2 4-4"/>',g:'<path d="M12 2 3.5 5.2v6.2c0 4.6 4.2 8.1 8.5 10.6 4.3-2.5 8.5-6 8.5-10.6V5.2L12 2Zm0 5 1.3 2.9 3.2.4-2.4 2.2.6 3.2-2.7-1.6-2.7 1.6.6-3.2-2.4-2.2 3.2-.4L12 7Z"/>'};
+function xpPill(k,lv,click=false) {
+  const inner='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+XP_ICONS[k]+'</svg><span>LV.'+lv+'</span>';
+  return click?`<button type="button" class="ilxp-pill ilxp-${k}" data-xp-open="${k}" aria-label="${XP_TRACKS[k][0]}، المستوى ${lv}">${inner}</button>`:`<span class="ilxp-pill ilxp-${k}" aria-label="${XP_TRACKS[k][0]}، المستوى ${lv}">${inner}</span>`;
+}
+function xpPills(data, clicks=false) {return `<div class="ilxp-row" dir="ltr">${Object.keys(XP_TRACKS).map(k=>xpPill(k,xpLvl(k,k==='w'?(data?.w||0):xpVal(data?.[k])),clicks)).join('')}</div>`;}
+function xpPaint() {
+  const data=xpHere(), el=$('ilXpProfile'), marks=Object.keys(XP_TRACKS).map(k=>xpLvl(k,xpVal(data[k]))).join(':');
+  if(el && el.dataset.levels!==marks){el.innerHTML=xpPills(data,true);el.dataset.levels=marks;}
+  const label='LV.'+xpLvl('w',xpVal(data.w)); if($('lvCard')) $('lvCard').textContent=label;
+  const dlg=$('ilXpDialog'); if(dlg?.open) xpDetail(dlg.dataset.track,false);
+}
+function xpDetail(k='w',open=true) {
+  if(!Object.hasOwn(XP_TRACKS,k)) k='w';
+  const dlg=$('ilXpDialog'), [name,rule,table]=XP_TRACKS[k], x=k==='w'?(xpHere().w||0):xpVal(xpHere()[k]), lv=xpLvl(k,x), next=table[lv+1];
+  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+  if(open || dlg.dataset.track!==k || dlg.dataset.level!==String(lv)) {
+    dlg.dataset.track=k;dlg.dataset.level=lv;
+    $('ilXpTabs').innerHTML=Object.entries(XP_TRACKS).map(([key,r])=>`<button type="button" data-xp-tab="${key}" aria-pressed="${key===k}" class="ilxp-${key}">${r[0]}</button>`).join('');
+    $('ilXpRows').innerHTML=table.slice(1).map((v,i)=>`<tr${i+1===lv?' class="current"':''}><th scope="row">${xpPill(k,i+1)}</th><td dir="ltr">${fmt(v)}</td></tr>`).join('');
+    $('ilXpRule').textContent=rule; $('ilXpProgress').className='ilxp-'+k;
+  }
+  $('ilXpProgress').innerHTML=xpPill(k,lv)+'<strong>'+name+'</strong><span dir="ltr">'+fmt(x)+' XP</span>';
+  const bar=$('ilXpBar');bar.max=next?next-table[lv]:1;bar.value=next?x-table[lv]:1;
+  $('ilXpNext').textContent=next?'باقي '+fmt(next-x)+' XP للمستوى '+(lv+1):'وصلت لأعلى مستوى';
+  if(open && !dlg.open) {dlg.showModal();$('ilXpClose').focus();}
+  if(open) $('ilXpScroll').scrollTop=0;
+}
+
+document.addEventListener('click',e=>{ const b=e.target.closest?.('[data-xp-open],[data-xp-tab],#ilXpClose'); if(!b)return; if(b.id==='ilXpClose')$('ilXpDialog').close(); else xpDetail(b.dataset.xpOpen||b.dataset.xpTab); });
 function refreshProfileUI() {
   const n = store.name, ph = store.photo;
   const isOwner = fbUser && fbUser.email === 'elgzar1205@gmail.com';
@@ -2455,7 +2588,9 @@ function refreshProfileUI() {
     $('profilePage').classList.remove('pbg-1', 'pbg-2', 'pbg-3', 'pbg-4');
     if (q.g && q.g !== 'none') $('profilePage').classList.add('pbg-' + q.g);
   } catch (e) {}
-  $('pAvatar').innerHTML = av + frOv;
+  $('pAvatar').innerHTML = av + frOv + vipFrame(vipAppearance(currentVip()));
+  if (vipAppearance(currentVip())>=6) $('pName').insertAdjacentHTML('beforeend',vipBadge(vipLevel(store.vipPts||0)));
+  $('pName').className = $('pName').className.replace(/\bilv[1-7]\b/g, '').trim() + vipClass(vipAppearance(currentVip()));
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
@@ -2468,7 +2603,7 @@ function refreshProfileUI() {
   $('walletVal').textContent = kFmt(store.coins);
   try { $('diamondsVal').textContent = kFmt(store.diamonds || 0); } catch (e) {}
   $('pLvl').textContent = 'LV.' + lvl;
-  $('lvCard').textContent = 'LV.' + lvl;
+  xpPaint();
   $('vipCard').textContent = 'VIP ' + vip; try { $('pfVipChip').textContent = 'VIP ' + vip; } catch (e) {}
   $('gBal').textContent = store.coins;
   const bb = $('betBal'); if (bb) bb.textContent = store.coins;
@@ -2502,6 +2637,8 @@ try {
     if (e && e.code) toast('مشكلة في تسجيل الدخول: ' + e.code);
   });
   firebase.auth().onAuthStateChanged(async (u) => {
+    const xpPrior = fbUser && fbUser.uid;
+    if (xpPrior && xpPrior !== u?.uid) { xpViews.delete(xpPrior); xpSeen.clear(); try { $('ilXpDialog').close(); } catch(e){} }
     fbUser = u;
     try { winsStart(); } catch (e) {}
     if (u) {
@@ -2566,10 +2703,12 @@ function watchUserDoc() {
   if (!fbUser || !db) return;
   try { if (userDocUnsub) userDocUnsub(); } catch (e) {}
   try {
-    userDocUnsub = db.collection('users').doc(fbUser.uid).onSnapshot(snap => {
-      if (!snap.exists) return;
-      if (snap.metadata && snap.metadata.hasPendingWrites) return; // echo of our own write: not an admin change
+    const watchUid = fbUser.uid;
+    userDocUnsub = db.collection('users').doc(watchUid).onSnapshot(snap => {
+      if (!snap.exists || !fbUser || fbUser.uid !== watchUid) return;
       const d = snap.data() || {};
+      if (xpRead(watchUid,d.xpV1)) xpPaint();
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; // echo of our own write: not an admin change
       try { if (d.customId && window.myCustomId !== d.customId) { window.myCustomId = d.customId; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} } } catch (e) {}
       if (d.banned && fbUser && fbUser.email !== 'elgzar1205@gmail.com') { try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} return; }
       let changed = false;
@@ -2615,6 +2754,7 @@ async function cloudSaveNow() {
     };
     if (isOwner()) merged.isOwner = true;
     merged.vipPts = Math.max(store.vipPts || 0, d.vipPts || 0);
+    merged.vipLook = vipAppearance();
     try { const _c = window.myCustomId || localStorage.getItem('il_custom_id'); if (_c) merged.customId = String(_c); } catch (e) {}
     await ref.set(merged, { merge: true });
     store.coins = merged.coins; store.diamonds = merged.diamonds;
@@ -2630,9 +2770,11 @@ async function cloudSaveNow() {
 async function cloudLoad() {
   if (!fbUser || !db) return;
   try {
-    const snap = await db.collection('users').doc(fbUser.uid).get();
-    if (snap.exists) {
+    const loadUid = fbUser.uid;
+    const snap = await db.collection('users').doc(loadUid).get();
+    if (snap.exists && fbUser?.uid === loadUid) {
       const d = snap.data();
+      xpRead(loadUid,d.xpV1);
       if ((d.coins || 0) > store.coins) store.coins = d.coins;
       if ((d.streak || 0) > store.streak) store.streak = d.streak;
       if ((d.earned || 0) > store.earned) store.earned = d.earned;
@@ -2936,6 +3078,7 @@ function showTab(tab) {
   if (tab === 'room') { roomMinimized = false; try { $('miniRoom').hidden = true; } catch (e) {} }
   else if (joined) { roomMinimized = true; try { const rb = $('roomBubble'); $('miniRoom').hidden = !!(rb && rb.classList.contains('on')); } catch (e) {} }
   try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
+  const xpDialog=$('ilXpDialog'); if(xpDialog?.open)xpDialog.close();
   homePage.hidden = tab !== 'home';
   profilePage.hidden = tab !== 'profile';
   roomPage.hidden = tab !== 'room';
@@ -2946,6 +3089,7 @@ function showTab(tab) {
   $('storePage').hidden = tab !== 'store';
   $('messagesPage').hidden = tab !== 'messages';
   if (tab === 'messages') { try { dmConvRender(); } catch (e) {} try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} try { rcptRender(); } catch (e) {} }
+  if (tab === 'profile') xpPaint();
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -3266,7 +3410,7 @@ function renderSeats(sp) {
 function renderSeatsNow(speakingUids) {
   const seated = new Map();
   const listeners = [];
-  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; } } catch (e) {}
+  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; me.vip = vipLevel(store.vipPts||0); me.vlook = vipAppearance(me.vip); } } catch (e) {}
   const _mm = invOn() ? new Map([...members].filter(([u]) => String(u) !== String(myUid))) : members;
   _mm.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); });
   try { const sk = new Set(); const kf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || ''); seated.forEach(([u, m]) => sk.add(kf(m))); _mm.forEach((m, uid) => { if (m.seat >= 0) return; const k = kf(m); if (sk.has(k) && m.name) return; sk.add(k); listeners.push([uid, m]); }); } catch (e) { _mm.forEach((m, uid) => { if (m.seat < 0) listeners.push([uid, m]); }); }
@@ -3298,9 +3442,9 @@ function renderSeatsNow(speakingUids) {
     if (e) {
       const [uid, m] = e;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
-      html += `<div class="seat occupied${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
-        <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
-        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div>${cseats.has(i) ? '<div class="shearts">' + kFmt(seatHearts[uid] || 0) + ' ❤</div>' : '<div class="shearts" style="visibility:hidden">0 ❤</div>'}</div>`;
+      html += `<div class="seat occupied${vipClass(m.vlook)}${m.vlook>=1?' ilvip-wave':''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
+        <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}${vipFrame(m.vlook)}</div>
+        <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}${m.vlook>=2?vipBadge(m.vip):''}</div>${cseats.has(i) ? '<div class="shearts">' + kFmt(seatHearts[uid] || 0) + ' ❤</div>' : '<div class="shearts" style="visibility:hidden">0 ❤</div>'}</div>`;
     } else {
       const _lk = seatLk(i);
       const ico = _lk ? '<span class="seatring lkring">🔒</span>' : (i === 0
@@ -3411,7 +3555,7 @@ const rbgBuf = {};
 async function broadcastHello() {
   if (invOn()) return;
   const q = eqGet();
-  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) };
+  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: lvlOf(store.giftSpent), vip: vipLevel(store.vipPts||0), vv: vipAppearance(currentVip()), ch: (store.earned || 0) };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
   if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
@@ -3477,7 +3621,16 @@ function entryGrand(name, photo, fx) {
   ov.innerHTML = '<div class="egglow"></div><div class="egstreaks"><i></i><i></i><i></i><i></i><i></i></div>' + art + '<div class="egbar"><span class="egav">' + av + '</span><span class="egtx"><b>' + esc(name) + '</b><small>دخل الغرفة · ' + esc(it.n) + '</small></span></div>';
   document.body.appendChild(ov); setTimeout(() => ov.remove(), 4300);
 }
-function showEntryBanner(name, photo, fx, banner) {
+function showEntryBanner(name, photo, fx, banner, look) {
+  const d = vipDesign(look);
+  if (d && !document.hidden && !invOn() && !roomSettings.nofx) {
+    const room=document.querySelector('.roompage'); if(!room)return;
+    room.querySelector('.ilvip-entry')?.remove();
+    const note=document.createElement('div'); note.className='ilvip-entry'+vipClass(look);
+    note.innerHTML=vipArt(look);note.append(document.createTextNode(' '+name+' · '+d[0])); room.appendChild(note);
+    note.addEventListener('animationend',()=>note.remove(),{once:true});setTimeout(()=>note.remove(),2500);
+    return;
+  }
   try { if (fx && fx !== 'none' && !invOn()) entryGrand(name, photo, fx); } catch (e) {}
   const el = document.createElement('div');
   el.className = 'entrybanner' + (fx && fx !== 'none' ? ' eb-' + fx : '') + (banner && banner !== 'none' ? ' ebn-' + banner : '');
@@ -4303,7 +4456,7 @@ async function join(roomId, roomName, ownerUid) {
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
     renderSeats();
-    try { if (!invOn()) { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n); } } catch (e) {}
+    try { if (!invOn()) { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n, vipAppearance(currentVip())); } } catch (e) {}
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
     addMsg(invOn() ? '👻 دخلت مخفي، محدش شايفك' : 'دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
@@ -4337,8 +4490,8 @@ async function tryVoice() {
       const m = members.get(uid);
       if (data.k === 'chat' && data.i) { const ck = uid + ':' + data.i; chatSeen._s = chatSeen._s || new Set(); if (chatSeen._s.has(ck)) data.k = 'chat-dup'; else { chatSeen._s.add(ck); if (chatSeen._s.size > 300) chatSeen._s.clear(); } }
       if (data.k === 'pk') { try { pkRecv(uid, data); } catch (e) {} }
-      if (data.k === 'chat') addMsg(`${chAv(m)}<b>${esc(m ? m.name : 'ضيف')}:</b> ${esc(data.t)}`, data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew && voiceOk && (Date.now() - (window._joinT || 0)) > 8000) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none'); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
+      if (data.k === 'chat') addMsg(`${chAv(m)}<b class="${vipClass(m?.vlook)}">${esc(m ? m.name : 'ضيف')}:</b>${m?.vlook>=6?vipBadge(m.vip):''} ${esc(data.t)}`, m?.vlook>=1 ? 'ilvip-chat'+vipClass(m.vlook) : data.u && data.u !== 'none' ? 'bub-' + data.u : '');
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; m.vlook = Number.isInteger(data.vv) && data.vv >= 1 && data.vv <= Math.min(7, Number(m.vip)) ? data.vv : 0; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew && voiceOk && (Date.now() - (window._joinT || 0)) > 8000) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none', m.vlook); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'rb') { try { rbRecv(uid, data, m); } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
@@ -4356,6 +4509,7 @@ async function tryVoice() {
         if (g && String(uid) !== String(myUid)) { const ts2 = (typeof data.s === 'number') ? data.s : 0; addMsg(`🎁 <b>${esc(from)}</b> أرسل ${g.e} ${g.n}${data.q > 1 ? ' x' + data.q : ''}`, 'gift'); cineCtx = { m: m, to: cineSeatMember(data.s) }; showGiftBanner(from, g, data.q || 1); flyGiftToSeat(g, data.q || 1, giftCombo(g.id), ts2); roomCoinEvent(from, g.p * (data.q || 1));
           const seated2 = new Map(); members.forEach((mm, u2) => { if (mm.seat >= 0) seated2.set(mm.seat, u2); });
           const hu2 = seated2.get(ts2); if (hu2) { seatHearts[hu2] = (seatHearts[hu2] || 0) + giftDia(g, data.q || 1); renderSeats(); saveRoomState(); }
+          if (data.xid ? data.t != null && String(data.t) === String(myUid) : data.t != null ? String(data.t) === String(myUid) : (seated2.has(ts2) && String(seated2.get(ts2)) === String(myUid))) xpGiftOnce(m?.fu||uid,data.xid,g,data.q || 1);
           if (seated2.get(ts2) === myUid) { const dn = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); showDiamondPop(dn); try { earnLogAdd(dn); giverAdd(uid, dn); } catch (e) {} }
           if (data.t && String(data.t) === String(myUid)) { const dn2 = giftDia(g, data.q || 1); store.diamonds = (store.diamonds || 0) + dn2; try { earnLogAdd(dn2); } catch (e) {} refreshProfileUI(); showDiamondPop(dn2); } }
       }
@@ -4379,7 +4533,7 @@ async function tryVoice() {
           roomCoinEvent(from, g.p * q2);
           (data.seats || []).forEach(u2 => { seatHearts[u2] = (seatHearts[u2] || 0) + giftDia(g, q2); });
           renderSeats(); saveRoomState();
-          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { const dn3 = giftDia(g, q2); store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); giverAdd(uid, dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
+          if ((data.seats || []).concat(data.liss || []).map(String).indexOf(String(myUid)) >= 0) { xpGiftOnce(m?.fu||uid,data.xid,g,q2); const dn3 = giftDia(g, q2); store.diamonds = (store.diamonds || 0) + dn3; try { earnLogAdd(dn3); giverAdd(uid, dn3); } catch (e) {} refreshProfileUI(); showDiamondPop(dn3); }
           flyGiftAll(g, q2, giftCombo(g.id), data.seats || []);
         }
       }
@@ -4410,7 +4564,7 @@ async function tryVoice() {
   } catch (je) {
     console.warn('voice join failed', je);
     roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-    try { const _q0 = eqGet(); showEntryBanner(myName, store.photo, _q0.x, _q0.n); } catch (e) {}
+    try { const _q0 = eqGet(); showEntryBanner(myName, store.photo, _q0.x, _q0.n, vipAppearance(currentVip())); } catch (e) {}
     return;
   }
   if (!joined) { try { await client.leave(); } catch (e) {} return; }
@@ -4567,16 +4721,17 @@ async function openUserCard(uid) {
   const m = members.get(uid) || members.get(String(uid));
   if (!m) return;
   ucTargetUid = uid;
+  $('userCardSheet').dataset.vipLook = m.vlook >= 5 ? String(m.vlook) : '';
   const isMe = String(uid) === String(myUid);
   const avInner = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<div class="avatar" style="width:84px;height:84px;background:${color(m.name)};display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%">${esc(m.name[0] || '؟')}</div>`;
-  try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none'); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
-  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
+  try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none') + vipFrame(m.vlook); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
+  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}${vipClass(m.vlook)}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
   $('ucId').textContent = '🆔 ' + (isMe ? displayId() : (m.cid || numericId(String(uid))));
   const _lv = isMe ? lvlOf(store.giftSpent) : m.lv;
   $('ucLvl').textContent = _lv != null ? 'LV.' + _lv : '—';
-  const _vp = isMe ? currentVip() : m.vip;
+  const _vp = isMe ? vipLevel(store.vipPts||0) : m.vip;
   $('ucVip').textContent = _vp != null ? 'VIP ' + _vp : '—';
-  $('ucChar').textContent = isMe ? kFmt(store.earned || 0) : '—';
+  $('ucChar').textContent = isMe ? kFmt(xpHere().c || 0) : '—';
   $('ucHearts').textContent = kFmt(seatHearts[uid] || seatHearts[String(uid)] || 0);
   const _cps = cpPairsOf(uid);
   const _isCpT = _cps.length > 0;
@@ -5033,10 +5188,10 @@ function ucDecorate(uid, m, isMe) {
         b.innerHTML = '<div class="pfbV" id="pfbV"><span>VIP</span><span id="pfbVn"></span></div><div class="pfbL" id="pfbL"><span>Level</span><span id="pfbLn"></span></div>';
         const bn = $('pfBanner'); bn.parentNode.insertBefore(b, bn.nextSibling);
         $('pfbV').addEventListener('click', () => { try { $('vipCardWrap').click(); } catch (e) {} });
-        $('pfbL').addEventListener('click', () => toast('مستواك ' + $('pLvl').textContent));
+        $('pfbL').addEventListener('click', () => xpDetail());
         const ic = pg.querySelector('.pf-icons'); const eb = document.createElement('button'); eb.id = 'pfEdit'; eb.textContent = '✏️'; eb.setAttribute('aria-label', 'تعديل'); ic.appendChild(eb); eb.addEventListener('click', () => { try { $('editProfileBtn').click(); } catch (e) {} });
       }
-      $('pfbLn').textContent = ($('pLvl').textContent || '').replace('LV.', 'Lv');
+      $('pfbLn').textContent = ($('lvCard').textContent || '').replace('LV.', 'Lv');
       $('pfbVn').textContent = ($('pfVipChip').textContent || '').replace('VIP', '').trim();
     } catch (e) {}
   }, 1500);
@@ -5251,7 +5406,7 @@ async function sendChat() {
   if (roomSettings.chat && !iAmRoomOwner()) { toast('الشات مقفل من المالك 🔒'); return; }
   chatInput.value = '';
   const q = eqGet();
-  addMsg(`${chAv({ photo: store.photo, name: myName })}<b>${esc(myName)} (أنت):</b> ${esc(t)}`, q.u !== 'none' ? 'bub-' + q.u : '');
+  addMsg(`${chAv({ photo: store.photo, name: myName })}<b class="${vipClass(vipAppearance(currentVip()))}">${esc(myName)} (أنت):</b>${vipAppearance(currentVip())>=6?vipBadge(vipLevel(store.vipPts||0)):''} ${esc(t)}`, vipAppearance(currentVip())>=1 ? 'ilvip-chat'+vipClass(vipAppearance(currentVip())) : q.u !== 'none' ? 'bub-' + q.u : '');
   const cid = Math.random().toString(36).slice(2, 9);
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { try { toast('الاتصال بالغرفة لسه بيجهز، رسالتك ممكن متوصلش لحد ما يتصل'); } catch (e) {} }
   await broadcast({ k: 'chat', t, u: q.u, i: cid });
@@ -5740,34 +5895,9 @@ function oddsClean(c) {
 }
 function oddsApply(c) { ODDS = oddsClean(c); }
 try { oddsApply(JSON.parse(localStorage.getItem('il_odds') || 'null')); } catch (e) {}
-async function mrstApply(id, tgt, what) {
-  try {
-    if (!id || !fbUser || !db || isOwnerUser()) return;
-    if (tgt && String(tgt) !== String(fbUser.uid)) return;
-    const k = 'il_mrst_' + fbUser.uid;
-    if (localStorage.getItem(k) === id) return;
-    const ref = db.collection('users').doc(fbUser.uid);
-    const snap = await ref.get();
-    const d = snap.exists ? (snap.data() || {}) : {};
-    if (d.mrst === id) { try { localStorage.setItem(k, id); } catch (e) {} return; }
-    if (what === 'agency') {
-      await ref.set({ earnLog: {}, earned: 0, raGrants: {}, mrst: id }, { merge: true });
-      store.earned = 0; try { store.earnLog = {}; } catch (e) {}
-      try { localStorage.setItem(k, id); } catch (e) {}
-      try { refreshProfileUI(); } catch (e) {}
-      toast('🔄 الإدارة صفّرت ماسات الوكالات', 5000);
-    } else {
-      await ref.set({ coins: 0, diamonds: 0, mrst: id }, { merge: true });
-      store.coins = 0; store.diamonds = 0;
-      try { localStorage.setItem(k, id); } catch (e) {}
-      try { refreshProfileUI(); } catch (e) {}
-      toast('🔄 الإدارة صفّرت الكوينزات والماسات', 5000);
-    }
-  } catch (e) {}
-}
 function oddsSub() {
   if (window.__odSub || !(db && fbUser)) return; window.__odSub = 1;
-  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; let rst = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; if (d.resetReq && (!rst || (d.resetReqTs || 0) > rst.ts)) rst = { id: d.resetReq, ts: d.resetReqTs || 0, tgt: d.resetTgt || '', what: d.resetWhat || '' }; }); if (rst) mrstApply(rst.id, rst.tgt, rst.what); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
+  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; }); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
@@ -5799,7 +5929,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
   store.spent = store.spent + cost;
-  store.giftSpent = (store.giftSpent || 0) + cost; try { spendLogAdd(cost); } catch (e) {}
+  store.giftSpent = (store.giftSpent || 0) + cost; xpAdd('w',g.lucky ? cost / 10 : cost); try { spendLogAdd(cost); } catch (e) {}
   let resultTxt = '';
   let win = 0;
   if (g.lucky) {
@@ -5840,7 +5970,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + giftDia(g, qty); renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
   pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${giftDia(g, qty)}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'gift', g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'gift', xid: xpGiftId(), g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 async function doSendGiftAll(g, qty) {
@@ -5851,7 +5981,7 @@ async function doSendGiftAll(g, qty) {
   if (store.coins < cost) { toast('نقاطك مش كفاية — استلم هديتك اليومية 🪙'); return false; }
   store.coins = store.coins - cost;
   store.spent = store.spent + cost;
-  store.giftSpent = (store.giftSpent || 0) + cost; try { spendLogAdd(cost); } catch (e) {}
+  store.giftSpent = (store.giftSpent || 0) + cost; xpAdd('w',g.lucky ? cost / 10 : cost); try { spendLogAdd(cost); } catch (e) {}
   let win = 0, resultTxt = '';
   if (g.lucky) {
     let best = 0;
@@ -5881,7 +6011,7 @@ async function doSendGiftAll(g, qty) {
   armCombo(g);
   flyGiftAll(g, qty, comboState.n, seatUids);
   pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n} ${LT('to all','للكل')} (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'giftall', g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'giftall', xid: xpGiftId(), g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
   return true;
 }
 const GIFT_GROUPS = [
@@ -6579,9 +6709,7 @@ function oddsAdminOpen() {
     '<div style="margin:6px 0;font-size:12px"><label><input type="checkbox" id="odLkBig"' + (ODDS.lk.big ? ' checked' : '') + '> الضربات الكبيرة (x250 وأكتر) شغالة</label></div>' +
     '<div style="font-size:12px;margin:4px 0">ضربات سريعة (x5 / x10 / x20 حقيقية): فرصة الكسب % لكل واحدة</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkF5" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f5 + '" style="' + IN + '"><input id="odLkF10" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f10 + '" style="' + IN + '"><input id="odLkF20" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f20 + '" style="' + IN + '"></div>' +
     '<div style="font-size:12px;margin:4px 0">لميت مكاسب المحظوظ لكل لاعب (0 = بلا حد): أقصى مكسب في المرة / أقصى مكسب في اليوم</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkMaxWin" type="number" min="0" step="any" value="' + ODDS.lk.maxWin + '" style="' + IN + ';width:50%"><input id="odLkMaxDay" type="number" min="0" step="any" value="' + ODDS.lk.maxDay + '" style="' + IN + ';width:50%"></div>' +
-    '<div style="border-top:1px solid #444;margin:10px 0 6px"></div><b style="font-size:13px;color:#ffb0b0">🗑️ تصفير الأرصدة</b><div style="font-size:11px;opacity:.8;margin:2px 0 6px">بيصفّر الكوينزات والماسات لكل اللاعبين (حسابك مش بيتصفّر). بيتطبق على كل واحد أول ما يفتح التطبيق — مفيش تراجع!</div><button id="odResetAll" type="button" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,120,120,.55);background:linear-gradient(135deg,#a33,#6b1d1d);color:#fff;font-weight:800;font-size:13px">🗑️ تصفير كوينزات وماسات كل اللاعبين</button>' +
-    '<div style="display:flex;gap:6px;margin:6px 0 2px"><input id="odResetOne" inputmode="numeric" placeholder="ID اللاعب اللي عايز تصفّره بس" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,120,120,.4);background:rgba(0,0,0,.35);color:#fff;font-size:13px"><button id="odResetOneBtn" type="button" style="padding:8px 12px;border-radius:10px;border:1px solid rgba(255,120,120,.55);background:linear-gradient(135deg,#a33,#6b1d1d);color:#fff;font-weight:800;font-size:12px;white-space:nowrap">🗑️ تصفير الشخص ده</button></div>' +
-    '<button id="odResetAg" type="button" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(140,170,255,.5);background:linear-gradient(135deg,#2a3a8a,#1a2450);color:#fff;font-weight:800;font-size:13px">💎 تصفير ماسات الوكالات + رصيد وكالات الشحن</button>' +
+    '<div role="status" style="margin:10px 0;padding:8px;border:1px solid #f7c66b;border-radius:8px;color:#f7c66b">تصفير الأرصدة متوقف مؤقتًا لحد ما نتأكد إنه يشتغل بأمان.</div>' +
     '<div style="font-size:10px;opacity:.7;margin:6px 0">الروليت والأسد الجشع وعجلة الفواكه نتيجتهم جماعية للكل: التحكم فيهم فتح وقفل بس. Goal Rush ليها إعداداتها (RTP) من القائمة.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-gold" id="odSave" style="flex:1">حفظ</button><button id="odReset" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">الافتراضي</button><button id="odClose" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">إغلاق</button></div>' +
     '<div style="font-size:10px;opacity:.7;margin-top:8px">التغيير بيتحفظ في السحابة ويوصل للاعبين المتصلين. المالك بيقدر يفتح كل الألعاب حتى لو مقفولة — عشان تجرب القفل أو نسبة الخسارة لازم تجرب من حساب تاني مش حسابك.</div></div>';
@@ -6601,33 +6729,6 @@ function oddsAdminOpen() {
   };
   $('odClose').addEventListener('click', () => m.remove());
   $('odReset').addEventListener('click', () => save(null));
-  $('odResetOneBtn').addEventListener('click', async () => {
-    const rb = $('odResetOneBtn');
-    const q = ($('odResetOne').value || '').trim();
-    if (!q) { toast('اكتب الـ ID الأول'); return; }
-    const r = rcResolve(q);
-    if (r.length !== 1) { toast(r.length ? '⚠️ فيه ' + r.length + ' نتايج — اكتب الـ ID بالظبط' : '❌ مفيش مستخدم بالـ ID ده'); return; }
-    const u = r[0];
-    if (String(u.id).indexOf('g:') === 0) { toast('الضيوف مش بيتصفّروا عن بُعد — لازم حساب مسجل'); return; }
-    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ تصفير ' + String(u.name).slice(0, 14) + '؟ دوس تاني'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير الشخص ده'; } catch (e) {} }, 6000); return; }
-    rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير الشخص ده';
-    const id = 'man' + Date.now();
-    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now(), resetTgt: String(u.id) }, { merge: true }); toast('✅ أمر التصفير اتبعت لـ ' + u.name + ' — هيتطبق أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
-  });
-  $('odResetAg').addEventListener('click', async () => {
-    const rb = $('odResetAg');
-    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ متأكد؟ دوس تاني خلال ٦ ثواني — مفيش تراجع!'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '💎 تصفير ماسات الوكالات + رصيد وكالات الشحن'; } catch (e) {} }, 6000); return; }
-    rb.dataset.arm = ''; rb.textContent = '💎 تصفير ماسات الوكالات + رصيد وكالات الشحن';
-    const id = 'man' + Date.now();
-    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now(), resetTgt: '', resetWhat: 'agency', rechargeAgents: firebase.firestore.FieldValue.delete() }, { merge: true }); toast('✅ اتبعت أمر تصفير الوكالات — هيتطبق على كل لاعب أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
-  });
-  $('odResetAll').addEventListener('click', async () => {
-    const rb = $('odResetAll');
-    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ متأكد ١٠٠٪؟ دوس تاني خلال ٦ ثواني — مفيش تراجع!'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين'; } catch (e) {} }, 6000); return; }
-    rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين';
-    const id = 'man' + Date.now();
-    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now(), resetTgt: '' }, { merge: true }); toast('✅ اتبعت أمر التصفير — هيتطبق على كل لاعب أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
-  });
   $('odSave').addEventListener('click', () => {
     const g = {}; m.querySelectorAll('.odOn').forEach(x => { g[x.dataset.k] = { on: x.checked ? 1 : 0, h: null }; });
     m.querySelectorAll('.odH').forEach(x => { if (x.value !== '') g[x.dataset.k].h = x.value; });
@@ -6922,7 +7023,7 @@ async function skRun() {
   if (store.coins < bet) { toast('رصيدك مش كفاية 🪙'); sky.auto = 0; skUpdSide(); return; }
   sky.busy = true; skUpdSide(); skHideOv();
   try {
-    store.coins -= bet; store.spent = store.spent + bet; skRefreshBal();
+    store.coins -= bet; store.spent = store.spent + bet; xpAdd('g',bet); skRefreshBal();
     skMsg('...'); skBanner('<span>🌙 اجمع 4 للفات مجانية</span>');
     const o = await skPlaySpin(false);
     if (o.r.trig) { sky.free = o.r.trig; sky.fm = 0; await skFreeLoop(o.win); }
@@ -6937,7 +7038,7 @@ async function skBuy() {
   if (store.coins < cost) { toast('رصيدك مش كفاية 🪙'); return; }
   sky.busy = true; skUpdSide();
   try {
-    store.coins -= cost; store.spent = store.spent + cost; skRefreshBal();
+    store.coins -= cost; store.spent = store.spent + cost; xpAdd('g',cost); skRefreshBal();
     sky.free = 10; sky.fm = 0;
     await skFreeLoop(0);
   } catch (e) { console.warn('sky buy', e); }
@@ -6982,7 +7083,7 @@ function gameSettle(res, win) {
   if (win > MAX_WIN) { win = MAX_WIN; res += LT(' (Win cap 🪙',' (حد الفوز 🪙') + kFmt(MAX_WIN) + ')'; }
   if (win > betVal) res += LT(' — Net +',' — الصافي +') + kFmt(win - betVal);
   store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
-  store.spent = store.spent + betVal;
+  store.spent = store.spent + betVal; xpAdd('g',betVal);
   if (win) store.earned = store.earned + win;
   refreshProfileUI();
   cloudSave();
@@ -7709,7 +7810,8 @@ function pfRender() {
   h += '<div style="display:flex;justify-content:flex-start;margin-top:-34px;position:relative;z-index:3">' + pfAv(photo, name, 92, '#f5cf6a') + '</div></div>';
   // name + chips
   h += '<div style="padding:8px 18px 0;text-align:right"><div style="font-size:21px;font-weight:700">' + esc(name) + '</div>';
-  h += '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="background:linear-gradient(135deg,#f3c25a,#a8741a);border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;letter-spacing:1px">ID ' + esc(id) + '</span><span style="background:#3a1dff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800">LV.' + lv + '</span><span style="background:linear-gradient(135deg,#6a7a6a,#2e3a30);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800">VIP ' + vip + '</span></div>';
+  h += '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="background:linear-gradient(135deg,#f3c25a,#a8741a);border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;letter-spacing:1px">ID ' + esc(id) + '</span><span style="background:linear-gradient(135deg,#6a7a6a,#2e3a30);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800">VIP ' + vip + '</span></div>';
+  h += xpPills(S.me ? xpHere() : {...d.xpV1,w:xpVal(d.xpV1?.wt)/10}, S.me);
   if (chips) h += '<div style="margin-top:8px">' + chips + '</div>';
   h += '</div>';
   // bio
@@ -9076,7 +9178,7 @@ $('vipCardWrap').addEventListener('click', () => { renderVip(); navTo('vip'); })
 document.querySelectorAll('#profilePage .pf-grid button').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.fwd) { const t = $(b.dataset.fwd); if (t) t.click(); }
   else if (b.dataset.games) openGames('roulette', true);
-  else if (b.dataset.lvl) toast('مستواك ' + $('lvCard').textContent + ' — العب وابعت هدايا عشان تطلع');
+  else if (b.dataset.lvl) xpDetail();
   else toast('قريباً ✨');
 }));
 $('pfBanner').addEventListener('click', () => { try { const m = $('checkinModal'); showCheckinIfNeeded(); if (m.hidden) toast('استلمت هديتك النهارده ✅ ارجع بكرة'); } catch (e) {} });
@@ -9255,11 +9357,12 @@ async function loadRooms() {
       if (!d.room || !d.room.name) return;
       const div = document.createElement('div');
       const mine = !!(fbUser && doc.id === fbUser.uid); if (mine) myRoomActive = true;
-      div.className = 'roomcard urc' + (mine ? ' mine' : '');
+      const look=Number.isInteger(d.vipLook)&&d.vipLook>=1&&d.vipLook<=Math.min(7,vipLevel(d.vipPts||0)) ? d.vipLook : 0;
+      div.className = 'roomcard urc' + (mine ? ' mine' : '') + vipClass(look);
       div.dataset.cat = 'party';
       const rphoto = d.room.photo || d.photo || '';
       const cstyle = rphoto ? `background:linear-gradient(180deg,rgba(20,6,31,.15),rgba(20,6,31,.55)), url('${esc(rphoto)}') center/cover no-repeat` : 'background:linear-gradient(135deg,#4a2f3a,#6b3d5a)';
-      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}${lockedOf(d.room) ? ' 🔒' : ''}</div></div>`;
+      div.innerHTML = `<div class="cover" style="${cstyle}">${rphoto ? '' : '🎙️'}</div><div class="rbody"><div class="rname">${esc(d.room.name)}${look?vipArt(look):''}</div><div class="rmeta">${mine ? '🏠 غرفتي 👑' : '🎧 غرفة ' + esc(d.name || 'صديق')}${lockedOf(d.room) ? ' 🔒' : ''}</div></div>`;
       div.addEventListener('click', () => { try { joinFlow('room_' + doc.id, d.room.name, doc.id); } catch (e) { showErr('card: ' + (e.message || e)); } });
       div.dataset.rid = 'room_' + doc.id; if (d.room.cc) { div.dataset.cc = d.room.cc; const fl = document.createElement('span'); fl.className = 'flagchip'; fl.textContent = ccFlag(d.room.cc); div.appendChild(fl); }
       if (mine) myRoomLocked = lockedOf(d.room);
@@ -9342,7 +9445,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.201';
+const APP_VERSION = 'v1.14.204';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
