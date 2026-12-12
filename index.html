@@ -2405,7 +2405,7 @@ const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
 function lvlOf(sp) { sp = +sp || 0; return Math.min(999, Math.floor(Math.pow(sp / 200000, 1 / 1.8)) + 1); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
-function currentVip() { return (isOwnerUser() && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) ? 9 : vipLevel(store.vipPts || 0); }
+function currentVip() { return (isOwnerUser() && !econ3Done()) ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
   const vip = currentVip();
   if (!vip) return;
@@ -2458,7 +2458,7 @@ function refreshProfileUI() {
 
   const lvl = lvlOf(store.giftSpent);
   const sp = store.spent;
-  const vip = (isOwner && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) ? 9 : vipLevel(store.vipPts || 0);
+  const vip = (isOwner && !econ3Done()) ? 9 : vipLevel(store.vipPts || 0);
   $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = kFmt(store.earned);
@@ -2517,7 +2517,7 @@ try {
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
       if (u.email === 'elgzar1205@gmail.com') {
-        if (store.coins < 100000 && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
+        if (store.coins < 100000 && !econ3Done()) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
         try {
           const fixSnap = await db.collection('users').doc(u.uid).get();
           const fd = fixSnap.exists ? fixSnap.data() : {};
@@ -2659,16 +2659,17 @@ async function cloudLoad() {
     await levelReset();
     await econ2Reset();
     await econ3Reset();
+    await econ4Reset();
   } catch (e) { console.warn('cloud load', e); }
 }
 const COIN_RESET_ID = 'c1-20261208';
 async function coinReset() {
   try {
     if (!fbUser || !db || isOwner()) return;
-    if (localStorage.getItem('il_coinreset') === COIN_RESET_ID) return;
+    if (await resetMigCheck('coinReset', COIN_RESET_ID, 'il_coinreset')) return;
     await db.collection('users').doc(fbUser.uid).set({ coins: 0, coinReset: COIN_RESET_ID }, { merge: true });
     store.coins = 0; lastCloudCoins = 0;
-    localStorage.setItem('il_coinreset', COIN_RESET_ID);
+    localStorage.setItem('il_coinreset_' + fbUser.uid, COIN_RESET_ID);
     try { refreshProfileUI(); } catch (e) {}
   } catch (e) { console.warn('coin reset', e); }
 }
@@ -2676,10 +2677,10 @@ const LVL_RESET_ID = 'l1-20261208';
 async function levelReset() {
   try {
     if (!fbUser || !db || isOwner()) return;
-    if (localStorage.getItem('il_lvlreset') === LVL_RESET_ID) return;
+    if (await resetMigCheck('lvlReset', LVL_RESET_ID, 'il_lvlreset')) return;
     await db.collection('users').doc(fbUser.uid).set({ giftSpent: 0, lvlReset: LVL_RESET_ID }, { merge: true });
     store.giftSpent = 0;
-    localStorage.setItem('il_lvlreset', LVL_RESET_ID);
+    localStorage.setItem('il_lvlreset_' + fbUser.uid, LVL_RESET_ID);
     try { refreshProfileUI(); } catch (e) {}
   } catch (e) { console.warn('level reset', e); }
 }
@@ -2687,7 +2688,7 @@ const VIP_RESET_ID = 'v1-20261208';
 async function vipReset() {
   try {
     if (!fbUser || isOwner()) return;
-    if (localStorage.getItem('il_vipreset') === VIP_RESET_ID) return;
+    if (await resetMigCheck('vipReset', VIP_RESET_ID, 'il_vipreset')) return;
     const vip = vipLevel(store.vipPts || 0), keep = new Set(), drop = [];
     for (let l = 1; l <= 9; l++) (VIP_GRANTS[l] || []).forEach(([k, id]) => { if (l <= vip) keep.add(k + ':' + id); else drop.push([k, id]); });
     const o = shopGet(), eq = eqGet(), EQK = { frames: 'f', badges: 'b', enters: 'x', rings: 'r', bubbles: 'u', banners: 'n' };
@@ -2698,28 +2699,51 @@ async function vipReset() {
     });
     localStorage.setItem('il_shop', JSON.stringify(o)); localStorage.setItem('il_eq', JSON.stringify(eq));
     if (db) await db.collection('users').doc(fbUser.uid).set({ shop: o, eq, vipReset: VIP_RESET_ID }, { merge: true });
-    localStorage.setItem('il_vipreset', VIP_RESET_ID);
+    localStorage.setItem('il_vipreset_' + fbUser.uid, VIP_RESET_ID);
     try { refreshProfileUI(); shopBroadcast(); } catch (e) {}
   } catch (e) { console.warn('vip reset', e); }
 }
+async function resetMigCheck(field, id, lsKey) {
+  try {
+    const u = fbUser ? fbUser.uid : '';
+    if (!u) return false;
+    if (localStorage.getItem(lsKey + '_' + u) === id) return true;
+    const snap = await db.collection('users').doc(u).get();
+    const d = snap.exists ? (snap.data() || {}) : {};
+    if (d[field] === id) { try { localStorage.setItem(lsKey + '_' + u, id); } catch (e) {} return true; }
+  } catch (e) {}
+  return false;
+}
+function econ3Done() { try { const u = fbUser ? fbUser.uid : ''; return localStorage.getItem('il_econ3reset_' + u) === ECON3_RESET_ID || localStorage.getItem('il_econ3reset') === ECON3_RESET_ID; } catch (e) { return false; } }
 const ECON_RESET_ID = 'r1-20261208';
 async function econReset() {
   try {
     if (!fbUser || !db || isOwner()) return;
-    if (localStorage.getItem('il_econreset') === ECON_RESET_ID) return;
+    if (await resetMigCheck('econReset', ECON_RESET_ID, 'il_econreset')) return;
     await db.collection('users').doc(fbUser.uid).set({ diamonds: 0, earnLog: firebase.firestore.FieldValue.delete(), econReset: ECON_RESET_ID }, { merge: true });
     store.diamonds = 0; lastCloudDiamonds = 0;
     localStorage.setItem('il_earnpend', '{}');
-    localStorage.setItem('il_econreset', ECON_RESET_ID);
+    localStorage.setItem('il_econreset_' + fbUser.uid, ECON_RESET_ID);
     refreshProfileUI();
   } catch (e) { console.warn('econ reset', e); }
 }
 
+const ECON4_RESET_ID = 'r4-20261212';
+async function econ4Reset() {
+  try {
+    if (!fbUser || !db) return;
+    if (await resetMigCheck('econ4Reset', ECON4_RESET_ID, 'il_econ4reset')) return;
+    await db.collection('users').doc(fbUser.uid).set({ earned: 0, econ4Reset: ECON4_RESET_ID }, { merge: true });
+    store.earned = 0;
+    try { localStorage.setItem('il_econ4reset_' + fbUser.uid, ECON4_RESET_ID); } catch (e) {}
+    try { refreshProfileUI(); } catch (e) {}
+  } catch (e) { console.warn('econ4 reset', e); }
+}
 const ECON3_RESET_ID = 'r3-20261212';
 async function econ3Reset() {
   try {
     if (!fbUser || !db) return;
-    if (localStorage.getItem('il_econ3reset') === ECON3_RESET_ID) return;
+    if (await resetMigCheck('econ3Reset', ECON3_RESET_ID, 'il_econ3reset')) return;
     const drop = [];
     for (let l = 1; l <= 9; l++) (VIP_GRANTS[l] || []).forEach(([k, id]) => drop.push([k, id]));
     const o = shopGet(), eq = eqGet(), EQK = { frames: 'f', badges: 'b', enters: 'x', rings: 'r', bubbles: 'u', banners: 'n' };
@@ -2732,7 +2756,7 @@ async function econ3Reset() {
     await db.collection('users').doc(fbUser.uid).set({ coins: 0, diamonds: 0, giftSpent: 0, vipPts: 0, shop: o, eq, earnLog: firebase.firestore.FieldValue.delete(), diamondsFix: true, econ3Reset: ECON3_RESET_ID }, { merge: true });
     store.coins = 0; lastCloudCoins = 0; store.diamonds = 0; lastCloudDiamonds = 0; store.giftSpent = 0; store.vipPts = 0;
     localStorage.setItem('il_earnpend', '{}');
-    localStorage.setItem('il_econ3reset', ECON3_RESET_ID);
+    localStorage.setItem('il_econ3reset_' + fbUser.uid, ECON3_RESET_ID);
     try { refreshProfileUI(); shopBroadcast(); } catch (e) {}
   } catch (e) { console.warn('econ3 reset', e); }
 }
@@ -2740,12 +2764,12 @@ const ECON2_RESET_ID = 'r2-20261212';
 async function econ2Reset() {
   try {
     if (!fbUser || !db || isOwner()) return;
-    if (localStorage.getItem('il_econ2reset') === ECON2_RESET_ID) return;
+    if (await resetMigCheck('econ2Reset', ECON2_RESET_ID, 'il_econ2reset')) return;
     await db.collection('users').doc(fbUser.uid).set({ coins: 0, diamonds: 0, earnLog: firebase.firestore.FieldValue.delete(), econ2Reset: ECON2_RESET_ID }, { merge: true });
     store.coins = 0; lastCloudCoins = 0;
     store.diamonds = 0; lastCloudDiamonds = 0;
     localStorage.setItem('il_earnpend', '{}');
-    localStorage.setItem('il_econ2reset', ECON2_RESET_ID);
+    localStorage.setItem('il_econ2reset_' + fbUser.uid, ECON2_RESET_ID);
     try { refreshProfileUI(); } catch (e) {}
   } catch (e) { console.warn('econ2 reset', e); }
 }
@@ -9235,7 +9259,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.191';
+const APP_VERSION = 'v1.14.192';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
