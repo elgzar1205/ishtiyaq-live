@@ -3256,6 +3256,7 @@ function addMsg(html, cls) {
 
 const seatHearts = {};
 let _rsLast = 0, _rsT = 0, _rsArg;
+let _rsHtml = '', _rsListHtml = '';
 function renderSeats(sp) {
   const n = Date.now();
   if (sp !== undefined) _rsArg = sp;
@@ -3296,9 +3297,8 @@ function renderSeatsNow(speakingUids) {
     const e = seated.get(i);
     if (e) {
       const [uid, m] = e;
-      const speaking = speakingUids && speakingUids.has(String(uid)) && !m.muted;
       const av = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(m.name[0] || '؟');
-      html += `<div class="seat occupied${speaking ? ' speaking' : ''}${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
+      html += `<div class="seat occupied${cseats.has(i) ? ' cpair' : ''}" data-seat="${i}">
         <div class="avwrap">${cseats.has(i) ? '<div class="cheart">💞</div>' : ''}${i === 0 ? '<div class="crown">👑</div>' : ''}<div class="avatar" style="background:${color(m.name)}">${av}</div>${seatFrameHtml(m.frame)}${seatRingHtml(m.ring)}</div>
         <div class="sname ${badgeClass(m.badge)}">${esc(m.name)}${isModFu(m.fu) ? ' 🛡️' : ''}${m.muted ? ' 🔇' : ''}${medalsHtml((m.md || []).slice(0, 3), 10)}</div>${cseats.has(i) ? '<div class="shearts">' + kFmt(seatHearts[uid] || 0) + ' ❤</div>' : '<div class="shearts" style="visibility:hidden">0 ❤</div>'}</div>`;
     } else {
@@ -3310,18 +3310,19 @@ function renderSeatsNow(speakingUids) {
       html += `<div class="seat empty" data-seat="${i}"><div class="avatar">${ico}</div><div class="snum">${lbl}</div><div class="shearts" style="visibility:hidden">0 ❤</div></div>`;
     }
   }
-  seatsEl.innerHTML = html;
+  const _rsChanged = html !== _rsHtml; if (_rsChanged) { _rsHtml = html; seatsEl.innerHTML = html; }
   try { const ra = document.querySelector('.ractions'); if (ra) ra.classList.toggle('noseat', !(mySeat >= 0)); } catch (e) {}
   drawCpLink(seated);
   renderCpStrip();
   const lr = $('lsList');
   if (lr) {
-    lr.innerHTML = listeners.length ? listeners.map(([uid, m]) => { const isCp = !!cpPairOf(uid); return `<span class="lchip${m.hand ? ' hand' : ''}${isCp ? ' cp' : ''}" data-uid="${esc(String(uid))}">${isCp ? '💓 ' : ''}${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`; }).join('') : '<div style="color:var(--ink2);font-size:12px;padding:10px;text-align:center;width:100%">مفيش مستمعين دلوقتي 👂</div>';
-    lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid)));
+    const _lh = listeners.length ? listeners.map(([uid, m]) => { const isCp = !!cpPairOf(uid); return `<span class="lchip${m.hand ? ' hand' : ''}${isCp ? ' cp' : ''}" data-uid="${esc(String(uid))}">${isCp ? '💓 ' : ''}${m.hand ? '✋ ' : ''}${esc(m.name)}</span>`; }).join('') : '<div style="color:var(--ink2);font-size:12px;padding:10px;text-align:center;width:100%">مفيش مستمعين دلوقتي 👂</div>';
+    if (_lh !== _rsListHtml) { _rsListHtml = _lh; lr.innerHTML = _lh; lr.querySelectorAll('.lchip').forEach(c => c.addEventListener('click', () => openUserCard(c.dataset.uid))); }
   }
   const lc = $('listenersCount'); if (lc) lc.textContent = listeners.length;
   const lc2 = $('lsCount'); if (lc2) lc2.textContent = listeners.length;
-  seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
+  if (_rsChanged) seatsEl.querySelectorAll('.seat').forEach(s => s.addEventListener('click', () => seatTap(+s.dataset.seat)));
+  try { const _sp2 = speakingUids; seatsEl.querySelectorAll('.seat.occupied').forEach(s => { const e3 = seated.get(+s.dataset.seat); s.classList.toggle('speaking', !!(_sp2 && e3 && _sp2.has(String(e3[0])) && !e3[1].muted)); }); } catch (e) {}
 }
 
 function cpAvHtml(m, fallbackName) {
@@ -4064,7 +4065,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
   const s = [0, 38, 46, 58][tier], dur = [0, 1000, 1200, 1450][tier];
   const el = document.createElement('div');
   el.className = 'g3fly' + (tier === 3 ? ' t3' : '');
-  el.innerHTML = '<div class="g3o" style="--s:' + s + 'px">' + g3Layers(g.e, s, combo > 1 ? 2 : 5 + tier * 2) + '</div>' + (qty > 1 ? '<span class="fqty">x' + qty + '</span>' : '') + (combo > 1 ? '<span class="fcombo">x' + combo + '</span>' : '');
+  el.innerHTML = '<div class="g3o" style="--s:' + s + 'px">' + g3Layers(g.e, s, combo > 1 ? 2 : 2 + tier) + '</div>' + (qty > 1 ? '<span class="fqty">x' + qty + '</span>' : '') + (combo > 1 ? '<span class="fcombo">x' + combo + '</span>' : '');
   el.style.left = (cx - s / 2) + 'px'; el.style.top = (cy - s / 2) + 'px';
   document.body.appendChild(el);
   const dx = tx - cx, dy = ty - cy, H = 90 + tier * 40 + Math.min(80, Math.abs(dx) * 0.15), N = 14, kf = [];
@@ -4072,7 +4073,7 @@ function g3Fly(g, qty, combo, cx, cy, tx, ty, toEl) {
     const u = i / N;
     kf.push({ offset: u, opacity: u < 0.06 ? u / 0.06 : (u > 0.93 ? (1 - u) / 0.07 : 1), transform: 'translate(' + (dx * u).toFixed(1) + 'px,' + (dy * u - 4 * H * u * (1 - u)).toFixed(1) + 'px) scale(' + (0.45 + 0.95 * Math.sin(Math.PI * Math.min(1, u * 1.05)) + (1 - u) * 0.1).toFixed(2) + ')' });
   }
-  const spin = el.firstChild.animate([{ transform: 'rotateX(20deg) rotateY(0deg) rotateZ(0deg)' }, { transform: 'rotateX(20deg) rotateY(' + (tier === 1 ? 540 : 900) + 'deg) rotateZ(' + (tier === 3 ? 14 : 0) + 'deg)' }], { duration: dur, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+  const spin = PERF.lite ? null : el.firstChild.animate([{ transform: 'rotateX(20deg) rotateY(0deg) rotateZ(0deg)' }, { transform: 'rotateX(20deg) rotateY(' + (tier === 1 ? 540 : 900) + 'deg) rotateZ(' + (tier === 3 ? 14 : 0) + 'deg)' }], { duration: dur, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
   const a = el.animate(kf, { duration: dur, easing: 'linear', fill: 'forwards' });
   if (tier >= 3 && !PERF.lite) for (let i = 1; i < 10; i += 3) setTimeout(() => {
     try {
@@ -5740,7 +5741,7 @@ function oddsSub() {
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
-function luckyMult() { if (!ODDS.lk.on) return 0; const r0 = Math.random() * 100, f5 = +(ODDS.lk.f5 == null ? 6 : ODDS.lk.f5), f10 = +(ODDS.lk.f10 == null ? 3 : ODDS.lk.f10), f20 = +(ODDS.lk.f20 == null ? 1.5 : ODDS.lk.f20); if (r0 < f20) return 20; if (r0 < f20 + f10) return 10; if (r0 < f20 + f10 + f5) return 5; let r = Math.random() * 100 / Math.max(0.01, ODDS.lk.rate / 100); if (ODDS.lk.rate <= 0) return 0; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; if (!ODDS.lk.big && m >= 250 && i < 2) return LUCKY_TABLE[9][0]; return m >= 250 && i < 2 ? m : m > 1 ? Math.round((1 + (m - 1) * LUCKY_SCALE) * 100) / 100 : m; } } return 0; }
+function luckyMult() { if (!ODDS.lk.on) return 0; const r0 = Math.random() * 100, f5 = +(ODDS.lk.f5 == null ? 6 : ODDS.lk.f5), f10 = +(ODDS.lk.f10 == null ? 3 : ODDS.lk.f10), f20 = +(ODDS.lk.f20 == null ? 1.5 : ODDS.lk.f20); if (r0 < f20) return 20; if (r0 < f20 + f10) return 10; if (r0 < f20 + f10 + f5) return 5; let r = Math.random() * 100 / Math.max(0.01, ODDS.lk.rate / 100); if (ODDS.lk.rate <= 0) return 0; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; if (!ODDS.lk.big && m >= 250 && i < 2) return LUCKY_TABLE[9][0]; return m; } } return 0; }
 async function doSendGift(g, qty, targetSeat, targetUid) {
   if (invGuard()) return false;
   const occ = seatOccupants();
@@ -9264,7 +9265,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.196';
+const APP_VERSION = 'v1.14.197';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
