@@ -2378,7 +2378,7 @@ const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
 function lvlOf(sp) { sp = +sp || 0; return Math.min(999, Math.floor(Math.pow(sp / 200000, 1 / 1.8)) + 1); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
-function currentVip() { return isOwnerUser() ? 9 : vipLevel(store.vipPts || 0); }
+function currentVip() { return (isOwnerUser() && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
   const vip = currentVip();
   if (!vip) return;
@@ -2431,7 +2431,7 @@ function refreshProfileUI() {
 
   const lvl = lvlOf(store.giftSpent);
   const sp = store.spent;
-  const vip = isOwner ? 9 : vipLevel(store.vipPts || 0);
+  const vip = (isOwner && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) ? 9 : vipLevel(store.vipPts || 0);
   $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
   $('earnedVal').textContent = kFmt(store.earned);
@@ -2490,7 +2490,7 @@ try {
       if (!store.name) store.name = u.displayName || '';
       if (!store.photo && u.photoURL) store.photo = u.photoURL;
       if (u.email === 'elgzar1205@gmail.com') {
-        if (store.coins < 100000) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
+        if (store.coins < 100000 && localStorage.getItem('il_econ3reset') !== ECON3_RESET_ID) { store.coins = 100000; store.earned = Math.max(store.earned, 100000); }
         try {
           const fixSnap = await db.collection('users').doc(u.uid).get();
           const fd = fixSnap.exists ? fixSnap.data() : {};
@@ -2631,6 +2631,7 @@ async function cloudLoad() {
     await vipReset();
     await levelReset();
     await econ2Reset();
+    await econ3Reset();
   } catch (e) { console.warn('cloud load', e); }
 }
 const COIN_RESET_ID = 'c1-20261208';
@@ -2687,6 +2688,27 @@ async function econReset() {
   } catch (e) { console.warn('econ reset', e); }
 }
 
+const ECON3_RESET_ID = 'r3-20261212';
+async function econ3Reset() {
+  try {
+    if (!fbUser || !db) return;
+    if (localStorage.getItem('il_econ3reset') === ECON3_RESET_ID) return;
+    const drop = [];
+    for (let l = 1; l <= 9; l++) (VIP_GRANTS[l] || []).forEach(([k, id]) => drop.push([k, id]));
+    const o = shopGet(), eq = eqGet(), EQK = { frames: 'f', badges: 'b', enters: 'x', rings: 'r', bubbles: 'u', banners: 'n' };
+    drop.forEach(([k, id]) => {
+      if (k === 'frames' && id === 'gold') return;
+      o[k] = (o[k] || []).filter(x => x !== id);
+      if (EQK[k] && eq[EQK[k]] === id) eq[EQK[k]] = k === 'frames' ? 'gold' : 'none';
+    });
+    localStorage.setItem('il_shop', JSON.stringify(o)); localStorage.setItem('il_eq', JSON.stringify(eq));
+    await db.collection('users').doc(fbUser.uid).set({ coins: 0, diamonds: 0, giftSpent: 0, vipPts: 0, shop: o, eq, earnLog: firebase.firestore.FieldValue.delete(), diamondsFix: true, econ3Reset: ECON3_RESET_ID }, { merge: true });
+    store.coins = 0; lastCloudCoins = 0; store.diamonds = 0; lastCloudDiamonds = 0; store.giftSpent = 0; store.vipPts = 0;
+    localStorage.setItem('il_earnpend', '{}');
+    localStorage.setItem('il_econ3reset', ECON3_RESET_ID);
+    try { refreshProfileUI(); shopBroadcast(); } catch (e) {}
+  } catch (e) { console.warn('econ3 reset', e); }
+}
 const ECON2_RESET_ID = 'r2-20261212';
 async function econ2Reset() {
   try {
@@ -9119,7 +9141,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.188';
+const APP_VERSION = 'v1.14.189';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
