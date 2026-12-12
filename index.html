@@ -3364,8 +3364,13 @@ function renderCpStrip() {
     cpNamesTimer = setTimeout(() => { cpNamesTimer = 0; renderCpStrip(); }, left + 80);
   } catch (e) {}
 }
+let _cpLinkSig = '__init__';
 function drawCpLink(seated) {
   try {
+    const sig = couples.map(p => { let sa = -1, sb = -1; seated.forEach((v, i) => { if (String(v[0]) === String(p.a)) sa = i; if (String(v[0]) === String(p.b)) sb = i; }); return p.a + ':' + p.b + ':' + sa + ',' + sb; }).join('|');
+    if (sig === _cpLinkSig && (sig === '' || seatsEl.querySelector('.cplink'))) return;
+    _cpLinkSig = sig;
+    seatsEl.querySelectorAll('.cplink,.cpbeat').forEach(x => x.remove());
     if (!couples.length) return;
     couples.forEach(cpDrawOne);
   } catch (e) {}
@@ -5735,9 +5740,10 @@ function oddsClean(c) {
 }
 function oddsApply(c) { ODDS = oddsClean(c); }
 try { oddsApply(JSON.parse(localStorage.getItem('il_odds') || 'null')); } catch (e) {}
-async function mrstApply(id) {
+async function mrstApply(id, tgt) {
   try {
     if (!id || !fbUser || !db || isOwnerUser()) return;
+    if (tgt && String(tgt) !== String(fbUser.uid)) return;
     const k = 'il_mrst_' + fbUser.uid;
     if (localStorage.getItem(k) === id) return;
     const ref = db.collection('users').doc(fbUser.uid);
@@ -5753,7 +5759,7 @@ async function mrstApply(id) {
 }
 function oddsSub() {
   if (window.__odSub || !(db && fbUser)) return; window.__odSub = 1;
-  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; let rst = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; if (d.resetReq && (!rst || (d.resetReqTs || 0) > rst.ts)) rst = { id: d.resetReq, ts: d.resetReqTs || 0 }; }); if (rst) mrstApply(rst.id); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
+  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; let rst = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; if (d.resetReq && (!rst || (d.resetReqTs || 0) > rst.ts)) rst = { id: d.resetReq, ts: d.resetReqTs || 0, tgt: d.resetTgt || '' }; }); if (rst) mrstApply(rst.id, rst.tgt); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
@@ -6566,6 +6572,7 @@ function oddsAdminOpen() {
     '<div style="font-size:12px;margin:4px 0">ضربات سريعة (x5 / x10 / x20 حقيقية): فرصة الكسب % لكل واحدة</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkF5" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f5 + '" style="' + IN + '"><input id="odLkF10" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f10 + '" style="' + IN + '"><input id="odLkF20" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f20 + '" style="' + IN + '"></div>' +
     '<div style="font-size:12px;margin:4px 0">لميت مكاسب المحظوظ لكل لاعب (0 = بلا حد): أقصى مكسب في المرة / أقصى مكسب في اليوم</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkMaxWin" type="number" min="0" step="any" value="' + ODDS.lk.maxWin + '" style="' + IN + ';width:50%"><input id="odLkMaxDay" type="number" min="0" step="any" value="' + ODDS.lk.maxDay + '" style="' + IN + ';width:50%"></div>' +
     '<div style="border-top:1px solid #444;margin:10px 0 6px"></div><b style="font-size:13px;color:#ffb0b0">🗑️ تصفير الأرصدة</b><div style="font-size:11px;opacity:.8;margin:2px 0 6px">بيصفّر الكوينزات والماسات لكل اللاعبين (حسابك مش بيتصفّر). بيتطبق على كل واحد أول ما يفتح التطبيق — مفيش تراجع!</div><button id="odResetAll" type="button" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,120,120,.55);background:linear-gradient(135deg,#a33,#6b1d1d);color:#fff;font-weight:800;font-size:13px">🗑️ تصفير كوينزات وماسات كل اللاعبين</button>' +
+    '<div style="display:flex;gap:6px;margin:6px 0 2px"><input id="odResetOne" inputmode="numeric" placeholder="ID اللاعب اللي عايز تصفّره بس" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,120,120,.4);background:rgba(0,0,0,.35);color:#fff;font-size:13px"><button id="odResetOneBtn" type="button" style="padding:8px 12px;border-radius:10px;border:1px solid rgba(255,120,120,.55);background:linear-gradient(135deg,#a33,#6b1d1d);color:#fff;font-weight:800;font-size:12px;white-space:nowrap">🗑️ تصفير الشخص ده</button></div>' +
     '<div style="font-size:10px;opacity:.7;margin:6px 0">الروليت والأسد الجشع وعجلة الفواكه نتيجتهم جماعية للكل: التحكم فيهم فتح وقفل بس. Goal Rush ليها إعداداتها (RTP) من القائمة.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-gold" id="odSave" style="flex:1">حفظ</button><button id="odReset" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">الافتراضي</button><button id="odClose" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">إغلاق</button></div>' +
     '<div style="font-size:10px;opacity:.7;margin-top:8px">التغيير بيتحفظ في السحابة ويوصل للاعبين المتصلين. المالك بيقدر يفتح كل الألعاب حتى لو مقفولة — عشان تجرب القفل أو نسبة الخسارة لازم تجرب من حساب تاني مش حسابك.</div></div>';
@@ -6585,12 +6592,25 @@ function oddsAdminOpen() {
   };
   $('odClose').addEventListener('click', () => m.remove());
   $('odReset').addEventListener('click', () => save(null));
+  $('odResetOneBtn').addEventListener('click', async () => {
+    const rb = $('odResetOneBtn');
+    const q = ($('odResetOne').value || '').trim();
+    if (!q) { toast('اكتب الـ ID الأول'); return; }
+    const r = rcResolve(q);
+    if (r.length !== 1) { toast(r.length ? '⚠️ فيه ' + r.length + ' نتايج — اكتب الـ ID بالظبط' : '❌ مفيش مستخدم بالـ ID ده'); return; }
+    const u = r[0];
+    if (String(u.id).indexOf('g:') === 0) { toast('الضيوف مش بيتصفّروا عن بُعد — لازم حساب مسجل'); return; }
+    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ تصفير ' + String(u.name).slice(0, 14) + '؟ دوس تاني'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير الشخص ده'; } catch (e) {} }, 6000); return; }
+    rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير الشخص ده';
+    const id = 'man' + Date.now();
+    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now(), resetTgt: String(u.id) }, { merge: true }); toast('✅ أمر التصفير اتبعت لـ ' + u.name + ' — هيتطبق أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
+  });
   $('odResetAll').addEventListener('click', async () => {
     const rb = $('odResetAll');
     if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ متأكد ١٠٠٪؟ دوس تاني خلال ٦ ثواني — مفيش تراجع!'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين'; } catch (e) {} }, 6000); return; }
     rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين';
     const id = 'man' + Date.now();
-    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now() }, { merge: true }); toast('✅ اتبعت أمر التصفير — هيتطبق على كل لاعب أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
+    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now(), resetTgt: '' }, { merge: true }); toast('✅ اتبعت أمر التصفير — هيتطبق على كل لاعب أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
   });
   $('odSave').addEventListener('click', () => {
     const g = {}; m.querySelectorAll('.odOn').forEach(x => { g[x.dataset.k] = { on: x.checked ? 1 : 0, h: null }; });
@@ -7324,8 +7344,8 @@ async function claimGrants() {
   } catch (e) {}
 }
 setInterval(claimGrants, 90000);
-function rcResolve() {
-  const q = ($('rcTarget').value || '').trim().toLowerCase(); if (!q) return [];
+function rcResolve(q0) {
+  const q = String(q0 != null ? q0 : ($('rcTarget').value || '')).trim().toLowerCase(); if (!q) return [];
   const all = adminUsersCache.slice(); const have = new Set(all.map(u => u.id));
   members.forEach(m => { if (m.fu && !have.has(m.fu)) { have.add(m.fu); all.push({ id: m.fu, name: m.name || 'مستخدم', cid: String(m.cid || numericId(m.fu)), coins: 0, diamonds: 0 }); } });
   members.forEach((m, k) => { if (!m.fu && m.cid && String(k) !== String(myUid)) { const gid2 = 'g:' + k; if (!have.has(gid2)) { have.add(gid2); all.push({ id: gid2, name: (m.name || 'ضيف') + ' (ضيف)', cid: String(m.cid), coins: 0, diamonds: 0 }); } } });
@@ -9306,7 +9326,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.198';
+const APP_VERSION = 'v1.14.200';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
