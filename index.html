@@ -893,6 +893,33 @@
   .fw-p b { font-size:17px; color:#ffe27a; }
   .fw-p em { font-style:normal; font-size:13px; background:rgba(0,0,0,.4); border-radius:8px; padding:0 8px; min-width:40px; }
   .fw-p.win { animation:fwBlink .35s 6 alternate; box-shadow:0 0 14px 4px #ffe27a; }
+  .cbw { position:relative; width:min(94vw,360px); aspect-ratio:1/1.06; margin:2px auto 0; background:linear-gradient(180deg,#3aa7e0,#7fd4f7 70%,#aee7fb); border-radius:18px; border:3px solid #d9a21b; overflow:hidden; }
+  .cb-ring { position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); width:72%; aspect-ratio:1; border-radius:50%; border:7px solid #d9a21b; box-shadow:inset 0 0 0 3px #7a4a08, 0 0 0 3px #7a4a08; }
+  .cb-leg { position:absolute; bottom:-4%; width:7%; height:34%; background:linear-gradient(180deg,#d9a21b,#7a4a08); border-radius:6px; }
+  .cb-leg-l { left:38%; transform:rotate(14deg); } .cb-leg-r { right:38%; transform:rotate(-14deg); }
+  .cb-pod { position:absolute; transform:translate(-50%,-50%); width:21%; aspect-ratio:.92; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; border-radius:14px; border:2.5px solid #c8871b; background:linear-gradient(180deg,#fff3d6,#f5c96a); box-shadow:0 3px 0 #7a4a08; padding:1px; z-index:2; }
+  .cb-pod .cb-e { font-size:26px; line-height:1.05; filter:drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+  .cb-pod b { font-size:12px; color:#b4560a; font-weight:900; text-shadow:0 1px 0 #fff; }
+  .cb-pod em { font-style:normal; font-size:11px; font-weight:900; color:#c01a3a; min-height:13px; }
+  .cb-pod .cb-paw { font-size:9px; min-height:10px; }
+  .cb-pod .cb-hot { position:absolute; top:-11px; right:-8px; background:#e8232a; color:#fff; font-size:8.5px; font-weight:900; padding:1px 5px; border-radius:7px; border:1.5px solid #fff; }
+  .cb-pod.on { background:linear-gradient(180deg,#ffd9ec,#ff9ecf); border-color:#ff3f9d; box-shadow:0 0 14px 4px #ffe27a; }
+  .cb-pod.win { animation:fwBlink .35s 6 alternate; background:linear-gradient(180deg,#ffd9ec,#ff9ecf); border-color:#ff3f9d; box-shadow:0 0 16px 6px #ffe27a; }
+  .cb-mascot { position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); width:30%; aspect-ratio:.9; border-radius:50%; background:radial-gradient(circle at 50% 35%,#ffe27a,#d9a21b 70%,#7a4a08); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:3; box-shadow:0 0 0 3px #7a4a08; }
+  .cb-mke { font-size:34px; }
+  .cb-cnt { background:#fff3d6; border:2.5px solid #c8871b; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#b4560a; font-size:14px; margin-top:-4px; }
+  .cb-me { display:flex; align-items:center; gap:6px; color:#fff; font-weight:900; }
+  .cb-me img { width:26px; height:26px; border-radius:50%; object-fit:cover; border:2px solid #d9a21b; }
+  .fw-marq { background:linear-gradient(90deg,#6a2fc8,#b47aff); border:2px solid #ffd45a; border-radius:20px; color:#ffe27a; font-weight:900; font-size:12px; padding:4px 10px; text-align:center; }
+  .fw-marq span { color:#fff; }
+  .cb-auto { background:linear-gradient(180deg,#7ec850,#3f8a1a); color:#fff; border:2px solid #fff; border-radius:12px; font-weight:900; font-size:12px; padding:5px 12px; opacity:.55; }
+  .cb-auto.on { opacity:1; box-shadow:0 0 10px 2px #b8ff7a; }
+  .cb-pop { background:linear-gradient(180deg,#8a1020,#c02038 55%,#6a0a18) !important; border:3px solid #ffd45a !important; }
+  .cb-popin { display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; font-weight:900; }
+  .cb-burst { font-size:44px; filter:drop-shadow(0 0 12px #ffd45a); }
+  .cb-rt { color:#ffe27a; font-size:14px; }
+  .cb-rank { color:#ffe27a; font-size:13px; }
+  .cb-mke2 { font-size:30px; }
 
   #gameSheet.g-roul .gstage { scrollbar-width:none; }
   .rl { width:100%; display:flex; flex-direction:column; align-items:stretch; gap:6px; padding-bottom:4px; position:relative; }
@@ -1471,7 +1498,7 @@
     <div class="gcard" data-g="dt"><div class="gce">🐉</div><div>تنين ونمر</div></div>
     <div class="gcard" data-g="rocket"><div class="gce">🚀</div><div>صاروخ</div></div>
     <div class="gcard" data-g="sky"><div class="gce">🌙</div><div>قصر السماء</div></div>
-    <div class="gcard" data-g="fwheel"><div class="gce">🍉</div><div>عجلة الفواكه</div></div>
+    <div class="gcard" data-g="fwheel"><div class="gce">🎡</div><div>عجلة الألوان</div></div>
   </div>
 
 </div>
@@ -1771,7 +1798,7 @@
     <button data-g="flip"><span class="ge2">🪙</span><span>نقرة</span></button>
     <button data-g="dt"><span class="ge2">🐉</span><span>تنين ونمر</span></button>
     <button data-g="rocket"><span class="ge2">🚀</span><span>صاروخ</span></button>
-    <button data-g="fwheel"><span class="ge2">🍉</span><span>عجلة الفواكه</span></button>
+    <button data-g="fwheel"><span class="ge2">🎡</span><span>عجلة الألوان</span></button>
     <button data-g="fball"><span class="ge2">⚽</span><span>Goal Rush</span></button>
     <button data-g="sky"><span class="ge2">🌙</span><span>قصر السماء</span></button>
   </div>
@@ -5965,7 +5992,7 @@ function renderStage() {
   const hideBet = (curGame === 'roulette' || curGame === 'delicious' || curGame === 'fwheel' || curGame === 'fball');
   $('rollBtn').style.display = hideBet ? 'none' : '';
   const qrow = $('betMinus') && $('betMinus').parentElement; if (qrow) qrow.style.display = hideBet ? 'none' : '';
-  const cf = $('chipFoot'); if (hideBet && curGame !== 'fball') { cf.innerHTML = chipRowHTML(); cf.hidden = false; bindChips(cf); } else { cf.hidden = true; cf.innerHTML = ''; }
+  const cf = $('chipFoot'); if (hideBet && curGame !== 'fball' && curGame !== 'fwheel') { cf.innerHTML = chipRowHTML(); cf.hidden = false; bindChips(cf); } else { cf.hidden = true; cf.innerHTML = ''; }
   const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini'); try { $('gameSheet').classList.remove('lobby'); } catch (e) {}
 }
@@ -6036,68 +6063,109 @@ function rndSilent(g, p) {
   if (o.total && store.coins < o.total && (rInfo(g).id - p.id) < 120) return;
   const sc = rndSettle(g, o);
   rndDone(g);
-  if (sc !== null && sc !== undefined) toast((g === 'fball' ? 'Goal Rush' : g === 'roulette' ? 'الروليت' : g === 'fwheel' ? 'عجلة الفواكه' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
+  if (g === 'fwheel' && sc !== null && sc !== undefined) fwRevAdd(o, sc);
+  if (sc !== null && sc !== undefined) toast((g === 'fball' ? 'Goal Rush' : g === 'roulette' ? 'الروليت' : g === 'fwheel' ? 'عجلة الألوان' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
 }
 let rndAnim = { roulette: 0, delicious: 0, fwheel: 0, fball: 0 }, rndUiRound = { roulette: null, delicious: null, fwheel: null, fball: null };
 
-const FW_N = 12, FW_M = { w: 2, s: 8, p: 2 }, FW_NAME = { w: 'البطيخ', s: '77', p: 'البرقوق' };
-function fwSlot(i) { return i === 11 ? 's' : (i % 2 === 0 ? 'w' : 'p'); }
+/* ---- Color Ball Classic (عجلة الألوان) — shared-round food wheel ---- */
+const FW_ITEMS = {
+  chicken:    { e: '🍗', n: 'الفراخ',    m: 45 },
+  octopus:    { e: '🐙', n: 'الأخطبوط',  m: 25 },
+  fish:       { e: '🐟', n: 'السمك',     m: 15 },
+  steak:      { e: '🥩', n: 'الستيك',    m: 10 },
+  pizza:      { e: '🍕', n: 'بيتزا',     m: 10 },
+  salad:      { e: '🥗', n: 'سلطة',      m: 10 },
+  grapes:     { e: '🍇', n: 'العنب',     m: 5 },
+  lettuce:    { e: '🥬', n: 'الخس',      m: 5 },
+  corn:       { e: '🌽', n: 'الذرة',     m: 5 },
+  strawberry: { e: '🍓', n: 'الفراولة',  m: 5 }
+};
+const FW_ORDER = ['chicken', 'octopus', 'fish', 'steak', 'pizza', 'grapes', 'salad', 'lettuce', 'corn', 'strawberry'];
+const FW_POS = {
+  chicken: [50, 1], octopus: [80, 8], fish: [88, 36], steak: [78, 63], pizza: [72, 85],
+  grapes: [50, 70], salad: [6, 85], lettuce: [12, 63], corn: [2, 36], strawberry: [10, 8]
+};
+const FW_N = 10;
 function fwResultK(id) { return Math.floor(rRand('fwheel', id) * FW_N); }
-function fwHistList() { const inf = rInfo('fwheel'); const cur = (inf.phase === 'draw' && inf.drawInto > 3.9) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => fwSlot(fwResultK(cur - i))); }
+function fwSlotK(id) { return FW_ORDER[fwResultK(id)]; }
+function fwHistList() { const inf = rInfo('fwheel'); const cur = (inf.phase === 'draw' && inf.drawInto > 3.9) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => fwSlotK(cur - i)); }
 function fwOutcome(k, bets) {
-  const h = fwSlot(k), total = Object.values(bets).reduce((a, x) => a + x, 0), win = bets[h] ? bets[h] * FW_M[h] : 0;
-  const res = win ? `🍉 وقفت العجلة على ${FW_NAME[h]} x${FW_M[h]} — كسبت 🪙${kFmt(win)}! 🎉` : `🍉 وقفت العجلة على ${FW_NAME[h]} — خسرت 🪙${kFmt(total)} 😅`;
+  const h = FW_ORDER[k], it = FW_ITEMS[h], bb = {};
+  Object.keys(bets || {}).forEach(t => { if (FW_ITEMS[t] && bets[t] > 0) bb[t] = bets[t]; });
+  const total = Object.values(bb).reduce((a, x) => a + x, 0), win = bb[h] ? bb[h] * it.m : 0;
+  const res = win ? `🎡 وقفت العجلة على ${it.e} ${it.n} x${it.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🎡 وقفت العجلة على ${it.e} ${it.n} — خسرت 🪙${kFmt(total)} 😅`;
   return { k, h, total, win, res, hits: [h] };
 }
-function fwIcon(t, sz) {
-  sz = sz || 22;
-  if (t === 'w') return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><path d="M4 14 A16 16 0 0 0 36 14Z" fill="#2fa84f"/><path d="M7 14 A13 13 0 0 0 33 14Z" fill="#f7f3d8"/><path d="M9 14 A11 11 0 0 0 31 14Z" fill="#ff4458"/><g fill="#2a1a1a"><ellipse cx="15" cy="19" rx="1" ry="1.8"/><ellipse cx="20" cy="22" rx="1" ry="1.8"/><ellipse cx="25" cy="19" rx="1" ry="1.8"/></g></svg>`;
-  if (t === 'p') return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><circle cx="20" cy="23" r="13" fill="#6a2fb8"/><circle cx="15" cy="18" r="4" fill="#9a63e0" opacity=".7"/><path d="M20 10 Q23 3 30 5 Q27 11 20 10Z" fill="#35b24a"/><path d="M20 10 L20 6" stroke="#5a3a1a" stroke-width="2"/></svg>`;
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><rect x="2" y="8" width="36" height="24" rx="6" fill="#ff3f9d" stroke="#ffd45a" stroke-width="2"/><text x="20" y="27" font-size="17" font-weight="900" text-anchor="middle" fill="#ffe27a" stroke="#8a0a4a" stroke-width=".6">77</text></svg>`;
-}
-function fwWheelSVG() {
-  let o = '<svg viewBox="-100 -100 200 200" width="100%" height="100%"><defs><g id="fwW"><path d="M-9 -4 A9 9 0 0 0 9 -4Z" transform="translate(0,2)" fill="#2fa84f"/><path d="M-7 -4 A7 7 0 0 0 7 -4Z" transform="translate(0,2)" fill="#ff4458"/></g></defs>';
-  o += '<circle r="98" fill="#d9a21b"/><circle r="94" fill="#7a4a08"/>';
-  for (let i = 0; i < FW_N; i++) {
-    const a0 = (i * 30 - 15 - 90) * Math.PI / 180, a1 = (i * 30 + 15 - 90) * Math.PI / 180, R = 88;
-    const t = fwSlot(i), col = t === 's' ? '#ff3f9d' : (i % 4 === 0 ? '#1f8fe6' : '#2a6fd0');
-    o += `<path id="fws${i}" class="fws" d="M0 0 L${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}Z" fill="${col}" stroke="#ffd45a" stroke-width="1.5"/>`;
-    const am = (i * 30 - 90) * Math.PI / 180, rr = 62, x = rr * Math.cos(am), y = rr * Math.sin(am);
-    if (t === 's') o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 30})"><text y="9" font-size="26" font-weight="900" text-anchor="middle" fill="#ffe27a" stroke="#8a0a4a" stroke-width="1">77</text></g>`;
-    else if (t === 'w') o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 30}) scale(1.5)"><use href="#fwW"/></g>`;
-    else o += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 30})"><circle r="11" fill="#6a2fb8"/><circle cx="-4" cy="-4" r="3.5" fill="#a070e8" opacity=".7"/><path d="M0 -11 Q4 -19 12 -16 Q8 -9 0 -11Z" fill="#35b24a"/></g>`;
-  }
-  for (let i = 0; i < 24; i++) { const a = i * 15 * Math.PI / 180; o += `<circle cx="${(91 * Math.cos(a)).toFixed(1)}" cy="${(91 * Math.sin(a)).toFixed(1)}" r="1.8" fill="#fff6c0"/>`; }
-  return o + '</svg>';
-}
+function fwIcon(t, sz) { return `<span style="font-size:${sz || 22}px;line-height:1">${FW_ITEMS[t] ? FW_ITEMS[t].e : '❓'}</span>`; }
 function fwHistHTML() { return fwHistList().map(t => `<span class="fw-h">${fwIcon(t, 18)}</span>`).join(''); }
 function fwTotal() { return Object.values(fwBets).reduce((a, x) => a + x, 0); }
-function fwCrowd(t) { const id = rInfo('fwheel').id, inf = rInfo('fwheel'); const f = Math.min(1, inf.into / 25 + (inf.phase === 'draw' ? 1 : 0)); return Math.floor((20000 + rRand('fwc' + t, id) * 380000) * f / 100) * 100; }
+let fwAutoOn = false, fwAutoRound = -1, fwMyLog = [];
+try { fwAutoOn = localStorage.getItem('il_fwauto') === '1'; } catch (e) {}
+function fwRevKey() { return 'il_fwrev'; }
+function fwRevGet() { try { const o = JSON.parse(localStorage.getItem(fwRevKey()) || '{}'); return o.d === new Date().toDateString() ? (o.v || 0) : 0; } catch (e) { return 0; } }
+function fwRevAdd(o, sc) {
+  const net = (sc !== null && sc !== undefined && sc > 0) ? sc : -o.total;
+  try { localStorage.setItem(fwRevKey(), JSON.stringify({ d: new Date().toDateString(), v: fwRevGet() + net })); } catch (e) {}
+  fwMyLog.unshift((net >= 0 ? '🟢 +' : '🔴 ') + kFmt(Math.abs(net)));
+  if (fwMyLog.length > 10) fwMyLog.length = 10;
+  if (o.win > 0) { const it = FW_ITEMS[o.h]; if (it.m >= 15) { const mq = $('fwMarq'); if (mq) { mq.hidden = false; mq.innerHTML = `<span>🏆 x${it.m}</span> ${it.e} كسبت 🪙${kFmt(o.win)}`; } } }
+}
 function fwRefresh(pulse) {
-  ['w', 's', 'p'].forEach(t => {
-    const m = $('fwm-' + t), tt = $('fwt-' + t);
-    if (m) m.textContent = kFmt(fwBets[t] || 0);
-    if (tt) tt.textContent = kFmt((rbTotals('fwheel', rInfo('fwheel').id)[t]) || 0);
+  const inf = rInfo('fwheel'), tot = rbTotals('fwheel', inf.id) || {};
+  let hot = null, hotV = 0;
+  FW_ORDER.forEach(t => { const v = tot[t] || 0; if (v > hotV) { hotV = v; hot = t; } });
+  FW_ORDER.forEach(t => {
+    const m = $('cbm-' + t), pw = $('cbpaw-' + t), ht = $('cbhot-' + t);
+    if (m) m.textContent = fwBets[t] ? kFmt(fwBets[t]) : '';
+    const v = tot[t] || 0;
+    if (pw) pw.textContent = v >= 100000 ? '🐾🐾🐾' : v >= 10000 ? '🐾🐾' : v > 0 ? '🐾' : '';
+    if (ht) ht.hidden = t !== hot;
   });
   const he = $('fwHist'); if (he) he.innerHTML = fwHistHTML();
+  const bal = $('cbBal'); if (bal) bal.textContent = kFmt(store.coins);
+  const rv = $('cbRev'); if (rv) rv.textContent = kFmt(fwRevGet());
+}
+function fwAutoBet() {
+  if (!fwAutoOn) return;
+  const ks = Object.keys(fwLast); if (!ks.length) return;
+  if (Object.keys(fwBets).length) return;
+  let t = 0;
+  ks.forEach(k => { const a = fwLast[k]; if (FW_ITEMS[k] && t + a <= store.coins && t + a <= MAX_BET) { fwBets[k] = (fwBets[k] || 0) + a; t += a; } });
+  if (t) rndSaveBets('fwheel');
+  fwRefresh();
 }
 function fwRender(st) {
   const inf = rInfo('fwheel');
-  st.innerHTML = '<div class="fw"><div class="fw-top"><button class="fw-ib" id="fwBack">➜</button><span class="fw-rd">Round:' + (inf.id % 100000) + '</span><span style="flex:1"></span><button class="fw-ib" id="fwSnd">🔊</button><button class="fw-ib" id="fwHistB">🕘</button><button class="fw-ib" id="fwHelp">؟</button></div>' +
-    '<div class="fw-wheelbox"><div class="fw-ptr"></div><div class="fw-wheel" id="fwWheelEl">' + fwWheelSVG() + '</div><div class="fw-hub"><div class="rl-ring" id="roundRing"><span id="roundNum">' + ROUND_SECS + '</span></div></div></div>' +
-    '<div class="fw-rowbar"><div class="fw-hist" id="fwHist"></div><button class="fw-rep" id="fwRep">Repeat</button></div>' +
-    '<div class="fw-panels">' + ['w', 's', 'p'].map(t => `<button class="fw-p" data-t="${t}" id="fwp-${t}"><small id="fwt-${t}">0</small><span class="fw-pi">${fwIcon(t, 44)}</span><b>x${FW_M[t]}</b><em id="fwm-${t}">0</em></button>`).join('') + '</div></div>';
+  const pods = FW_ORDER.map(t => { const it = FW_ITEMS[t], p = FW_POS[t];
+    return `<button class="cb-pod" data-t="${t}" id="cbp-${t}" style="left:${p[0]}%;top:${p[1]}%"><span class="cb-hot" id="cbhot-${t}" hidden>HOT</span><span class="cb-e">${it.e}</span><b>x${it.m}</b><em id="cbm-${t}"></em><span class="cb-paw" id="cbpaw-${t}"></span></button>`;
+  }).join('');
+  st.innerHTML = '<div class="fw"><div class="fw-top"><button class="fw-ib" id="fwBack">➜</button><span class="fw-rd">round:' + (inf.id % 100000) + '</span><span style="flex:1"></span><button class="fw-ib" id="fwSnd">🔊</button><button class="fw-ib" id="fwHelp">؟</button></div>' +
+    '<div class="fw-marq" id="fwMarq" hidden></div>' +
+    '<div class="cbw"><div class="cb-ring"></div><div class="cb-leg cb-leg-l"></div><div class="cb-leg cb-leg-r"></div>' + pods +
+    '<div class="cb-mascot"><span class="cb-mke">🐵</span><div class="cb-cnt" id="roundNum">' + Math.ceil(inf.left) + '</div></div></div>' +
+    '<div class="fw-rowbar"><div class="cb-me">' + (store.photo ? `<img src="${store.photo}" alt="">` : '🙎‍♂️') + '<b id="cbBal">' + kFmt(store.coins) + '</b></div><span style="flex:1"></span><button class="fw-rep" id="fwHistB">🧾 MyHistory</button></div>' +
+    '<div class="fw-rowbar"><small style="color:#ffe9a0">result</small><div class="fw-hist" id="fwHist"></div><button class="fw-rep" id="fwRep">Repeat</button></div>' +
+    '<div class="chips">' + [100, 1000, 10000, 100000].map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${chipLbl(c)}</button>`).join('') + '</div>' +
+    '<div class="fw-rowbar"><span style="color:#ffe9a0;font-size:12px">ربح اليوم: <b id="cbRev">' + kFmt(fwRevGet()) + '</b></span><span style="flex:1"></span><button class="cb-auto' + (fwAutoOn ? ' on' : '') + '" id="fwAuto">Auto Play</button></div></div>';
   $('fwBack').addEventListener('click', () => { try { closeSheet('gameSheet'); } catch (e) {} });
   $('fwSnd').addEventListener('click', e => { const b = e.currentTarget; b.textContent = b.textContent === '🔊' ? '🔇' : '🔊'; });
-  $('fwHelp').addEventListener('click', () => toast('اختار البطيخ أو 77 أو البرقوق وحط شيبس قبل ما الوقت يخلص. بطيخ x2، برقوق x2، 77 x8'));
-  $('fwHistB').addEventListener('click', () => toast('آخر النتايج: ' + fwHistList().map(t => ({ w: '🍉', p: '🟣', s: '77' }[t])).join(' ')));
+  $('fwHelp').addEventListener('click', () => toast('اختار صنف الأكل وحط عليه شيبس قبل ما الوقت يخلص. المضاعفات: فراخ x45، أخطبوط x25، سمك x15، ستيك وبيتزا وسلطة x10، فراولة وخس وذرة وعنب x5'));
+  $('fwHistB').addEventListener('click', () => toast(fwMyLog.length ? ('نتايجك: ' + fwMyLog.join(' · ')) : 'لسه مراهنتش الجلسة دي'));
   $('fwRep').addEventListener('click', () => {
     if (spinning || rInfo('fwheel').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
     const ks = Object.keys(fwLast); if (!ks.length) { toast('مفيش رهان سابق'); return; }
-    let t = fwTotal(); ks.forEach(k => { const a = fwLast[k]; if (t + a <= store.coins && t + a <= MAX_BET) { fwBets[k] = (fwBets[k] || 0) + a; t += a; } });
+    let t = fwTotal(); ks.forEach(k => { const a = fwLast[k]; if (FW_ITEMS[k] && t + a <= store.coins && t + a <= MAX_BET) { fwBets[k] = (fwBets[k] || 0) + a; t += a; } });
     rndSaveBets('fwheel'); fwRefresh();
   });
-  st.querySelectorAll('.fw-p').forEach(b => b.addEventListener('click', () => {
+  $('fwAuto').addEventListener('click', () => {
+    fwAutoOn = !fwAutoOn; try { localStorage.setItem('il_fwauto', fwAutoOn ? '1' : '0'); } catch (e) {}
+    $('fwAuto').classList.toggle('on', fwAutoOn);
+    if (fwAutoOn) { fwAutoRound = rInfo('fwheel').id; fwAutoBet(); toast('اللعب التلقائي شغال: هيكرر آخر رهان كل جولة'); }
+    else toast('اللعب التلقائي اتقفل');
+  });
+  st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); }));
+  st.querySelectorAll('.cb-pod').forEach(b => b.addEventListener('click', () => {
     if (spinning || rInfo('fwheel').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
     const t = b.dataset.t, tot = fwTotal();
     if (tot + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
@@ -6109,23 +6177,33 @@ function fwRender(st) {
 function fwPlay(id) {
   const k = fwResultK(id), p = rndPend.fwheel, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
   spinning = true;
-  const w = $('fwWheelEl');
-  if (w) { const cur = w._rot || 0; const target = cur + 1800 + (360 - ((k * 30) % 360)) - (cur % 360); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
   const rn = $('roundNum'); if (rn) rn.textContent = '⏳';
-  setTimeout(() => {
-    spinning = false;
-    const o = fwOutcome(k, bets), sl = $('fws' + k), pn = $('fwp-' + o.h);
-    if (sl) sl.classList.add('win'); if (pn) pn.classList.add('win');
+  const last = 30 + k;
+  let steps = 0;
+  const tick = () => {
+    const el = $('cbp-' + FW_ORDER[steps % FW_N]);
+    if (el) { document.querySelectorAll('.cb-pod.on').forEach(x => x.classList.remove('on')); el.classList.add('on'); }
+    if (steps >= last) { finish(); return; }
+    steps++;
+    const d = steps < 20 ? 80 : steps < 28 ? 150 : 260;
+    setTimeout(tick, d);
+  };
+  const finish = () => {
+    const o = fwOutcome(k, bets), sl = $('cbp-' + o.h);
+    document.querySelectorAll('.cb-pod.on').forEach(x => x.classList.remove('on'));
+    if (sl) sl.classList.add('win');
     let shown = 0;
-    if (o.total) { const sc = rndSettle('fwheel', o); if (sc !== null && sc !== undefined) shown = sc; }
+    if (o.total) { const sc = rndSettle('fwheel', o); if (sc !== null && sc !== undefined) { shown = sc; fwRevAdd(o, sc); } }
     rndDone('fwheel');
     fwRefresh();
-    const stg = $('gameStage');
-    const pop = document.createElement('div'); pop.className = 'rl-pop';
-    pop.innerHTML = `<div class="num">${fwIcon(o.h, 34)}</div><div>رهانك: <b>${kFmt(o.total)}</b></div><div>مكسبك: <b>${kFmt(shown)}</b></div>`;
+    const stg = $('gameStage'), it = FW_ITEMS[o.h];
+    const pop = document.createElement('div'); pop.className = 'rl-pop cb-pop';
+    pop.innerHTML = `<div class="cb-popin"><span class="cb-mke2">🐵</span><div class="cb-burst">${it.e}</div><div class="cb-rt">نتيجة الجولة ${id % 100000}</div><div>مكسب الجولة: <b>🪙${kFmt(shown)}</b></div><div>رهانات الجولة: <b>🪙${kFmt(o.total)}</b></div><div class="cb-rank">${o.win > 0 ? '👑 ترتيبك: الأول الجولة دي' : '👑 مفيش فوز الجولة دي'}</div></div>`;
     if (rndOpen('fwheel') && stg && stg.firstChild) stg.firstChild.appendChild(pop);
     setTimeout(() => { if (pop.parentNode) pop.remove(); }, 3200);
-  }, 3700);
+    setTimeout(() => { if (sl) sl.classList.remove('win'); spinning = false; }, 900);
+  };
+  tick();
 }
 function rndOpen(g) { const gs = $('gameSheet'); return curGame === g && gs && !gs.hidden; }
 
@@ -6212,6 +6290,7 @@ function rndTick() {
         if (open && inf.drawInto < 3 && !spinning) { if (g === 'roulette') rlPlay(inf.id); else if (g === 'fball') fbPlay(inf.id); else if (g === 'fwheel') fwPlay(inf.id); else deliPlay(inf.id); }
         else if (cp && cp.id === inf.id) { rndSilent(g, cp); if (open) rndPaint(g); }
       }
+      if (g === 'fwheel' && fwAutoOn && inf.phase === 'bet' && fwAutoRound !== inf.id && !spinning) { fwAutoRound = inf.id; fwAutoBet(); }
       if (inf.phase === 'bet' && Object.keys(rndBetsOf(g)).length && Date.now() - (rbStore[g]._ls || 0) > 4000) { rbStore[g]._ls = Date.now(); rbSendNow(g); }
       if (open) rndLiveRender(g);
       if (open) {
@@ -8314,7 +8393,7 @@ function ownerCtlRender() {
     const items = [0, 1, 2, 3].map(i => `<span style="display:inline-block;margin:2px 4px;padding:3px 10px;border-radius:10px;background:${i === 0 ? 'rgba(212,175,55,.3)' : 'rgba(255,255,255,.08)'}">${i === 0 ? 'الحالية: ' : '+' + i + ': '}${lbl(cur + i)}</span>`).join('');
     rows.push(`<div style="margin-bottom:12px"><b style="color:var(--gold2)">${title}</b> <small>· جولة ${cur} · ${phase}</small><div style="margin-top:4px">${items}</div></div>`);
   };
-  mk('🎡 عجلة الفواكه', 'fwheel', id => { const k = fwResultK(id); const h = fwSlot(k); return (h === 's' ? '77' : h === 'w' ? '🍉' : '🫐') + ' (خانة ' + (k + 1) + ')'; });
+  mk('🎡 عجلة الألوان', 'fwheel', id => { const it = FW_ITEMS[fwSlotK(id)]; return it.e + ' ' + it.n + ' x' + it.m; });
   mk('⚽ Goal Rush', 'fball', id => { const i = fbResultIdx(id); return i < 10 ? FB_NAMES[i] + ' x' + FBCFG.mults[i] : '🧤 الحارس (الكل يخسر)'; });
   mk('🎰 الروليت', 'roulette', id => rlLbl(rlResultK(id)));
   mk('🦁 الأسد الجشع', 'delicious', id => { const it = DELI_ALL[deResultIdx(id)]; return it.e + (it.m ? ' x' + it.m : ' (الأسد يأكل الكل)'); });
@@ -9141,7 +9220,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.189';
+const APP_VERSION = 'v1.14.190';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
