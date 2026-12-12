@@ -776,7 +776,7 @@
   .gsheet .gfoot .qtyrow { margin-bottom:8px; }
   .gstage { overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; }
   .gstage > * { flex:none; }
-  .gstage > .splay { flex:1 1 auto; min-height:0; }
+  .gstage > .splay { flex:1 1 auto; min-height:0; align-self:stretch; }
   #gameSheet.gsheet { height:76dvh; max-height:76dvh; padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px)); background:linear-gradient(180deg,#2c1a4e,#160826 55%); }
   .marquee { margin:2px 0 6px; background:linear-gradient(180deg,#7c3f16,#4a2408); border:2px solid #d4af37; border-radius:999px; padding:3px 10px; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,130,.55); }
   .marquee .mq { display:inline-block; white-space:nowrap; font-size:12px; color:#ffe6a3; font-weight:700; animation:mq 9s linear infinite; }
@@ -1137,7 +1137,7 @@
   .fw-ptr { position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:3; color:#ffd54f; font-size:20px; text-shadow:0 2px 5px #000; }
   .fw-wheel { position:absolute; inset:0; border-radius:50%; background-image:url(wheel-fortune.webp); background-size:cover; box-shadow:0 10px 26px rgba(0,0,0,.65); transition:transform 3s cubic-bezier(.12,.72,.08,1); }
   .fw-res { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:4; font-size:22px; font-weight:900; color:#fff; text-shadow:0 0 10px #ff8f00,0 2px 4px #000; }
-  .biggems { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:6px; width:min(62%,230px); aspect-ratio:1; max-height:94%; margin-bottom:8px; flex:none; }
+  .biggems { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:6px; height:min(94%,230px); width:auto; max-width:94%; aspect-ratio:1; margin-bottom:8px; flex:none; }
   .biggems .gemcell { font-size:30px; background:linear-gradient(160deg,#3a2a5e,#1d1038); border:2px solid #d4af37; border-radius:12px; display:flex; align-items:center; justify-content:center; width:100%; height:100%; min-height:0; box-shadow:0 3px 8px rgba(0,0,0,.5); }
   .gsheet .gt { font-size:15px; font-weight:800; color:var(--gold2); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
   .gsheet .gbal { font-size:12px; color:var(--ink2); }
@@ -5724,24 +5724,55 @@ function armCombo(g) {
 }
 const LUCKY_TABLE = [[500, 0.005], [250, 0.01], [1000, 0.005], [500, 0.01], [100, 0.03], [50, 0.08], [10, 0.5], [5, 1], [2, 2.5], [1, 5]];
 const LUCKY_SCALE = 0.01;
-var ODDS = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5 } };
+var ODDS = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5, maxWin: 2000000, maxDay: 10000000 } };
 function oddsClean(c) {
-  const n = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5 } }; if (!c || typeof c !== 'object') return n;
+  const n = { h: 60, g: {}, lk: { on: 1, rate: 100, big: 1, f5: 6, f10: 3, f20: 1.5, maxWin: 2000000, maxDay: 10000000 } }; if (!c || typeof c !== 'object') return n;
   const num = (v, lo, hi, d) => { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : d; };
   n.h = num(c.h, 0, 100, 60);
   if (c.g && typeof c.g === 'object') Object.keys(c.g).forEach(k => { if (!/^[a-z]{2,12}$/.test(k)) return; const o = c.g[k] || {}; n.g[k] = { on: o.on === 0 || o.on === false ? 0 : 1, h: o.h == null || o.h === '' ? null : num(o.h, 0, 100, null) }; });
-  if (c.lk && typeof c.lk === 'object') { n.lk.on = c.lk.on === 0 || c.lk.on === false ? 0 : 1; n.lk.rate = num(c.lk.rate, 0, 300, 100); n.lk.big = c.lk.big === 0 || c.lk.big === false ? 0 : 1; n.lk.f5 = num(c.lk.f5, 0, 100, 6); n.lk.f10 = num(c.lk.f10, 0, 100, 3); n.lk.f20 = num(c.lk.f20, 0, 100, 1.5); }
+  if (c.lk && typeof c.lk === 'object') { n.lk.on = c.lk.on === 0 || c.lk.on === false ? 0 : 1; n.lk.rate = num(c.lk.rate, 0, 300, 100); n.lk.big = c.lk.big === 0 || c.lk.big === false ? 0 : 1; n.lk.f5 = num(c.lk.f5, 0, 100, 6); n.lk.f10 = num(c.lk.f10, 0, 100, 3); n.lk.f20 = num(c.lk.f20, 0, 100, 1.5); n.lk.maxWin = num(c.lk.maxWin, 0, 1e12, 2000000); n.lk.maxDay = num(c.lk.maxDay, 0, 1e12, 10000000); }
   return n;
 }
 function oddsApply(c) { ODDS = oddsClean(c); }
 try { oddsApply(JSON.parse(localStorage.getItem('il_odds') || 'null')); } catch (e) {}
+async function mrstApply(id) {
+  try {
+    if (!id || !fbUser || !db || isOwnerUser()) return;
+    const k = 'il_mrst_' + fbUser.uid;
+    if (localStorage.getItem(k) === id) return;
+    const ref = db.collection('users').doc(fbUser.uid);
+    const snap = await ref.get();
+    const d = snap.exists ? (snap.data() || {}) : {};
+    if (d.mrst === id) { try { localStorage.setItem(k, id); } catch (e) {} return; }
+    await ref.set({ coins: 0, diamonds: 0, mrst: id }, { merge: true });
+    store.coins = 0; store.diamonds = 0;
+    try { localStorage.setItem(k, id); } catch (e) {}
+    try { refreshProfileUI(); } catch (e) {}
+    toast('🔄 الإدارة صفّرت الكوينزات والماسات', 5000);
+  } catch (e) {}
+}
 function oddsSub() {
   if (window.__odSub || !(db && fbUser)) return; window.__odSub = 1;
-  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; }); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
+  try { db.collection('users').where('isOwner', '==', true).onSnapshot(q => { try { let best = null; let rst = null; q.forEach(doc => { const d = doc.data() || {}; if (d.oddsCfg && (!best || (d.oddsTs || 0) > best.ts)) best = { j: d.oddsCfg, ts: d.oddsTs || 0 }; if (d.resetReq && (!rst || (d.resetReqTs || 0) > rst.ts)) rst = { id: d.resetReq, ts: d.resetReqTs || 0 }; }); if (rst) mrstApply(rst.id); const lts = +(localStorage.getItem('il_odds_ts') || 0); if (best && best.ts > lts) { localStorage.setItem('il_odds', best.j); localStorage.setItem('il_odds_ts', String(best.ts)); oddsApply(JSON.parse(best.j)); } } catch (e) {} }, () => { window.__odSub = 0; }); } catch (e) { window.__odSub = 0; }
 }
 setInterval(oddsSub, 4000);
 function oddsBlocked(g) { try { if (isOwnerUser()) return false; const o = ODDS.g[g]; if (o && o.on === 0) { toast('🔒 اللعبة دي مقفولة دلوقتي'); return true; } } catch (e) {} return false; }
 function luckyMult() { if (!ODDS.lk.on) return 0; const r0 = Math.random() * 100, f5 = +(ODDS.lk.f5 == null ? 6 : ODDS.lk.f5), f10 = +(ODDS.lk.f10 == null ? 3 : ODDS.lk.f10), f20 = +(ODDS.lk.f20 == null ? 1.5 : ODDS.lk.f20); if (r0 < f20) return 20; if (r0 < f20 + f10) return 10; if (r0 < f20 + f10 + f5) return 5; let r = Math.random() * 100 / Math.max(0.01, ODDS.lk.rate / 100); if (ODDS.lk.rate <= 0) return 0; for (let i = 0; i < LUCKY_TABLE.length; i++) { r -= LUCKY_TABLE[i][1]; if (r <= 0) { const m = LUCKY_TABLE[i][0]; if (!ODDS.lk.big && m >= 250 && i < 2) return LUCKY_TABLE[9][0]; return m; } } return 0; }
+function lkClampWin(win) {
+  try {
+    const mw = +(ODDS.lk.maxWin || 0); if (mw > 0 && win > mw) win = mw;
+    const md = +(ODDS.lk.maxDay || 0);
+    if (md > 0) {
+      const td = new Date().toDateString();
+      if (store.lkD !== td) { store.lkD = td; store.lkS = 0; }
+      const left = Math.max(0, md - (+store.lkS || 0));
+      const w2 = Math.max(0, Math.min(win, left));
+      store.lkS = (+store.lkS || 0) + w2;
+      win = w2;
+    }
+  } catch (e) {}
+  return win;
+}
 async function doSendGift(g, qty, targetSeat, targetUid) {
   if (invGuard()) return false;
   const occ = seatOccupants();
@@ -5759,7 +5790,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   let win = 0;
   if (g.lucky) {
     const mult = luckyMult();
-    win = Math.floor(g.p * qty * mult);
+    win = lkClampWin(Math.floor(g.p * qty * mult));
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
@@ -5768,7 +5799,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
     else if (mult >= 25) resultTxt = LT(` 🔥 Lucky hit x${mult}! Won 🪙${kFmt(win)} 🍀`,` 🔥 ضربة حظ x${mult}! كسب 🪙${kFmt(win)} 🍀`);
     else if (win > cost) resultTxt = LT(` and won 🪙${kFmt(win)} (x${mult})! 🍀`,` وكسب 🪙${kFmt(win)} (x${mult})! 🍀`);
     else if (win > 0) resultTxt = LT(` and got back 🪙${kFmt(win)}`,` ورجعله 🪙${kFmt(win)}`);
-    else resultTxt = ' وخسرها 😅';
+    else resultTxt = mult > 0 ? ' وصلت لحد مكاسب النهارده 🛑' : ' وخسرها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
     if (mult >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, mult);
     try { showLuckyResult(g, qty, mult, win, cost); } catch (e) {}
@@ -5810,7 +5841,7 @@ async function doSendGiftAll(g, qty) {
   let win = 0, resultTxt = '';
   if (g.lucky) {
     let best = 0;
-    for (let i = 0; i < recips.length; i++) { const mult = luckyMult(); win += Math.floor(g.p * qty * mult); if (mult > best) best = mult; }
+    for (let i = 0; i < recips.length; i++) { const mult = luckyMult(); win += Math.floor(g.p * qty * mult); if (mult > best) best = mult; } win = lkClampWin(win);
     let capped = false;
     if (win > MAX_WIN) { win = MAX_WIN; capped = true; }
     store.coins = Math.min(MAX_COINS, store.coins + win);
@@ -5819,7 +5850,7 @@ async function doSendGiftAll(g, qty) {
     else if (best >= 25) resultTxt = ` 🔥 ضربة حظ x${best}! كسب 🪙${kFmt(win)} 🍀`;
     else if (win > cost) resultTxt = ` وكسب 🪙${kFmt(win)}! 🍀`;
     else if (win > 0) resultTxt = ` ورجعلك 🪙${kFmt(win)}`;
-    else resultTxt = ' وخسرتها 😅';
+    else resultTxt = best > 0 ? ' وصلت لحد مكاسب النهارده 🛑' : ' وخسرتها 😅';
     if (capped) resultTxt += ` (حد الفوز 🪙${kFmt(MAX_WIN)})`;
     if (best >= 100 || (capped && win > 0)) announceBigWin(myName, win, 'هدية الحظ ' + g.e, best);
     try { showLuckyResult(g, qty, best, win, cost); } catch (e) {}
@@ -6533,6 +6564,8 @@ function oddsAdminOpen() {
     '<div style="font-size:12px">نسبة الكسب % (100 = الوضع الحالي، 0 = مفيش كسب، 300 = أكتر 3 مرات)</div><input id="odLkRate" type="number" min="0" max="300" value="' + ODDS.lk.rate + '" style="' + IN + ';width:100%;margin:2px 0 8px">' +
     '<div style="margin:6px 0;font-size:12px"><label><input type="checkbox" id="odLkBig"' + (ODDS.lk.big ? ' checked' : '') + '> الضربات الكبيرة (x250 وأكتر) شغالة</label></div>' +
     '<div style="font-size:12px;margin:4px 0">ضربات سريعة (x5 / x10 / x20 حقيقية): فرصة الكسب % لكل واحدة</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkF5" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f5 + '" style="' + IN + '"><input id="odLkF10" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f10 + '" style="' + IN + '"><input id="odLkF20" type="number" min="0" max="100" step="any" value="' + ODDS.lk.f20 + '" style="' + IN + '"></div>' +
+    '<div style="font-size:12px;margin:4px 0">لميت مكاسب المحظوظ لكل لاعب (0 = بلا حد): أقصى مكسب في المرة / أقصى مكسب في اليوم</div><div style="display:flex;gap:6px;margin:2px 0 8px"><input id="odLkMaxWin" type="number" min="0" step="any" value="' + ODDS.lk.maxWin + '" style="' + IN + ';width:50%"><input id="odLkMaxDay" type="number" min="0" step="any" value="' + ODDS.lk.maxDay + '" style="' + IN + ';width:50%"></div>' +
+    '<div style="border-top:1px solid #444;margin:10px 0 6px"></div><b style="font-size:13px;color:#ffb0b0">🗑️ تصفير الأرصدة</b><div style="font-size:11px;opacity:.8;margin:2px 0 6px">بيصفّر الكوينزات والماسات لكل اللاعبين (حسابك مش بيتصفّر). بيتطبق على كل واحد أول ما يفتح التطبيق — مفيش تراجع!</div><button id="odResetAll" type="button" style="width:100%;padding:9px;border-radius:10px;border:1px solid rgba(255,120,120,.55);background:linear-gradient(135deg,#a33,#6b1d1d);color:#fff;font-weight:800;font-size:13px">🗑️ تصفير كوينزات وماسات كل اللاعبين</button>' +
     '<div style="font-size:10px;opacity:.7;margin:6px 0">الروليت والأسد الجشع وعجلة الفواكه نتيجتهم جماعية للكل: التحكم فيهم فتح وقفل بس. Goal Rush ليها إعداداتها (RTP) من القائمة.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-gold" id="odSave" style="flex:1">حفظ</button><button id="odReset" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">الافتراضي</button><button id="odClose" style="flex:1;padding:10px;border-radius:12px;border:1px solid #666;background:none;color:#fff">إغلاق</button></div>' +
     '<div style="font-size:10px;opacity:.7;margin-top:8px">التغيير بيتحفظ في السحابة ويوصل للاعبين المتصلين. المالك بيقدر يفتح كل الألعاب حتى لو مقفولة — عشان تجرب القفل أو نسبة الخسارة لازم تجرب من حساب تاني مش حسابك.</div></div>';
@@ -6552,10 +6585,17 @@ function oddsAdminOpen() {
   };
   $('odClose').addEventListener('click', () => m.remove());
   $('odReset').addEventListener('click', () => save(null));
+  $('odResetAll').addEventListener('click', async () => {
+    const rb = $('odResetAll');
+    if (rb.dataset.arm !== '1') { rb.dataset.arm = '1'; rb.textContent = '⚠️ متأكد ١٠٠٪؟ دوس تاني خلال ٦ ثواني — مفيش تراجع!'; setTimeout(() => { try { rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين'; } catch (e) {} }, 6000); return; }
+    rb.dataset.arm = ''; rb.textContent = '🗑️ تصفير كوينزات وماسات كل اللاعبين';
+    const id = 'man' + Date.now();
+    try { await db.collection('users').doc(fbUser.uid).set({ resetReq: id, resetReqTs: Date.now() }, { merge: true }); toast('✅ اتبعت أمر التصفير — هيتطبق على كل لاعب أول ما يفتح', 6000); } catch (e) { toast('⚠️ السحابة رفضت: ' + ((e && (e.code || e.message)) || e), 6000); }
+  });
   $('odSave').addEventListener('click', () => {
     const g = {}; m.querySelectorAll('.odOn').forEach(x => { g[x.dataset.k] = { on: x.checked ? 1 : 0, h: null }; });
     m.querySelectorAll('.odH').forEach(x => { if (x.value !== '') g[x.dataset.k].h = x.value; });
-    save({ h: $('odH').value, g: g, lk: { on: $('odLkOn').checked ? 1 : 0, rate: $('odLkRate').value, big: $('odLkBig').checked ? 1 : 0, f5: $('odLkF5').value, f10: $('odLkF10').value, f20: $('odLkF20').value } });
+    save({ h: $('odH').value, g: g, lk: { on: $('odLkOn').checked ? 1 : 0, rate: $('odLkRate').value, big: $('odLkBig').checked ? 1 : 0, f5: $('odLkF5').value, f10: $('odLkF10').value, f20: $('odLkF20').value, maxWin: $('odLkMaxWin').value, maxDay: $('odLkMaxDay').value } });
   });
 }
 $('mOddBtn').addEventListener('click', () => { if (!isOwnerUser()) return; try { closeSheets(); } catch (e) {} oddsAdminOpen(); });
@@ -7312,9 +7352,10 @@ async function rcDo(sign) {
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'rcTarget') rcShowWho(); });
 document.addEventListener('click', e => {
-  const t = e.target; if (!t || !t.id) return;
+  const t = e.target; if (!t) return;
+  const _rc = t.getAttribute && t.getAttribute('data-rc'); if (_rc) { $('rcAmt').value = _rc; return; }
+  if (!t.id) return;
   if (t.id === 'rcGive') rcDo(1); else if (t.id === 'rcTake') rcDo(-1);
-  else if (t.getAttribute && t.getAttribute('data-rc')) { $('rcAmt').value = t.getAttribute('data-rc'); }
 });
 /* agency */
 var AG_LV = [0, 5e6, 25e6, 100e6, 500e6, 2e9, 10e9, 50e9], AGS = null;
@@ -9265,7 +9306,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.197';
+const APP_VERSION = 'v1.14.198';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
