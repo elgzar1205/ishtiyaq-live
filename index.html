@@ -1461,6 +1461,8 @@
 .ilxp-row{display:flex;gap:7px;align-items:center;flex-wrap:nowrap;justify-content:center;margin:7px 0;max-width:100%}
 .ilxp-pill{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;border:1px solid var(--xpl);border-radius:999px;color:white;background:linear-gradient(120deg,var(--xpb),var(--xpa));padding:2px 8px 2px 4px;direction:ltr;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;vertical-align:middle;flex:none}
 .ilxp-row button.ilxp-pill{min-height:28px;cursor:pointer}.ilxp-pill svg{width:17px;height:17px;fill:#ffffff25;stroke:var(--xpl);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;filter:drop-shadow(0 1px 1px #21112b)}
+#skBuy.sk-over-cap{opacity:.6}#skBuy.sk-over-cap #skBuyP::after{content:" · فوق الحد";color:#ffd0a2}.il-progress{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;margin:7px 0 10px}.il-progress .ilxp-row{margin:0}.il-progress .ucchip.v{margin:0;align-self:center}.ilxp-unavailable,.il-progress-rel{font-size:12px;opacity:.72}.il-progress-rel:empty{display:none}
+#pfProgress{justify-content:flex-start}#userCardSheet #ucProgress{justify-content:flex-start}
 #ilXpDialog{position:fixed;inset:0;max-height:min(86dvh,780px);width:min(96vw,480px);max-width:none;box-sizing:border-box;border:1px solid #9a7ac7;color:#f6efff;background:#190e2c;border-radius:18px;padding:0;overscroll-behavior:contain;box-shadow:0 16px 70px #050209c9}
 #ilXpDialog::backdrop{background:#080214bc}#ilXpDialog[open]{display:flex;flex-direction:column}#ilXpDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:#291641}#ilXpDialog header button{font-size:24px;line-height:1;background:transparent;color:#fff;border:0;min-width:36px;min-height:36px}
 #ilXpTabs{display:flex;gap:6px;padding:10px 12px}#ilXpTabs button{flex:1;white-space:nowrap;padding:8px 5px;border-radius:9px;border:1px solid #775c96;color:#fff;background:#251737}#ilXpTabs button[aria-pressed="true"]{background:var(--xpb);border-color:var(--xpl);color:white}
@@ -1554,7 +1556,7 @@
     <div class="pf-id">
       <div class="pname"><span id="pName">ضيف</span> <span style="color:#2c8dff">✓</span></div>
       <div class="pf-badges"><span class="pf-idb">ID <b id="pUid">—</b></span><button id="copyUidBtn">نسخ 📋</button></div>
-      <div class="pf-chips"><span class="lvlbadge" id="pLvl" hidden>LV.1</span><span class="pf-chip vip" id="pfVipChip">VIP</span></div><div id="ilXpProfile"></div>
+      <div class="pf-chips"><span class="pf-chip vip" id="pfVipChip">VIP</span></div><div id="ilXpProfile"></div>
     </div>
     <div class="pavatar" id="pAvatar">؟</div>
   </div>
@@ -1568,7 +1570,7 @@
   <div class="statrow pf-stats">
     <div class="stat"><b id="coinsVal2">0</b><span>نقاط 🪙</span></div>
     <div class="stat"><b id="streakVal">0</b><span>يوم متتالي 🔥</span></div>
-    <div class="stat"><b id="earnedVal">0</b><span>كاريزما 💛</span></div>
+    <div class="stat"><b id="earnedVal">0</b><span>خبرة السحر 💛</span></div>
   </div>
   <div class="pf-banner" id="pfBanner"><div><b>🎁 هديتك اليومية</b><small>استلم كوينزاتك المجانية كل يوم</small></div><span class="pf-bgo">استلم ‹</span></div>
   <div class="pf-cards">
@@ -1592,7 +1594,7 @@
     <button data-fwd="vipCardWrap"><i style="background:linear-gradient(135deg,#ffd24a,#ff9a1a)">👑</i><span>VIP</span></button>
     <button data-games="1"><i style="background:linear-gradient(135deg,#8a6aff,#5a3ad8)">🎮</i><span>الألعاب</span></button>
     <button data-fwd="myRoomBtn"><i style="background:linear-gradient(135deg,#3ad8a0,#1aa87a)">🏠</i><span>غرفتي</span></button>
-    <button data-lvl="1"><i style="background:linear-gradient(135deg,#ffc84a,#e0901a)">🏆</i><span>المستوى <em id="lvCard">LV.1</em></span></button>
+    <button data-lvl="1"><i style="background:linear-gradient(135deg,#ffc84a,#e0901a)">🏆</i><span>مستوى الثروة <em id="lvCard">LV.0</em></span></button>
     <button data-fwd="pfBanner"><i style="background:linear-gradient(135deg,#5ab0ff,#3a6ae0)">📋</i><span>المهام</span></button>
     <button data-fwd="inviteBtn"><i style="background:linear-gradient(135deg,#ff7ab8,#d83a8a)">💌</i><span>دعوة</span></button>
     <button data-soon2="1"><i style="background:linear-gradient(135deg,#ff6a7a,#d83a4a)">🎁</i><span>هدايا مخصصة</span></button>
@@ -1850,7 +1852,7 @@
   <div class="gstage" id="gameStage"></div>
   <div class="gfoot">
     <div class="qbets" id="qbets" hidden></div>
-    <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
+    <div class="qtyrow"><button id="betMinus">−</button><b style="display:flex;align-items:center;gap:2px">🪙<input id="betVal" type="number" inputmode="numeric" min="5" max="100000" step="1" value="10" style="width:80px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;color:var(--gold2);font-weight:800;font-size:15px;text-align:center;padding:4px 2px"></b><button id="betPlus">+</button></div>
     <div class="chips" id="chipFoot" hidden></div>
     <div class="gempty" id="gameResult"></div>
     <button class="btn-gold" id="rollBtn" style="width:100%">ارمي 🎲</button>
@@ -1899,9 +1901,6 @@
     <div id="ucId" style="font-size:12px; color:var(--ink2); margin:2px 0 10px"></div>
     <button id="ucFullBtn" type="button" class="btn-gold" style="margin:0 auto 10px;padding:6px 16px;font-size:13px">👑 الملف الكامل</button>
     <div class="statrow">
-      <div class="stat"><b id="ucLvl">—</b><span>المستوى</span></div>
-      <div class="stat"><b id="ucVip">—</b><span>VIP</span></div>
-      <div class="stat"><b id="ucChar">0</b><span>كاريزما 💛</span></div>
       <div class="stat"><b id="ucHearts">0</b><span>❤ الغرفة</span></div>
     </div>
     <div id="ucCpRow" hidden></div>
@@ -2356,7 +2355,7 @@ const homePage = $("homePage"), profilePage = $("profilePage"), roomPage = $("ro
 const seatsEl = $("seats"), micBtn = $("micBtn"), leaveBtn = $("leaveBtn");
 const msgsEl = $("msgs"), chatInput = $("chatInput"), sendBtn = $("sendBtn"), roomStatus = $("roomStatus");
 
-const MAX_BET = 100000000000000, MAX_WIN = 1000000000000000, MAX_COINS = 9000000000000000;
+const MAX_BET = 100000, MAX_WIN = 1000000000000000, MAX_COINS = 9000000000000000;
 const store = {
   get name() { return localStorage.getItem('il_name') || ''; },
   set name(v) { localStorage.setItem('il_name', v); },
@@ -2449,8 +2448,9 @@ const VIP_GRANTS = {
 };
 const VIP_PERKS_TXT = VIP_PERKS.map(a => a.map(x => x[1]));
 function isOwnerUser() { return !!(fbUser && fbUser.email === 'elgzar1205@gmail.com'); }
-function lvlOf(sp) { sp = +sp || 0; return Math.min(999, Math.floor(Math.pow(sp / 200000, 1 / 1.8)) + 1); }
 function vipLevel(sp) { let v = 0; VIP_TIERS.forEach((t, i) => { if (sp >= t) v = i; }); return v; }
+function earnedVip() { return vipLevel(store.vipPts || 0); }
+// Legacy daily check-in economics stay unchanged. Published labels and visuals use earnedVip().
 function currentVip() { return (isOwnerUser() && !econ3Done()) ? 9 : vipLevel(store.vipPts || 0); }
 function grantVipPerks() {
   const vip = vipLevel(store.vipPts||0);
@@ -2467,19 +2467,19 @@ const VIP_ART = ['', 'M7 12C2 10 3 4 7 4s5 5 1 6m9 2c5-2 4-8 0-8s-5 5-1 6M6 11l2
 function vipArt(v){return `<svg class="ilvip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${VIP_ART[v]||VIP_ART[1]}"/></svg>`;}
 const VIP_MODES = ['auto', 'classic'];
 function vipDesign(v) { return VIP_STYLES[Math.min(7, Math.max(0, Math.trunc(Number(v) || 0)))] || null; }
-function vipAppearance(v) { try { const earned=vipLevel(store.vipPts||0), mode=localStorage.getItem('il_vip_look_' + (fbUser ? fbUser.uid : 'guest')); return mode==='classic'||(earned>7&&mode!=='auto') ? 0 : Math.min(7,earned); } catch (e) { return 0; } }
+function vipAppearance() { try { const earned=vipLevel(store.vipPts||0), mode=localStorage.getItem('il_vip_look_' + (fbUser ? fbUser.uid : 'guest')); return mode==='classic'||(earned>7&&mode!=='auto') ? 0 : Math.min(7,earned); } catch (e) { return 0; } }
 function vipClass(v) { return vipDesign(v) ? ' ilv' + Math.min(7, Math.trunc(+v)) : ''; }
 function vipBadge(v) { return vipDesign(v) ? '<span class="ilvip-badge'+vipClass(v)+'" dir="ltr">VIP '+Math.min(9,Math.trunc(+v))+'</span>' : ''; }
 function vipFrame(v) { return vipDesign(v) ? '<span class="ilvip-frame'+vipClass(v)+'" aria-hidden="true"></span>' : ''; }
 let vipSel = null;
 function renderVip() {
-  const vip = currentVip();
+  const vip = earnedVip(), preview = isOwnerUser();
   if (vipSel === null) vipSel = Math.max(1, vip);
   grantVipPerks();
   $('vipBig').textContent = VIP_NAMES[vip];
   const pts = Math.max(0,+store.vipPts || 0), earned=vipLevel(pts), next=VIP_TIERS[earned + 1], base=VIP_TIERS[earned];
   $('vipBar').style.width = next ? Math.max(0, Math.min(100, (pts-base)/(next-base)*100))+'%' : '100%';
-  $('vipProgText').textContent = 'نقاط VIP: '+pts.toLocaleString('en')+(vip!==earned?' · مستوى النقاط VIP '+earned:'')+(next?' · باقي '+Math.max(0,next-pts).toLocaleString('en'):' · أعلى مستوى 👑');
+  $('vipProgText').textContent = 'نقاط VIP: '+pts.toLocaleString('en')+(next?' · باقي '+Math.max(0,next-pts).toLocaleString('en'):' · أعلى مستوى 👑');
   const d=vipDesign(vipSel), active=vip>=vipSel;
   const rail=$('vipTabs'), at=rail.scrollLeft;
   rail.innerHTML = VIP_NAMES.slice(1).map((nm,i)=>`<button class="vtab${i+1===vipSel?' on':''}" aria-pressed="${i+1===vipSel}" data-v="${i+1}">${nm}</button>`).join('');
@@ -2488,13 +2488,13 @@ function renderVip() {
   $('vipCrest').innerHTML = vipArt(vipSel);
   $('vipCrest').className='vcrest'+vipClass(vipSel);
   $('vipPrivs').textContent='VIP '+vipSel+(vipSel<=7?' · '+d[0]:' · مزايا المستوى الأصلية');
-  $('vipNoble').textContent=(active?(vipSel>earned?'معاينة للمالك':'مفتوح لحسابك'):'مقفل · المطلوب '+VIP_TIERS[vipSel].toLocaleString('en')+' نقاط VIP');
+  $('vipNoble').textContent=active?'مفتوح لحسابك':(preview?'معاينة للمالك · غير مفتوح':'مقفل')+' · المطلوب '+VIP_TIERS[vipSel].toLocaleString('en')+' نقاط VIP';
   const extras=[['⌑','شارة المقعد'],['◇','إطار لامع'],['✪','شارة الشات'],['✧','دخلة مضيئة']];
   const count=Math.min(vipSel-1,extras.length);
   const tiles=vipSel<=7?[['✦','لون الاسم'],['◉','إطار الصورة'],[vipArt(vipSel),'دخلة الغرفة'],['▱','فقاعة الدردشة'],['≋','موجة المايك'],['▤','بطاقة الغرفة'],...extras.filter((_,i)=>vipSel>=[2,4,6,7][i])]:VIP_PERKS[vipSel].filter(x=>x[2]);
   $('vipPerks').innerHTML = tiles.map(([icon, label])=>`<div class="vperk${active?'':' locked'}${vipClass(vipSel)}"><div class="vpic">${icon}</div><div class="vpn">${label}</div></div>`).join('');
-  const look=$('vipLook'); look.hidden=!earned; look.textContent=vipAppearance(vip)?'استخدم مظهري العادي':'فعّل مظهر VIP';
-  look.onclick=()=>{try {localStorage.setItem('il_vip_look_'+(fbUser?fbUser.uid:'guest'),vipAppearance(vip)?'classic':'auto');}catch(e){}refreshProfileUI();shopBroadcast();cloudSave();renderVip();};
+  const look=$('vipLook'); look.hidden=!earned; look.textContent=vipAppearance()?'استخدم مظهري العادي':'فعّل مظهر VIP';
+  look.onclick=()=>{try {localStorage.setItem('il_vip_look_'+(fbUser?fbUser.uid:'guest'),vipAppearance()?'classic':'auto');}catch(e){}refreshProfileUI();shopBroadcast();cloudSave();renderVip();};
   $('vipDemo').hidden=vipSel>7;
   $('vipDemo').onclick=()=>{const e=$('vipDemoArt');e.className='ilvip-demo'+vipClass(vipSel);e.innerHTML=vipArt(vipSel)+' '+d[0];clearTimeout(e._timer);e._timer=setTimeout(()=>{e.className='';e.textContent='';},1700);};
 }
@@ -2515,7 +2515,46 @@ function xpHere() {
   if (key==='guest' && !xpViews.has(key)) try { xpRead(key,JSON.parse(localStorage.getItem('il_xp_guest')||'{}')||{}); } catch(e) {}
   return xpViews.get(key)||{};
 }
-function xpRead(key, data) { const next={w:xpVal(data?.wt)/10,c:xpVal(data?.c),g:xpVal(data?.g)}, old=xpViews.get(key)||{}; xpViews.set(key,next); return ['w','c','g'].some(k=>next[k]!==xpVal(old[k])); }
+function xpData(data) { return {w:xpVal(data?.wt)/10,c:xpVal(data?.c),g:xpVal(data?.g)}; }
+function xpRead(key, data) { const next=xpData(data), old=xpViews.get(key)||{}; xpViews.set(key,next); return ['w','c','g'].some(k=>next[k]!==(old[k]||0)); }
+function xpWire() { const x=xpHere(); return Object.keys(XP_TRACKS).map(k=>xpLvl(k,x[k]||0)); }
+function xpFromWire(x) { const keys=Object.keys(XP_TRACKS);return Array.isArray(x)&&x.length===keys.length&&x.every((n,i)=>Number.isSafeInteger(n)&&n>=0&&n<XP_TRACKS[keys[i]][2].length) ? Object.fromEntries(keys.map((k,i)=>[k,XP_TRACKS[k][2][x[i]]])) : null; }
+const vipKnown = v => Number.isInteger(v) && v>=0 && v<=9 ? v : null;
+function profileProgress(me,d,m) {
+  const vip=me?earnedVip():d?vipLevel(d.vipPts||0):vipKnown(m?.vip);
+  const look=me?vipAppearance():d?d.vipLook:m?.vlook;
+  return {xp:me?xpHere():d?xpData(d.xpV1):m?.xp||null,vip,look:Number.isInteger(look)&&look>=1&&look<=Math.min(7,vip)?look:0};
+}
+function progressVip(v) { return v==null?'':'<span class="ucchip v" dir="ltr">VIP '+v+'</span>'; }
+let progressWatch=null;
+function stopProgressWatch() { if(progressWatch){const w=progressWatch;progressWatch=null;try{w.off?.();}catch(e){}} }
+function followProfileProgress(uid,active,paint) {
+  stopProgressWatch();
+  const viewer=fbUser?.uid;if(!uid||!viewer||!db)return;
+  const w=progressWatch={uid,viewer};
+  try{w.off=db.collection('users').doc(uid).onSnapshot(s=>{
+    if(progressWatch!==w)return;
+    if(fbUser?.uid!==viewer||!active()){stopProgressWatch();return;}
+    paint(s.exists?s.data():null);
+  },()=>{if(progressWatch===w)stopProgressWatch();});}catch(e){if(progressWatch===w)stopProgressWatch();}
+}
+function readProfileProgress(uid) {
+  if(!uid||!fbUser||!db) return Promise.resolve(null);
+  return db.collection('users').doc(uid).get().then(s=>s.exists?s.data():null,()=>null);
+}
+function publishRoomProgress() {
+  if(!joined||!voiceOk||invOn())return;
+  const p={k:'progress',xp:xpWire(),vip:earnedVip(),vv:vipAppearance()}, sig=JSON.stringify([String(curRoomKey),String(myUid),p]);
+  if(sig===publishRoomProgress.last)return;
+  publishRoomProgress.last=sig;broadcast(p);
+}
+function acceptRoomProgress(m,data) {
+  if(!m)return;
+  if(data.k==='hello'||xpFromWire(data.xp))m.xp=xpFromWire(data.xp);
+  m.vip=vipKnown(data.vip);m.vlook=profileProgress(false,null,{vip:m.vip,vlook:data.vv}).look;
+  if(typeof ucProgressContext!=='undefined'&&ucProgressContext?.member===m&&!$('userCardSheet').hidden){paintUserProgress(ucProgressContext);syncUserProgress(ucProgressContext);}
+  if(typeof PF!=='undefined'&&PF?.m===m&&$('pfOv')?.style.display==='block')paintFullProgress(PF);
+}
 function xpAdd(track,n) {
   if (!Object.hasOwn(XP_TRACKS,track) || !Number.isFinite(n) || !(n>0)) return;
   const field=track==='w'?'wt':track, raw=xpVal(track==='w'?Math.round(n*10):n); if(!raw)return;
@@ -2546,11 +2585,17 @@ function xpPill(k,lv,click=false) {
   const inner='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+XP_ICONS[k]+'</svg><span>LV.'+lv+'</span>';
   return click?`<button type="button" class="ilxp-pill ilxp-${k}" data-xp-open="${k}" aria-label="${XP_TRACKS[k][0]}، المستوى ${lv}">${inner}</button>`:`<span class="ilxp-pill ilxp-${k}" aria-label="${XP_TRACKS[k][0]}، المستوى ${lv}">${inner}</span>`;
 }
-function xpPills(data, clicks=false) {return `<div class="ilxp-row" dir="ltr">${Object.keys(XP_TRACKS).map(k=>xpPill(k,xpLvl(k,k==='w'?(data?.w||0):xpVal(data?.[k])),clicks)).join('')}</div>`;}
+function xpPills(data, clicks=false) {return data==null?'<div class="ilxp-unavailable">المستويات مش متاحة دلوقتي</div>':`<div class="ilxp-row" dir="ltr">${Object.keys(XP_TRACKS).map(k=>xpPill(k,xpLvl(k,k==='w'?(data.w||0):xpVal(data[k])),clicks)).join('')}</div>`;}
+function progressRow(p,me) { return progressVip(p.vip)+xpPills(p.xp,me); }
 function xpPaint() {
   const data=xpHere(), el=$('ilXpProfile'), marks=Object.keys(XP_TRACKS).map(k=>xpLvl(k,xpVal(data[k]))).join(':');
   if(el && el.dataset.levels!==marks){el.innerHTML=xpPills(data,true);el.dataset.levels=marks;}
   const label='LV.'+xpLvl('w',xpVal(data.w)); if($('lvCard')) $('lvCard').textContent=label;
+  if($('earnedVal')) $('earnedVal').textContent=kFmt(data.c||0);
+  try{publishRoomProgress();}catch(e){}
+  if($('pfbLn')) $('pfbLn').textContent=label;
+  if(typeof ucProgressContext!=='undefined' && ucProgressContext?.me && !$('userCardSheet').hidden) paintUserProgress(ucProgressContext);
+  if(typeof PF!=='undefined' && PF?.me && $('pfOv')?.style.display==='block') paintFullProgress(PF);
   const dlg=$('ilXpDialog'); if(dlg?.open) xpDetail(dlg.dataset.track,false);
 }
 function xpDetail(k='w',open=true) {
@@ -2588,23 +2633,21 @@ function refreshProfileUI() {
     $('profilePage').classList.remove('pbg-1', 'pbg-2', 'pbg-3', 'pbg-4');
     if (q.g && q.g !== 'none') $('profilePage').classList.add('pbg-' + q.g);
   } catch (e) {}
-  $('pAvatar').innerHTML = av + frOv + vipFrame(vipAppearance(currentVip()));
-  if (vipAppearance(currentVip())>=6) $('pName').insertAdjacentHTML('beforeend',vipBadge(vipLevel(store.vipPts||0)));
-  $('pName').className = $('pName').className.replace(/\bilv[1-7]\b/g, '').trim() + vipClass(vipAppearance(currentVip()));
+  $('pAvatar').innerHTML = av + frOv + vipFrame(vipAppearance());
+  if (vipAppearance()>=6) $('pName').insertAdjacentHTML('beforeend',vipBadge(vipLevel(store.vipPts||0)));
+  $('pName').className = $('pName').className.replace(/\bilv[1-7]\b/g, '').trim() + vipClass(vipAppearance());
   $('pAvatar').classList.toggle('ownerframe', !!isOwner);
   $('hAvatar').innerHTML = av;
 
-  const lvl = lvlOf(store.giftSpent);
-  const sp = store.spent;
-  const vip = (isOwner && !econ3Done()) ? 9 : vipLevel(store.vipPts || 0);
+  const vip = earnedVip();
   $('coinsVal2').textContent = kFmt(store.coins);
   $('streakVal').textContent = store.streak;
-  $('earnedVal').textContent = kFmt(store.earned);
   $('walletVal').textContent = kFmt(store.coins);
   try { $('diamondsVal').textContent = kFmt(store.diamonds || 0); } catch (e) {}
-  $('pLvl').textContent = 'LV.' + lvl;
   xpPaint();
-  $('vipCard').textContent = 'VIP ' + vip; try { $('pfVipChip').textContent = 'VIP ' + vip; } catch (e) {}
+  if(!$('vipPage').hidden)renderVip();
+  $('vipCard').textContent = 'VIP ' + vip; try { $('pfVipChip').textContent = 'VIP ' + vip; if($('pfbVn'))$('pfbVn').textContent=vip; } catch (e) {}
+  try{if(joined&&voiceOk){const self=members.get(myUid),l=vipAppearance();if(self&&(self.vip!==vip||self.vlook!==l))renderSeats();}paintLobbyLook('room_'+fbUser?.uid,vipAppearance());}catch(e){}
   $('gBal').textContent = store.coins;
   const bb = $('betBal'); if (bb) bb.textContent = store.coins;
   $('pUid').textContent = fbUser ? (window.myCustomId || numericId(fbUser.uid)) : '—';
@@ -2638,6 +2681,7 @@ try {
   });
   firebase.auth().onAuthStateChanged(async (u) => {
     const xpPrior = fbUser && fbUser.uid;
+    if(xpPrior!==u?.uid){stopProgressWatch();stopLobbyLooks();}
     if (xpPrior && xpPrior !== u?.uid) { xpViews.delete(xpPrior); xpSeen.clear(); try { $('ilXpDialog').close(); } catch(e){} }
     fbUser = u;
     try { winsStart(); } catch (e) {}
@@ -2707,7 +2751,8 @@ function watchUserDoc() {
     userDocUnsub = db.collection('users').doc(watchUid).onSnapshot(snap => {
       if (!snap.exists || !fbUser || fbUser.uid !== watchUid) return;
       const d = snap.data() || {};
-      if (xpRead(watchUid,d.xpV1)) xpPaint();
+      const xpChanged=xpRead(watchUid,d.xpV1);
+      if (Number.isFinite(d.vipPts) && d.vipPts>store.vipPts){store.vipPts=d.vipPts;refreshProfileUI();}else if(xpChanged)xpPaint();
       if (snap.metadata && snap.metadata.hasPendingWrites) return; // echo of our own write: not an admin change
       try { if (d.customId && window.myCustomId !== d.customId) { window.myCustomId = d.customId; refreshProfileUI(); try { if (joined && voiceOk) broadcastHello(); } catch (e) {} } } catch (e) {}
       if (d.banned && fbUser && fbUser.email !== 'elgzar1205@gmail.com') { try { $('bannedModal').hidden = false; } catch (e) {} try { if (joined) leave(); } catch (e) {} return; }
@@ -3090,6 +3135,7 @@ function showTab(tab) {
   $('messagesPage').hidden = tab !== 'messages';
   if (tab === 'messages') { try { dmConvRender(); } catch (e) {} try { watchFriends(); } catch (e) {} try { renderSocInbox(); } catch (e) {} try { rcptRender(); } catch (e) {} }
   if (tab === 'profile') xpPaint();
+  try{if(tab==='home'){startLobbyLooks();queueCodeApply();}else stopLobbyLooks();}catch(e){}
   if (tab === 'notif') { renderNotifs(); const nb = $('notifBadge'); if (nb) nb.hidden = true; const rb = $('roomBellBadge'); if (rb) rb.hidden = true; }
   document.querySelectorAll('.bottomnav button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
@@ -3105,7 +3151,7 @@ const CAPAPP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor
 function backAction() {
   const im = $('inviteModal');
   const pfc = document.getElementById('pfCp'); if (pfc) { pfc.remove(); return true; }
-  for (const oid of ['agOv', 'stOv', 'raOv', 'pfOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { oe.style.display = 'none'; return true; } }
+  for (const oid of ['agOv', 'stOv', 'raOv', 'pfOv']) { const oe = document.getElementById(oid); if (oe && oe.style.display !== 'none' && !oe.hidden) { if(oid==='pfOv')closeFullProgress();else oe.style.display='none'; return true; } }
   const skg = document.getElementById('skyGame'); if (skg && !skg.hidden) { try { $('skClose').click(); } catch (e) { skg.hidden = true; } return true; }
   const inf = document.getElementById('infoModal'); if (inf && !inf.hidden) { inf.hidden = true; return true; }
   const cpp = document.getElementById('cupPop'); if (cpp && !cpp.hidden) { cpp.hidden = true; return true; }
@@ -3410,7 +3456,7 @@ function renderSeats(sp) {
 function renderSeatsNow(speakingUids) {
   const seated = new Map();
   const listeners = [];
-  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; me.vip = vipLevel(store.vipPts||0); me.vlook = vipAppearance(me.vip); } } catch (e) {}
+  try { const me = members.get(myUid); if (me) { const q = eqGet(); me.md = medalsGet().eq; me.frame = q.f; me.badge = q.b; me.ring = q.r; me.bub = q.u; me.banner = q.n; me.vip = vipLevel(store.vipPts||0); me.vlook = vipAppearance(); } } catch (e) {}
   const _mm = invOn() ? new Map([...members].filter(([u]) => String(u) !== String(myUid))) : members;
   _mm.forEach((m, uid) => { if (m.seat >= 0) seated.set(m.seat, [uid, m]); });
   try { const sk = new Set(); const kf = (m) => m.fu ? 'f:' + m.fu : 'n:' + (m.name || ''); seated.forEach(([u, m]) => sk.add(kf(m))); _mm.forEach((m, uid) => { if (m.seat >= 0) return; const k = kf(m); if (sk.has(k) && m.name) return; sk.add(k); listeners.push([uid, m]); }); } catch (e) { _mm.forEach((m, uid) => { if (m.seat < 0) listeners.push([uid, m]); }); }
@@ -3555,9 +3601,9 @@ const rbgBuf = {};
 async function broadcastHello() {
   if (invOn()) return;
   const q = eqGet();
-  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: lvlOf(store.giftSpent), vip: vipLevel(store.vipPts||0), vv: vipAppearance(currentVip()), ch: (store.earned || 0) };
+  const m = { k: 'hello', md: medalsGet().eq, n: myName, p: '', f: q.f, b: q.b, x: q.x, r: q.r, u: q.u, bnr: q.n, ow: iAmRoomOwner() ? 1 : 0, fu: (fbUser ? fbUser.uid : ''), id: displayId(), lv: xpLvl('w',xpHere().w||0), vip: earnedVip(), vv: vipAppearance(), xp: xpWire() };
   const ph = (typeof store.photo === 'string') ? store.photo : '';
-  if (ph && ph.length <= PH_CHUNK) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
+  if (ph && ph.length <= PH_CHUNK && new TextEncoder().encode(JSON.stringify({...m,p:ph})).length <= 960) { m.p = ph; await broadcast(m); setTimeout(() => { try { if (joined && voiceOk) broadcast(m); } catch (e) {} }, 1400); return; }
   if (ph) {
     const chunks = []; for (let i = 0; i < ph.length; i += PH_CHUNK) chunks.push(ph.slice(i, i + PH_CHUNK));
     m.ph = chunks.length;
@@ -4118,7 +4164,7 @@ function rankRender() {
   if (!list.length) h += '<div style="text-align:center;padding:40px;opacity:.7">لسه مفيش ترتيب في الفترة دي</div>';
   const medal = ['🥇', '🥈', '🥉'];
   h += list.map((x, i) => { const me = fbUser && x.r.uid === fbUser.uid; return '<div style="display:flex;align-items:center;gap:10px;margin:6px 12px;padding:8px 10px;border-radius:14px;' + (i < 3 ? 'background:linear-gradient(135deg,#3a2a0a,#241a08);border:1px solid #d4af37;' : 'background:#1b150a;border:1px solid #3a2f14;') + (me ? 'outline:2px solid #46e6d6;' : '') + '"><b style="width:30px;text-align:center;font-size:' + (i < 3 ? 22 : 15) + 'px">' + (medal[i] || (i + 1)) + '</b>' + pfAv(x.r.photo, x.r.name, 42, i < 3) + '<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.r.name) + '</div><div style="font-size:11px;opacity:.65">ID ' + esc(x.r.cid) + '</div></div><b style="color:#f5cf6a;direction:ltr">' + (RK.kind === 'w' ? '🪙' : '💎') + ' ' + kFmt(x.v) + '</b></div>'; }).join('');
-  h += '<div style="text-align:center;font-size:11px;opacity:.55;padding:14px 20px">الترتيب اليومي والأسبوعي بيبدأ العد من تحديث النهارده. بيتحدث كل دقيقة.</div>';
+  h += '<div style="text-align:center;font-size:11px;opacity:.75;padding:14px 20px">ده ترتيب الهدايا للفترة المختارة، مش مستويات الثروة والسحر واللعبة.</div>';
   o.innerHTML = h;
 }
 $('gRankBtn').addEventListener('click', () => { try { closeSheets(); } catch (e) {} rankOpen(); });
@@ -4456,7 +4502,7 @@ async function join(roomId, roomName, ownerUid) {
     myUid = 'local_' + Date.now();
     members.set(myUid, { name: myName, muted: false, seat: -1, photo: store.photo, named: true });
     renderSeats();
-    try { if (!invOn()) { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n, vipAppearance(currentVip())); } } catch (e) {}
+    try { if (!invOn()) { const _e0 = eqGet(); showEntryBanner(myName, store.photo, _e0.x, _e0.n, vipAppearance()); } } catch (e) {}
     roomStatus.textContent = '🎙️ جاري تجهيز الصوت…';
     addMsg(invOn() ? '👻 دخلت مخفي، محدش شايفك' : 'دخلت الغرفة 👋', 'sys');
   } catch (e) { showErr('open-room: ' + (e.message || e)); }
@@ -4491,7 +4537,8 @@ async function tryVoice() {
       if (data.k === 'chat' && data.i) { const ck = uid + ':' + data.i; chatSeen._s = chatSeen._s || new Set(); if (chatSeen._s.has(ck)) data.k = 'chat-dup'; else { chatSeen._s.add(ck); if (chatSeen._s.size > 300) chatSeen._s.clear(); } }
       if (data.k === 'pk') { try { pkRecv(uid, data); } catch (e) {} }
       if (data.k === 'chat') addMsg(`${chAv(m)}<b class="${vipClass(m?.vlook)}">${esc(m ? m.name : 'ضيف')}:</b>${m?.vlook>=6?vipBadge(m.vip):''} ${esc(data.t)}`, m?.vlook>=1 ? 'ilvip-chat'+vipClass(m.vlook) : data.u && data.u !== 'none' ? 'bub-' + data.u : '');
-      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; m.vlook = Number.isInteger(data.vv) && data.vv >= 1 && data.vv <= Math.min(7, Number(m.vip)) ? data.vv : 0; if (data.ch != null) m.ch = data.ch; m.own = data.ow ? 1 : 0; if (isNew && voiceOk && (Date.now() - (window._joinT || 0)) > 8000) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none', m.vlook); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
+      if (data.k === 'hello') { if (m) { const isNew = !m.named; m.name = data.n; if (data.ph) { if (!phBuf[uid] || phBuf[uid]._t !== data.ph) { phBuf[uid] = []; phBuf[uid]._t = data.ph; } } else { m.photo = data.p || ''; } m.frame = data.f || 'none'; m.badge = data.b || 'none'; m.ring = data.r || 'none'; m.bub = data.u || 'none'; m.banner = data.bnr || 'none'; m.named = true; if (data.id) m.cid = data.id; if (data.fu) m.fu = data.fu; m.md = Array.isArray(data.md) ? data.md.slice(0, 3) : []; acceptRoomProgress(m,data); m.own = data.ow ? 1 : 0; if (isNew && voiceOk && (Date.now() - (window._joinT || 0)) > 8000) { addMsg(`🎧 ${esc(data.n)} دخل الغرفة`, 'sys'); showEntryBanner(data.n, data.p || '', data.x || 'none', data.bnr || 'none', m.vlook); } renderSeats(); try { renderRcps(); } catch (e) {} if (isNew && iAmRoomOwner()) { try { broadcastRoomset(); } catch (e2) {} } } }
+      if (data.k === 'progress' && m?.named && xpFromWire(data.xp)) {const old=m.vip+':'+m.vlook;acceptRoomProgress(m,data);if(old!==m.vip+':'+m.vlook)renderSeats();}
       if (data.k === 'ph') { try { if (m) { if (data.n) m.name = data.n; if (!phBuf[uid] || phBuf[uid]._t !== data.t) { phBuf[uid] = []; phBuf[uid]._t = data.t; } phBuf[uid][data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (phBuf[uid][j]) got++; if (got === data.t) { m.photo = phBuf[uid].join(''); delete phBuf[uid]; renderSeats(); } } } catch (e) {} }
       if (data.k === 'rb') { try { rbRecv(uid, data, m); } catch (e) {} }
       if (data.k === 'mute') { if (m) { m.muted = data.m; renderSeats(); } }
@@ -4502,7 +4549,6 @@ async function tryVoice() {
       if (data.k === 'rbgreq') { try { if (iAmRoomOwner() && joined && roomSettings.bg === 'custom' && Date.now() - bgSendLast > 12000) { bgSendLast = Date.now(); broadcastRoomset(); } } catch (e) {} }
       if (data.k === 'rbg') { if (m && m.own) { try { const b = rbgBuf[data.bgt] || (rbgBuf[data.bgt] = { parts: [], t: data.t }); b.parts[data.i] = data.d; let got = 0; for (let j = 0; j < data.t; j++) if (b.parts[j]) got++; if (got === data.t) { roomSettings.bgImg = b.parts.join(''); roomSettings.bgt = data.bgt; bgGot = data.bgt; roomSettings.bg = 'custom'; delete rbgBuf[data.bgt]; applyRoomSettings(); try { saveRoomState(); } catch (e2) {} } } catch (e) {} } }
       if (data.k === 'emo') { if (data.a) emoStickShow(data.e, data.a, typeof data.s === 'number' ? data.s : -1, !!data.b); else emoFlyShow(data.e, typeof data.s === 'number' ? data.s : -1); }
-      if ((data.k === 'gift' || data.k === 'giftall') && m) { if (data.lv != null) m.lv = data.lv; if (data.vip != null) m.vip = data.vip; if (data.ch != null) m.ch = data.ch; }
       if (data.k === 'gift') {
         const g = ALL_GIFTS.find(x => x.id === data.g);
         const from = m ? m.name : 'ضيف';
@@ -4564,7 +4610,7 @@ async function tryVoice() {
   } catch (je) {
     console.warn('voice join failed', je);
     roomStatus.textContent = '🎙️ الصوت قيد التجهيز حالياً — المقاعد والدردشة والهدايا شغالة محلياً';
-    try { const _q0 = eqGet(); showEntryBanner(myName, store.photo, _q0.x, _q0.n, vipAppearance(currentVip())); } catch (e) {}
+    try { const _q0 = eqGet(); showEntryBanner(myName, store.photo, _q0.x, _q0.n, vipAppearance()); } catch (e) {}
     return;
   }
   if (!joined) { try { await client.leave(); } catch (e) {} return; }
@@ -4716,22 +4762,33 @@ function inviteListenerToSeat(name, seat) {
   toast('أرسلت دعوة لـ ' + name + ' 🎙️');
 }
 
-let ucTargetUid = null;
+let ucTargetUid = null, ucProgressContext = null;
+function paintUserProgress(context) {
+  if(context!==ucProgressContext)return;
+  const el=$('ucProgress'); if(!el)return;
+  const p=profileProgress(context.me,context.doc,context.member), html=progressRow(p,context.me); if(el._progress!==html){el.innerHTML=html;el._progress=html;}
+  const name=$('ucName')?.firstElementChild, av=$('ucAvatarWrap'); if(name){name.className=name.className.replace(/\bilv[1-7]\b/g,'').trim()+vipClass(p.look);}
+  $('userCardSheet').dataset.vipLook=p.look>=5?String(p.look):'';
+  if(av&&av._look!==p.look){av.querySelector('.ilvip-frame')?.remove();av.insertAdjacentHTML('beforeend',vipFrame(p.look));av._look=p.look;}
+}
+function syncUserProgress(context) {
+  if(context.me||!context.member.fu||context.uidRead===context.member.fu)return;
+  const fu=context.member.fu, viewer=fbUser?.uid;
+  if(!viewer||!db)return;
+  context.uidRead=fu;
+  followProfileProgress(fu,()=>context===ucProgressContext&&context.member.fu===fu&&visEl($('userCardSheet')),d=>{context.doc=d;paintUserProgress(context);});
+}
 async function openUserCard(uid) {
   const m = members.get(uid) || members.get(String(uid));
   if (!m) return;
   ucTargetUid = uid;
-  $('userCardSheet').dataset.vipLook = m.vlook >= 5 ? String(m.vlook) : '';
-  const isMe = String(uid) === String(myUid);
+  const isMe = String(uid) === String(myUid), look=profileProgress(isMe,null,m).look;
+  $('userCardSheet').dataset.vipLook = look >= 5 ? String(look) : '';
   const avInner = m.photo ? `<img src="${esc(m.photo)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : `<div class="avatar" style="width:84px;height:84px;background:${color(m.name)};display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:50%">${esc(m.name[0] || '؟')}</div>`;
-  try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none') + vipFrame(m.vlook); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
-  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}${vipClass(m.vlook)}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
+  try { $('ucAvatarWrap').innerHTML = avInner + seatFrameHtml(m.frame || 'none') + seatRingHtml(m.ring || 'none') + vipFrame(look); } catch (e) { $('ucAvatarWrap').innerHTML = avInner; }
+  $('ucAvatarWrap')._look=look;
+  $('ucName').innerHTML = `<span class="${badgeClass(m.badge || 'none')}${vipClass(look)}">${esc(m.name)}</span> ` + medalsHtml(isMe ? medalsGet().eq : m.md, 20);
   $('ucId').textContent = '🆔 ' + (isMe ? displayId() : (m.cid || numericId(String(uid))));
-  const _lv = isMe ? lvlOf(store.giftSpent) : m.lv;
-  $('ucLvl').textContent = _lv != null ? 'LV.' + _lv : '—';
-  const _vp = isMe ? vipLevel(store.vipPts||0) : m.vip;
-  $('ucVip').textContent = _vp != null ? 'VIP ' + _vp : '—';
-  $('ucChar').textContent = isMe ? kFmt(xpHere().c || 0) : '—';
   $('ucHearts').textContent = kFmt(seatHearts[uid] || seatHearts[String(uid)] || 0);
   const _cps = cpPairsOf(uid);
   const _isCpT = _cps.length > 0;
@@ -4749,7 +4806,9 @@ async function openUserCard(uid) {
   try { const fb = $('ucFollowBtn'); fb.style.display = (isMe || !m.fu) ? 'none' : ''; if (m.fu) updFollowBtn(m.fu); } catch (e) {}
   closeSheets();
   openSheet('userCardSheet');
+  const context=ucProgressContext={member:m,me:isMe,doc:null};
   try { ucDecorate(uid, m, isMe); } catch (e) {}
+  syncUserProgress(context);
 }
 // ---------- follow / friends (stored in users/<uid>.following, free) ----------
 let socFollowing = [], socFollowers = [];
@@ -4792,7 +4851,7 @@ const SOC_TITLES = { friends: '🤝 الأصدقاء', followers: '👥 المت
 async function socFetch(uid) {
   const c = socUsers[uid]; if (c && Date.now() - c._t < 60000) return c;
   let d = {}; try { const sn = await db.collection('users').doc(uid).get(); if (sn.exists) d = sn.data() || {}; } catch (e) {}
-  d = { name: d.name || 'مستخدم', photo: d.photo || '', giftSpent: d.giftSpent || 0, uid: uid, _t: Date.now() };
+  d = { name: d.name || 'مستخدم', photo: d.photo || '', uid: uid, _t: Date.now() };
   socUsers[uid] = d; return d;
 }
 function socAv(u) { return '<div class="sc-av">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc((u.name || '؟')[0] || '؟')) + '</div>'; }
@@ -4835,14 +4894,17 @@ function socMsg(uid) {
   const u = socUsers[uid] || {}; closeSheets();
   openDm(pairId(fbUser.uid, uid), u.name || 'صديق');
 }
+let socOpenSeq=0;
 async function socOpenProf(uid) {
-  const u = await socFetch(uid); closeSheets();
-  const lv = lvlOf(u.giftSpent);
+  const seq=++socOpenSeq, viewer=fbUser?.uid;
+  const [u,d]=await Promise.all([socFetch(uid),readProfileProgress(uid)]); if(seq!==socOpenSeq||fbUser?.uid!==viewer)return;
+  closeSheets(); const me=!!viewer&&viewer===uid, p=profileProgress(me,d,null);
   $('socProf').innerHTML = '<div style="width:84px;height:84px;margin:0 auto 8px" class="sc-av" id="spAv" >' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : '<span style="font-size:34px">' + esc((u.name || '؟')[0] || '؟') + '</span>') + '</div>' +
     '<div style="font-size:17px;font-weight:800;color:var(--gold2)">' + esc(u.name) + '</div><div style="font-size:12px;color:var(--ink2);margin:2px 0 8px">🆔 ' + numericId(uid) + '</div>' +
-    '<div style="font-size:13px;margin-bottom:10px">LV.' + lv + (socRel(uid) ? ' · ' + socRel(uid) : '') + '</div>' +
+    '<div id="socProgress" class="il-progress">' + progressRow(p,me) + '</div><div class="il-progress-rel">' + esc(socRel(uid)) + '</div>' +
     '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button class="btn-gold exbtn" id="spMsg" type="button">💬 رسالة</button><button class="btn-gold exbtn" id="spFol" type="button">' + (socFollowing.indexOf(uid) >= 0 ? '✔ بتتابعه' : '➕ متابعة') + '</button><button class="btn-gold exbtn" id="spBack" type="button">‹ رجوع</button></div>';
   openSheet('socProfSheet');
+  if(!me)followProfileProgress(uid,()=>seq===socOpenSeq&&visEl($('socProfSheet')),d=>{const e=$('socProgress'), h=progressRow(profileProgress(false,d,null),false);if(e&&e._progress!==h){e.innerHTML=h;e._progress=h;}});
   try { const _a = $('spAv'); _a.style.cursor = 'pointer'; _a.addEventListener('click', () => { try { closeSheets(); } catch (e) {} openProfilePage(uid, null, true); }); } catch (e) {}
   $('spMsg').addEventListener('click', () => socMsg(uid));
   $('spFol').addEventListener('click', () => socToggle(uid).then(() => socOpenProf(uid)));
@@ -5134,8 +5196,7 @@ function ucDecorate(uid, m, isMe) {
   const idv = $('ucId').textContent.replace('🆔', '').trim();
   $('ucId').innerHTML = '<span class="ucgold">ID ' + esc(idv) + '</span>';
   const wrap = document.createElement('div'); wrap.id = 'ucNew';
-  const lv = $('ucLvl').textContent, vp = $('ucVip').textContent;
-  let h = '<div class="ucchips">' + (lv && lv !== '—' ? '<span class="ucchip">' + esc(lv) + '</span>' : '') + (vp && vp !== '—' ? '<span class="ucchip v">' + esc(vp) + '</span>' : '') + '</div>';
+  let h = '<div class="ucchips il-progress" id="ucProgress"></div>';
   const vis = (id) => { const b = $(id); return b && b.style.display !== 'none'; };
   const A = (id, ic, lb) => '<button class="ucact" data-p="' + id + '"><i>' + ic + '</i><span>' + lb + '</span></button>';
   const fl = ($('ucFollowBtn').textContent || '').replace(/^[^\u0600-\u06FF]+/, '').trim() || 'متابعة';
@@ -5151,6 +5212,7 @@ function ucDecorate(uid, m, isMe) {
   if (r2) h += '<div class="ucrow2">' + r2 + '</div>';
   wrap.innerHTML = h;
   const full = $('ucFullBtn'); full.parentNode.insertBefore(wrap, full.nextSibling);
+  paintUserProgress(ucProgressContext);
   const om = document.getElementById('ucMed'); if (om) om.remove();
   const mb = document.createElement('button'); mb.type = 'button'; mb.id = 'ucMed'; mb.className = 'ucmed'; mb.innerHTML = '<span>الميداليات</span>';
   mb.addEventListener('click', () => { try { if (isMe) { closeSheets(); $('medalsBtn').click(); } else toast('ميداليات ' + ((m && m.name) || '') + ' قريباً ✨'); } catch (e) {} });
@@ -5185,13 +5247,13 @@ function ucDecorate(uid, m, isMe) {
       let b = $('pfBig');
       if (!b) {
         b = document.createElement('div'); b.id = 'pfBig';
-        b.innerHTML = '<div class="pfbV" id="pfbV"><span>VIP</span><span id="pfbVn"></span></div><div class="pfbL" id="pfbL"><span>Level</span><span id="pfbLn"></span></div>';
+        b.innerHTML = '<div class="pfbV" id="pfbV"><span>VIP</span><span id="pfbVn"></span></div><div class="pfbL" id="pfbL"><span>الثروة</span><span id="pfbLn" dir="ltr"></span></div>';
         const bn = $('pfBanner'); bn.parentNode.insertBefore(b, bn.nextSibling);
         $('pfbV').addEventListener('click', () => { try { $('vipCardWrap').click(); } catch (e) {} });
         $('pfbL').addEventListener('click', () => xpDetail());
         const ic = pg.querySelector('.pf-icons'); const eb = document.createElement('button'); eb.id = 'pfEdit'; eb.textContent = '✏️'; eb.setAttribute('aria-label', 'تعديل'); ic.appendChild(eb); eb.addEventListener('click', () => { try { $('editProfileBtn').click(); } catch (e) {} });
       }
-      $('pfbLn').textContent = ($('lvCard').textContent || '').replace('LV.', 'Lv');
+      $('pfbLn').textContent = $('lvCard').textContent;
       $('pfbVn').textContent = ($('pfVipChip').textContent || '').replace('VIP', '').trim();
     } catch (e) {}
   }, 1500);
@@ -5406,7 +5468,7 @@ async function sendChat() {
   if (roomSettings.chat && !iAmRoomOwner()) { toast('الشات مقفل من المالك 🔒'); return; }
   chatInput.value = '';
   const q = eqGet();
-  addMsg(`${chAv({ photo: store.photo, name: myName })}<b class="${vipClass(vipAppearance(currentVip()))}">${esc(myName)} (أنت):</b>${vipAppearance(currentVip())>=6?vipBadge(vipLevel(store.vipPts||0)):''} ${esc(t)}`, vipAppearance(currentVip())>=1 ? 'ilvip-chat'+vipClass(vipAppearance(currentVip())) : q.u !== 'none' ? 'bub-' + q.u : '');
+  addMsg(`${chAv({ photo: store.photo, name: myName })}<b class="${vipClass(vipAppearance())}">${esc(myName)} (أنت):</b>${vipAppearance()>=6?vipBadge(vipLevel(store.vipPts||0)):''} ${esc(t)}`, vipAppearance()>=1 ? 'ilvip-chat'+vipClass(vipAppearance()) : q.u !== 'none' ? 'bub-' + q.u : '');
   const cid = Math.random().toString(36).slice(2, 9);
   if (!joined || !voiceOk || !client || client.connectionState !== 'CONNECTED') { try { toast('الاتصال بالغرفة لسه بيجهز، رسالتك ممكن متوصلش لحد ما يتصل'); } catch (e) {} }
   await broadcast({ k: 'chat', t, u: q.u, i: cid });
@@ -5786,7 +5848,7 @@ async function leave(keepSaved) {
   try { const rb = $('roomBubble'); if (rb) { rb.classList.remove('on'); rb.hidden = true; } } catch (e) {}
   renderSeats();
   showTab('home');
-  if (pendingUpdate) setTimeout(hardReset, 400);
+  queueCodeApply();
 }
 
 let roomMinimized = false;
@@ -5970,7 +6032,7 @@ async function doSendGift(g, qty, targetSeat, targetUid) {
   if (ts >= 0 && occ.get(ts)) { const hu = occ.get(ts)[0]; seatHearts[hu] = (seatHearts[hu] || 0) + giftDia(g, qty); renderSeats(); saveRoomState(); }
   if (!tuid || String(tuid) === String(myUid)) { const dn = giftDia(g, qty); store.diamonds = (store.diamonds || 0) + dn; refreshProfileUI(); try { earnLogAdd(dn); } catch (e) {} }
   pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n}${qty > 1 ? ' x' + qty : ''} — ${LT('earned','كسبت')} 💎${giftDia(g, qty)}${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'gift', xid: xpGiftId(), g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'gift', xid: xpGiftId(), g: g.id, q: qty, s: ts, t: (tuid && String(tuid) !== String(myUid)) ? String(tuid) : undefined, lv: xpLvl('w',xpHere().w||0), vip: earnedVip() });
   return true;
 }
 async function doSendGiftAll(g, qty) {
@@ -6011,7 +6073,7 @@ async function doSendGiftAll(g, qty) {
   armCombo(g);
   flyGiftAll(g, qty, comboState.n, seatUids);
   pushNotif(g.e, `${LT('Sent','أرسلت')} ${g.n} ${LT('to all','للكل')} (${recips.length})${resultTxt ? ' ·' + resultTxt : ''}`, 'gift');
-  await broadcast({ k: 'giftall', xid: xpGiftId(), g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: lvlOf(store.giftSpent), vip: currentVip(), ch: (store.earned || 0) });
+  await broadcast({ k: 'giftall', xid: xpGiftId(), g: g.id, q: qty, seats: seatUids.map(String), liss: lisUids.map(String), lv: xpLvl('w',xpHere().w||0), vip: earnedVip() });
   return true;
 }
 const GIFT_GROUPS = [
@@ -6070,6 +6132,7 @@ function openSheet(id) {
   updateSheetBackdrop();
 }
 function closeSheet(id) {
+  if(id==='userCardSheet'||id==='socProfSheet')stopProgressWatch();
   const el = $(id);
   el.hidden = true;
   el.style.display = 'none';
@@ -6116,7 +6179,7 @@ const DELI_ALL = DELI_ITEMS.concat([{ e: '🦁', m: 0 }]);
 const DELI_RTP = 0.94;
 const DELI_CUM = (() => { let c = 0; return DELI_ITEMS.map(d => (c += DELI_RTP / d.m)); })();
 let deliPick = 0;
-let deliHist = [], deliRound = 1500 + Math.floor(Math.random() * 300), deliAuto = false, deliLast = {};
+let deliHist = [], deliRound = 1500 + Math.floor(Math.random() * 300), deliAuto = false, deliLast = {}, deliAutoRound = -1;
 function renderStage() {
   const st = $('gameStage');
   try { $('gameSheet').classList.toggle('g-deli', curGame === 'delicious'); $('gameSheet').classList.toggle('g-roul', curGame === 'roulette'); $('gameSheet').classList.toggle('g-fw', curGame === 'fwheel'); $('gameSheet').classList.toggle('g-fb', curGame === 'fball'); } catch (e) {}
@@ -6142,14 +6205,14 @@ function renderStage() {
     rlRefresh();
     $('rlHelp').addEventListener('click', () => toast('اختار خانات وحط شيبس قبل ما الوقت يخلص. صفر x36، الدزينات x3، أحمر/أسود/فردي/زوجي x2'));
     $('rlPlayers').addEventListener('click', rlPlayersOv); $('rlHistBtn').addEventListener('click', rlHistOv);
-    $('rlClear').addEventListener('click', () => { if (spinning || rInfo('roulette').phase !== 'bet') return; roulBets = {}; rlRefresh(); });
+    $('rlClear').addEventListener('click', () => { if (spinning || rInfo('roulette').phase !== 'bet') return; roulBets = {}; rndSaveBets('roulette'); rlRefresh(); });
     st.querySelectorAll('.rl-cell').forEach(b => b.addEventListener('click', () => {
       if (spinning || rInfo('roulette').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
       const p = b.dataset.p, t = Object.values(roulBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
-      if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
+      if (!validStake(chipVal)||t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
       roulBets[p] = (roulBets[p] || 0) + chipVal;
-      rlRefresh(p);
+      rndSaveBets('roulette'); rlRefresh(p);
     }));
     startRoundTimer();
   } else if (curGame === 'delicious') {
@@ -6163,11 +6226,11 @@ function renderStage() {
       '</div>';
     try { $('dBack').addEventListener('click', () => { try { closeSheet('gameSheet'); } catch (e) {} }); } catch (e) {}
     try { const ab = document.createElement('button'); ab.className = 'dauto' + (deliAuto ? ' on' : ''); ab.id = 'dAuto'; ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; ab.addEventListener('click', () => { deliAuto = !deliAuto; ab.classList.toggle('on', deliAuto); ab.textContent = deliAuto ? '⏸ إيقاف التكرار' : '▶ لعب تلقائي'; if (deliAuto) toast('هيكرر رهانك الأخير كل جولة 🔁'); }); st.querySelector('.dpanel').appendChild(ab); const mh = document.createElement('button'); mh.className = 'dmyh'; mh.textContent = '📜 سجلي'; mh.addEventListener('click', deMyHistory); st.querySelector('.dres').appendChild(mh); } catch (e) {}
-    if (deliAuto && Object.keys(deliLast).length) { let tt = 0; Object.keys(deliLast).forEach(k => { if (tt + deliLast[k] <= store.coins) { deliBets[k] = deliLast[k]; tt += deliLast[k]; const pe = $('dp-' + k); if (pe) pe.textContent = kFmt(deliLast[k]); } }); }
+
     st.querySelectorAll('.dfood').forEach(b => b.addEventListener('click', () => {
       const p = +b.dataset.p, t = Object.values(deliBets).reduce((a, x) => a + x, 0);
       if (t + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
-      if (t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
+      if (!validStake(chipVal)||t + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
       if (spinning || rInfo('delicious').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
       deliBets[p] = (deliBets[p] || 0) + chipVal; rndSaveBets('delicious');
       const el = $('dp-' + p); if (el) el.textContent = kFmt(deliBets[p]);
@@ -6200,11 +6263,11 @@ function renderStage() {
   const qb = $('qbets'); qb.hidden = hideBet; if (!hideBet) renderQBets();
   $('gmTabs').classList.add('mini'); try { $('gameSheet').classList.remove('lobby'); } catch (e) {}
 }
-const CHIPS = [100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000, 10000000000000];
+const CHIPS = [100, 1000, 10000, MAX_BET];
 function chipLbl(c) { return c >= 1e12 ? (c / 1e12) + 'T' : c >= 1e9 ? (c / 1e9) + 'B' : c >= 1e6 ? (c / 1e6) + 'M' : c >= 1e3 ? (c / 1e3) + 'K' : String(c); }
 let chipVal = 100, roulBets = {}, deliBets = {}, fwBets = {}, fwLast = {};
-const QBETS = [1000000, 5000000, 10000000, 50000000, 100000000, 500000000, 1000000000];
-function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${c >= 1000000000 ? (c / 1000000000) + 'B' : (c / 1000000) + 'M'}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
+const QBETS = [100,500,1000,5000,10000,50000,MAX_BET];
+function renderQBets() { const qb = $('qbets'); if (!qb) return; qb.innerHTML = QBETS.map(c => `<button class="qbet${betVal === c ? ' sel' : ''}" data-c="${c}">${chipLbl(c)}</button>`).join(''); qb.querySelectorAll('.qbet').forEach(b => b.addEventListener('click', () => { betVal = Math.min(+b.dataset.c, MAX_BET); $('betVal').value = betVal; renderQBets(); })); }
 function chipRowHTML() { return '<div class="chips">' + CHIPS.map(c => `<button class="chip${chipVal === c ? ' sel' : ''}" data-c="${c}">${chipLbl(c)}</button>`).join('') + '</div>'; }
 function bindChips(st) { st.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { chipVal = +b.dataset.c; st.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === b)); })); }
 const ROUND_SECS = 25;
@@ -6227,11 +6290,18 @@ function rlHistList() { const inf = rInfo('roulette'); const cur = (inf.phase ==
 function deHistList() { const inf = rInfo('delicious'); const cur = (inf.phase === 'draw' && inf.drawInto > 5) ? inf.id : inf.id - 1; return Array.from({ length: 10 }, (_, i) => deResultIdx(cur - i)); }
 let rndPend = {};
 try { rndPend = JSON.parse(localStorage.getItem('ish_rnd_v1') || '{}') || {}; } catch (e) { rndPend = {}; }
+const priorRoundSlips=new WeakSet(Object.values(rndPend).filter(p=>p&&typeof p==='object'&&!p.cap));
+const roundInFlight={};
+function validStake(v){return Number.isSafeInteger(v)&&v>0&&v<=MAX_BET;}
+function stakeLimit(){toast('أقصى رهان في اللعب 🪙 '+kFmt(MAX_BET));}
+function roundStake(b){if(!b||typeof b!=='object'||Array.isArray(b))return Infinity;const a=Object.values(b);const t=a.reduce((sum,n)=>sum+n,0);return a.every(n=>Number.isSafeInteger(n)&&n>0)&&Number.isSafeInteger(t)?t:Infinity;}
+function canRepeat(last,current){const t=roundStake(last)+roundStake(current);if(t>MAX_BET){stakeLimit();return false;}if(t>store.coins){toast('رصيدك مش كفاية 🪙');return false;}return true;}
 function rndSaveLS() { try { localStorage.setItem('ish_rnd_v1', JSON.stringify(rndPend)); } catch (e) {} }
 function rndBetsOf(g) { return g === 'fball' ? fbBets : g === 'roulette' ? roulBets : g === 'fwheel' ? fwBets : deliBets; }
 function rndSaveBets(g) {
   const b = rndBetsOf(g);
-  if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b) }; }
+  if(roundStake(b)>MAX_BET)return;
+  if (!Object.keys(b).length) { delete rndPend[g]; } else { rndPend[g] = { id: rInfo(g).id, bets: Object.assign({}, b), cap: MAX_BET }; }
   rndSaveLS();
   try { rbSchedule(g); } catch (e) {}
 }
@@ -6250,22 +6320,24 @@ function deOutcome(idx, bets) {
   const res = idx === DELI_ITEMS.length ? `🦁 الأسد أكل كل الأكل — خسرت 🪙${kFmt(total)} 😅` : win ? `🍽️ وقفت العجلة على ${d.e} x${d.m} — كسبت 🪙${kFmt(win)}! 🎉` : `🍽️ وقفت العجلة على ${d.e} — خسرت 🪙${kFmt(total)} 😅`;
   return { idx, total, win, res, hits: [String(idx)] };
 }
-function rndSettle(g, o) {
+function rndSettle(g, o, p) {
   if (!o || !o.total) return null;
+  // An already-accepted legacy slip settles once at the BOOKED stake, never clipped or repeated.
+  const legacy=!!p&&priorRoundSlips.has(p)&&rndPend[g]===p&&roundStake(p.bets)===o.total;
+  if (!validStake(o.total)&&!(legacy&&Number.isSafeInteger(o.total)&&o.total>0&&o.total<=100000000000000)){stakeLimit();return null;}
   if (store.coins < o.total) { toast('رجّعنا رهانك — رصيدك ما كفاش وقت السحب'); return null; }
-  const sc = curGame, sb = betVal;
-  curGame = g; betVal = Math.min(o.total, MAX_BET);
-  try { gameSettle(o.res, o.win); } finally { curGame = sc; betVal = sb; try { $('betVal').value = sb; } catch (e) {} }
-  return rndScale(o.win, Math.min(o.total, MAX_BET));
+  if(!gameSettle(o.res,o.win,o.total,g,legacy?p:null))return null;
+  return rndScale(o.win,o.total);
 }
 function rndDone(g) {
-  delete rndPend[g]; rndSaveLS();
+  delete roundInFlight[g]; delete rndPend[g]; rndSaveLS();
   if (g === 'roulette') roulBets = {}; else if (g === 'fball') { fbBets = {}; } else if (g === 'fwheel') { if (Object.keys(fwBets).length) fwLast = Object.assign({}, fwBets); fwBets = {}; } else deliBets = {};
 }
 function rndSilent(g, p) {
+  if(roundInFlight[g]===p)return;
   const o = g === 'fball' ? fbOutcome(fbResultIdx(p.id), p.bets) : g === 'roulette' ? rlOutcome(RL_ORDER[rlResultK(p.id)], p.bets) : g === 'fwheel' ? fwOutcome(fwResultK(p.id), p.bets) : deOutcome(deResultIdx(p.id), p.bets);
   if (o.total && store.coins < o.total && (rInfo(g).id - p.id) < 120) return;
-  const sc = rndSettle(g, o);
+  const sc = rndSettle(g, o, p);
   rndDone(g);
   if (g === 'fwheel' && sc !== null && sc !== undefined) fwRevAdd(o, sc);
   if (sc !== null && sc !== undefined) toast((g === 'fball' ? 'Goal Rush' : g === 'roulette' ? 'الروليت' : g === 'fwheel' ? 'عجلة الألوان' : 'جشع ليون') + ': ' + (o.win ? 'كسبت 🪙' + kFmt(sc) : 'خسرت 🪙' + kFmt(o.total)));
@@ -6335,7 +6407,8 @@ function fwAutoBet() {
   const ks = Object.keys(fwLast); if (!ks.length) return;
   if (Object.keys(fwBets).length) return;
   let t = 0;
-  ks.forEach(k => { const a = fwLast[k]; if (FW_ITEMS[k] && t + a <= store.coins && t + a <= MAX_BET) { fwBets[k] = (fwBets[k] || 0) + a; t += a; } });
+  if(!canRepeat(fwLast,fwBets))return;
+  ks.forEach(k=>{if(Object.hasOwn(FW_ITEMS,k))fwBets[k]=(fwBets[k]||0)+fwLast[k];});t=fwTotal();
   if (t) rndSaveBets('fwheel');
   fwRefresh();
 }
@@ -6359,7 +6432,8 @@ function fwRender(st) {
   $('fwRep').addEventListener('click', () => {
     if (spinning || rInfo('fwheel').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
     const ks = Object.keys(fwLast); if (!ks.length) { toast('مفيش رهان سابق'); return; }
-    let t = fwTotal(); ks.forEach(k => { const a = fwLast[k]; if (FW_ITEMS[k] && t + a <= store.coins && t + a <= MAX_BET) { fwBets[k] = (fwBets[k] || 0) + a; t += a; } });
+    if(!canRepeat(fwLast,fwBets))return;
+    ks.forEach(k=>{if(Object.hasOwn(FW_ITEMS,k))fwBets[k]=(fwBets[k]||0)+fwLast[k];});
     rndSaveBets('fwheel'); fwRefresh();
   });
   $('fwAuto').addEventListener('click', () => {
@@ -6373,13 +6447,13 @@ function fwRender(st) {
     if (spinning || rInfo('fwheel').phase !== 'bet') { toast('السحب شغال، استنى الجولة الجاية'); return; }
     const t = b.dataset.t, tot = fwTotal();
     if (tot + chipVal > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
-    if (tot + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
+    if (!validStake(chipVal)||tot + chipVal > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return; }
     fwBets[t] = (fwBets[t] || 0) + chipVal; rndSaveBets('fwheel'); fwRefresh();
   }));
   startRoundTimer();
 }
 function fwPlay(id) {
-  const k = fwResultK(id), p = rndPend.fwheel, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  const k = fwResultK(id), p = rndPend.fwheel, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {}; if(p?.id===id)roundInFlight.fwheel=p;
   spinning = true;
   const rn = $('roundNum'); if (rn) rn.textContent = '⏳';
   const last = 30 + k;
@@ -6397,7 +6471,7 @@ function fwPlay(id) {
     document.querySelectorAll('.cb-pod.on').forEach(x => x.classList.remove('on'));
     if (sl) sl.classList.add('win');
     let shown = 0;
-    if (o.total) { const sc = rndSettle('fwheel', o); if (sc !== null && sc !== undefined) { shown = sc; fwRevAdd(o, sc); } }
+    if (o.total) { const sc = rndSettle('fwheel', o, p); if (sc !== null && sc !== undefined) { shown = sc; fwRevAdd(o, sc); } }
     rndDone('fwheel');
     fwRefresh();
     const stg = $('gameStage'), it = FW_ITEMS[o.h];
@@ -6440,7 +6514,7 @@ function rbRecv(uid, data, m) {
   const key = fu ? 'f:' + fu : 'n:' + (data.n || (m && m.name) || uid);
   if (!fu && data.n && data.n === myName) return;
   const b = {}; let n = 0;
-  if (data.b && typeof data.b === 'object') Object.keys(data.b).forEach(k => { const v = Math.floor(+data.b[k]); if (v > 0 && v <= MAX_BET && n < 40) { b[k] = v; n++; } });
+  if(data.b&&roundStake(data.b)<=MAX_BET)Object.keys(data.b).forEach(k=>{if(!['__proto__','constructor','prototype'].includes(k)&&n++<40)b[k]=data.b[k];});
   rbSet(g, data.r, key, String(data.n || (m && m.name) || 'ضيف').slice(0, 20), b);
   if (rndOpen(g)) { try { rndPaint(g); rndLiveRender(g); } catch (e) {} }
 }
@@ -6522,9 +6596,10 @@ function updRoundUI() {
 function startRoundTimer() {
   const g = curGame, inf = rInfo(g); rndUiRound[g] = inf.id;
   const p = rndPend[g];
-  if (p && p.id === inf.id) { if (g === 'fball') fbBets = Object.assign({}, p.bets); else if (g === 'roulette') roulBets = Object.assign({}, p.bets); else if (g === 'fwheel') fwBets = Object.assign({}, p.bets); else deliBets = Object.assign({}, p.bets); }
+  if (p && p.id === inf.id && (roundStake(p.bets)<=MAX_BET||priorRoundSlips.has(p))) { if (g === 'fball') fbBets = Object.assign({}, p.bets); else if (g === 'roulette') roulBets = Object.assign({}, p.bets); else if (g === 'fwheel') fwBets = Object.assign({}, p.bets); else deliBets = Object.assign({}, p.bets); }
   else if (Object.keys(rndBetsOf(g)).length && inf.phase === 'bet') { rndSaveBets(g); }
   else { if (g === 'fball') fbBets = {}; else if (g === 'roulette') roulBets = {}; else if (g === 'fwheel') fwBets = {}; else deliBets = {}; }
+  if(g==='delicious'&&inf.phase==='bet'&&deliAuto&&deliAutoRound!==inf.id&&Object.keys(deliLast).length&&!Object.keys(deliBets).length){deliAutoRound=inf.id;if(canRepeat(deliLast,{})){deliBets={...deliLast};rndSaveBets(g);}}
   rndPaint(g); updRoundUI();
 }
 setInterval(rndTick, 500);
@@ -6550,7 +6625,7 @@ function fbCfgClean(c) {
   n.on = c.on === 0 || c.on === false ? 0 : 1;
   n.rtp = num(c.rtp, 30, 100, FB_DEF.rtp); n.bet = Math.round(num(c.bet, 10, 60, FB_DEF.bet)); n.draw = Math.round(num(c.draw, 8, 20, FB_DEF.draw));
   if (Array.isArray(c.mults) && c.mults.length === 10) n.mults = c.mults.map((v, i) => num(v, 1.5, 1000, FB_DEF.mults[i]));
-  if (Array.isArray(c.chips) && c.chips.length === 5) n.chips = c.chips.map((v, i) => Math.floor(num(v, 1, 1e12, FB_DEF.chips[i])));
+  if (Array.isArray(c.chips) && c.chips.length === 5) n.chips = c.chips.map((v, i) => Math.min(MAX_BET,Math.floor(num(v, 1, Number.MAX_SAFE_INTEGER, FB_DEF.chips[i]))));
   return n;
 }
 function fbCfgApply(c) { FBCFG = fbCfgClean(c); RND_CFG.fball.bet = FBCFG.bet; RND_CFG.fball.draw = FBCFG.draw; if (FBCFG.chips.indexOf(fbChipV) < 0) fbChipV = FBCFG.chips[1]; }
@@ -6610,14 +6685,16 @@ function fbRender(st) {
   st.querySelectorAll('.fbchip').forEach(b => b.addEventListener('click', () => { fbChipV = +b.dataset.c; st.querySelectorAll('.fbchip').forEach(x => x.classList.toggle('sel', x === b)); }));
   const place = (i, v) => {
     if (!FBCFG.on) { toast(LT('Game is paused by the owner', 'اللعبة موقوفة من المالك')); return false; }
+    if(!Number.isInteger(i)||i<0||i>=FBCFG.mults.length)return false;
     if (spinning || rInfo('fball').phase !== 'bet') { toast(LT('Round is closed, wait for the next one', 'السحب شغال، استنى الجولة الجاية')); return false; }
     if (fbMy() + v > store.coins) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return false; }
-    if (fbMy() + v > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return false; }
+    if (!validStake(v)||fbMy() + v > MAX_BET) { toast('وصلت لحد الرهان 🪙' + kFmt(MAX_BET)); return false; }
     fbBets[i] = (fbBets[i] || 0) + v; return true;
   };
   st.querySelectorAll('.fbtile').forEach(b => b.addEventListener('click', () => { if (place(+b.dataset.i, fbChipV)) { rndSaveBets('fball'); fbPaint(); } }));
   $('fbRep').addEventListener('click', () => {
     if (!Object.keys(fbLast).length) { toast(LT('No previous bets', 'مفيش رهان سابق')); return; }
+    if(!canRepeat(fbLast,fbBets))return;
     let ok = false; Object.keys(fbLast).forEach(k => { if (place(+k, fbLast[k])) ok = true; });
     if (ok) { rndSaveBets('fball'); fbPaint(); }
   });
@@ -6639,7 +6716,7 @@ function fbShowResult(id, idx, win) {
   g.appendChild(d);
 }
 function fbPlay(id) {
-  const idx = fbResultIdx(id), p = rndPend.fball, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  const idx = fbResultIdx(id), p = rndPend.fball, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {}; if(p?.id===id)roundInFlight.fball=p;
   spinning = true; if (Object.keys(bets).length) fbLast = Object.assign({}, bets);
   fbBanner('STOP SELECTION', 1500);
   const cands = []; FB_RING.forEach((c, k) => { if (c === idx) cands.push(k); });
@@ -6654,7 +6731,7 @@ function fbPlay(id) {
   const done = () => {
     spinning = false;
     const tl = $('fbt' + idx); if (tl) tl.classList.add('win');
-    const o = fbOutcome(idx, bets); let shown = 0; if (o.total) { const sc = rndSettle('fball', o); if (sc !== null && sc !== undefined) shown = sc; }
+    const o = fbOutcome(idx, bets); let shown = 0; if (o.total) { const sc = rndSettle('fball', o, p); if (sc !== null && sc !== undefined) shown = sc; }
     rndDone('fball'); fbPaint();
     setTimeout(() => fbShowResult(id, idx, shown), 700);
   };
@@ -6872,7 +6949,7 @@ function skyPalUri() {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" preserveAspectRatio="none"><g fill="#1a0a40" fill-opacity=".92"><path d="M0 140V100h30V70l6-14 6 14v30h24V88c0-14 14-26 26-34 12 8 26 20 26 34v12h20V60l5-18 5 18v40h30V74c0-22 22-44 40-52 18 8 40 30 40 52v26h30V56l5-20 5 20v44h24V84c0-14 14-26 26-34 12 8 26 20 26 34v16h26V70l6-14 6 14v30h24v40Z"/></g><g fill="#ffd45a" fill-opacity=".9"><circle cx="36" cy="54" r="2.5"/><circle cx="224" cy="20" r="3.5"/><circle cx="276" cy="34" r="2.5"/><circle cx="340" cy="54" r="2.5"/></g></svg>';
   return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
 }
-const SKY_BETS = [10, 50, 100, 500, 1e3, 5e3, 1e4, 5e4, 1e5, 5e5, 1e6, 5e6, 1e7, 5e7, 1e8, 5e8, 1e9, 5e9, 1e10, 5e10, 1e11];
+const SKY_BETS = [10,50,100,500,1000,5000,10000,50000,MAX_BET];
 const sky = { bi: 2, busy: false, auto: 0, turbo: false, free: 0, fm: 0, inited: false, loaded: false, sWin: 0 };
 function skSleep(ms) { return new Promise(r => setTimeout(r, Math.max(16, ms * (sky.turbo ? 0.35 : 1)))); }
 function skBet() { return SKY_BETS[sky.bi]; }
@@ -6902,7 +6979,7 @@ function skInit() {
   $('skInfoX').addEventListener('click', () => { $('skInfo').hidden = true; });
   window.addEventListener('resize', skLayout);
 }
-function skUpdBet() { $('skBetV').textContent = '🪙 ' + kFmt(skBet()); $('skBuyP').textContent = '🪙' + kFmt(skBet() * SKYE.CFG.buyCost); }
+function skUpdBet() { const cost=skBet()*SKYE.CFG.buyCost;$('skBetV').textContent='🪙 '+kFmt(skBet());$('skBuyP').textContent='🪙'+kFmt(cost);$('skBuy').disabled=!validStake(cost);$('skBuy').title=validStake(cost)?'':'شراء اللفات يتخطى حد 100,000';$('skBuy').setAttribute('aria-label',validStake(cost)?'شراء اللفات':'شراء اللفات يتخطى حد 100,000');$('skBuy').classList.toggle('sk-over-cap',!validStake(cost)); }
 function skUpdSide() {
   $('skTurbo').classList.toggle('on', sky.turbo);
   $('skAuto').classList.toggle('on', sky.auto > 0);
@@ -6914,10 +6991,11 @@ function skMsg(t) { $('skWin').textContent = t; }
 function skOverlay(kind, data) {
   const ov = $('skOv'); ov.hidden = false;
   if (kind === 'buy') {
-    const cost = skBet() * SKYE.CFG.buyCost;
+    const stake=skBet(),cost=stake*SKYE.CFG.buyCost;
+    if(!validStake(cost)){ov.hidden=true;stakeLimit();return;}
     ov.innerHTML = '<div class="big">لفات مجانية</div><div class="sub">اشتري 10 لفات مجانية بـ 🪙' + kFmt(cost) + '</div><div style="display:flex;gap:10px"><button id="skBuyYes">شراء</button><button class="no" id="skBuyNo">إلغاء</button></div>';
     $('skBuyNo').onclick = () => { ov.hidden = true; };
-    $('skBuyYes').onclick = () => { ov.hidden = true; skBuy(); };
+    $('skBuyYes').onclick = () => { ov.hidden = true; if(skBet()===stake)skBuy();else toast('الرهان اتغير، افتح الشراء تاني'); };
   } else if (kind === 'trig') {
     ov.innerHTML = '<div class="big">🌙 ' + data + ' لفات مجانية!</div><div class="sub">المضاعفات تتجمع وتزيد كل ربح</div>';
   } else if (kind === 'end') {
@@ -7020,6 +7098,7 @@ async function skFreeLoop(first) {
 async function skRun() {
   if (sky.busy) return;
   const bet = skBet();
+  if(!validStake(bet)){sky.auto=0;skUpdSide();stakeLimit();return;}
   if (store.coins < bet) { toast('رصيدك مش كفاية 🪙'); sky.auto = 0; skUpdSide(); return; }
   sky.busy = true; skUpdSide(); skHideOv();
   try {
@@ -7035,6 +7114,7 @@ async function skRun() {
 async function skBuy() {
   if (sky.busy) return;
   const cost = skBet() * SKYE.CFG.buyCost;
+  if(!validStake(cost)){stakeLimit();return;}
   if (store.coins < cost) { toast('رصيدك مش كفاية 🪙'); return; }
   sky.busy = true; skUpdSide();
   try {
@@ -7074,32 +7154,35 @@ $('betPlus').addEventListener('click', () => { betVal = Math.min(store.coins, MA
 const GAME_PROFIT_SCALE = 1; // payout = bet x multiplier (stake included); net = payout - bet
 const GAME_HARD = 0.6; // default chance a solo game forces a losing result
 function gHard() { try { const o = ODDS.g[curGame]; const h = o && o.h != null ? o.h : ODDS.h; return Math.random() * 100 < h; } catch (e) { return Math.random() < GAME_HARD; } }
-function gameSettle(res, win) {
-  if (GAME_PROFIT_SCALE < 1 && win > betVal && (curGame === 'roulette' || curGame === 'fwheel' || curGame === 'delicious')) {
-    const scaled = betVal + Math.max(1, Math.floor((win - betVal) * GAME_PROFIT_SCALE));
+function gameSettle(res, win, stake=betVal, game=curGame, legacy=null) {
+  if(!validStake(stake)&&!(legacy&&priorRoundSlips.has(legacy)&&rndPend[game]===legacy&&stake===roundStake(legacy.bets))){stakeLimit();return false;}
+  if(store.coins<stake){toast('رصيدك مش كفاية 🪙');return false;}
+  if (GAME_PROFIT_SCALE < 1 && win > stake && (game === 'roulette' || game === 'fwheel' || game === 'delicious')) {
+    const scaled = stake + Math.max(1, Math.floor((win - stake) * GAME_PROFIT_SCALE));
     res = res.split('🪙' + kFmt(win)).join('🪙' + kFmt(scaled)).split('🪙' + win).join('🪙' + kFmt(scaled));
     win = scaled;
   }
   if (win > MAX_WIN) { win = MAX_WIN; res += LT(' (Win cap 🪙',' (حد الفوز 🪙') + kFmt(MAX_WIN) + ')'; }
-  if (win > betVal) res += LT(' — Net +',' — الصافي +') + kFmt(win - betVal);
-  store.coins = Math.min(MAX_COINS, store.coins - betVal + win);
-  store.spent = store.spent + betVal; xpAdd('g',betVal);
+  if (win > stake) res += LT(' — Net +',' — الصافي +') + kFmt(win - stake);
+  store.coins = Math.min(MAX_COINS, store.coins - stake + win);
+  store.spent = store.spent + stake; xpAdd('g',stake);
   if (win) store.earned = store.earned + win;
   refreshProfileUI();
   cloudSave();
   $('betBal').textContent = store.coins;
   $('gameResult').textContent = res;
   pushNotif('🎮', res, 'system');
-  if (win >= 250) announceBigWin(myName, win, curGame);
+  if (win >= 250) announceBigWin(myName, win, game);
   if (joined && win > 0) {
     const GN = { fball: 'Goal Rush', roulette: 'الروليت', delicious: 'جشع ليون', slots: 'فورتشن جيمز', dice: 'النرد', wheel: 'عجلة الحظ', flip: 'النقرة', dt: 'التنين والنمر', rocket: 'الصاروخ', fruit: 'الفواكه', fwheel: 'عجلة الفواكه' };
-    const gname = GN[curGame] || 'الألعاب';
+    const gname = GN[game] || 'الألعاب';
     const title = (win >= 100000 ? 'بطل ' : 'نجم ') + gname;
     const txt = `فاز في لعبة ${gname} وحصل على 🪙${kFmt(win)} وأصبح ${title}`;
     addMsg(`🏆 <b>${esc(myName || 'أنت')}</b> ${esc(txt)}`, 'gwin');
     broadcast({ k: 'gwin', t: txt });
     try { lvPost({ k: 'gwin', tx: txt }); } catch (e) {}
   }
+  return true;
 }
 $('betVal').addEventListener('change', () => { betVal = Math.max(5, Math.min(store.coins || 5, MAX_BET, parseInt($('betVal').value) || 5)); $('betVal').value = betVal; renderQBets(); });
 $('qtyVal').addEventListener('change', () => { giftQty = Math.max(1, Math.min(1314, parseInt($('qtyVal').value) || 1)); $('qtyVal').value = giftQty; updateSendBtn(); });
@@ -7128,7 +7211,6 @@ function rlWheelSVG() {
 }
 const RL_CHIPCOL = [[100,'#4fc3f7'],[1000,'#aeea00'],[10000,'#ffb74d'],[100000,'#f06292'],[1000000,'#ba68c8'],[10000000,'#ef5350'],[50000000,'#26a69a'],[100000000,'#ffd54f']];
 function rlRefresh(pulse) {
-  if (rInfo('roulette').phase === 'bet' && !spinning) rndSaveBets('roulette');
   const tot = Object.values(roulBets).reduce((a, x) => a + x, 0);
   const te = $('rlTot'); if (te) te.textContent = kFmt(tot);
   const allT = rbTotals('roulette', rInfo('roulette').id); let allSum = 0;
@@ -7169,7 +7251,7 @@ function rlPlayersOv() {
 function runRoulette() { toast('السحب تلقائي كل جولة 🎯'); }
 function rlPlay(id) {
   const k = rlResultK(id), n = RL_ORDER[k], step = 360 / 37;
-  const p = rndPend.roulette, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  const p = rndPend.roulette, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {}; if(p?.id===id)roundInFlight.roulette=p;
   spinning = true;
   const stg = $('gameStage'); const ov = document.createElement('div'); ov.className = 'rl-over'; ov.innerHTML = '<span>⏳ جاري السحب... وقف الرهان</span>'; if (stg && stg.firstChild) stg.firstChild.appendChild(ov);
   const w = $('roulWheel'), bw = $('rlBall');
@@ -7182,7 +7264,7 @@ function rlPlay(id) {
     if (ov.parentNode) ov.remove();
     const he = $('rlHist'); if (he) he.innerHTML = rlHistHTML();
     let shown = 0;
-    if (o.total) { const sc = rndSettle('roulette', o); if (sc !== null && sc !== undefined) shown = sc; }
+    if (o.total) { const sc = rndSettle('roulette', o, p); if (sc !== null && sc !== undefined) shown = sc; }
     rndDone('roulette');
     const pop = document.createElement('div'); pop.className = 'rl-pop';
     try { rlRecord(id, n, o.total, shown); } catch (e) {}
@@ -7226,7 +7308,7 @@ function deHot() {
 }
 function runDelicious() { toast('السحب تلقائي كل جولة 🎯'); }
 function deliPlay(id) {
-  const idx = deResultIdx(id), p = rndPend.delicious, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {};
+  const idx = deResultIdx(id), p = rndPend.delicious, bets = (p && p.id === id) ? Object.assign({}, p.bets) : {}; if(p?.id===id)roundInFlight.delicious=p;
   spinning = true;
   if (Object.keys(bets).length) deliLast = Object.assign({}, bets);
   const N = DELI_ITEMS.length, lion = idx >= N, steps = N * 3 + (lion ? (id % N) : idx);
@@ -7244,7 +7326,7 @@ function deliPlay(id) {
     const bk = $('dpod' + idx); if (bk && !lion) bk.classList.add('win');
     if (lion) { document.querySelectorAll('.dpod').forEach(q => q.classList.add('eaten')); setTimeout(() => document.querySelectorAll('.dpod').forEach(q => q.classList.remove('eaten')), 3800); }
     const o = deOutcome(idx, bets);
-    let shown = 0; if (o.total) { const sc = rndSettle('delicious', o); if (sc !== null && sc !== undefined) shown = sc; }
+    let shown = 0; if (o.total) { const sc = rndSettle('delicious', o, p); if (sc !== null && sc !== undefined) shown = sc; }
     try { deRecord(id, idx, o.total, shown); deShowPopup(id, idx, o.total, shown); } catch (e) { console.warn('depop', e); }
     rndDone('delicious');
     try { const dr = document.querySelector('.dres'); if (dr) { dr.innerHTML = '<b>النتائج</b>' + deHistList().slice(0, 8).map(x => `<span class="r">${DELI_ALL[x].e}</span>`).join(''); } } catch (e) {}
@@ -7253,23 +7335,25 @@ function deliPlay(id) {
 }
 $('rollBtn').addEventListener('click', async () => {
   if (spinning) return;
-  if (curGame !== 'roulette' && curGame !== 'delicious' && store.coins < betVal) { toast('نقاطك مش كفاية 🪙 — استلم هديتك اليومية'); return; }
+  const game=curGame, solo=!Object.hasOwn(RND_CFG,game);
+  if(solo){const n=Number($('betVal').value);if(!validStake(n)||n<5){stakeLimit();return;}betVal=n;if(store.coins<n){toast('رصيدك مش كفاية 🪙');return;}}
+  const stake=betVal;
   if (curGame === 'dice') {
     let me = 1 + Math.floor(Math.random() * 6), room = 1 + Math.floor(Math.random() * 6);
     if (me >= room && gHard()) { if (me === room) { if (room < 6) room++; else me--; } else { const t = me; me = room; room = t; } }
     const ds = $('diceStage'); if (ds) ds.textContent = '⚀⚁⚂⚃⚄⚅'[me - 1] + ' vs ' + '⚀⚁⚂⚃⚄⚅'[room - 1];
     let res, win;
-    if (me > room) { win = betVal * 2; res = `🎲 رميت ${me} والغرفة ${room} — كسبت 🪙${win}! 🎉`; }
-    else if (me === room) { win = betVal; res = `🎲 رميت ${me} والغرفة ${room} — تعادل، رجعلك رهانك`; }
-    else { win = 0; res = `🎲 رميت ${me} والغرفة ${room} — خسرت 🪙${betVal} 😅`; }
-    gameSettle(res, win);
+    if (me > room) { win = stake * 2; res = `🎲 رميت ${me} والغرفة ${room} — كسبت 🪙${win}! 🎉`; }
+    else if (me === room) { win = stake; res = `🎲 رميت ${me} والغرفة ${room} — تعادل، رجعلك رهانك`; }
+    else { win = 0; res = `🎲 رميت ${me} والغرفة ${room} — خسرت 🪙${stake} 😅`; }
+    gameSettle(res, win, stake, game);
   } else if (curGame === 'flip') {
     let side = Math.random() < 0.5 ? 'n' : 'k';
     if (side === flipSide && gHard()) side = side === 'n' ? 'k' : 'n';
-    const win = side === flipSide ? betVal * 2 : 0;
+    const win = side === flipSide ? stake * 2 : 0;
     const sideName = side === 'n' ? 'نقرة 🪙' : 'كتابة 👑';
-    const res = win ? `🪙 طلعت ${sideName} — كسبت 🪙${win}! 🎉` : `🪙 طلعت ${sideName} — خسرت 🪙${betVal} 😅`;
-    gameSettle(res, win);
+    const res = win ? `🪙 طلعت ${sideName} — كسبت 🪙${win}! 🎉` : `🪙 طلعت ${sideName} — خسرت 🪙${stake} 😅`;
+    gameSettle(res, win, stake, game);
   } else if (curGame === 'wheel') {
     let idx = Math.floor(Math.random() * 8);
     if (WHEEL_MULTS[idx] > 0 && gHard()) { const z = [0, 3, 5]; idx = z[Math.floor(Math.random() * z.length)]; }
@@ -7278,9 +7362,9 @@ $('rollBtn').addEventListener('click', async () => {
     if (w) { const cur = w._rot || 0; const target = cur + 1440 + (360 - (idx * 45 + 22.5)); w._rot = target; w.style.transform = `rotate(${target}deg)`; }
     setTimeout(() => {
       spinning = false;
-      const mult = WHEEL_MULTS[idx], win = betVal * mult;
-      const res = win > betVal ? `🎡 العجلة وقفت على x${mult} — كسبت 🪙${win}! 🎉` : win > 0 ? `🎡 العجلة وقفت على x${mult} — رجعلك رهانك` : `🎡 العجلة وقفت على x0 — خسرت 🪙${betVal} 😅`;
-      gameSettle(res, win);
+      const mult = WHEEL_MULTS[idx], win = stake * mult;
+      const res = win > stake ? `🎡 العجلة وقفت على x${mult} — كسبت 🪙${win}! 🎉` : win > 0 ? `🎡 العجلة وقفت على x${mult} — رجعلك رهانك` : `🎡 العجلة وقفت على x0 — خسرت 🪙${stake} 😅`;
+      gameSettle(res, win, stake, game);
     }, 3100);
   } else if (curGame === 'slots') {
     spinning = true;
@@ -7306,7 +7390,7 @@ $('rollBtn').addEventListener('click', async () => {
         if (s.every(x => x.e === '👑' || x.e === base.e)) { mult += base.m; hits++; }
       });
       const grid = g.map(x => x.e).join(' ');
-      const baseWin = betVal * mult;
+      const baseWin = stake * mult;
       if (baseWin > 0) {
         const FM = [1, 1, 1, 2, 1, 2, 3, 5];
         const fi = Math.floor(Math.random() * FM.length), fmult = FM[fi];
@@ -7318,13 +7402,13 @@ $('rollBtn').addEventListener('click', async () => {
           const fr = $('fwRes'); if (fr) fr.textContent = 'x' + fmult;
           const win = baseWin * fmult;
           const res = `🎰 ${grid} — ${hits} خط كسبان x${mult} ثم العجلة الخاصة x${fmult}! كسبت 🪙${kFmt(win)} 🎉`;
-          gameSettle(res, win);
+          gameSettle(res, win, stake, game);
           setTimeout(() => { if (ov) ov.classList.remove('on'); const fr2 = $('fwRes'); if (fr2) fr2.textContent = ''; }, 1900);
         }, 3100);
       } else {
         spinning = false;
-        const res = `🎰 ${grid} — خسرت 🪙${betVal} 😅`;
-        gameSettle(res, 0);
+        const res = `🎰 ${grid} — خسرت 🪙${stake} 😅`;
+        gameSettle(res, 0, stake, game);
       }
     }, 1500);
   } else if (curGame === 'roulette') { runRoulette();
@@ -7337,11 +7421,11 @@ $('rollBtn').addEventListener('click', async () => {
     const outcome = d > t ? 'd' : t > d ? 't' : 'x';
     const st2 = $('dtStage'); if (st2) st2.textContent = `🐉${d} 🆚 🐯${t}`;
     let win = 0;
-    if (dtPick === outcome) win = betVal * (outcome === 'x' ? 7 : 2);
-    else if (outcome === 'x' && dtPick !== 'x') win = betVal;
+    if (dtPick === outcome) win = stake * (outcome === 'x' ? 7 : 2);
+    else if (outcome === 'x' && dtPick !== 'x') win = stake;
     const on = outcome === 'd' ? 'التنين' : outcome === 't' ? 'النمر' : 'تعادل';
-    const res = win > betVal ? `🐉 تنين ${d} ضد نمر ${t} — ${on}! كسبت 🪙${win} 🎉` : win === betVal ? `🐉 تنين ${d} ضد نمر ${t} — تعادل، رجعلك رهانك` : `🐉 تنين ${d} ضد نمر ${t} — ${on}! خسرت 🪙${betVal} 😅`;
-    gameSettle(res, win);
+    const res = win > stake ? `🐉 تنين ${d} ضد نمر ${t} — ${on}! كسبت 🪙${win} 🎉` : win === stake ? `🐉 تنين ${d} ضد نمر ${t} — تعادل، رجعلك رهانك` : `🐉 تنين ${d} ضد نمر ${t} — ${on}! خسرت 🪙${stake} 😅`;
+    gameSettle(res, win, stake, game);
   } else if (curGame === 'rocket') {
     spinning = true;
     const MULTS = [0, 0, 1.5, 0, 2, 0, 1.5, 3, 0, 2, 4, 0, 1.5, 2, 7, 0, 3, 0, 2, 1.5];
@@ -7355,9 +7439,9 @@ $('rollBtn').addEventListener('click', async () => {
         clearInterval(iv);
         spinning = false;
         if (rEl) rEl.textContent = mult ? `🚀 x${mult}` : '💥 انفجر!';
-        const win = Math.floor(betVal * mult);
-        const res = win > betVal ? `🚀 الصاروخ وصل x${mult} — كسبت 🪙${win}! 🎉` : win === betVal ? `🚀 الصاروخ وصل x1 — رجعلك رهانك` : `💥 الصاروخ انفجر بسرعة — خسرت 🪙${betVal} 😅`;
-        gameSettle(res, win);
+        const win = Math.floor(stake * mult);
+        const res = win > stake ? `🚀 الصاروخ وصل x${mult} — كسبت 🪙${win}! 🎉` : win === stake ? `🚀 الصاروخ وصل x1 — رجعلك رهانك` : `💥 الصاروخ انفجر بسرعة — خسرت 🪙${stake} 😅`;
+        gameSettle(res, win, stake, game);
       }
     }, 120);
   } else if (curGame === 'fruit') {
@@ -7379,13 +7463,13 @@ $('rollBtn').addEventListener('click', async () => {
         const max = Math.max.apply(null, Object.keys(counts).map(k => counts[k]));
         const pairs = Object.keys(counts).filter(k => counts[k] === 2).length;
         let win = 0, res;
-        if (max === 5) { win = betVal * 25; res = `🍉 ${syms.join('')} — خمسة متشابهة!! كسبت 🪙${win} 🎉🎉`; }
-        else if (max === 4) { win = betVal * 10; res = `🍉 ${syms.join('')} — أربعة متشابهة! كسبت 🪙${win} 🎉`; }
-        else if (max === 3) { win = betVal * 4; res = `🍉 ${syms.join('')} — ثلاثة متشابهة! كسبت 🪙${win} 🎉`; }
-        else if (pairs === 2) { win = betVal * 2; res = `🍉 ${syms.join('')} — زوجين! كسبت 🪙${win}`; }
-        else if (pairs === 1) { win = betVal; res = `🍉 ${syms.join('')} — زوج واحد، رجعلك رهانك`; }
-        else res = `🍉 ${syms.join('')} — خسرت 🪙${betVal} 😅`;
-        gameSettle(res, win);
+        if (max === 5) { win = stake * 25; res = `🍉 ${syms.join('')} — خمسة متشابهة!! كسبت 🪙${win} 🎉🎉`; }
+        else if (max === 4) { win = stake * 10; res = `🍉 ${syms.join('')} — أربعة متشابهة! كسبت 🪙${win} 🎉`; }
+        else if (max === 3) { win = stake * 4; res = `🍉 ${syms.join('')} — ثلاثة متشابهة! كسبت 🪙${win} 🎉`; }
+        else if (pairs === 2) { win = stake * 2; res = `🍉 ${syms.join('')} — زوجين! كسبت 🪙${win}`; }
+        else if (pairs === 1) { win = stake; res = `🍉 ${syms.join('')} — زوج واحد، رجعلك رهانك`; }
+        else res = `🍉 ${syms.join('')} — خسرت 🪙${stake} 😅`;
+        gameSettle(res, win, stake, game);
       }
     }, 100);
   }
@@ -7724,18 +7808,31 @@ function giverAdd(uid, amt) {
   } catch (e) {}
 }
 var PF = null;
+function paintFullProgress(S) {
+  const el=$('pfProgress');if(!el)return;
+  const html=progressRow(profileProgress(S.me,S.progressDoc,S.m),S.me);
+  if(el._progress!==html){el.innerHTML=html;el._progress=html;}
+  const p=profileProgress(S.me,S.progressDoc,S.m), name=$('pfProgressName'), av=$('pfProgressAvatar');
+  if(name)name.className=vipClass(p.look);if(av&&av._look!==p.look){av.querySelector('.ilvip-frame')?.remove();av.insertAdjacentHTML('beforeend',vipFrame(p.look));av._look=p.look;}
+}
+function closeFullProgress(){const el=$('pfOv');if(el)el.style.display='none';stopProgressWatch();}
 function pfOv() { let o = document.getElementById('pfOv'); if (!o) { o = document.createElement('div'); o.id = 'pfOv'; o.style.cssText = 'position:fixed;inset:0;z-index:9400;background:#0c0a07;color:#f3e3b3;overflow-y:auto;direction:rtl;padding:0 0 30px'; document.body.appendChild(o); o.addEventListener('click', pfClick); } o.hidden = false; o.style.display = 'block'; return o; }
 function pfAv(photo, name, sz, ring) { const ph = String(photo || '').replace(/"/g, ''); return '<span style="width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#3a2f14 center/cover;' + (ph ? 'background-image:url(&quot;' + ph + '&quot;);' : '') + (ring ? 'border:2px solid ' + ring + ';box-shadow:0 0 10px ' + ring + ';' : '') + '">' + (ph ? '' : esc(((name || '؟').trim()[0]) || '؟')) + '</span>'; }
 function pfChip(t, bg) { return '<span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:800;color:#fff;background:' + bg + ';margin:2px">' + t + '</span>'; }
+let pfOpenSeq=0;
 async function openProfilePage(fu, m, other) {
-  const o = pfOv(); o.innerHTML = agHead('👑 الملف الشخصي') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
+  const seq=++pfOpenSeq,viewer=fbUser?.uid;stopProgressWatch();const o = pfOv(); o.innerHTML = agHead('👑 الملف الشخصي') + '<div style="text-align:center;padding:40px;opacity:.7">جاري التحميل...</div>';
   if (other && !fu && m && m.cid && fbUser && db) { try { const q = await db.collection('users').where('customId', '==', String(m.cid)).limit(1).get(); q.forEach(x => { fu = x.id; }); } catch (e) {} }
-  const me = !other && (!fu || (fbUser && fu === fbUser.uid)); let d = {};
-  try { if (fbUser && db && (me || fu)) d = (await db.collection('users').doc(me ? fbUser.uid : fu).get()).data() || {}; } catch (e) {}
+  const me = !other && (!fu || (fbUser && fu === fbUser.uid));
+  const progressDoc=await readProfileProgress(me ? fbUser?.uid : fu), d=progressDoc||{};
+  if(seq!==pfOpenSeq||viewer!==fbUser?.uid||o.style.display==='none')return;
   let ownerAg = d.agency && d.agency.name ? d.agency.name : '';
-  PF = { fu: me && fbUser ? fbUser.uid : (fu || ''), d, m, me, tab: 'intro', ag: ownerAg };
-  if (!ownerAg && d.agencyOf) { try { const od = (await db.collection('users').doc(d.agencyOf).get()).data() || {}; if (od.agency) PF.ag = od.agency.name; PF.host = true; } catch (e) {} }
+  PF = { fu: me && fbUser ? fbUser.uid : (fu || ''), d, m, me, progressDoc, tab: 'intro', ag: ownerAg };
+  const S=PF;
+  if (!ownerAg && d.agencyOf) { try { const od = (await db.collection('users').doc(d.agencyOf).get()).data() || {}; if (od.agency) S.ag = od.agency.name; S.host = true; } catch (e) {} }
+  if(seq!==pfOpenSeq||viewer!==fbUser?.uid||o.style.display==='none')return;
   pfRender();
+  if(!me)followProfileProgress(fu,()=>PF===S&&o.style.display==='block',next=>{S.progressDoc=next;paintFullProgress(S);});
 }
 
 // ---------- new full profile page (v158) ----------
@@ -7760,7 +7857,7 @@ function pfRender() {
     o._pf2 = 1;
     o.addEventListener('click', (e) => {
       const b = e.target.closest('[data-p2]'); if (!b) return; const a = b.getAttribute('data-p2');
-      if (a === 'close') { o.style.display = 'none'; }
+      if (a === 'close') { closeFullProgress(); }
       else if (a === 'bio') { try { const cur = (PF.d && PF.d.bio) || ''; const t = prompt('اكتب نبذة عنك', cur); if (t === null) return; const v = String(t).trim().slice(0, 120); PF.d.bio = v; if (fbUser && db) db.collection('users').doc(fbUser.uid).set({ bio: v }, { merge: true }).catch(() => {}); pfRender(); } catch (er) {} }
       else if (a === 'follow') { try { $('ucFollowBtn').click(); toast('تمام ✅'); } catch (er) {} }
       else if (a === 'soon') { toast('قريباً ✨'); }
@@ -7770,7 +7867,7 @@ function pfRender() {
   o.style.background = 'linear-gradient(180deg,#1b0742 0%,#12042e 100%)'; o.style.color = '#fff'; o.style.padding = '0 0 90px';
   const name = S.me ? (store.name || d.name || 'أنا') : (d.name || m.name || 'مستخدم'), photo = String(S.me ? (store.photo || d.photo) : (d.photo || m.photo) || '').replace(/["\\\s]/g, '');
   const id = S.me ? displayId() : (d.customId || m.cid || numericId(S.fu || '0'));
-  const lv = lvlOf(S.me ? store.giftSpent : d.giftSpent), vip = S.me ? currentVip() : (d.role === 'owner' ? 9 : vipLevel(d.vipPts || 0));
+  const p=profileProgress(S.me,S.progressDoc,m);
   const role = d.role || ''; let chips = '';
   if (S.me && isOwner()) chips += pfChip('👑 مالك', 'linear-gradient(90deg,#c9962a,#7a5410)');
   if (role === 'superadmin') chips += pfChip('⭐ Super Admin', 'linear-gradient(90deg,#d83a4a,#7a1a30)');
@@ -7807,11 +7904,10 @@ function pfRender() {
   h += '</div>';
   // gold ornament + avatar
   h += '<div style="position:relative;margin-top:-52px;padding:0 14px"><div style="height:16px;margin:0 -14px;background:linear-gradient(90deg,transparent,#c9962a 12%,#ffe08a 50%,#c9962a 88%,transparent);clip-path:polygon(0 100%,8% 30%,30% 60%,42% 0,50% 40%,58% 0,70% 60%,92% 30%,100% 100%);opacity:.95;position:relative;z-index:1"></div>';
-  h += '<div style="display:flex;justify-content:flex-start;margin-top:-34px;position:relative;z-index:3">' + pfAv(photo, name, 92, '#f5cf6a') + '</div></div>';
+  h += '<div style="display:flex;justify-content:flex-start;margin-top:-34px;position:relative;z-index:3"><span id="pfProgressAvatar" style="position:relative;display:inline-flex">' + pfAv(photo, name, 92, '#f5cf6a') + vipFrame(p.look) + '</span></div></div>';
   // name + chips
-  h += '<div style="padding:8px 18px 0;text-align:right"><div style="font-size:21px;font-weight:700">' + esc(name) + '</div>';
-  h += '<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="background:linear-gradient(135deg,#f3c25a,#a8741a);border-radius:8px;padding:2px 10px;font-weight:800;font-size:14px;letter-spacing:1px">ID ' + esc(id) + '</span><span style="background:linear-gradient(135deg,#6a7a6a,#2e3a30);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800">VIP ' + vip + '</span></div>';
-  h += xpPills(S.me ? xpHere() : {...d.xpV1,w:xpVal(d.xpV1?.wt)/10}, S.me);
+  h += '<div style="padding:8px 18px 0;text-align:right"><div id="pfProgressName" class="' + vipClass(p.look) + '" style="font-size:21px;font-weight:700;color:var(--ilvip,#fff)">' + esc(name) + '</div>';
+  h += '<div style="margin-top:8px"><span class="ucgold">ID ' + esc(id) + '</span></div><div id="pfProgress" class="il-progress">' + progressRow(p,S.me) + '</div>';
   if (chips) h += '<div style="margin-top:8px">' + chips + '</div>';
   h += '</div>';
   // bio
@@ -7832,31 +7928,6 @@ function pfRender() {
   if (!S.me) h += '<div style="position:fixed;bottom:0;right:0;left:0;max-width:480px;margin:0 auto;display:flex;justify-content:space-around;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#3a0f7a,#2a0b57);border-top:1px solid rgba(180,120,255,.3)"><button data-p2="follow" style="background:none;color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:30px">💗</span>متابعة</button><button data-p2="soon" style="background:none;color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:30px">⚡</span>رسالة</button><button data-p2="soon" style="background:none;color:#fff;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:30px">🏠</span>غرفة</button></div>';
   o.innerHTML = h;
   if (!S.me && S.fu && db) { db.collection('users').where('following', 'array-contains', S.fu).get().then(q => { const el = document.getElementById('pfFol'); if (el) el.textContent = q.size; }).catch(() => {}); }
-}
-function pfRenderOld() {
-  const o = pfOv(), S = PF, d = S.d, m = S.m || {};
-  const name = S.me ? (store.name || d.name || 'أنا') : (d.name || m.name || 'مستخدم'), photo = S.me ? (store.photo || d.photo) : (d.photo || m.photo);
-  const id = S.me ? displayId() : (d.customId || m.cid || numericId(S.fu || '0'));
-  const lv = lvlOf(S.me ? store.giftSpent : d.giftSpent), vip = S.me ? currentVip() : (d.role === 'owner' ? 9 : vipLevel(d.vipPts || 0));
-  const role = d.role || ''; let chips = '';
-  if (S.me && isOwner()) chips += pfChip('👑 Owner', 'linear-gradient(90deg,#c9962a,#7a5410)');
-  if (role === 'superadmin') chips += pfChip('⭐ Super Admin', 'linear-gradient(90deg,#d83a4a,#7a1a30)');
-  if (role === 'admin') chips += pfChip('🛡️ Admin', 'linear-gradient(90deg,#3a7ad8,#1a3a7a)');
-  if (role === 'bd') chips += pfChip('🤝 BD', 'linear-gradient(90deg,#7b2ff7,#3a1a8a)');
-  if (d.agency && d.agency.name) chips += pfChip('🏢 Agent', 'linear-gradient(90deg,#f5cf6a,#a8741a)');
-  if (S.host) chips += pfChip('🎤 Host', 'linear-gradient(90deg,#c43aa8,#6a1a6a)');
-  if (!chips) chips = '<span style="opacity:.5;font-size:12px">لا توجد شارات هوية</span>';
-  const stat = (a, b) => '<div style="flex:1;text-align:center"><div style="font-size:20px;font-weight:900;color:#f5cf6a">' + a + '</div><div style="font-size:11px;opacity:.7">' + b + '</div></div>';
-  const tabs = [['intro', 'مقدمة'], ['honor', 'الشرف'], ['gift', 'هدية'], ['cp', 'الألفة']];
-  let h = agHead('👑 الملف الشخصي');
-  h += '<div style="background:linear-gradient(180deg,#2a2008,#0c0a07);padding:18px 14px 10px;text-align:center"><div style="display:flex;justify-content:center">' + pfAv(photo, name, 96, '#f5cf6a') + '</div><div style="font-size:19px;font-weight:900;margin-top:8px;color:#f5cf6a">' + esc(name) + '</div><div style="margin:6px 0"><span style="background:linear-gradient(90deg,#7b2ff7,#c43aa8);color:#fff;border-radius:10px;padding:2px 10px;font-size:12px;font-weight:800">ID ' + id + '</span></div>' + pfChip('LV.' + lv, 'linear-gradient(90deg,#3a7ad8,#1a3a7a)') + pfChip('VIP ' + vip, 'linear-gradient(90deg,#d83a4a,#7a1a30)') + (S.ag ? pfChip('🏢 ' + esc(S.ag), 'linear-gradient(90deg,#8a6414,#3a2f14)') : '') + '</div>';
-  h += '<div style="display:flex;margin:0 14px;' + AG_BOX + 'padding:12px">' + stat(kFmt(d.vipPts || (S.me ? store.vipPts : 0) || 0), 'مشحون 🪙') + stat((d.following || []).length, 'أتابعهم') + stat(kFmt(d.earned || (S.me ? store.earned : 0) || 0), 'كاريزما 💛') + '</div>';
-  h += '<div style="display:flex;justify-content:space-around;margin:14px 8px 4px;border-bottom:1px solid #3a2f14">' + tabs.map(t => '<button data-pf="tab" data-t="' + t[0] + '" style="background:none;border:0;color:' + (S.tab === t[0] ? '#f5cf6a' : '#a89870') + ';font-size:15px;font-weight:800;padding:8px 10px;' + (S.tab === t[0] ? 'border-bottom:3px solid #f5cf6a' : '') + '">' + t[1] + '</button>').join('') + '</div>';
-  if (S.tab === 'intro') h += pfIntro(name, id, chips);
-  else if (S.tab === 'honor') { let med = ''; try { med = medalsHtml(S.me ? medalsGet().eq : (d.medals && d.medals.eq) || m.md || [], 34); } catch (e) {} h += '<div style="padding:16px;text-align:center"><b style="color:#f5cf6a">🏅 ميداليات الشرف</b><div style="margin-top:10px">' + (med || '<span style="opacity:.5;font-size:13px">لا توجد ميداليات</span>') + '</div></div>'; }
-  else if (S.tab === 'gift') { const gs = S.me ? store.giftSpent : d.giftSpent; h += '<div style="padding:16px"><div style="' + AG_BOX + 'padding:14px;text-align:center"><div style="opacity:.7;font-size:12px">إجمالي الهدايا المرسلة</div><div style="font-size:24px;font-weight:900;color:#f5cf6a">🪙 ' + kFmt(gs || 0) + '</div></div></div>'; }
-  else if (S.tab === 'cp') h += '<div style="padding:16px">' + pfCpSection(true) + '</div>';
-  o.innerHTML = h;
 }
 function pfCpSection(full) {
   const S = PF; const key = S.fu; let mine = [];
@@ -7909,7 +7980,7 @@ function pfCpPopup() {
 }
 function pfClick(e) {
   const b = e.target.closest('[data-pf]'); if (!b) return; const a = b.getAttribute('data-pf');
-  if (a === 'close') document.getElementById('pfOv').style.display = 'none';
+  if (a === 'close') closeFullProgress();
   else if (a === 'tab') { PF.tab = b.getAttribute('data-t'); pfRender(); }
   else if (a === 'cplist') pfCpPopup();
 }
@@ -8358,7 +8429,7 @@ document.querySelectorAll('.qtile').forEach(t => t.addEventListener('click', () 
   else toast('قريباً ✨');
 }));
 $('exploreBtn').addEventListener('click', () => toast('المزيد من الغرف قريباً ✨'));
-function closeSheets() { document.querySelectorAll('.gsheet').forEach(s => { s.hidden = true; s.style.display = 'none'; }); updateSheetBackdrop(); }
+function closeSheets() { if(progressWatch&&(!$('userCardSheet').hidden||!$('socProfSheet').hidden))stopProgressWatch();document.querySelectorAll('.gsheet').forEach(s => { s.hidden = true; s.style.display = 'none'; }); updateSheetBackdrop(); }
 // sheets: swipe down inside a sheet closes it
 (function () {
   ['giftSheet', 'gameSheet'].forEach(id => {
@@ -9345,6 +9416,22 @@ $('crGo').addEventListener('click', async () => {
     joinFlow('room_' + fbUser.uid, nm + ' 🎙️', fbUser.uid);
   } catch (e) { toast('تعذر فتح الغرفة، جرب تاني'); showErr('createroom: ' + (e.message || e)); }
 });
+let lobbyLookOff=null;
+function paintLobbyLook(id,look) {
+  const card=[...document.querySelectorAll('#roomsGrid .urc')].find(e=>e.dataset.rid===id), name=card?.querySelector('.rname');
+  if(!name||card._look===look)return;
+  card._look=look;for(let i=1;i<=7;i++)card.classList.remove('ilv'+i);if(look)card.classList.add('ilv'+look);
+  name.querySelector('.ilvip-icon')?.remove();if(look)name.insertAdjacentHTML('beforeend',vipArt(look));
+}
+function stopLobbyLooks(){if(lobbyLookOff){try{lobbyLookOff();}catch(e){}lobbyLookOff=null;}}
+function startLobbyLooks(){
+  if(lobbyLookOff||homePage.hidden||!fbUser||!db)return;
+  const viewer=fbUser.uid;
+  try{lobbyLookOff=db.collection('users').where('room.active','==','yes').onSnapshot(s=>{
+    if(homePage.hidden||fbUser?.uid!==viewer)return;
+    s.docChanges().forEach(({doc,type})=>{if(type!=='removed'){const id='room_'+doc.id;paintLobbyLook(id,profileProgress(doc.id===viewer,doc.data(),null).look);}});
+  },stopLobbyLooks);}catch(e){}
+}
 async function loadRooms() {
   try {
     const snap = await db.collection('users').where('room.active', '==', 'yes').get();
@@ -9357,7 +9444,7 @@ async function loadRooms() {
       if (!d.room || !d.room.name) return;
       const div = document.createElement('div');
       const mine = !!(fbUser && doc.id === fbUser.uid); if (mine) myRoomActive = true;
-      const look=Number.isInteger(d.vipLook)&&d.vipLook>=1&&d.vipLook<=Math.min(7,vipLevel(d.vipPts||0)) ? d.vipLook : 0;
+      const look=profileProgress(mine,d,null).look;div._look=look;
       div.className = 'roomcard urc' + (mine ? ' mine' : '') + vipClass(look);
       div.dataset.cat = 'party';
       const rphoto = d.room.photo || d.photo || '';
@@ -9371,7 +9458,7 @@ async function loadRooms() {
     $('createRoomCard').hidden = myRoomActive;
     try { staffRoomCard(); } catch (e) {}
     try { filterRooms(); roomCounts(); } catch (e) {}
-    try { liveBadges(); } catch (e) {}
+    try { liveBadges(); startLobbyLooks(); } catch (e) {}
   } catch (e) { console.warn('loadRooms', e); }
 }
 sendBtn.addEventListener('click', sendChat);
@@ -9445,7 +9532,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.204';
+const APP_VERSION = 'v1.14.205';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -9453,24 +9540,39 @@ const APP_VERSION = 'v1.14.204';
     setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now()); }, 300);
   }
   try { const bv = document.getElementById('build-version'); if (bv) { bv.textContent = APP_VERSION; let taps = 0; bv.addEventListener('click', () => { taps++; if (taps >= 3) hardReset(); }); } } catch (e) {}
-let pendingUpdate = false;
-function logEv(m) { try { const l = JSON.parse(localStorage.getItem('il_errlog') || '[]'); l.push({ m, t: Date.now() }); localStorage.setItem('il_errlog', JSON.stringify(l.slice(-30))); } catch (e) {} }
-window.addEventListener('error', (e) => { try { logEv('jserr: ' + String(e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); } catch (er) {} });
-function scheduleUpdate() {
-  if (!joined) { hardReset(); return; }
-  if (pendingUpdate) return;
-  pendingUpdate = true;
-  logEv('update pending, joined=' + joined);
-  try { toast('✨ تحديث جديد جاهز — هيتحدث لوحده أول ما تطلع من الغرفة', 6000); } catch (e) {}
+let pendingUpdate='', codeApplyTimer=0, lastVersionCheck=0;
+function logEv(m) { try { const l=JSON.parse(localStorage.getItem('il_errlog')||'[]');l.push({m,t:Date.now()});localStorage.setItem('il_errlog',JSON.stringify(l.slice(-30))); } catch(e){} }
+window.addEventListener('error',e=>{try{logEv('jserr: '+String(e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||0));}catch(er){}});
+function idleForCode(){
+  const a=document.activeElement;
+  return !spinning&&!sky.busy&&!Object.keys(rndPend).length&&!joined&&!voiceOk&&!liveOn&&!document.hidden&&!homePage.hidden&&!lockActive()&&!$('ilXpDialog').open&&
+    !['pfOv','agOv','stOv','raOv','skyGame','liveSetup'].some(id=>visEl($(id)))&&!document.querySelector('.de-ov:not([hidden]),#pfCp')&&
+    !a?.matches('input, textarea, select, [contenteditable]')&&
+    !['chatInput','dmInput','friendIdInput'].some(id=>String($(id)?.value||'').trim());
 }
-setInterval(() => {
-  fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
-    { const tv = t.trim().split(/\s+/)[0]; if (tv && /^v\d/.test(tv) && tv !== APP_VERSION) scheduleUpdate(); }
-  }).catch(() => {});
-}, 30000);
+function navigateUpdatedCode(version){const target=new URL(location.href);target.searchParams.set('appv',version);target.searchParams.set('_',Date.now());location.replace(target.href);}
+function queueCodeApply(){
+  if(!pendingUpdate||codeApplyTimer||!idleForCode())return;
+  codeApplyTimer=setTimeout(()=>{codeApplyTimer=0;if(!pendingUpdate||!idleForCode())return;
+    const next=pendingUpdate;let attempt='';try{attempt=sessionStorage.getItem('il_code_attempt');}catch(e){}
+    if(attempt===next||new URL(location.href).searchParams.get('appv')===next)return;
+    try{sessionStorage.setItem('il_code_attempt',next);}catch(e){}navigateUpdatedCode(next);
+  },900);
+}
+function scheduleUpdate(next){
+  if(!/^v\d+\.\d+\.\d+$/.test(next)||next===APP_VERSION)return;
+  if(pendingUpdate!==next){pendingUpdate=next;try{toast('✨ تحديث جاهز. هيفتح لوحده لما ترجع للرئيسية وتكون خلصت الكتابة',5500);}catch(e){}}
+  queueCodeApply();
+}
+function checkCodeVersion(){
+  if(document.hidden||Date.now()-lastVersionCheck<4000)return;
+  lastVersionCheck=Date.now();fetch('version.txt?x='+lastVersionCheck,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>scheduleUpdate(t.trim().split(/\s+/)[0])).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkCodeVersion();queueCodeApply();}});
+setInterval(()=>{checkCodeVersion();queueCodeApply();},30000);
+document.addEventListener('focusout',()=>setTimeout(queueCodeApply,0));
 if ('serviceWorker' in navigator) {
-  let swReloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (joined) { scheduleUpdate(); return; } if (!swReloaded) { swReloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {checkCodeVersion();queueCodeApply();});
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => { reg.update(); setInterval(() => reg.update(), 60000); }).catch(() => {});
 }
 </script>
