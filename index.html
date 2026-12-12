@@ -4090,7 +4090,8 @@ function flyGiftToSeat(g, qty, combo, seat, nofx) {
     const fromEl = $('giftBtn');
     const fb = fromEl ? fromEl.getBoundingClientRect() : { left: rb.left + rb.width / 2, top: rb.bottom - 60, width: 0, height: 0 };
     const toEl = (typeof seat === 'number' && seat >= 0) ? room.querySelector('.seat[data-seat="' + seat + '"]') : null;
-    const tb = toEl ? toEl.getBoundingClientRect() : { left: rb.left + rb.width / 2 - 20, top: rb.top + rb.height * 0.35, width: 40, height: 40 };
+    const circEl = toEl ? (toEl.querySelector('.avatar') || toEl) : null;
+    const tb = circEl ? circEl.getBoundingClientRect() : { left: rb.left + rb.width / 2 - 20, top: rb.top + rb.height * 0.35, width: 40, height: 40 };
     g3Fly(g, qty, combo, fb.left + fb.width / 2, fb.top + fb.height / 2, tb.left + tb.width / 2, tb.top + tb.height / 2, toEl);
     if (g.fx && !nofx) { try { showGiftFx(g, combo); fxSound(g.s || 'royal'); fxRain(g.fx === 'love' ? '💖' : g.fx === 'ultra' ? '💎' : g.fx === 'hamo' ? '🌟' : '✨'); } catch (e) {} }
   } catch (e) {}
@@ -9259,7 +9260,7 @@ setTimeout(() => { if (homePage.hidden && profilePage.hidden && roomPage.hidden 
 if (store.name) showCheckinIfNeeded();
 loadRooms();
 if (!store.name) setTimeout(() => obShow(1), 600);
-const APP_VERSION = 'v1.14.192';
+const APP_VERSION = 'v1.14.194';
   try { const vs = document.getElementById('verStamp'); if (vs) vs.textContent = 'اشتياق لايف ' + APP_VERSION + ' 💜'; } catch (e) {}
   function hardReset() {
     try { caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))); } catch (e) {}
@@ -9271,12 +9272,11 @@ let pendingUpdate = false;
 function logEv(m) { try { const l = JSON.parse(localStorage.getItem('il_errlog') || '[]'); l.push({ m, t: Date.now() }); localStorage.setItem('il_errlog', JSON.stringify(l.slice(-30))); } catch (e) {} }
 window.addEventListener('error', (e) => { try { logEv('jserr: ' + String(e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); } catch (er) {} });
 function scheduleUpdate() {
+  if (!joined) { hardReset(); return; }
   if (pendingUpdate) return;
   pendingUpdate = true;
   logEv('update pending, joined=' + joined);
-  if (!joined) { hardReset(); return; }
-  try { toast('🔄 بنحدث التطبيق وهنرجعك للغرفة لوحدك ✨'); } catch (e) {}
-  setTimeout(hardReset, 5000);
+  try { toast('✨ تحديث جديد جاهز — هيتحدث لوحده أول ما تطلع من الغرفة', 6000); } catch (e) {}
 }
 setInterval(() => {
   fetch('version.txt?x=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => {
